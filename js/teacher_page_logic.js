@@ -3222,12 +3222,13 @@
             const raw = localStorage.getItem('teacher_hw_draft_tasks');
             if (raw) {
                 const list = JSON.parse(raw);
-                if (Array.isArray(list) && list.length > 0) {
-                    constructorDraftTasks = list;
-                }
+                constructorDraftTasks = Array.isArray(list) ? list : [];
+            } else {
+                constructorDraftTasks = [];
             }
         } catch(e) {
             console.error('Error loading draft tasks from storage', e);
+            constructorDraftTasks = [];
         }
     }
 
@@ -3269,6 +3270,18 @@
         }
     }
 
+    if (draftTasksList) {
+        draftTasksList.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('.btn-delete-draft-task');
+            if (!delBtn) return;
+            const idx = parseInt(delBtn.getAttribute('data-draft-idx'), 10);
+            if (!Number.isNaN(idx) && idx >= 0 && idx < constructorDraftTasks.length) {
+                constructorDraftTasks.splice(idx, 1);
+                renderConstructorDraft();
+            }
+        });
+    }
+
     function renderConstructorDraft() {
         draftCountBadge.textContent = constructorDraftTasks.length;
 
@@ -3278,7 +3291,7 @@
                     Задачи ещё не добавлены.<br>Используйте генератор слева для быстрого наполнения.
                 </div>
             `;
-            saveDraftToStorage();
+            if (!editingHomeworkId) saveDraftToStorage();
             return;
         }
 
@@ -3301,16 +3314,7 @@
             </div>
         `).join('');
 
-        // Attach delete handlers
-        draftTasksList.querySelectorAll('.btn-delete-draft-task').forEach(b => {
-            b.addEventListener('click', () => {
-                const idx = parseInt(b.getAttribute('data-draft-idx'), 10);
-                constructorDraftTasks.splice(idx, 1);
-                renderConstructorDraft();
-            });
-        });
-
-        saveDraftToStorage();
+        if (!editingHomeworkId) saveDraftToStorage();
     }
 
     if (btnClearDraftTasks) {
@@ -4233,7 +4237,7 @@
     }
 
     window.addEventListener('storage', (e) => {
-        if (e.key === 'teacher_hw_draft_tasks') {
+        if (e.key === 'teacher_hw_draft_tasks' && !editingHomeworkId) {
             loadDraftFromStorage();
             renderConstructorDraft();
         }

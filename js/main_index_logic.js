@@ -1,4 +1,64 @@
 (function() {
+// --- 0. THEME TOGGLE & SYNC ---
+const themeBtn = document.getElementById('theme-toggle-btn');
+function getCurrentTheme() {
+    if (window.StudyTheme && typeof window.StudyTheme.get === 'function') {
+    return window.StudyTheme.get();
+    }
+    try {
+    return document.documentElement.dataset.theme || localStorage.getItem('profileTheme') || localStorage.getItem('site_theme') || 'light';
+    } catch (e) {
+    return 'light';
+    }
+}
+function syncThemeButtonUI(theme) {
+    const th = theme === 'light' ? 'light' : 'dark';
+    if (themeBtn) {
+    themeBtn.textContent = th === 'light' ? '🌙' : '☀️';
+    const label = th === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему';
+    themeBtn.setAttribute('title', label);
+    themeBtn.setAttribute('aria-label', label);
+    }
+    const dropdownThemeSpan = document.querySelector('.auth-dropdown-theme-btn span');
+    if (dropdownThemeSpan) {
+    dropdownThemeSpan.textContent = th === 'dark' ? '☀️ Светлая тема' : '🌙 Тёмная тема';
+    }
+}
+function applyThemeFallback(th) {
+    const theme = th === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.dataset.theme = theme;
+    try {
+    localStorage.setItem('profileTheme', theme);
+    localStorage.setItem('site_theme', theme);
+    } catch (e) {}
+    syncThemeButtonUI(theme);
+    window.dispatchEvent(new CustomEvent('study-theme-changed', { detail: theme }));
+}
+syncThemeButtonUI(getCurrentTheme());
+if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+    if (window.StudyTheme && typeof window.StudyTheme.toggle === 'function') {
+        const next = window.StudyTheme.toggle(true);
+        syncThemeButtonUI(next);
+    } else {
+        const next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+        applyThemeFallback(next);
+    }
+    });
+}
+window.addEventListener('study-theme-changed', (e) => {
+    syncThemeButtonUI(e.detail || getCurrentTheme());
+});
+window.addEventListener('storage', (e) => {
+    if (e.key === 'profileTheme' || e.key === 'site_theme') {
+    const th = getCurrentTheme();
+    document.documentElement.setAttribute('data-theme', th);
+    document.documentElement.dataset.theme = th;
+    syncThemeButtonUI(th);
+    }
+});
+
 // --- 1. USER XP SYNCHRONIZATION ---
 function updateHeaderXP() {
     try {
@@ -114,12 +174,18 @@ class CelestialBody {
     this.x += (targetX - this.x) * 0.08;
     this.y += (targetY - this.y) * 0.08;
     }
-    draw() {
+    draw(isLight) {
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.baseSize * this.scale, 0, Math.PI * 2);
-    ctx.fillStyle = this.color === '#ff7728'
+    if (isLight) {
+        ctx.fillStyle = this.color === '#ff7728'
+        ? `rgba(234, 88, 12, ${Math.min(0.85, this.alpha * this.scale * 1.15)})`
+        : `rgba(2, 132, 199, ${Math.min(0.85, this.alpha * this.scale * 1.15)})`;
+    } else {
+        ctx.fillStyle = this.color === '#ff7728'
         ? `rgba(255, 119, 40, ${this.alpha * this.scale})`
         : `rgba(44, 230, 214, ${this.alpha * this.scale})`;
+    }
     ctx.fill();
     }
 }
@@ -153,6 +219,7 @@ window.addEventListener('pointerleave', function() {
 let ringRotation = 0;
 function renderScene() {
     ctx.clearRect(0, 0, width, height);
+    const isLight = getCurrentTheme() === 'light';
 
     // Eased tilt interpolation
     tilt.x += (targetTilt.x - tilt.x) * 0.04;
@@ -163,8 +230,8 @@ function renderScene() {
 
     // Central Radiant Core (Solar Well)
     const coreGrad = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 90);
-    coreGrad.addColorStop(0, 'rgba(255, 119, 40, 0.2)');
-    coreGrad.addColorStop(0.5, 'rgba(44, 230, 214, 0.06)');
+    coreGrad.addColorStop(0, isLight ? 'rgba(234, 88, 12, 0.16)' : 'rgba(255, 119, 40, 0.2)');
+    coreGrad.addColorStop(0.5, isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(44, 230, 214, 0.06)');
     coreGrad.addColorStop(1, 'transparent');
     ctx.fillStyle = coreGrad;
     ctx.beginPath();
@@ -176,11 +243,18 @@ function renderScene() {
     ctx.translate(centerX, centerY);
     ctx.rotate(tilt.y * 0.4);
 
-    const orbits = [
-    { r: 120, color: 'rgba(255, 255, 255, 0.04)', node: '#2ce6d6', speed: 0.8 },
-    { r: 230, color: 'rgba(255, 119, 40, 0.18)', node: '#ff7728', speed: 0.5 },
-    { r: 360, color: 'rgba(44, 230, 214, 0.08)', node: '#2ce6d6', speed: 0.35 },
-    { r: 500, color: 'rgba(255, 255, 255, 0.03)', node: '#ffaa75', speed: 0.2 }
+    const orbits = isLight
+    ? [
+        { r: 120, color: 'rgba(15, 23, 42, 0.08)', node: '#0284c7', speed: 0.8 },
+        { r: 230, color: 'rgba(234, 88, 12, 0.24)', node: '#ea580c', speed: 0.5 },
+        { r: 360, color: 'rgba(2, 132, 199, 0.14)', node: '#0284c7', speed: 0.35 },
+        { r: 500, color: 'rgba(15, 23, 42, 0.06)', node: '#f97316', speed: 0.2 }
+    ]
+    : [
+        { r: 120, color: 'rgba(255, 255, 255, 0.04)', node: '#2ce6d6', speed: 0.8 },
+        { r: 230, color: 'rgba(255, 119, 40, 0.18)', node: '#ff7728', speed: 0.5 },
+        { r: 360, color: 'rgba(44, 230, 214, 0.08)', node: '#2ce6d6', speed: 0.35 },
+        { r: 500, color: 'rgba(255, 255, 255, 0.03)', node: '#ffaa75', speed: 0.2 }
     ];
 
     orbits.forEach((orb, i) => {
@@ -200,7 +274,7 @@ function renderScene() {
         ctx.arc(nx, ny, i === 1 ? 5 : 3, 0, Math.PI * 2);
         ctx.fillStyle = orb.node;
         ctx.shadowColor = orb.node;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = isLight ? 8 : 12;
         ctx.fill();
         ctx.shadowBlur = 0;
     }
@@ -218,7 +292,9 @@ function renderScene() {
         ctx.beginPath();
         ctx.moveTo(particles[i].x, particles[i].y);
         ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.strokeStyle = `rgba(255, 119, 40, ${0.1 * (1 - dist / 75)})`;
+        ctx.strokeStyle = isLight
+            ? `rgba(234, 88, 12, ${0.16 * (1 - dist / 75)})`
+            : `rgba(255, 119, 40, ${0.1 * (1 - dist / 75)})`;
         ctx.stroke();
         }
     }
@@ -227,7 +303,7 @@ function renderScene() {
     // Update & Draw Particles with 3D projection
     for (let p of particles) {
     p.update(tilt.x, tilt.y, pointer.x, pointer.y, pointer.active);
-    p.draw();
+    p.draw(isLight);
     }
 
     ringRotation += 0.007;
@@ -236,6 +312,12 @@ function renderScene() {
     animationId = requestAnimationFrame(renderScene);
     }
 }
+
+window.addEventListener('study-theme-changed', () => {
+    if (reducedMotion && isVisible) {
+    renderScene();
+    }
+});
 
 const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
