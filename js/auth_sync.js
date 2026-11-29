@@ -138,7 +138,7 @@
         .auth-dialog {
             border: 1px solid var(--line, rgba(255, 255, 255, 0.15));
             border-radius: var(--r-lg, 24px);
-            background: var(--surface-card, #151b2b);
+            background: var(--surface-card, var(--surface, #151b2b));
             color: var(--ink, #f8fafc);
             padding: 0;
             max-width: 440px;
@@ -476,7 +476,7 @@
             top: calc(100% + 8px);
             right: 0;
             min-width: 220px;
-            background: var(--surface-card, #151b2b);
+            background: var(--surface-card, var(--surface, #151b2b));
             border: 1px solid var(--line, rgba(255, 255, 255, 0.15));
             border-radius: var(--r, 14px);
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
@@ -592,7 +592,7 @@
             gap: 10px;
             padding: 12px 18px;
             border-radius: var(--r, 16px);
-            background: var(--surface-card, #151b2b);
+            background: var(--surface-card, var(--surface, #151b2b));
             border: 1px solid var(--line, rgba(255, 255, 255, 0.15));
             color: var(--ink, #fff);
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
@@ -671,7 +671,45 @@
 
         /* Light Mode Specific Overrides */
         [data-theme="light"] .auth-dialog {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: rgba(15, 23, 42, 0.12);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.08);
+        }
+        [data-theme="light"] .auth-dropdown-menu {
+            background: #ffffff;
+            border-color: rgba(15, 23, 42, 0.14);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+        }
+        [data-theme="light"] .auth-dropdown-header {
+            border-bottom-color: rgba(15, 23, 42, 0.1);
+        }
+        [data-theme="light"] .auth-dropdown-user {
+            color: #0f172a;
+        }
+        [data-theme="light"] .auth-dropdown-role {
+            color: #475569;
+        }
+        [data-theme="light"] .auth-dropdown-item {
+            color: #0f172a;
+        }
+        [data-theme="light"] .auth-dropdown-item:hover {
+            background: rgba(15, 23, 42, 0.06);
+            color: var(--accent, #ea580c);
+        }
+        [data-theme="light"] .auth-dropdown-logout-btn {
+            color: #dc2626 !important;
+            border-top-color: rgba(15, 23, 42, 0.1) !important;
+        }
+        [data-theme="light"] .auth-dropdown-logout-btn:hover {
+            background: rgba(220, 38, 38, 0.08) !important;
+            color: #b91c1c !important;
+        }
+        [data-theme="light"] .auth-sync-toast {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: rgba(15, 23, 42, 0.14);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
         }
         [data-theme="light"] .auth-dialog::backdrop {
             background: rgba(15, 23, 42, 0.5);

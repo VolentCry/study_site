@@ -102,6 +102,24 @@ html {
   scrollbar-gutter: stable;
 }
 
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.14s;
+}
+
+::view-transition-old(inf-nav) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(inf-nav) {
+  animation: none;
+}
+
 body {
   background-color: var(--bg);
   color: var(--ink);
@@ -109,7 +127,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.55;
   background-image:
     radial-gradient(circle at 12% 14%, var(--accent-soft) 0%, transparent 38%),
@@ -152,6 +170,24 @@ code, pre, .mono {
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  view-transition-name: inf-nav;
+}
+
+@media (min-width: 1081px) {
+  .site-nav:has(.nav-task-switcher) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .site-nav:has(.nav-task-switcher) .brand {
+    justify-self: start;
+  }
+  .site-nav:has(.nav-task-switcher) .nav-task-switcher {
+    justify-self: center;
+  }
+  .site-nav:has(.nav-task-switcher) .nav-actions {
+    justify-self: end;
+  }
 }
 
 .brand {
@@ -191,6 +227,7 @@ code, pre, .mono {
 }
 
 .nav-task-switcher {
+  position: relative;
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -201,12 +238,38 @@ code, pre, .mono {
   border-radius: 999px;
 }
 
+.task-pill-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, width;
+}
+
+.nav-task-switcher.is-no-anim .task-pill-slider {
+  transition: none !important;
+}
+
+.nav-task-switcher.has-slider .task-pill-slider {
+  opacity: 1;
+}
+
 .task-pill {
+  position: relative;
+  z-index: 2;
   padding: 5px 11px;
   border-radius: 999px;
   font: 700 12px var(--font-mono);
   color: var(--muted);
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease;
 }
 
 .task-pill:hover {
@@ -214,10 +277,22 @@ code, pre, .mono {
   background: var(--accent-soft);
 }
 
-.task-pill.active {
+.task-pill.active,
+.nav-task-switcher.has-slider .task-pill.active:hover {
   background: var(--accent);
   color: var(--accent-ink);
   box-shadow: var(--shadow-sm);
+}
+
+.nav-task-switcher.has-slider .task-pill.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-pill-slider {
+    transition: none !important;
+  }
 }
 
 .nav-actions {

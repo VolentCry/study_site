@@ -66,8 +66,108 @@
     } catch (e) {}
   }
 
+  function initTaskSwitcherSlider() {
+    const switcher = document.querySelector('.nav-task-switcher');
+    if (!switcher || switcher.dataset.sliderInit === 'true') return;
+    const pills = Array.from(switcher.querySelectorAll('.task-pill'));
+    const initialActive = switcher.querySelector('.task-pill.active');
+    if (!pills.length || !initialActive) return;
+
+    switcher.dataset.sliderInit = 'true';
+    const slider = document.createElement('span');
+    slider.className = 'task-pill-slider';
+    slider.setAttribute('aria-hidden', 'true');
+    switcher.prepend(slider);
+
+    let isGliding = false;
+    function moveSliderTo(pill, immediate) {
+      if (!pill) return;
+      if (immediate) switcher.classList.add('is-no-anim');
+      slider.style.width = `${pill.offsetWidth}px`;
+      slider.style.height = `${pill.offsetHeight}px`;
+      slider.style.transform = `translate3d(${pill.offsetLeft}px, ${pill.offsetTop}px, 0)`;
+      if (immediate) {
+        void slider.offsetWidth;
+        switcher.classList.add('has-slider');
+        switcher.classList.remove('is-no-anim');
+      }
+    }
+
+    const reducedMotion = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const NAME_PREFIX = '__infOgePill:';
+    let fromPill = null;
+
+    try {
+      if (typeof root.name === 'string' && root.name.startsWith(NAME_PREFIX)) {
+        const payload = JSON.parse(root.name.slice(NAME_PREFIX.length));
+        root.name = '';
+        if (payload && typeof payload.fromIdx === 'number' && payload.ts && (Date.now() - payload.ts) < 5000) {
+          const candidate = pills[payload.fromIdx];
+          if (candidate && candidate !== initialActive) {
+            fromPill = candidate;
+          }
+        }
+      }
+    } catch (e) {
+      root.name = '';
+    }
+
+    if (fromPill && !reducedMotion) {
+      isGliding = true;
+      moveSliderTo(fromPill, true);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          moveSliderTo(initialActive, false);
+          setTimeout(() => { isGliding = false; }, 320);
+        });
+      });
+    } else {
+      moveSliderTo(initialActive, true);
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!isGliding) {
+          const cur = switcher.querySelector('.task-pill.active') || initialActive;
+          moveSliderTo(cur, true);
+        }
+      });
+    }
+
+    root.addEventListener('resize', () => {
+      const cur = switcher.querySelector('.task-pill.active') || initialActive;
+      moveSliderTo(cur, true);
+    }, { passive: true });
+
+    root.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      isGliding = false;
+      pills.forEach((p) => p.classList.toggle('active', p === initialActive));
+      moveSliderTo(initialActive, true);
+    });
+
+    const activeIdx = pills.indexOf(initialActive);
+    pills.forEach((pill, idx) => {
+      pill.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+          return;
+        }
+        if (pill === initialActive) {
+          e.preventDefault();
+          return;
+        }
+        if (activeIdx !== -1 && idx !== activeIdx) {
+          try {
+            root.name = NAME_PREFIX + JSON.stringify({ fromIdx: activeIdx, ts: Date.now() });
+          } catch (err) {}
+        }
+      });
+    });
+  }
+
   function initThemeToggleOnly() {
     applyTheme(getSavedTheme());
+    initTaskSwitcherSlider();
     const btn = document.getElementById('theme-toggle-btn');
     if (btn) {
       btn.addEventListener('click', toggleTheme);

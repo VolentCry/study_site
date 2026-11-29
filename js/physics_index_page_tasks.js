@@ -1,6 +1,6 @@
 const gradeCatalogs = {
 '7': {
-    label: '7 класс', color: '#38bdf8',
+    label: '7 класс', color: '#38bdf8', lightColor: '#0284c7',
     topics: [
     ['Физические величины и измерения', ['Измерение длины и объёма тела', 'Цена деления измерительного прибора']],
     ['Механическое движение', ['Путь и время движения велосипедиста', 'Определение траектории движения']],
@@ -13,7 +13,7 @@ const gradeCatalogs = {
     ],
 },
 '8': {
-    label: '8 класс', color: '#3b82f6',
+    label: '8 класс', color: '#3b82f6', lightColor: '#2563eb',
     topics: [
     ['Тепловое движение и внутренняя энергия', ['Изменение внутренней энергии при нагревании', 'Теплопередача при контакте тел']],
     ['Количество теплоты и теплоёмкость', ['Нагревание воды в чайнике', 'Смешивание воды разной температуры']],
@@ -69,7 +69,7 @@ const gradeCatalogs = {
     ],
 },
 '9': {
-    label: '9 класс', color: '#f472b6',
+    label: '9 класс', color: '#f472b6', lightColor: '#db2777',
     topics: [
     ['Равноускоренное движение', ['Разгон автомобиля и его ускорение', 'Путь тела за заданное время']],
     ['Законы Ньютона', ['Равнодействующая сил, действующих на тело', 'Ускорение тележки под действием силы']],
@@ -82,7 +82,7 @@ const gradeCatalogs = {
     ],
 },
 '10-11': {
-    label: '10–11 класс', color: '#fbbf24',
+    label: '10–11 класс', color: '#fbbf24', lightColor: '#d97706',
     topics: [
     ['Кинематика и динамика', ['Движение тела, брошенного под углом', 'Ускорение тела на наклонной плоскости']],
     ['Законы сохранения в механике', ['Неупругое столкновение тел', 'Изменение энергии при падении груза']],
@@ -890,8 +890,77 @@ const grade = new URLSearchParams(window.location.search).get('grade');
 const catalog = gradeCatalogs[grade];
 const main = document.getElementById('main-content');
 const getInteractiveTask = (index, taskId) => interactiveTasks[grade]?.[index] || additionalInteractiveTasks[grade]?.[index] || (taskId ? additionalInteractiveTasks[grade]?.[taskId] : null);
+
+function getTasksTheme() {
+    if (window.StudyTheme && typeof window.StudyTheme.get === 'function') {
+        return window.StudyTheme.get();
+    }
+    try {
+        return document.documentElement.dataset.theme || localStorage.getItem('profileTheme') || localStorage.getItem('site_theme') || 'light';
+    } catch (e) {
+        return 'light';
+    }
+}
+
+function resolveGradeColor(item, theme) {
+    if (!item) return '';
+    return theme === 'light' ? (item.lightColor || item.color) : item.color;
+}
+
+function syncGradeAccentColors(theme) {
+    const cur = theme === 'light' ? 'light' : 'dark';
+    if (catalog) {
+        document.documentElement.style.setProperty('--grade-color', resolveGradeColor(catalog, cur));
+    }
+    document.querySelectorAll('.grade-picker a[data-grade-id]').forEach(link => {
+        const item = gradeCatalogs[link.dataset.gradeId];
+        if (item) link.style.setProperty('--grade-color', resolveGradeColor(item, cur));
+    });
+}
+
+(function initPhysicsTasksThemeToggle() {
+    const btn = document.getElementById('theme-toggle-btn');
+    function syncBtn(th) {
+        const cur = th === 'light' ? 'light' : 'dark';
+        if (btn) {
+            btn.textContent = cur === 'light' ? '🌙' : '☀️';
+            const label = cur === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему';
+            btn.setAttribute('title', label);
+            btn.setAttribute('aria-label', label);
+        }
+        syncGradeAccentColors(cur);
+    }
+    syncBtn(getTasksTheme());
+    if (btn) {
+        btn.addEventListener('click', () => {
+            if (window.StudyTheme && typeof window.StudyTheme.toggle === 'function') {
+                syncBtn(window.StudyTheme.toggle(true));
+            } else {
+                const next = getTasksTheme() === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', next);
+                document.documentElement.dataset.theme = next;
+                try {
+                    localStorage.setItem('profileTheme', next);
+                    localStorage.setItem('site_theme', next);
+                } catch (e) {}
+                syncBtn(next);
+                window.dispatchEvent(new CustomEvent('study-theme-changed', { detail: next }));
+            }
+        });
+    }
+    window.addEventListener('study-theme-changed', e => syncBtn(e.detail || getTasksTheme()));
+    window.addEventListener('storage', e => {
+        if (e.key === 'profileTheme' || e.key === 'site_theme') {
+            const th = getTasksTheme();
+            document.documentElement.setAttribute('data-theme', th);
+            document.documentElement.dataset.theme = th;
+            syncBtn(th);
+        }
+    });
+})();
+
 const gradeLinks = Object.entries(gradeCatalogs).map(([id, item]) =>
-`<a href="?grade=${id}"${grade === id ? ' aria-current="page"' : ''} style="--grade-color:${item.color}">${item.label}</a>`
+`<a href="?grade=${id}" data-grade-id="${id}"${grade === id ? ' aria-current="page"' : ''} style="--grade-color:${resolveGradeColor(item, getTasksTheme())}">${item.label}</a>`
 ).join('');
 
 const CHECKMARK_ICON_HTML = `
@@ -923,7 +992,7 @@ return solved;
 if (catalog) {
 let taskIndex = 0;
 const solvedSet = getSolvedPhysicsTaskIds();
-document.documentElement.style.setProperty('--grade-color', catalog.color);
+syncGradeAccentColors(getTasksTheme());
 main.innerHTML = `
     <header class="page-heading">
     <p class="eyebrow">Задачи по физике</p>

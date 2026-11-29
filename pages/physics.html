@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <title>Физика: королева наук</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -72,6 +73,17 @@
     transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(56,189,248,.35);
   }
+  .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .nav-theme-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05);
+    color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 15px; line-height: 1; flex-shrink: 0;
+    transition: border-color .2s, transform .2s, background .2s;
+  }
+  .nav-theme-btn:hover {
+    border-color: var(--accent); background: rgba(56,189,248,.1); transform: rotate(12deg);
+  }
   .nav-links { display: flex; gap: 32px; }
   .nav-links a {
     font-size: 14px; font-weight: 600; color: var(--text2);
@@ -108,7 +120,9 @@
   .hero-title {
     font-family: 'Playfair Display', serif;
     font-size: clamp(48px, 8vw, 96px);
-    font-weight: 900; line-height: 1.05;
+    font-weight: 900; line-height: 1.16;
+    padding-bottom: 0.18em;
+    margin-bottom: -0.18em;
     letter-spacing: -0.02em;
     background: linear-gradient(135deg, #ffffff 0%, var(--accent) 50%, var(--accent2) 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
@@ -326,6 +340,8 @@
     .nav-lobby { padding: 6px 10px; font-size: 11px; }
     .nav-logo { font-size: 16px; }
     .nav-links { display: none; }
+    .nav-actions { gap: 6px; }
+    .nav-theme-btn { width: 30px; height: 30px; font-size: 13px; }
     .nav-profile-btn { padding: 6px 12px; font-size: 12px; flex-shrink: 0; }
   }
   .sim-card {
@@ -446,6 +462,64 @@
     transition: opacity 0.7s, transform 0.7s;
   }
   .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── LIGHT THEME SUPPORT ─── */
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg: #a3c2f6;
+    --bg2: #b5ccea;
+    --bg3: #9eb9e1;
+    --accent: #0284c7;
+    --accent2: #4f46e5;
+    --accent3: #db2777;
+    --gold: #d97706;
+    --text: #0f172a;
+    --text2: #475569;
+    --card-bg: #ffffff;
+    --border: rgba(15, 23, 42, 0.12);
+  }
+  [data-theme="light"] nav {
+    background: rgba(255, 255, 255, 0.9);
+  }
+  [data-theme="light"] .nav-theme-btn {
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="light"] .nav-theme-btn:hover {
+    background: #f1f5f9;
+  }
+  [data-theme="light"] .nav-profile-btn {
+    color: #ffffff;
+  }
+  [data-theme="light"] .hero-title {
+    background: linear-gradient(135deg, #0f172a 0%, var(--accent) 55%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  [data-theme="light"] .class-card,
+  [data-theme="light"] .sim-card,
+  [data-theme="light"] .sim-box {
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="light"] .sim-canvas-wrap {
+    background: #f8fafc;
+  }
+  [data-theme="light"] .game-showcase-card {
+    background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="light"] .game-showcase-title {
+    color: var(--text);
+  }
+  [data-theme="light"] .game-showcase-tags span {
+    background: rgba(15, 23, 42, 0.05);
+    border-color: rgba(15, 23, 42, 0.1);
+  }
+  [data-theme="light"] .game-showcase-card:hover .game-showcase-btn {
+    color: #ffffff;
+  }
+  [data-theme="light"] .btn-all {
+    border-color: rgba(2, 132, 199, 0.4);
+  }
 </style>
 </head>
 <body>
@@ -460,9 +534,12 @@
     <a href="#classes">Классы</a>
     <a href="physics/all_simulations.html">Симуляции</a>
     <a href="physics/tasks/index.html">Задачи</a>
-    <a href="physics/games/memo.html">Мемо 🎮</a>
+    <a href="physics/games/memo.html">Мемо</a>
   </div>
-  <a class="nav-profile-btn" href="../profile.html">Мой профиль</a>
+  <div class="nav-actions">
+    <button type="button" class="nav-theme-btn" id="theme-toggle-btn" title="Переключить тему" aria-label="Переключить тему">🌙</button>
+    <a class="nav-profile-btn" href="../profile.html">Мой профиль</a>
+  </div>
 </nav>
 
 <!-- HERO -->
@@ -477,7 +554,7 @@
     <div class="hero-cta">
       <a href="#classes" class="btn-primary">Начать учиться</a>
       <a href="physics/tasks/index.html" class="btn-tasks">К задачам</a>
-      <a href="physics/games/memo.html" class="btn-games">МЕМО: Формулы 🎮</a>
+      <a href="physics/games/memo.html" class="btn-games">МЕМО: Формулы</a>
       <a href="#sim-demo" class="btn-outline">Посмотреть симуляции</a>
     </div>
   </div>
@@ -505,7 +582,7 @@
           <li>Силы и давление</li>
           <li>Работа и энергия</li>
         </ul>
-        <div class="class-count"><span>24</span> темы · <span>120</span> задач</div>
+        <div class="class-count"><span>8</span> тем · <span>16</span> задач · <span>8</span> тестов</div>
       </a>
       <a class="class-card reveal" href="physics/all_simulations.html#grid8" aria-label="Открыть симуляции для 8 класса">
         <div class="class-number">8</div>
@@ -746,6 +823,51 @@
 </footer>
 
 <script>
+/* ── THEME SYNC & TOGGLE ── */
+function getPhysicsTheme(){
+  if(window.StudyTheme && typeof window.StudyTheme.get === 'function') return window.StudyTheme.get();
+  try{
+    return document.documentElement.dataset.theme || localStorage.getItem('profileTheme') || localStorage.getItem('site_theme') || 'light';
+  }catch(e){ return 'light'; }
+}
+function isLightTheme(){ return getPhysicsTheme() === 'light'; }
+(function(){
+  const btn = document.getElementById('theme-toggle-btn');
+  function syncBtn(th){
+    const cur = th === 'light' ? 'light' : 'dark';
+    if(btn){
+      btn.textContent = cur === 'light' ? '🌙' : '☀️';
+      const label = cur === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему';
+      btn.setAttribute('title', label);
+      btn.setAttribute('aria-label', label);
+    }
+  }
+  syncBtn(getPhysicsTheme());
+  if(btn){
+    btn.addEventListener('click', ()=>{
+      if(window.StudyTheme && typeof window.StudyTheme.toggle === 'function'){
+        syncBtn(window.StudyTheme.toggle(true));
+      } else {
+        const next = isLightTheme() ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        document.documentElement.dataset.theme = next;
+        try{ localStorage.setItem('profileTheme', next); localStorage.setItem('site_theme', next); }catch(e){}
+        syncBtn(next);
+        window.dispatchEvent(new CustomEvent('study-theme-changed', { detail: next }));
+      }
+    });
+  }
+  window.addEventListener('study-theme-changed', (e)=> syncBtn(e.detail || getPhysicsTheme()));
+  window.addEventListener('storage', (e)=>{
+    if(e.key === 'profileTheme' || e.key === 'site_theme'){
+      const th = getPhysicsTheme();
+      document.documentElement.setAttribute('data-theme', th);
+      document.documentElement.dataset.theme = th;
+      syncBtn(th);
+    }
+  });
+})();
+
 /* ── STARFIELD ── */
 (function(){
   const c = document.getElementById('starfield');
@@ -763,15 +885,18 @@
     }));
   }
   function draw(){
+    const light = isLightTheme();
     ctx.clearRect(0,0,W,H);
-    ctx.fillStyle='#050c1a';
+    ctx.fillStyle = light ? '#f4f7fc' : '#050c1a';
     ctx.fillRect(0,0,W,H);
-    stars.forEach(s=>{
-      s.a += 0.005; 
+    stars.forEach((s, idx)=>{
+      s.a += 0.005;
       const alpha = (Math.sin(s.a)+1)/2 * 0.8 + 0.2;
       ctx.beginPath();
       ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-      ctx.fillStyle=`rgba(200,220,255,${alpha})`;
+      ctx.fillStyle = light
+        ? (idx % 2 === 0 ? `rgba(2,132,199,${alpha * 0.45})` : `rgba(79,70,229,${alpha * 0.35})`)
+        : `rgba(200,220,255,${alpha})`;
       ctx.fill();
     });
     requestAnimationFrame(draw);
@@ -802,6 +927,7 @@
   gravSlider.oninput = () => gravVal.textContent = gravSlider.value;
 
   function draw(){
+    const light = isLightTheme();
     L = parseInt(lenSlider.value);
     g = parseFloat(gravSlider.value);
     const W=c.width, H=c.height;
@@ -812,7 +938,7 @@
     angle += omega*dt;
 
     ctx.clearRect(0,0,W,H);
-    ctx.fillStyle='#030810';
+    ctx.fillStyle = light ? '#f8fafc' : '#030810';
     ctx.fillRect(0,0,W,H);
 
     const ox=W/2, oy=28;
@@ -827,25 +953,25 @@
     draw.trail.forEach((p,i)=>{
       if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
     });
-    ctx.strokeStyle='rgba(56,189,248,0.25)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.strokeStyle = light ? 'rgba(2,132,199,0.35)' : 'rgba(56,189,248,0.25)'; ctx.lineWidth=2; ctx.stroke();
 
     // rod
     ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(bx,by);
-    ctx.strokeStyle='rgba(148,163,184,0.6)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.strokeStyle = light ? 'rgba(71,85,105,0.65)' : 'rgba(148,163,184,0.6)'; ctx.lineWidth=1.5; ctx.stroke();
 
     // pivot
     ctx.beginPath(); ctx.arc(ox,oy,5,0,Math.PI*2);
-    ctx.fillStyle='#94a3b8'; ctx.fill();
+    ctx.fillStyle = light ? '#64748b' : '#94a3b8'; ctx.fill();
 
     // bob
     const grad=ctx.createRadialGradient(bx-4,by-4,2,bx,by,18);
-    grad.addColorStop(0,'rgba(125,211,252,1)');
-    grad.addColorStop(1,'rgba(14,116,144,0.9)');
+    grad.addColorStop(0, light ? 'rgba(56,189,248,1)' : 'rgba(125,211,252,1)');
+    grad.addColorStop(1, light ? 'rgba(2,132,199,0.95)' : 'rgba(14,116,144,0.9)');
     ctx.beginPath(); ctx.arc(bx,by,16,0,Math.PI*2);
     ctx.fillStyle=grad; ctx.fill();
 
     // info
-    ctx.fillStyle='rgba(148,163,184,0.7)';
+    ctx.fillStyle = light ? 'rgba(71,85,105,0.85)' : 'rgba(148,163,184,0.7)';
     ctx.font='12px Raleway,sans-serif';
     const period = 2*Math.PI*Math.sqrt(L/g);
     ctx.fillText(`T = ${period.toFixed(2)} с`, 16, H-12);
@@ -872,13 +998,14 @@
   resize(); window.addEventListener('resize', resize);
 
   function draw(){
+    const light = isLightTheme();
     const W=c.width, H=c.height;
     const freq = parseInt(freqSlider.value);
     const amp  = parseInt(ampSlider.value);
     t+=0.04;
 
     ctx.clearRect(0,0,W,H);
-    ctx.fillStyle='#030810';
+    ctx.fillStyle = light ? '#f8fafc' : '#030810';
     ctx.fillRect(0,0,W,H);
 
     const cy = H/2;
@@ -886,7 +1013,7 @@
     // Grid lines
     for(let y=40;y<H;y+=40){
       ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y);
-      ctx.strokeStyle='rgba(56,189,248,0.05)'; ctx.lineWidth=1; ctx.stroke();
+      ctx.strokeStyle = light ? 'rgba(2,132,199,0.1)' : 'rgba(56,189,248,0.05)'; ctx.lineWidth=1; ctx.stroke();
     }
 
     // Wave 1
@@ -895,7 +1022,7 @@
       const y = cy + amp*Math.sin(2*Math.PI*freq*(x/W) - t);
       x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
     }
-    ctx.strokeStyle='rgba(56,189,248,0.5)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.strokeStyle = light ? 'rgba(2,132,199,0.45)' : 'rgba(56,189,248,0.5)'; ctx.lineWidth=1.5; ctx.stroke();
 
     // Wave 2
     ctx.beginPath();
@@ -903,7 +1030,7 @@
       const y = cy + amp*Math.sin(2*Math.PI*freq*(x/W) + t);
       x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
     }
-    ctx.strokeStyle='rgba(129,140,248,0.5)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.strokeStyle = light ? 'rgba(79,70,229,0.45)' : 'rgba(129,140,248,0.5)'; ctx.lineWidth=1.5; ctx.stroke();
 
     // Standing wave (sum)
     ctx.beginPath();
@@ -913,22 +1040,22 @@
       const y = cy + (y1+y2)*0.5;
       x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
     }
-    ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.strokeStyle = light ? '#0284c7' : '#38bdf8'; ctx.lineWidth=2.5; ctx.stroke();
 
     // Center line
     ctx.beginPath(); ctx.setLineDash([4,6]);
     ctx.moveTo(0,cy); ctx.lineTo(W,cy);
-    ctx.strokeStyle='rgba(148,163,184,0.2)'; ctx.lineWidth=1; ctx.stroke();
+    ctx.strokeStyle = light ? 'rgba(71,85,105,0.28)' : 'rgba(148,163,184,0.2)'; ctx.lineWidth=1; ctx.stroke();
     ctx.setLineDash([]);
 
     // Nodes dots
     for(let k=0;k<=freq;k++){
       const x = k*(W/freq);
       ctx.beginPath(); ctx.arc(x,cy,5,0,Math.PI*2);
-      ctx.fillStyle='rgba(244,114,182,0.8)'; ctx.fill();
+      ctx.fillStyle = light ? 'rgba(219,39,119,0.85)' : 'rgba(244,114,182,0.8)'; ctx.fill();
     }
 
-    ctx.fillStyle='rgba(148,163,184,0.7)';
+    ctx.fillStyle = light ? 'rgba(71,85,105,0.85)' : 'rgba(148,163,184,0.7)';
     ctx.font='12px Raleway,sans-serif';
     ctx.fillText(`Гармоника: ${freq} | Узлов: ${freq+1}`, 16, H-12);
 
@@ -943,6 +1070,6 @@ const observer = new IntersectionObserver((entries)=>{
 },{ threshold:0.12 });
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
-<script src="../js/auth_sync.js"></script>
+<script src="../js/auth_sync.js?v=1.2"></script>
 </body>
 </html>
