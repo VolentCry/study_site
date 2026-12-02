@@ -771,24 +771,6 @@ def api_student_billing():
     return jsonify({'success': True, 'billing': billing})
 
 
-@app.route('/api/teacher/students/<int:student_id>/school-grade', methods=['PUT', 'POST'])
-def api_teacher_set_student_school_grade(student_id: int):
-    """Указывает, в каком классе в школе учится ученик."""
-    teacher, err = check_teacher_auth()
-    if err:
-        return err
-
-    data = request.get_json(silent=True) or {}
-    grade_raw = data.get('schoolGrade') if 'schoolGrade' in data else data.get('school_grade', '')
-    try:
-        saved = db.set_student_school_grade(student_id, grade_raw)
-        return jsonify({'success': True, 'schoolGrade': saved})
-    except ValueError as e:
-        return jsonify({'success': False, 'error': str(e)}), 404
-    except Exception:
-        return jsonify({'success': False, 'error': 'Ошибка сохранения класса обучения.'}), 500
-
-
 @app.route('/api/teacher/feed', methods=['GET'])
 def api_teacher_activity_feed():
     """Хронологическая лента выполненных заданий учеников."""
