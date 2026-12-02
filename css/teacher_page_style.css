@@ -2908,3 +2908,106 @@ sup sup {
 .inf-fragment-key { font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(44, 230, 214, 0.16); }
 .inf-quote-box { margin: 8px 0; padding: 10px 12px; border-left: 3px solid #2ce6d6; background: rgba(148, 163, 184, 0.1); border-radius: 0 8px 8px 0; }
 .inf-program-seq { display: inline-block; padding: 2px 8px; border-radius: 6px; background: rgba(255, 119, 40, 0.16); font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+
+/* --- OGE Probnik Builder Subcard --- */
+.probnik-subcard {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 182, 212, 0.04));
+}
+[data-theme="light"] .probnik-subcard {
+    background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+    border-color: rgba(16, 185, 129, 0.4);
+}
+.probnik-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background: rgba(16, 185, 129, 0.18);
+    color: var(--accent-emerald);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.probnik-actions-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 0.7rem;
+}
+.probnik-actions-row .btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.86rem;
+    padding: 10px 12px;
+}
+@media (max-width: 600px) {
+    .probnik-actions-row {
+        grid-template-columns: 1fr;
+    }
+}
+.probnik-options-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+.probnik-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.81rem;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+}
+.probnik-checkbox-label input[type="checkbox"] {
+    accent-color: var(--accent-emerald);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+.probnik-meta-hint {
+    font-size: 0.77rem;
+    color: var(--muted);
+    line-height: 1.35;
+}
+
+/* --- OGE 19 statements list inside constructor & grading --- */
+.oge19-statements-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+}
+.oge19-statement-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+}
+[data-theme="light"] .oge19-statement-item {
+    background: #f8fafc;
+}
+.oge19-num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--accent-emerald);
+    font-weight: 800;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+.oge19-statement-text {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--ink);
+}

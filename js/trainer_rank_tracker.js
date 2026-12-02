@@ -259,6 +259,26 @@
             ]
         },
         {
+            id: 'parallelepiped_cube',
+            name: 'Параллелепипед и куб: площадь и объём',
+            shortName: 'Параллелепипед и куб',
+            subject: 'Математика',
+            category: 'Геометрия',
+            classNum: '5 класс',
+            url: '../math_moduls/parallelepiped_cube_trainer.html',
+            profileUrl: 'math_moduls/parallelepiped_cube_trainer.html',
+            icon: '📦',
+            description: 'Площадь всей поверхности и объём прямоугольных параллелепипедов и кубов, а также фигуры с вырезанными частями.',
+            rankTiers: [
+                { min: 30, title: 'Мастер 3D-развёртки 👑' },
+                { min: 20, title: 'Архитектор объёмов 🧙' },
+                { min: 14, title: 'Эксперт поверхностей 💎' },
+                { min: 8,  title: 'Знаток 3D-фигур 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'complex_fractions',
             name: 'Сложные вычисления (Дроби)',
             shortName: 'Сложные дроби',

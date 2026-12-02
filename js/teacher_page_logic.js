@@ -3541,6 +3541,41 @@
                 };
                 t = window.OgeTask18Trainer.generateTask(catMap[type] || 'mixed_all');
             }
+        } else if (type.startsWith('oge19_')) {
+            if (window.OgeTask19Trainer) {
+                const catMap = {
+                    'oge19_all': 'all',
+                    'oge19_triangles': 'triangles',
+                    'oge19_quadrilaterals': 'quadrilaterals',
+                    'oge19_circles': 'circles',
+                    'oge19_areas': 'areas',
+                    'oge19_lines': 'lines'
+                };
+                const raw = window.OgeTask19Trainer.generateTask(catMap[type] || 'all');
+                if (raw) {
+                    const permDigits = Array.isArray(raw.correctIndices) ? raw.correctIndices : [];
+                    const permSet = new Set();
+                    (function permute(arr, prefix) {
+                        if (arr.length === 0) {
+                            if (prefix) permSet.add(prefix);
+                            return;
+                        }
+                        for (let i = 0; i < arr.length; i++) {
+                            permute(arr.slice(0, i).concat(arr.slice(i + 1)), prefix + String(arr[i]));
+                        }
+                    })(permDigits, '');
+                    const expectedAns = String(raw.expectedAnswer || permDigits.join(''));
+                    const prompt = raw.promptText || 'Какое из следующих утверждений верно?';
+                    t = {
+                        ...raw,
+                        catName: raw.catName ? `ОГЭ №19 · ${raw.catName}` : 'ОГЭ №19 · Геометрические утверждения',
+                        questionHtml: `<div style="margin-bottom:8px; font-weight:600;">${escapeHtml(prompt)} В ответ запишите номера выбранных утверждений без пробелов, запятых и других дополнительных символов.</div>${raw.questionHtml || ''}`,
+                        answer: expectedAns,
+                        displayAnswer: expectedAns,
+                        acceptedAnswers: Array.from(permSet)
+                    };
+                }
+            }
         } else if (type.startsWith('oge20_')) {
             if (window.OgeTask20Trainer) {
                 const catMap = {
@@ -3550,6 +3585,33 @@
                     'oge20_systems': 'systems'
                 };
                 t = window.OgeTask20Trainer.generateTask(catMap[type] || 'mixed_all');
+            }
+        } else if (type.startsWith('oge22_')) {
+            if (window.OgeTask22Trainer) {
+                const catMap = {
+                    'oge22_all': 'all',
+                    'oge22_piecewise': 'piecewise',
+                    'oge22_rational': 'rational',
+                    'oge22_parabola': 'parabola',
+                    'oge22_module': 'module'
+                };
+                const raw = window.OgeTask22Trainer.generateTask(catMap[type] || 'all');
+                if (raw) {
+                    const canonical = raw.canonicalAnswerStr || (Array.isArray(raw.expectedValues) ? raw.expectedValues.join('; ') : '');
+                    const prompt = raw.promptText || 'Постройте график функции и определите значения параметра:';
+                    const steps = Array.isArray(raw.solutionSteps) ? raw.solutionSteps.slice() : [];
+                    if (raw.svgGraph) {
+                        steps.push(`<div style="margin-top:8px; max-width:520px; background:#ffffff; border-radius:8px; padding:8px; overflow-x:auto;">${raw.svgGraph}</div>`);
+                    }
+                    t = {
+                        ...raw,
+                        catName: raw.catName ? `ОГЭ №22 · ${raw.catName}` : 'ОГЭ №22 · Графики функций с параметром',
+                        questionHtml: `<div style="margin-bottom:10px;">${escapeHtml(prompt)}</div>${raw.questionHtml || ''}`,
+                        answer: canonical,
+                        displayAnswer: canonical || raw.displayAnswer || '',
+                        solutionSteps: steps
+                    };
+                }
             }
         } else if (type.startsWith('inf_oge')) {
             const infMap = {
@@ -3724,6 +3786,131 @@
             renderConstructorDraft();
             showToast(`🎲 Добавлен микс: ${generatedAll.length} задач из ${checkedBoxes.length} тем!`);
         });
+    }
+
+    // One-click OGE Mock Exam (Пробник ОГЭ) builder
+    const btnBuildOgeMath = document.getElementById('btn-build-oge-math');
+    const btnBuildOgeInf = document.getElementById('btn-build-oge-inf');
+    const probnikIncludePart2 = document.getElementById('probnik-include-part2');
+    const probnikMetaHint = document.getElementById('probnik-meta-hint');
+
+    function updateProbnikMetaHint() {
+        if (!probnikMetaHint) return;
+        const withPart2 = !probnikIncludePart2 || probnikIncludePart2.checked;
+        probnikMetaHint.textContent = withPart2
+            ? 'Математика: 16 зад. (№6–20, 22) · Информатика: 10 зад. (№1–10)'
+            : 'Математика: 14 зад. (Часть 1: №6–19) · Информатика: 10 зад. (№1–10)';
+    }
+
+    if (probnikIncludePart2) {
+        probnikIncludePart2.addEventListener('change', updateProbnikMetaHint);
+        updateProbnikMetaHint();
+    }
+
+    function buildOgeMockExam(mode) {
+        const isMath = mode === 'math';
+        const withPart2 = isMath && (!probnikIncludePart2 || probnikIncludePart2.checked);
+
+        if (constructorDraftTasks.length > 0) {
+            const ok = confirm(`В черновике уже есть ${constructorDraftTasks.length} зад. Заменить текущий список новым пробником ОГЭ?`);
+            if (!ok) return;
+        }
+
+        const specList = isMath
+            ? [
+                { type: 'oge6_all',  label: 'ОГЭ №6' },
+                { type: 'oge7_all',  label: 'ОГЭ №7' },
+                { type: 'oge8_all',  label: 'ОГЭ №8' },
+                { type: 'oge9_all',  label: 'ОГЭ №9' },
+                { type: 'oge10_all', label: 'ОГЭ №10' },
+                { type: 'oge11_all', label: 'ОГЭ №11' },
+                { type: 'oge12_all', label: 'ОГЭ №12' },
+                { type: 'oge13_all', label: 'ОГЭ №13' },
+                { type: 'oge14_all', label: 'ОГЭ №14' },
+                { type: 'oge15_all', label: 'ОГЭ №15' },
+                { type: 'oge16_all', label: 'ОГЭ №16' },
+                { type: 'oge17_all', label: 'ОГЭ №17' },
+                { type: 'oge18_all', label: 'ОГЭ №18' },
+                { type: 'oge19_all', label: 'ОГЭ №19' },
+                ...(withPart2 ? [
+                    { type: 'oge20_all', label: 'ОГЭ №20' },
+                    { type: 'oge22_all', label: 'ОГЭ №22' }
+                ] : [])
+            ]
+            : [
+                { type: 'inf_oge1_all',  label: 'Инф. ОГЭ №1' },
+                { type: 'inf_oge2_all',  label: 'Инф. ОГЭ №2' },
+                { type: 'inf_oge3_all',  label: 'Инф. ОГЭ №3' },
+                { type: 'inf_oge4_all',  label: 'Инф. ОГЭ №4' },
+                { type: 'inf_oge5_all',  label: 'Инф. ОГЭ №5' },
+                { type: 'inf_oge6_all',  label: 'Инф. ОГЭ №6' },
+                { type: 'inf_oge7_all',  label: 'Инф. ОГЭ №7' },
+                { type: 'inf_oge8_all',  label: 'Инф. ОГЭ №8' },
+                { type: 'inf_oge9_all',  label: 'Инф. ОГЭ №9' },
+                { type: 'inf_oge10_all', label: 'Инф. ОГЭ №10' }
+            ];
+
+        const existingFPs = new Set();
+        const batchFPs = new Set();
+        const assembled = [];
+        const skipped = [];
+
+        specList.forEach(spec => {
+            const items = generateUniqueTasksForType(spec.type, 1, existingFPs, batchFPs);
+            if (items.length > 0) {
+                const task = items[0];
+                if (!task.catName) {
+                    task.catName = spec.label;
+                } else if (!task.catName.includes(spec.label)) {
+                    task.catName = `${spec.label} · ${task.catName}`;
+                }
+                assembled.push(task);
+            } else {
+                skipped.push(spec.label);
+            }
+        });
+
+        if (assembled.length === 0) {
+            alert('Не удалось сгенерировать задания для пробника ОГЭ. Проверьте, что тренажёры загружены.');
+            return;
+        }
+
+        constructorDraftTasks = assembled;
+
+        if (hwInputSubject) {
+            hwInputSubject.value = isMath ? 'Математика' : 'Информатика';
+        }
+        if (hwInputTitle) {
+            const curTitle = hwInputTitle.value.trim();
+            if (!curTitle || curTitle.startsWith('Пробник ОГЭ')) {
+                hwInputTitle.value = isMath
+                    ? `Пробник ОГЭ по математике (${withPart2 ? '№6–20, 22' : 'Часть 1: №6–19'})`
+                    : 'Пробник ОГЭ по информатике (№1–10)';
+            }
+        }
+        if (hwInputDesc) {
+            const curDesc = hwInputDesc.value.trim();
+            if (!curDesc || curDesc.startsWith('Пробный вариант ОГЭ')) {
+                hwInputDesc.value = isMath
+                    ? `Пробный вариант ОГЭ по математике из имеющихся заданий (${withPart2 ? '№6–19 — Часть 1, №20 и №22 — Часть 2' : '№6–19 — Часть 1'}).`
+                    : 'Пробный вариант ОГЭ по информатике: задания №1–10 (Часть 1).';
+            }
+        }
+
+        renderConstructorDraft();
+
+        if (skipped.length > 0) {
+            showToast(`Собран пробник: ${assembled.length} зад. (пропущено: ${skipped.join(', ')})`, 'info');
+        } else {
+            showToast(`🎯 Собран пробник ОГЭ (${isMath ? 'Математика' : 'Информатика'}): ${assembled.length} заданий!`);
+        }
+    }
+
+    if (btnBuildOgeMath) {
+        btnBuildOgeMath.addEventListener('click', () => buildOgeMockExam('math'));
+    }
+    if (btnBuildOgeInf) {
+        btnBuildOgeInf.addEventListener('click', () => buildOgeMockExam('inf'));
     }
 
     // Manual task adder

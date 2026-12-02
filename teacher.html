@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="assets/fonts/fonts.css">
     <link rel="stylesheet" href="assets/katex/katex.min.css">
     <link rel="stylesheet" href="css/methodical_plan.css">
-    <link rel="stylesheet" href="css/teacher_page_style.css?v=2">
+    <link rel="stylesheet" href="css/teacher_page_style.css?v=3">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2310b981%22/><path d=%22M16 6L4 12l12 6 12-6-12-6zM4 18l12 6 1２-6%２２ stroke=%２２%２3ffffff%２２ stroke-width=%２２２%２２ stroke-linecap=%２２round%２２ stroke-linejoin=%２２round%２２/></svg>" />
 </head>
 
@@ -455,6 +455,32 @@
                         <!-- Карточка генератора из тренажеров -->
                         <div class="constructor-box">
                             <h3 class="constructor-section-title">2. Добавить задачи из тренажёров</h3>
+
+                            <!-- Быстрая сборка пробника ОГЭ в 1 клик -->
+                            <div class="generator-subcard probnik-subcard">
+                                <div class="generator-subcard-title" style="justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                                    <span>🎯 Собрать пробник ОГЭ из имеющихся заданий</span>
+                                    <span class="probnik-badge">1 клик</span>
+                                </div>
+                                <div class="probnik-actions-row">
+                                    <button type="button" class="btn btn-emerald" id="btn-build-oge-math" title="Собрать вариант ОГЭ по математике из всех доступных заданий (№6–19, №20, №22)">
+                                        📐 Пробник ОГЭ · Математика
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="btn-build-oge-inf" title="Собрать вариант ОГЭ по информатике из всех доступных заданий (№1–10)">
+                                        💻 Пробник ОГЭ · Информатика
+                                    </button>
+                                </div>
+                                <div class="probnik-options-row">
+                                    <label class="probnik-checkbox-label" for="probnik-include-part2">
+                                        <input type="checkbox" id="probnik-include-part2" checked>
+                                        <span>Включать Часть 2 по математике (№20, №22)</span>
+                                    </label>
+                                    <span class="probnik-meta-hint" id="probnik-meta-hint">
+                                        Математика: 16 зад. (№6–20, 22) · Информатика: 10 зад. (№1–10)
+                                    </span>
+                                </div>
+                            </div>
+
                             <div class="generator-subcard">
                                 <div class="generator-subcard-title">⚡ Автогенерация задач</div>
                                 <div class="form-row-2col">
@@ -575,11 +601,26 @@
                                             <option value="oge18_midline">ОГЭ №18 · Средняя линия</option>
                                             <option value="oge18_distance">ОГЭ №18 · Расстояние от точки до прямой</option>
                                         </optgroup>
+                                        <optgroup label="ОГЭ Математика Задание №19 (Геометрические утверждения)" data-subject="math" data-grade="oge">
+                                            <option value="oge19_all">ОГЭ №19 · Все утверждения (Микс)</option>
+                                            <option value="oge19_triangles">ОГЭ №19 · Треугольники и подобие</option>
+                                            <option value="oge19_quadrilaterals">ОГЭ №19 · Четырёхугольники</option>
+                                            <option value="oge19_circles">ОГЭ №19 · Окружности</option>
+                                            <option value="oge19_areas">ОГЭ №19 · Площади фигур</option>
+                                            <option value="oge19_lines">ОГЭ №19 · Прямые и углы</option>
+                                        </optgroup>
                                         <optgroup label="ОГЭ Математика Задание №20 (Уравнения, неравенства, системы · Часть 2 · 2 балла)" data-subject="math" data-grade="oge">
                                             <option value="oge20_all">ОГЭ №20 · Все типы задания №20 (Часть 2)</option>
                                             <option value="oge20_equations">ОГЭ №20 · Уравнения (3–4 ст., биквадратные, ОДЗ)</option>
                                             <option value="oge20_inequalities">ОГЭ №20 · Неравенства (дробно-рациональные, метод интервалов)</option>
                                             <option value="oge20_systems">ОГЭ №20 · Системы уравнений (нелинейные, симметричные)</option>
+                                        </optgroup>
+                                        <optgroup label="ОГЭ Математика Задание №22 (Графики функций с параметром · Часть 2 · 2 балла)" data-subject="math" data-grade="oge">
+                                            <option value="oge22_all">ОГЭ №22 · Все типы задания №22 (Часть 2)</option>
+                                            <option value="oge22_piecewise">ОГЭ №22 · Кусочно-заданные функции</option>
+                                            <option value="oge22_rational">ОГЭ №22 · Дробно-рациональные функции (гипербола)</option>
+                                            <option value="oge22_parabola">ОГЭ №22 · Параболы с выколотой точкой</option>
+                                            <option value="oge22_module">ОГЭ №22 · Функции с модулем</option>
                                         </optgroup>
                                         <optgroup label="Математика 5 класс (Сложные вычисления и дроби)" data-subject="math" data-grade="5">
                                             <option value="complex_fractions_all">Сложные вычисления (Дроби) · Все прототипы</option>
@@ -1515,7 +1556,9 @@
     <script src="js/oge_task_16_trainer.js"></script>
     <script src="js/oge_task_17_trainer.js"></script>
     <script src="js/oge_task_18_trainer.js"></script>
+    <script src="js/oge_task_19_trainer.js"></script>
     <script src="js/oge_task_20_trainer.js"></script>
+    <script src="js/oge_task_22_trainer.js"></script>
     <script src="js/inf_oge_task_1_trainer.js"></script>
     <script src="js/inf_oge_task_2_trainer.js"></script>
     <script src="js/inf_oge_task_3_trainer.js"></script>
@@ -1551,6 +1594,6 @@
     <script src="assets/katex/katex.min.js"></script>
     <script src="js/math_render.js"></script>
 
-    <script src="js/teacher_page_logic.js?v=2"></script>
+    <script src="js/teacher_page_logic.js?v=3"></script>
 </body>
 </html>

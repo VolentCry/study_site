@@ -212,6 +212,20 @@ a:focus-visible { outline: 3px solid var(--vermilion); outline-offset: 4px; }
     border-radius: 4px; text-decoration: none; white-space: nowrap; transition: background .2s, transform .2s;
 }
 .profile-link:hover { background: #9c363d; transform: translateY(-1px); }
+.theme-toggle-btn {
+    width: 38px; height: 38px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line); border-radius: 4px;
+    background: var(--paper-light); color: var(--indigo);
+    cursor: pointer; transition: border-color .2s, color .2s, background .2s, transform .2s;
+    flex-shrink: 0;
+}
+.theme-toggle-btn:hover, .theme-toggle-btn:focus-visible {
+    border-color: var(--vermilion); color: var(--vermilion); background: #fff; transform: translateY(-1px);
+}
+.theme-toggle-btn .icon-sun { display: none; }
+html[data-theme="dark"] .theme-toggle-btn .icon-moon { display: none; }
+html[data-theme="dark"] .theme-toggle-btn .icon-sun { display: block; }
 
 /* Profile dropdown menu theme override (matches .class-dropdown-menu) */
 .nav-actions .auth-dropdown-menu {

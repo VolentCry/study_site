@@ -438,7 +438,7 @@
         .auth-header-btn.is-logged-in {
             border-color: rgba(16, 185, 129, 0.45) !important;
             background: rgba(16, 185, 129, 0.08) !important;
-            color: var(--ink, #f8fafc) !important;
+            color: var(--ink, var(--text, #f8fafc)) !important;
         }
         .profile-cta.is-logged-in:hover,
         .profile-link.is-logged-in:hover,
@@ -753,10 +753,17 @@
         [data-theme="light"] .auth-header-btn:hover {
             background: rgba(15, 23, 42, 0.1);
         }
-        [data-theme="light"] .auth-header-btn.is-logged-in {
-            background: rgba(5, 150, 105, 0.08);
-            border-color: rgba(5, 150, 105, 0.25);
-            color: #065f46;
+        [data-theme="light"] .profile-cta.is-logged-in,
+        [data-theme="light"] .profile-link.is-logged-in,
+        [data-theme="light"] .nav-profile-link.is-logged-in,
+        [data-theme="light"] .nav-profile-btn.is-logged-in,
+        [data-theme="light"] .menu-profile-btn.is-logged-in,
+        [data-theme="light"] .nav-btn-secondary.is-logged-in,
+        [data-theme="light"] .auth-header-btn.is-logged-in,
+        [data-theme="light"] .unified-auth-btn.is-logged-in {
+            background: rgba(5, 150, 105, 0.1) !important;
+            border-color: rgba(5, 150, 105, 0.35) !important;
+            color: #065f46 !important;
         }
         [data-theme="light"] .settings-btn-secondary {
             background: #e2e8f0;
