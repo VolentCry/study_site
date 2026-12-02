@@ -174,9 +174,12 @@
                             <h2 class="class-name" id="single-class-title" style="font-size: 1.4rem;">9-А Класс</h2>
                             <p class="class-desc" id="single-class-desc">Описание класса</p>
                         </div>
-                        <div style="display:flex; gap:10px;">
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
                             <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-single-class" title="Обновить список учеников">
                                 🔄 Обновить
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-print-class-receipt" title="Сформировать и распечатать квитанцию по классу">
+                                🖨️ Печать квитанции
                             </button>
                             <button type="button" class="btn btn-emerald btn-sm" id="btn-add-student-to-open-class">
                                 ➕ Добавить ученика
@@ -192,6 +195,7 @@
                             <thead>
                                 <tr>
                                     <th>Ученик</th>
+                                    <th>Класс обучения</th>
                                     <th>Опыт (XP)</th>
                                     <th>Решено задач</th>
                                     <th>Последний вход</th>
@@ -307,6 +311,9 @@
                         </button>
                         <button type="button" class="btn btn-secondary" id="btn-open-apply-template">
                             📅 Вставить шаблон
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btn-open-shift-schedule">
+                            ⏩ Сдвиг
                         </button>
                         <button type="button" class="btn btn-emerald" id="btn-open-create-lesson">
                             ➕ Запланировать занятие
@@ -988,6 +995,23 @@
                                 📋 Копировать
                             </button>
                         </div>
+                        <div class="dossier-grade-row" style="display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap;">
+                            <label for="dossier-school-grade" style="font-size: 0.78rem; color: var(--muted); font-weight: 600;">Класс обучения в школе:</label>
+                            <select id="dossier-school-grade" class="form-select" style="width: auto; min-width: 120px; padding: 3px 10px; font-size: 0.82rem; height: 28px; border-radius: var(--r-sm);">
+                                <option value="">Не указан</option>
+                                <option value="1">1 класс</option>
+                                <option value="2">2 класс</option>
+                                <option value="3">3 класс</option>
+                                <option value="4">4 класс</option>
+                                <option value="5">5 класс</option>
+                                <option value="6">6 класс</option>
+                                <option value="7">7 класс</option>
+                                <option value="8">8 класс</option>
+                                <option value="9">9 класс</option>
+                                <option value="10">10 класс</option>
+                                <option value="11">11 класс</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <div class="dossier-hud-actions">
@@ -1401,6 +1425,48 @@
                 <div class="admin-modal-actions">
                     <button type="button" class="btn btn-secondary" data-close-modal="modal-apply-schedule-template">Отмена</button>
                     <button type="submit" class="btn btn-emerald" id="btn-submit-apply-template">Вставить в расписание</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- MODAL: СДВИГ РАСПИСАНИЯ УЧЕНИКА -->
+    <dialog id="modal-shift-schedule" class="admin-modal">
+        <div class="modal-body" style="max-width: 580px;">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title">⏩ Сдвиг расписания ученика</h3>
+                    <p style="font-size:0.84rem; color:var(--muted); margin-top:2px;">Переносит выбранный и все последующие уроки вперёд на следующие даты</p>
+                </div>
+                <button type="button" class="modal-close" data-close-modal="modal-shift-schedule">✕</button>
+            </div>
+            <form id="form-shift-schedule" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="form-group">
+                    <label class="form-label" for="shift-student-select">Ученик *</label>
+                    <select id="shift-student-select" class="form-select" required>
+                        <option value="">Выберите ученика...</option>
+                    </select>
+                </div>
+
+                <div id="shift-recurring-badge" class="hidden" style="padding:10px 12px; border-radius:var(--r-sm); background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.24); font-size:0.84rem; color:var(--ink);"></div>
+
+                <div class="form-group">
+                    <label class="form-label" id="shift-lessons-label">Уроки за последние 14 дней (−10 / +4 дня от сегодня)</label>
+                    <div id="shift-lessons-list" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto; padding:4px 2px;">
+                        <div style="color:var(--muted); font-size:0.86rem; padding:10px; text-align:center; border:1px dashed var(--line); border-radius:var(--r-sm);">
+                            Выберите ученика, чтобы увидеть список его уроков.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="shift-preview-box" class="hidden" style="padding:12px 14px; border-radius:var(--r-sm); background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); font-size:0.84rem; color:var(--ink); display:flex; flex-direction:column; gap:6px;">
+                    <div style="font-weight:700; color:var(--accent-emerald, #10b981);">Как сдвинутся уроки:</div>
+                    <div id="shift-preview-items" style="display:flex; flex-direction:column; gap:4px; max-height:150px; overflow-y:auto;"></div>
+                </div>
+
+                <div class="admin-modal-actions">
+                    <button type="button" class="btn btn-secondary" data-close-modal="modal-shift-schedule">Отмена</button>
+                    <button type="submit" class="btn btn-emerald" id="btn-submit-shift-schedule" disabled>⏩ Сдвинуть вперёд</button>
                 </div>
             </form>
         </div>

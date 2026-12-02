@@ -275,15 +275,49 @@
         renderClassesGrid(filtered);
     });
 
+    let activeClassData = null;
+
+    function buildGradeOptionsHtml(selectedGrade) {
+        const sel = String(selectedGrade || '').trim();
+        let opts = `<option value=""${sel === '' ? ' selected' : ''}>—</option>`;
+        for (let g = 1; g <= 11; g++) {
+            const gStr = String(g);
+            opts += `<option value="${gStr}"${sel === gStr ? ' selected' : ''}>${gStr} класс</option>`;
+        }
+        return opts;
+    }
+
+    async function saveStudentSchoolGrade(studentId, schoolGrade) {
+        const res = await fetch(`/api/teacher/students/${studentId}/school-grade`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ schoolGrade: String(schoolGrade || '') })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Не удалось сохранить класс обучения');
+        }
+        if (activeClassData && Array.isArray(activeClassData.students)) {
+            const stu = activeClassData.students.find(x => Number(x.id) === Number(studentId));
+            if (stu) stu.schoolGrade = data.schoolGrade || '';
+        }
+        if (currentDossierUser && Number(currentDossierUser.id) === Number(studentId)) {
+            currentDossierUser.schoolGrade = data.schoolGrade || '';
+        }
+        return data.schoolGrade || '';
+    }
+
     // Open Class Detail View
     async function openClassDetail(classId) {
         activeClassId = classId;
         try {
-            const res = await fetch(`/api/teacher/classes/${classId}`, { cache: 'no-store' });
+            const tzOffset = encodeURIComponent(new Date().getTimezoneOffset());
+            const res = await fetch(`/api/teacher/classes/${classId}?tzOffset=${tzOffset}`, { cache: 'no-store' });
             const data = await res.json();
             if (!data.success) throw new Error(data.error);
 
             const c = data.class;
+            activeClassData = c;
             document.getElementById('single-class-title').textContent = c.name;
             document.getElementById('single-class-desc').textContent = c.description || 'Учебный класс';
             
@@ -291,7 +325,7 @@
             if (!c.students || !c.students.length) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" style="text-align:center; padding:2rem; color:var(--muted);">
+                        <td colspan="7" style="text-align:center; padding:2rem; color:var(--muted);">
                             В этом классе пока нет учеников. Нажмите «➕ Добавить ученика» выше.
                         </td>
                     </tr>
@@ -308,6 +342,11 @@
                                 </div>
                             </div>
                         </td>
+                        <td>
+                            <select class="form-select class-student-grade-select" data-user-id="${s.id}" aria-label="Класс обучения" style="width:auto; min-width:96px; padding:4px 8px; font-size:0.82rem; height:32px; border-radius:var(--r-sm);">
+                                ${buildGradeOptionsHtml(s.schoolGrade)}
+                            </select>
+                        </td>
                         <td><strong style="color:var(--accent-gold);">${s.userXP || 0} XP</strong></td>
                         <td><strong style="color:var(--accent-cyan);">${s.totalSolved || 0}</strong></td>
                         <td style="font-size:0.8rem; color:var(--muted);">${formatRelativeTime(s.lastLogin)}</td>
@@ -323,6 +362,23 @@
                     </tr>
                 `).join('');
 
+                tbody.querySelectorAll('.class-student-grade-select').forEach(sel => {
+                    sel.addEventListener('change', async () => {
+                        const uid = parseInt(sel.getAttribute('data-user-id'), 10);
+                        const val = sel.value;
+                        sel.disabled = true;
+                        try {
+                            const saved = await saveStudentSchoolGrade(uid, val);
+                            if (typeof showToast === 'function') {
+                                showToast(saved ? `Класс обучения сохранён: ${saved} класс` : 'Класс обучения очищен');
+                            }
+                        } catch (err) {
+                            alert(err.message);
+                        } finally {
+                            sel.disabled = false;
+                        }
+                    });
+                });
                 tbody.querySelectorAll('.btn-dossier').forEach(btn => {
                     btn.addEventListener('click', () => openStudentDossier(parseInt(btn.getAttribute('data-user-id'))));
                 });
@@ -337,6 +393,194 @@
             alert('Не удалось открыть класс: ' + err.message);
         }
     }
+
+    function buildClassReceiptHtml(cls) {
+        const students = Array.isArray(cls.students) ? cls.students : [];
+        const nowStr = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' });
+        let totalPassed = 0;
+        let totalPaid = 0;
+        let totalDebt = 0;
+
+        const rowsHtml = students.length
+            ? students.map((s, idx) => {
+                const name = s.displayName || s.username || `Ученик #${s.id}`;
+                const grade = s.schoolGrade ? String(s.schoolGrade) : '—';
+                const passed = Number(s.passedLessons || 0);
+                const paid = Number(s.paidLessons || 0);
+                const price = Number(s.lessonPrice ?? 700);
+                const debt = Number(s.debtAmount || 0);
+                totalPassed += passed;
+                totalPaid += paid;
+                totalDebt += debt;
+                return `
+                    <tr>
+                        <td class="col-num">${idx + 1}</td>
+                        <td class="col-name">${escapeHtml(name)}</td>
+                        <td class="col-center">${escapeHtml(grade)}</td>
+                        <td class="col-center">${passed}</td>
+                        <td class="col-center">${paid}</td>
+                        <td class="col-right">${price.toLocaleString('ru-RU')} ₽</td>
+                        <td class="col-right ${debt > 0 ? 'debt-pos' : 'debt-zero'}">${debt.toLocaleString('ru-RU')} ₽</td>
+                    </tr>
+                `;
+            }).join('')
+            : `<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">В классе пока нет учеников</td></tr>`;
+
+        return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Квитанция · ${escapeHtml(cls.name || 'Класс')}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #19273c; background: #f8fafc; padding: 28px;
+    }
+    .sheet {
+      max-width: 960px; margin: 0 auto; background: #ffffff;
+      border: 1px solid #cbd5e1; border-radius: 12px; padding: 28px 32px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .toolbar {
+      display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 18px;
+    }
+    .print-btn {
+      padding: 9px 18px; border-radius: 8px; border: none; cursor: pointer;
+      background: #263f61; color: #ffffff; font-size: 13.5px; font-weight: 700;
+    }
+    .print-btn:hover { background: #19273c; }
+    .doc-head {
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;
+      gap: 12px; border-bottom: 2px solid #263f61; padding-bottom: 14px; margin-bottom: 20px;
+    }
+    .doc-brand { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #b7464e; margin-bottom: 4px; }
+    .doc-title { font-size: 22px; font-weight: 800; color: #19273c; }
+    .doc-meta { font-size: 13px; color: #475569; text-align: right; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px 12px; }
+    th {
+      background: #f1f5f9; color: #19273c; font-weight: 700; text-align: left; font-size: 12.5px;
+    }
+    th.col-center, td.col-center { text-align: center; }
+    th.col-right, td.col-right { text-align: right; font-variant-numeric: tabular-nums; }
+    td.col-num { width: 38px; text-align: center; color: #64748b; }
+    td.col-name { font-weight: 600; }
+    .debt-pos { color: #b91c1c; font-weight: 800; }
+    .debt-zero { color: #15803d; font-weight: 700; }
+    tfoot td {
+      background: #f8fafc; font-weight: 800; color: #19273c; border-top: 2px solid #263f61;
+    }
+    .doc-foot {
+      margin-top: 18px; display: flex; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; font-size: 12px; color: #64748b;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .sheet { border: none; box-shadow: none; padding: 0; max-width: 100%; }
+      .toolbar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="toolbar">
+      <button type="button" class="print-btn" onclick="window.print()">🖨️ Распечатать / Сохранить в PDF</button>
+    </div>
+    <div class="doc-head">
+      <div>
+        <div class="doc-brand">НЕШкола · Ведомость и квитанция</div>
+        <h1 class="doc-title">Класс: ${escapeHtml(cls.name || 'Без названия')}</h1>
+      </div>
+      <div class="doc-meta">
+        <div>Дата формирования: <strong>${escapeHtml(nowStr)}</strong></div>
+        <div>Учеников в списке: <strong>${students.length}</strong></div>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th class="col-center">№</th>
+          <th>Имя</th>
+          <th class="col-center">Класс обучения</th>
+          <th class="col-center">Кол-во пройденных занятий</th>
+          <th class="col-center">Кол-во оплаченных занятий</th>
+          <th class="col-right">Стоимость занятия</th>
+          <th class="col-right">Задолженность</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+      ${students.length ? `
+      <tfoot>
+        <tr>
+          <td colspan="3">Итого по классу</td>
+          <td class="col-center">${totalPassed}</td>
+          <td class="col-center">${totalPaid}</td>
+          <td class="col-right">—</td>
+          <td class="col-right ${totalDebt > 0 ? 'debt-pos' : 'debt-zero'}">${totalDebt.toLocaleString('ru-RU')} ₽</td>
+        </tr>
+      </tfoot>` : ''}
+    </table>
+    <div class="doc-foot">
+      <span>Сформировано в учительской панели НЕШкола</span>
+      <span>Подпись преподавателя: _______________________</span>
+    </div>
+  </div>
+</body>
+</html>`;
+    }
+
+    async function printActiveClassReceipt() {
+        if (!activeClassId) return;
+        const btn = document.getElementById('btn-print-class-receipt');
+        if (btn) btn.disabled = true;
+        try {
+            const tzOffset = encodeURIComponent(new Date().getTimezoneOffset());
+            const res = await fetch(`/api/teacher/classes/${activeClassId}?tzOffset=${tzOffset}`, { cache: 'no-store' });
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Не удалось загрузить данные класса');
+            const cls = data.class;
+            activeClassData = cls;
+            const html = buildClassReceiptHtml(cls);
+
+            const win = window.open('', '_blank');
+            if (win) {
+                win.document.open();
+                win.document.write(html);
+                win.document.close();
+                win.focus();
+                setTimeout(() => {
+                    try { win.print(); } catch (_) {}
+                }, 250);
+            } else {
+                const iframe = document.createElement('iframe');
+                iframe.style.position = 'fixed';
+                iframe.style.right = '0';
+                iframe.style.bottom = '0';
+                iframe.style.width = '0';
+                iframe.style.height = '0';
+                iframe.style.border = '0';
+                document.body.appendChild(iframe);
+                const idoc = iframe.contentWindow.document;
+                idoc.open();
+                idoc.write(html);
+                idoc.close();
+                setTimeout(() => {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                    setTimeout(() => iframe.remove(), 1000);
+                }, 250);
+            }
+        } catch (err) {
+            alert('Не удалось сформировать квитанцию: ' + err.message);
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    document.getElementById('btn-print-class-receipt')?.addEventListener('click', printActiveClassReceipt);
 
     document.getElementById('btn-back-to-classes')?.addEventListener('click', () => {
         document.getElementById('single-class-view').classList.add('hidden');
@@ -803,7 +1047,7 @@
     });
 
     document.getElementById('btn-refresh-single-class')?.addEventListener('click', () => {
-        if (activeClassId) loadSingleClass(activeClassId);
+        if (activeClassId) openClassDetail(activeClassId);
     });
 
     // Auto-refresh when tab is focused or periodically
@@ -811,7 +1055,7 @@
         if (currentTab === 'users') {
             loadAllUsers();
         } else if (currentTab === 'classes' && activeClassId) {
-            loadSingleClass(activeClassId);
+            openClassDetail(activeClassId);
         }
     });
 
@@ -820,7 +1064,7 @@
         if (currentTab === 'users') {
             loadAllUsers();
         } else if (currentTab === 'classes' && activeClassId) {
-            loadSingleClass(activeClassId);
+            openClassDetail(activeClassId);
         }
     }, 30000);
 
@@ -1558,6 +1802,31 @@
             renderDossierIdentity(u);
             initDossierNameEditEvents();
 
+            const dossierGradeSel = document.getElementById('dossier-school-grade');
+            if (dossierGradeSel) {
+                dossierGradeSel.value = u.schoolGrade || '';
+                dossierGradeSel.onchange = async () => {
+                    if (!currentDossierStudentId) return;
+                    const prevVal = u.schoolGrade || '';
+                    dossierGradeSel.disabled = true;
+                    try {
+                        const saved = await saveStudentSchoolGrade(currentDossierStudentId, dossierGradeSel.value);
+                        u.schoolGrade = saved;
+                        if (activeClassId && currentTab === 'classes') {
+                            openClassDetail(activeClassId);
+                        }
+                        if (typeof showToast === 'function') {
+                            showToast(saved ? `Класс обучения сохранён: ${saved} класс` : 'Класс обучения очищен');
+                        }
+                    } catch (err) {
+                        dossierGradeSel.value = prevVal;
+                        alert(err.message);
+                    } finally {
+                        dossierGradeSel.disabled = false;
+                    }
+                };
+            }
+
             // Отображение индивидуального кода ученика
             const studentCode = u.parentCode || u.parent_code || '';
             const codeEl = document.getElementById('dossier-student-code');
@@ -1692,7 +1961,7 @@
     });
 
     // Close modals when clicking backdrop
-    [modalCreateClass, modalAddStudent, dossierModal, modalQuickEnroll, document.getElementById('modal-create-lesson'), document.getElementById('modal-recurring-schedule'), document.getElementById('modal-apply-schedule-template'), document.getElementById('modal-submissions-list'), document.getElementById('modal-review-submission')].forEach(m => {
+    [modalCreateClass, modalAddStudent, dossierModal, modalQuickEnroll, document.getElementById('modal-create-lesson'), document.getElementById('modal-recurring-schedule'), document.getElementById('modal-apply-schedule-template'), document.getElementById('modal-shift-schedule'), document.getElementById('modal-submissions-list'), document.getElementById('modal-review-submission')].forEach(m => {
         if (m) {
             m.addEventListener('click', (e) => {
                 if (e.target === m) m.close();
@@ -2113,6 +2382,309 @@
         btnOpenApplyTemplate.addEventListener('click', openApplyTemplateModal);
     }
 
+    // =========================================================================
+    // SHIFT STUDENT SCHEDULE MODAL ("СДВИГ")
+    // =========================================================================
+    const modalShiftSchedule = document.getElementById('modal-shift-schedule');
+    const formShiftSchedule = document.getElementById('form-shift-schedule');
+    const btnOpenShiftSchedule = document.getElementById('btn-open-shift-schedule');
+    let shiftRecurringMap = new Map();
+    let shiftModalEventsBound = false;
+
+    function parseLessonIsoLocal(raw) {
+        const s = String(raw || '').trim();
+        const dateIso = s.slice(0, 10);
+        const timeHm = (s.length >= 16 && (s[10] === 'T' || s[10] === ' ')) ? s.slice(11, 16) : '12:00';
+        const parts = dateIso.split('-').map(Number);
+        const tParts = timeHm.split(':').map(Number);
+        const dateObj = (parts.length === 3 && !parts.some(isNaN))
+            ? new Date(parts[0], parts[1] - 1, parts[2], tParts[0] || 0, tParts[1] || 0)
+            : new Date(s);
+        return { dateIso, timeHm, dateObj };
+    }
+
+    function formatRuShortDateTime(dateIso, timeHm) {
+        const parts = String(dateIso || '').split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return `${dateIso} ${timeHm}`;
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+        const pyWd = (d.getDay() + 6) % 7;
+        const wd = WEEKDAY_SHORT_LABELS[pyWd] || '';
+        return `${d.getDate()} ${months[d.getMonth()]} (${wd}) · ${timeHm}`;
+    }
+
+    function addDaysToIso(dateIso, days) {
+        const parts = String(dateIso || '').split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2] + days);
+        return getLocalDateIso(d);
+    }
+
+    function getStudentSortedLessons(studentId) {
+        const sid = Number(studentId);
+        return (currentScheduleLessons || [])
+            .filter(l => Number(l.student_id) === sid)
+            .map(l => {
+                const parsed = parseLessonIsoLocal(l.scheduled_at || l.scheduledAt || l.starts_at);
+                return { ...l, _parsed: parsed };
+            })
+            .sort((a, b) => (a._parsed.dateObj - b._parsed.dateObj) || (Number(a.id) - Number(b.id)));
+    }
+
+    function updateShiftPreview() {
+        const stuSel = document.getElementById('shift-student-select');
+        const previewBox = document.getElementById('shift-preview-box');
+        const previewItems = document.getElementById('shift-preview-items');
+        const submitBtn = document.getElementById('btn-submit-shift-schedule');
+        if (!stuSel || !previewBox || !previewItems) return;
+
+        const sid = parseInt(stuSel.value, 10);
+        const checkedRadio = document.querySelector('input[name="shift-start-lesson"]:checked');
+        if (!sid || !checkedRadio) {
+            previewBox.classList.add('hidden');
+            previewItems.innerHTML = '';
+            if (submitBtn) submitBtn.disabled = true;
+            return;
+        }
+
+        const startId = parseInt(checkedRadio.value, 10);
+        const allStudentLessons = getStudentSortedLessons(sid);
+        const startIdx = allStudentLessons.findIndex(l => Number(l.id) === startId);
+        if (startIdx === -1) {
+            previewBox.classList.add('hidden');
+            if (submitBtn) submitBtn.disabled = true;
+            return;
+        }
+
+        const chain = allStudentLessons.slice(startIdx);
+        const rec = shiftRecurringMap.get(sid);
+        const hasRec = Boolean(rec && Array.isArray(rec.slots) && rec.slots.length > 0);
+
+        const targets = [];
+        for (let i = 0; i < chain.length - 1; i++) {
+            targets.push(chain[i + 1]._parsed);
+        }
+
+        const lastParsed = chain[chain.length - 1]._parsed;
+        let lastTarget = {
+            dateIso: addDaysToIso(lastParsed.dateIso, 1),
+            timeHm: lastParsed.timeHm
+        };
+        if (hasRec) {
+            const slotsByWd = {};
+            rec.slots.forEach(sl => {
+                const wd = Number(sl.weekday);
+                if (!slotsByWd[wd]) slotsByWd[wd] = [];
+                slotsByWd[wd].push(String(sl.time));
+            });
+            for (let offset = 1; offset <= 21; offset++) {
+                const candIso = addDaysToIso(lastParsed.dateIso, offset);
+                const p = candIso.split('-').map(Number);
+                const candD = new Date(p[0], p[1] - 1, p[2]);
+                const pyWd = (candD.getDay() + 6) % 7;
+                const times = (slotsByWd[pyWd] || []).slice().sort();
+                if (times.length > 0) {
+                    lastTarget = { dateIso: candIso, timeHm: times[0] };
+                    break;
+                }
+            }
+        }
+        targets.push(lastTarget);
+
+        const firstEmptyLabel = formatRuShortDateTime(chain[0]._parsed.dateIso, chain[0]._parsed.timeHm);
+        let html = `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:2px;">Дата <strong>${escapeHtml(firstEmptyLabel)}</strong> станет пустой:</div>`;
+        chain.forEach((l, i) => {
+            const fromStr = formatRuShortDateTime(l._parsed.dateIso, l._parsed.timeHm);
+            const toStr = formatRuShortDateTime(targets[i].dateIso, targets[i].timeHm);
+            const suffix = (i === chain.length - 1)
+                ? (hasRec ? ' <span style="color:var(--muted);">(по пост. расписанию)</span>' : ' <span style="color:var(--muted);">(след. день)</span>')
+                : '';
+            html += `<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:3px 0; border-bottom:1px dashed var(--line);">
+                <span style="font-weight:600;">${escapeHtml(l.title || 'Урок')}</span>
+                <span>${escapeHtml(fromStr)} → <strong>${escapeHtml(toStr)}</strong>${suffix}</span>
+            </div>`;
+        });
+
+        previewItems.innerHTML = html;
+        previewBox.classList.remove('hidden');
+        if (submitBtn) submitBtn.disabled = false;
+    }
+
+    function renderShiftStudentLessons() {
+        const stuSel = document.getElementById('shift-student-select');
+        const listEl = document.getElementById('shift-lessons-list');
+        const recBadge = document.getElementById('shift-recurring-badge');
+        const submitBtn = document.getElementById('btn-submit-shift-schedule');
+        if (!stuSel || !listEl) return;
+
+        const sid = parseInt(stuSel.value, 10);
+        if (!sid) {
+            if (recBadge) recBadge.classList.add('hidden');
+            listEl.innerHTML = '<div style="color:var(--muted); font-size:0.86rem; padding:10px; text-align:center; border:1px dashed var(--line); border-radius:var(--r-sm);">Выберите ученика, чтобы увидеть список его уроков.</div>';
+            updateShiftPreview();
+            return;
+        }
+
+        const rec = shiftRecurringMap.get(sid);
+        if (recBadge) {
+            if (rec && Array.isArray(rec.slots) && rec.slots.length > 0) {
+                const slotText = rec.slots.map(sl => `${WEEKDAY_SHORT_LABELS[sl.weekday] || '?'} ${sl.time}`).join(' · ');
+                recBadge.innerHTML = `🗓️ <strong>Постоянное расписание:</strong> ${escapeHtml(slotText)} — последний урок сдвинется на ближайший день по этому графику.`;
+            } else {
+                recBadge.innerHTML = `ℹ️ <strong>Постоянное расписание не задано</strong> — последний урок сдвинется на следующий день.`;
+            }
+            recBadge.classList.remove('hidden');
+        }
+
+        const now = new Date();
+        const minIso = getLocalDateIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 10));
+        const maxIso = getLocalDateIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 4));
+
+        const windowLessons = getStudentSortedLessons(sid).filter(l => {
+            const dIso = l._parsed.dateIso;
+            return dIso >= minIso && dIso <= maxIso;
+        });
+
+        if (windowLessons.length === 0) {
+            listEl.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; padding:12px; text-align:center; border:1px dashed var(--line); border-radius:var(--r-sm);">У этого ученика нет уроков в окне ${escapeHtml(minIso)} — ${escapeHtml(maxIso)}.</div>`;
+            if (submitBtn) submitBtn.disabled = true;
+            updateShiftPreview();
+            return;
+        }
+
+        const firstUpcomingIdx = windowLessons.findIndex(l => !l.is_completed);
+        const defaultIdx = firstUpcomingIdx >= 0 ? firstUpcomingIdx : 0;
+
+        listEl.innerHTML = windowLessons.map((l, idx) => {
+            const dateLabel = formatRuShortDateTime(l._parsed.dateIso, l._parsed.timeHm);
+            const statusTag = l.is_completed
+                ? '<span style="font-size:0.72rem; padding:2px 7px; border-radius:4px; background:rgba(16,185,129,0.14); color:var(--accent-emerald, #10b981); font-weight:700;">Проведён</span>'
+                : '<span style="font-size:0.72rem; padding:2px 7px; border-radius:4px; background:rgba(99,102,241,0.14); color:var(--accent, #6366f1); font-weight:700;">Предстоящий</span>';
+            return `
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface, rgba(255,255,255,0.03)); cursor:pointer;">
+                    <span style="display:flex; align-items:center; gap:9px; min-width:0;">
+                        <input type="radio" name="shift-start-lesson" value="${l.id}" ${idx === defaultIdx ? 'checked' : ''} style="accent-color:var(--accent-emerald, #10b981); flex-shrink:0;">
+                        <span style="display:flex; flex-direction:column; min-width:0;">
+                            <span style="font-size:0.86rem; font-weight:700; color:var(--ink);">${escapeHtml(dateLabel)}</span>
+                            <span style="font-size:0.8rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(l.title || 'Без названия')}</span>
+                        </span>
+                    </span>
+                    ${statusTag}
+                </label>
+            `;
+        }).join('');
+
+        listEl.querySelectorAll('input[name="shift-start-lesson"]').forEach(r => {
+            r.addEventListener('change', updateShiftPreview);
+        });
+        updateShiftPreview();
+    }
+
+    function initShiftScheduleModalEvents() {
+        if (shiftModalEventsBound) return;
+        shiftModalEventsBound = true;
+
+        const stuSel = document.getElementById('shift-student-select');
+        if (stuSel) {
+            stuSel.addEventListener('change', renderShiftStudentLessons);
+        }
+
+        if (formShiftSchedule) {
+            formShiftSchedule.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const sid = parseInt(stuSel ? stuSel.value : '', 10);
+                const checkedRadio = document.querySelector('input[name="shift-start-lesson"]:checked');
+                const startLessonId = checkedRadio ? parseInt(checkedRadio.value, 10) : NaN;
+                if (!sid || Number.isNaN(startLessonId)) return;
+
+                const submitBtn = document.getElementById('btn-submit-shift-schedule');
+                if (submitBtn) submitBtn.disabled = true;
+
+                try {
+                    const res = await fetch('/api/teacher/schedule/shift', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ studentId: sid, startLessonId })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) {
+                        alert(data.error || 'Не удалось выполнить сдвиг расписания.');
+                        return;
+                    }
+
+                    if (modalShiftSchedule && modalShiftSchedule.open) modalShiftSchedule.close();
+                    if (typeof loadSchedule === 'function') await loadSchedule();
+                    if (typeof showToast === 'function') {
+                        showToast(`⏩ Сдвинуто уроков: ${data.shiftedCount}`);
+                    }
+                } catch (err) {
+                    alert('Ошибка при сдвиге расписания: ' + err.message);
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            });
+        }
+    }
+
+    async function openShiftScheduleModal() {
+        if (!modalShiftSchedule) return;
+        initShiftScheduleModalEvents();
+
+        const stuSel = document.getElementById('shift-student-select');
+        try {
+            const [resLessons, resRec] = await Promise.all([
+                fetch('/api/teacher/lessons', { cache: 'no-store' }),
+                fetch('/api/teacher/recurring-schedules', { cache: 'no-store' })
+            ]);
+            const dataLessons = await resLessons.json();
+            const dataRec = await resRec.json();
+
+            if (dataLessons.success && Array.isArray(dataLessons.lessons)) {
+                currentScheduleLessons = dataLessons.lessons;
+            }
+            shiftRecurringMap = new Map();
+            if (dataRec.success && Array.isArray(dataRec.schedules)) {
+                dataRec.schedules.forEach(s => shiftRecurringMap.set(Number(s.studentId), s));
+            }
+
+            const studentsMap = new Map();
+            currentScheduleLessons.forEach(l => {
+                if (l.student_id) {
+                    const name = l.student_name || l.student_username || `Ученик #${l.student_id}`;
+                    studentsMap.set(String(l.student_id), name);
+                }
+            });
+            if (Array.isArray(allUsersCache)) {
+                allUsersCache.forEach(u => {
+                    if (u.role === 'student' || u.isInMyClass) {
+                        const name = u.displayName || u.username || `Ученик #${u.id}`;
+                        if (!studentsMap.has(String(u.id))) studentsMap.set(String(u.id), name);
+                    }
+                });
+            }
+
+            if (stuSel) {
+                const sorted = Array.from(studentsMap.entries()).sort((a, b) => a[1].localeCompare(b[1], 'ru'));
+                stuSel.innerHTML = '<option value="">Выберите ученика...</option>' +
+                    sorted.map(([id, name]) => `<option value="${id}">${escapeHtml(name)}</option>`).join('');
+
+                const filteredVal = document.getElementById('schedule-filter-student')?.value || '';
+                if (filteredVal && !['group', 'individual'].includes(filteredVal)) {
+                    const cleanSid = filteredVal.replace('student:', '');
+                    if (studentsMap.has(cleanSid)) stuSel.value = cleanSid;
+                }
+            }
+
+            renderShiftStudentLessons();
+            modalShiftSchedule.showModal();
+        } catch (err) {
+            alert('Не удалось загрузить данные для сдвига: ' + err.message);
+        }
+    }
+
+    if (btnOpenShiftSchedule) {
+        btnOpenShiftSchedule.addEventListener('click', openShiftScheduleModal);
+    }
+
 
     // =========================================================================
     // SCHEDULE & LESSONS MANAGEMENT
@@ -2512,7 +3084,16 @@
         const paymentFilter = document.getElementById('schedule-filter-payment')?.value || '';
         const searchQuery = (document.getElementById('schedule-search-input')?.value || '').trim().toLowerCase();
 
-        let filtered = [...currentScheduleLessons];
+        const now = new Date();
+        const minDateIso = getLocalDateIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 15));
+        const maxDateIso = getLocalDateIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 15));
+
+        const windowLessons = currentScheduleLessons.filter(l => {
+            const parsed = parseLessonIsoLocal(l.scheduled_at || l.scheduledAt || l.starts_at);
+            return parsed.dateIso >= minDateIso && parsed.dateIso <= maxDateIso;
+        });
+
+        let filtered = [...windowLessons];
 
         // 1. Фильтр по ученикам / формату
         if (studentFilter === 'group') {
@@ -2559,7 +3140,7 @@
         const countCurrentEl = document.getElementById('schedule-count-current');
         const countTotalEl = document.getElementById('schedule-count-total');
         if (countCurrentEl) countCurrentEl.textContent = filtered.length;
-        if (countTotalEl) countTotalEl.textContent = currentScheduleLessons.length;
+        if (countTotalEl) countTotalEl.textContent = windowLessons.length;
 
         renderLessonsTimeline(filtered);
     }

@@ -179,6 +179,10 @@ def init_db() -> None:
                 conn.execute("ALTER TABLE users ADD COLUMN parent_code TEXT;")
             conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_parent_code ON users(parent_code) WHERE parent_code IS NOT NULL;")
 
+            # Миграция: school_grade (класс обучения в школе: 1..11)
+            if 'school_grade' not in cols:
+                conn.execute("ALTER TABLE users ADD COLUMN school_grade TEXT DEFAULT '';")
+
             # Заполняем parent_code для существующих учеников без кода
             cursor.execute("SELECT id FROM users WHERE (role = 'student' OR role IS NULL) AND (parent_code IS NULL OR parent_code = '');")
             for s_row in cursor.fetchall():
@@ -1064,7 +1068,8 @@ def delete_class(class_id: int, teacher_id: Optional[int] = None) -> bool:
 def get_class_details(
     class_id: int,
     teacher_id: Optional[int] = None,
-    viewer_teacher_id: Optional[int] = None
+    viewer_teacher_id: Optional[int] = None,
+    tz_offset_minutes: Optional[int] = None
 ) -> Optional[Dict[str, Any]]:
     """Получает детальную информацию о классе и список его учеников."""
     conn = get_db_connection()
@@ -1085,7 +1090,7 @@ def get_class_details(
         # Выбираем учеников класса
         cursor.execute(
             '''
-            SELECT u.id, u.username, u.display_name, u.role, u.last_login,
+            SELECT u.id, u.username, u.display_name, u.role, u.last_login, u.school_grade,
                    d.avatar_frame, d.user_xp, d.bonus_xp, d.total_solved, d.metrics_json, cm.joined_at
             FROM class_members cm
             JOIN users u ON cm.student_id = u.id
@@ -1101,18 +1106,26 @@ def get_class_details(
             final_xp = max(int(s['user_xp'] or 0), calc_xp)
             final_solved = max(int(s['total_solved'] or 0), calc_solved)
             custom_name = aliases.get(s['id'])
+            billing = get_student_billing(s['id'], conn=conn, tz_offset_minutes=tz_offset_minutes)
             students.append({
                 'id': s['id'],
                 'username': s['username'],
                 'displayName': custom_name or s['display_name'],
                 'originalDisplayName': s['display_name'],
                 'teacherCustomName': custom_name or '',
+                'schoolGrade': s['school_grade'] or '',
                 'role': s['role'] or 'student',
                 'avatarFrame': s['avatar_frame'] or 'orbit',
                 'userXP': final_xp,
                 'totalSolved': final_solved,
                 'lastLogin': s['last_login'],
-                'joinedAt': s['joined_at']
+                'joinedAt': s['joined_at'],
+                'passedLessons': billing['passedLessons'],
+                'paidLessons': billing['paidLessons'],
+                'lessonPrice': billing['lessonPrice'],
+                'debtAmount': billing['debtAmount'],
+                'unpaidLessons': billing['unpaidLessons'],
+                'prepaidAmount': billing['prepaidAmount'],
             })
 
         return {
@@ -1498,6 +1511,23 @@ def update_student_billing(
         conn.close()
 
 
+def set_student_school_grade(student_id: int, school_grade: Any) -> str:
+    """Устанавливает класс обучения ученика в школе (например, '5'..'11' или '' для сброса)."""
+    raw = str(school_grade or '').strip()
+    clean = re.sub(r'\s*класс.*$', '', raw, flags=re.IGNORECASE).strip()[:16]
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM users WHERE id = ?", (student_id,))
+        if not cursor.fetchone():
+            raise ValueError("Ученик не найден.")
+        with conn:
+            cursor.execute("UPDATE users SET school_grade = ? WHERE id = ?", (clean, student_id))
+        return clean
+    finally:
+        conn.close()
+
+
 def get_teacher_student_aliases(
     teacher_id: Optional[int],
     conn: Optional[sqlite3.Connection] = None
@@ -1607,7 +1637,7 @@ def get_student_dossier(
         cursor = conn.cursor()
         cursor.execute(
             """
-            SELECT u.id, u.username, u.display_name, u.role, u.parent_code, u.created_at, u.last_login,
+            SELECT u.id, u.username, u.display_name, u.role, u.parent_code, u.school_grade, u.created_at, u.last_login,
                    d.avatar_frame, d.user_xp, d.bonus_xp, d.total_solved,
                    d.metrics_json, d.trainer_records_json, d.updated_at
             FROM users u
@@ -1784,6 +1814,7 @@ def get_student_dossier(
                 'parent_code': student_parent_code,
                 'createdAt': row['created_at'],
                 'lastLogin': row['last_login'],
+                'schoolGrade': row['school_grade'] if 'school_grade' in row.keys() and row['school_grade'] else '',
                 'avatarFrame': row['avatar_frame'] or 'orbit',
                 'userXP': final_xp,
                 'bonusXp': row['bonus_xp'] or 0,
@@ -4012,6 +4043,119 @@ def apply_student_recurring_schedule(
             'startDate': start_d.isoformat(),
             'endDate': end_d.isoformat(),
             'remainingTopics': len(available_topics) - len(created_lessons)
+        }
+    finally:
+        conn.close()
+
+
+def _parse_lesson_dt_parts(raw: Any) -> Tuple[datetime, str, str]:
+    """Парсит строку scheduled_at ('YYYY-MM-DDTHH:MM...') в (datetime, 'YYYY-MM-DD', 'HH:MM')."""
+    s = str(raw or '').strip()
+    date_part = s[:10]
+    time_part = '12:00'
+    if 'T' in s and len(s) >= 16:
+        time_part = s[11:16]
+    elif ' ' in s and len(s) >= 16:
+        time_part = s[11:16]
+    try:
+        dt = datetime.strptime(f"{date_part}T{time_part}", '%Y-%m-%dT%H:%M')
+    except ValueError:
+        try:
+            dt = datetime.strptime(date_part, '%Y-%m-%d')
+            time_part = '12:00'
+        except ValueError:
+            dt = datetime.min
+    return dt, dt.date().isoformat(), time_part
+
+
+def shift_student_lessons(
+    teacher_id: int,
+    student_id: int,
+    start_lesson_id: int,
+) -> Dict[str, Any]:
+    """
+    Сдвигает расписание ученика вперёд начиная с выбранного урока:
+    урок i переносится на время урока i+1, а последний урок переносится
+    либо на следующий подходящий день по постоянному расписанию ученика,
+    либо (если постоянное расписание не задано) на следующий день.
+    """
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT id, title, scheduled_at
+            FROM lessons
+            WHERE teacher_id = ? AND student_id = ?
+            """,
+            (teacher_id, student_id),
+        )
+        rows = cursor.fetchall()
+        if not rows:
+            raise ValueError("У выбранного ученика нет индивидуальных уроков в расписании.")
+
+        parsed = []
+        for r in rows:
+            dt, d_iso, t_hm = _parse_lesson_dt_parts(r['scheduled_at'])
+            parsed.append({
+                'id': r['id'],
+                'title': r['title'],
+                'scheduled_at': r['scheduled_at'],
+                'dt': dt,
+                'date_iso': d_iso,
+                'time_hm': t_hm,
+            })
+
+        parsed.sort(key=lambda item: (item['dt'], item['id']))
+
+        start_idx = next((i for i, item in enumerate(parsed) if item['id'] == start_lesson_id), None)
+        if start_idx is None:
+            raise ValueError("Выбранный урок не найден в расписании ученика.")
+
+        chain = parsed[start_idx:]
+        rec = get_student_recurring_schedule(teacher_id, student_id, conn=conn)
+        has_recurring = bool(rec and rec.get('slots'))
+
+        new_datetimes: List[str] = []
+        for i in range(len(chain) - 1):
+            new_datetimes.append(chain[i + 1]['scheduled_at'])
+
+        last = chain[-1]
+        last_date = last['dt'].date()
+        last_time = last['time_hm']
+        next_dt_str = f"{(last_date + timedelta(days=1)).isoformat()}T{last_time}"
+
+        if has_recurring:
+            slots_by_wd: Dict[int, List[str]] = {}
+            for slot in rec['slots']:
+                slots_by_wd.setdefault(int(slot['weekday']), []).append(str(slot['time']))
+            for day_offset in range(1, 22):
+                cand_d = last_date + timedelta(days=day_offset)
+                times = sorted(slots_by_wd.get(cand_d.weekday(), []))
+                if times:
+                    next_dt_str = f"{cand_d.isoformat()}T{times[0]}"
+                    break
+
+        new_datetimes.append(next_dt_str)
+
+        changes = []
+        with conn:
+            for item, new_dt in zip(chain, new_datetimes):
+                cursor.execute(
+                    "UPDATE lessons SET scheduled_at = ? WHERE id = ? AND teacher_id = ?",
+                    (new_dt, item['id'], teacher_id),
+                )
+                changes.append({
+                    'lessonId': item['id'],
+                    'title': item['title'],
+                    'from': item['scheduled_at'],
+                    'to': new_dt,
+                })
+
+        return {
+            'shiftedCount': len(changes),
+            'hasRecurringSchedule': has_recurring,
+            'changes': changes,
         }
     finally:
         conn.close()

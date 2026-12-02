@@ -382,7 +382,7 @@ def api_teacher_get_class(class_id: int):
         return err
 
     tid = None if teacher.get('role') == 'admin' else teacher['id']
-    data = db.get_class_details(class_id, tid, viewer_teacher_id=teacher['id'])
+    data = db.get_class_details(class_id, tid, viewer_teacher_id=teacher['id'], tz_offset_minutes=parse_tz_offset())
     if not data:
         return jsonify({'success': False, 'error': 'Класс не найден.'}), 404
     return jsonify({'success': True, 'class': data})
@@ -652,6 +652,36 @@ def api_teacher_apply_recurring_schedule():
         return jsonify({'success': False, 'error': 'Ошибка сервера при вставке шаблона.'}), 500
 
 
+@app.route('/api/teacher/schedule/shift', methods=['POST'])
+def api_teacher_shift_schedule():
+    """Сдвигает расписание ученика вперёд начиная с выбранного урока."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    student_id_raw = data.get('studentId') or data.get('student_id')
+    start_lesson_id_raw = data.get('startLessonId') or data.get('start_lesson_id')
+
+    try:
+        student_id = int(student_id_raw)
+        start_lesson_id = int(start_lesson_id_raw)
+    except (ValueError, TypeError):
+        return jsonify({'success': False, 'error': 'Выберите ученика и урок для сдвига.'}), 400
+
+    try:
+        result = db.shift_student_lessons(
+            teacher_id=teacher['id'],
+            student_id=student_id,
+            start_lesson_id=start_lesson_id,
+        )
+        return jsonify({'success': True, **result})
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+    except Exception:
+        return jsonify({'success': False, 'error': 'Ошибка сервера при сдвиге расписания.'}), 500
+
+
 @app.route('/api/teacher/students/<int:student_id>/billing', methods=['POST', 'PUT'])
 def api_teacher_update_student_billing(student_id: int):
     """Обновление стоимости урока и количества оплаченных/проведённых занятий."""
@@ -708,6 +738,24 @@ def api_teacher_update_student_billing(student_id: int):
     return jsonify({'success': True, 'billing': billing})
 
 
+@app.route('/api/teacher/students/<int:student_id>/school-grade', methods=['PUT', 'POST'])
+def api_teacher_set_student_school_grade(student_id: int):
+    """Указывает, в каком классе в школе учится ученик."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    grade_raw = data.get('schoolGrade') if 'schoolGrade' in data else data.get('school_grade', '')
+    try:
+        saved = db.set_student_school_grade(student_id, grade_raw)
+        return jsonify({'success': True, 'schoolGrade': saved})
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 404
+    except Exception:
+        return jsonify({'success': False, 'error': 'Ошибка сохранения класса обучения.'}), 500
+
+
 @app.route('/api/student/billing', methods=['GET'])
 def api_student_billing():
     """Получение финансового баланса и параметров оплаты для авторизованного ученика."""
@@ -721,6 +769,24 @@ def api_student_billing():
 
     billing = db.get_student_billing(user_id, tz_offset_minutes=parse_tz_offset())
     return jsonify({'success': True, 'billing': billing})
+
+
+@app.route('/api/teacher/students/<int:student_id>/school-grade', methods=['PUT', 'POST'])
+def api_teacher_set_student_school_grade(student_id: int):
+    """Указывает, в каком классе в школе учится ученик."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    grade_raw = data.get('schoolGrade') if 'schoolGrade' in data else data.get('school_grade', '')
+    try:
+        saved = db.set_student_school_grade(student_id, grade_raw)
+        return jsonify({'success': True, 'schoolGrade': saved})
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 404
+    except Exception:
+        return jsonify({'success': False, 'error': 'Ошибка сохранения класса обучения.'}), 500
 
 
 @app.route('/api/teacher/feed', methods=['GET'])

@@ -342,6 +342,21 @@
                 padding: 2px 8px;
                 border-radius: 4px;
             }
+            .lesson-missed-tag {
+                background: rgba(239, 68, 68, 0.18);
+                color: #f87171;
+                border: 1px solid rgba(239, 68, 68, 0.38);
+                font-size: 0.75rem;
+                font-weight: 600;
+                padding: 2px 8px;
+                border-radius: 4px;
+                flex-shrink: 0;
+            }
+            [data-theme="light"] .lesson-missed-tag {
+                background: rgba(220, 38, 38, 0.12);
+                color: #dc2626;
+                border-color: rgba(220, 38, 38, 0.32);
+            }
             /* Table of Conducted Lessons [x] */
             .conducted-tracking-table {
                 width: 100%;
@@ -1472,7 +1487,9 @@
             let rowsHtml = '';
             for (let i = 0; i < count; i++) {
                 const item = lessonList[i] || { num: i + 1, title: '', isConducted: false };
-                const isReview = item.title && (item.title.toLowerCase().includes('повторение') || item.review);
+                const titleLower = (item.title || '').toLowerCase();
+                const isReview = !!(titleLower.includes('повторение') || item.review);
+                const isMissed = !!(titleLower.includes('пропущен') || titleLower.includes('пропуск'));
 
                 rowsHtml += `
                     <div class="lesson-input-row" data-month="${month}" data-idx="${i}">
@@ -1483,6 +1500,7 @@
                             <span style="font-size:0.9rem; flex:1;">${escapeHtml(item.title || `Урок ${i + 1} (тема не заполнена)`)}</span>
                         `}
                         ${isReview ? `<span class="lesson-review-tag">повторение</span>` : ''}
+                        ${isMissed ? `<span class="lesson-missed-tag">пропуск</span>` : ''}
                     </div>
                 `;
             }
@@ -1550,6 +1568,39 @@
                 toggleLessonConducted(month, idx, newStatus);
             });
         });
+
+        // Мгновенное обновление тегов «повторение» и «пропуск» при вводе темы урока
+        if (canEdit) {
+            cont.querySelectorAll('.lesson-title-input').forEach(inp => {
+                inp.addEventListener('input', () => {
+                    const row = inp.closest('.lesson-input-row');
+                    if (!row) return;
+                    const val = inp.value.toLowerCase();
+                    const hasReview = val.includes('повторение');
+                    const hasMissed = val.includes('пропущен') || val.includes('пропуск');
+
+                    let revTag = row.querySelector('.lesson-review-tag');
+                    if (hasReview && !revTag) {
+                        revTag = document.createElement('span');
+                        revTag.className = 'lesson-review-tag';
+                        revTag.textContent = 'повторение';
+                        row.appendChild(revTag);
+                    } else if (!hasReview && revTag) {
+                        revTag.remove();
+                    }
+
+                    let missTag = row.querySelector('.lesson-missed-tag');
+                    if (hasMissed && !missTag) {
+                        missTag = document.createElement('span');
+                        missTag.className = 'lesson-missed-tag';
+                        missTag.textContent = 'пропуск';
+                        row.appendChild(missTag);
+                    } else if (!hasMissed && missTag) {
+                        missTag.remove();
+                    }
+                });
+            });
+        }
     }
 
     // Навешивание интерактивных слушателей
