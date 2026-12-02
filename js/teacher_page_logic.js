@@ -287,13 +287,25 @@
         return opts;
     }
 
+    async function safeParseJsonResponse(res) {
+        const text = await res.text();
+        try {
+            return JSON.parse(text);
+        } catch (_) {
+            if (text.trim().startsWith('<')) {
+                throw new Error(`Сервер вернул HTML вместо JSON (HTTP ${res.status}). Перезагрузите веб-приложение (Reload) на PythonAnywhere, чтобы применились изменения в main.py и db.py.`);
+            }
+            throw new Error(`Некорректный ответ сервера (HTTP ${res.status}).`);
+        }
+    }
+
     async function saveStudentSchoolGrade(studentId, schoolGrade) {
         const res = await fetch(`/api/teacher/students/${studentId}/school-grade`, {
-            method: 'PUT',
+            method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ schoolGrade: String(schoolGrade || '') })
         });
-        const data = await res.json();
+        const data = await safeParseJsonResponse(res);
         if (!res.ok || !data.success) {
             throw new Error(data.error || 'Не удалось сохранить класс обучения');
         }

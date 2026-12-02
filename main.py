@@ -1564,7 +1564,9 @@ def serve_file(subpath: str):
 
 @app.errorhandler(404)
 def page_not_found(e):
-    """Красивая страница 404, если существует 404.html."""
+    """Для API всегда возвращаем JSON, для страниц — 404.html."""
+    if request.path.startswith('/api/'):
+        return jsonify({'success': False, 'error': 'API-маршрут не найден. Перезагрузите сервер.'}), 404
     custom_404 = BASE_DIR / '404.html'
     if custom_404.is_file():
         return send_from_directory(BASE_DIR, '404.html'), 404
