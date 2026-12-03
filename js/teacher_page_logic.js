@@ -3423,6 +3423,7 @@
             .map(og => og.cloneNode(true));
 
         const gradeLabels = {
+            '1_4': '1–4 класс',
             '5': '5 класс',
             '7': '7 класс',
             'oge': '9 класс (ОГЭ)',
@@ -3524,7 +3525,7 @@
                 }
             });
 
-            const order = ['5', '7', 'oge', 'base'];
+            const order = ['1_4', '5', '7', 'oge', 'base'];
             availableGrades.sort((a, b) => order.indexOf(a) - order.indexOf(b));
 
             genFilterGrade.innerHTML = '<option value="all">Все классы</option>' +
@@ -4268,6 +4269,10 @@
         } else if (type.startsWith('triangle_lines_')) {
             if (window.TriangleLinesTrainer) {
                 t = window.TriangleLinesTrainer.generateTask(type);
+            }
+        } else if (type.startsWith('units14_')) {
+            if (window.UnitsConversion14Trainer) {
+                t = window.UnitsConversion14Trainer.generateTask(type);
             }
         } else if (type.startsWith('units_')) {
             if (window.UnitsConversionTrainer) {

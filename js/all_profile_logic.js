@@ -83,7 +83,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const countRus = trainers.filter(t => t.subject === 'Русский язык').length;
         const countEng = trainers.filter(t => t.subject === 'Английский').length;
 
-        const countClass4 = trainers.filter(t => t.classNum === '4 класс' || t.classNum === '4-5 класс').length;
+        const countClass14 = trainers.filter(t => t.classNum === '1–4 класс').length;
+        const countClass4 = trainers.filter(t => t.classNum === '4 класс' || t.classNum === '4-5 класс' || t.classNum === '1–4 класс').length;
         const countClass45 = trainers.filter(t => t.classNum === '4-5 класс').length;
         const countClass9 = trainers.filter(t => t.classNum === '9 класс').length;
 
@@ -154,6 +155,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span>Все классы</span>
                         <span class="trainer-pill-count">(${countTotal})</span>
                     </button>
+                    <button type="button" class="trainer-pill-btn ${trainerFilterState.classNum === '1-4' ? 'active' : ''}" data-class="1-4" role="radio" aria-checked="${trainerFilterState.classNum === '1-4'}">
+                        <span>🌱 1–4 класс</span>
+                        <span class="trainer-pill-count">(${countClass14})</span>
+                    </button>
                     <button type="button" class="trainer-pill-btn ${trainerFilterState.classNum === '4' ? 'active' : ''}" data-class="4" role="radio" aria-checked="${trainerFilterState.classNum === '4'}">
                         <span>🎒 4 класс</span>
                         <span class="trainer-pill-count">(${countClass4})</span>
@@ -223,8 +228,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Class check
                 let matchClass = true;
-                if (activeClass === '4') {
-                    matchClass = (cardClass === '4 класс' || cardClass === '4-5 класс');
+                if (activeClass === '1-4') {
+                    matchClass = (cardClass === '1–4 класс');
+                } else if (activeClass === '4') {
+                    matchClass = (cardClass === '4 класс' || cardClass === '4-5 класс' || cardClass === '1–4 класс');
                 } else if (activeClass === '4-5') {
                     matchClass = (cardClass === '4-5 класс');
                 } else if (activeClass === '9') {
