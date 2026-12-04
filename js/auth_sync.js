@@ -406,10 +406,12 @@
         .auth-status-dot {
             width: 7px;
             height: 7px;
+            flex-shrink: 0;
             border-radius: 50%;
             background: #94a3b8;
             transition: background 0.2s;
         }
+        .unified-auth-btn.is-logged-in .auth-status-dot,
         .auth-header-btn.is-logged-in .auth-status-dot {
             background: #10b981;
             box-shadow: 0 0 8px #10b981;
@@ -436,7 +438,7 @@
         .menu-profile-btn.is-logged-in,
         .nav-btn-secondary.is-logged-in,
         .auth-header-btn.is-logged-in {
-            border-color: rgba(16, 185, 129, 0.45) !important;
+            border: 1px solid rgba(16, 185, 129, 0.45) !important;
             background: rgba(16, 185, 129, 0.08) !important;
             color: var(--ink, var(--text, #f8fafc)) !important;
         }
