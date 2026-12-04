@@ -170,6 +170,35 @@
     }
     [data-theme="dark"] .cat-pill.active { color: #0b0f19; }
 
+    /* DIFFICULTY SWITCHER */
+    .difficulty-bar {
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .difficulty-label {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+      color: var(--muted);
+    }
+    .difficulty-switch {
+      display: inline-flex; padding: 4px; border-radius: 999px;
+      background: var(--paper-card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+      gap: 4px;
+    }
+    .diff-btn {
+      padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      color: var(--muted); transition: all .2s; white-space: nowrap;
+    }
+    .diff-btn:hover { color: var(--indigo); }
+    .diff-btn.active[data-diff="easy"] {
+      background: var(--emerald); color: #fff;
+      box-shadow: 0 2px 8px rgba(16,185,129,.28);
+    }
+    .diff-btn.active[data-diff="hard"] {
+      background: var(--vermilion); color: #fff;
+      box-shadow: 0 2px 8px rgba(183,70,78,.28);
+    }
+    [data-theme="dark"] .diff-btn.active[data-diff="easy"],
+    [data-theme="dark"] .diff-btn.active[data-diff="hard"] { color: #0b0f19; }
+
     /* CHEAT SHEET */
     .cheat-card {
       background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-md);
@@ -402,6 +431,14 @@
       </div>
     </section>
 
+    <div class="difficulty-bar" aria-label="Выбор сложности">
+      <span class="difficulty-label">Режим:</span>
+      <div class="difficulty-switch" role="group" aria-label="Сложность перевода величин">
+        <button type="button" class="diff-btn active" data-diff="easy">🌱 Лёгкий (1–2 ед.)</button>
+        <button type="button" class="diff-btn" data-diff="hard">🔥 Сложный (3–4 ед.)</button>
+      </div>
+    </div>
+
     <nav class="cat-selector" aria-label="Категории величин">
       <button type="button" class="cat-pill active" data-cat="all">Все величины</button>
       <button type="button" class="cat-pill" data-cat="length">📏 Длина</button>
@@ -521,6 +558,7 @@
     (function () {
       const TRAINER_ID = 'units_conversion_1_4';
       let currentCategory = 'all';
+      let currentDifficulty = 'easy';
       let currentTask = null;
       let hasAnswered = false;
       let isChoiceMode = false;
@@ -596,9 +634,14 @@
       function syncStats() {
         if (window.TrainerTracker) {
           const rec = TrainerTracker.getRecord(TRAINER_ID);
-          if (statStreak) statStreak.textContent = rec.currentStreak || 0;
+          const streak = typeof TrainerTracker.getSessionStreak === 'function'
+            ? TrainerTracker.getSessionStreak(TRAINER_ID)
+            : 0;
+          if (statStreak) statStreak.textContent = streak || 0;
           if (statSolved) statSolved.textContent = rec.totalSolved || 0;
-          if (statRank) statRank.textContent = rec.maxRank || 'Начинающий 🥉';
+          if (statRank) {
+            statRank.textContent = (rec.maxRank && rec.maxRank !== 'Не начат') ? rec.maxRank : 'Начинающий 🥉';
+          }
         }
         if (statAccuracy) {
           statAccuracy.textContent = totalAttempts > 0 ? Math.round((sessionSolved / totalAttempts) * 100) + '%' : '—';
@@ -612,7 +655,7 @@
       function loadNewTask() {
         if (!window.UnitsConversion14Trainer) return;
         hasAnswered = false;
-        currentTask = UnitsConversion14Trainer.generateTask(currentCategory);
+        currentTask = UnitsConversion14Trainer.generateTask(currentCategory, currentDifficulty);
 
         taskTopicBadge.textContent = currentTask.catName;
         taskPrompt.textContent = currentTask.prompt;
@@ -751,6 +794,15 @@
       });
 
       nextBtn.addEventListener('click', loadNewTask);
+
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentDifficulty = btn.getAttribute('data-diff') || 'easy';
+          loadNewTask();
+        });
+      });
 
       document.querySelectorAll('.cat-pill').forEach(btn => {
         btn.addEventListener('click', () => {

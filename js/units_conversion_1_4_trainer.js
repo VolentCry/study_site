@@ -780,6 +780,407 @@
     });
   }
 
+  // =========================================================================
+  // СЛОЖНЫЙ РЕЖИМ (3 или 4 единицы измерения, только целые числа)
+  // =========================================================================
+  function makeCompoundTask({ category, catName, terms, targetUnit, hint }) {
+    const exprParts = terms.map(t => `${formatDisplayNum(t.value)} ${t.unit}`).join(' ');
+    const ans = terms.reduce((acc, t) => acc + t.value * t.mult, 0);
+
+    const steps = [];
+    if (hint) steps.push(hint);
+    for (const t of terms) {
+      if (t.mult > 1) {
+        steps.push(`${formatDisplayNum(t.value)} ${t.unit} = ${formatDisplayNum(t.value)} × ${formatDisplayNum(t.mult)} = ${formatDisplayNum(t.value * t.mult)} ${targetUnit}.`);
+      }
+    }
+    const sumExpr = terms.map(t => formatDisplayNum(t.value * t.mult)).join(' + ');
+    steps.push(`Складываем все части: ${sumExpr} = <strong>${formatDisplayNum(ans)} ${targetUnit}</strong>.`);
+
+    // Правдоподобные целочисленные дистракторы (ошибка в разряде первого или второго слагаемого)
+    const extraCandidates = [];
+    if (terms.length >= 2) {
+      const first = terms[0];
+      const rest = ans - first.value * first.mult;
+      extraCandidates.push(first.value * Math.max(1, Math.round(first.mult / 10)) + rest);
+      extraCandidates.push(first.value * first.mult * 10 + rest);
+      const second = terms[1];
+      const withoutSecond = ans - second.value * second.mult;
+      extraCandidates.push(withoutSecond + second.value * Math.max(1, Math.round(second.mult / 10)));
+      extraCandidates.push(withoutSecond + second.value * second.mult * 10);
+    }
+
+    return makeTask({
+      category,
+      catName,
+      exprHtml: `${exprParts} = <span class="q-blank">?</span> ${targetUnit}`,
+      answerNum: ans,
+      targetUnit,
+      extraCandidates,
+      hint,
+      solutionSteps: steps
+    });
+  }
+
+  function genLengthHardTask() {
+    const template = pickRandom([
+      'm_dm_cm',
+      'dm_cm_mm',
+      'm_cm_mm',
+      'm_dm_mm',
+      'km_m_dm',
+      'km_m_cm',
+      'm_dm_cm_mm',
+      'km_m_dm_cm'
+    ]);
+
+    if (template === 'm_dm_cm') {
+      return makeCompoundTask({
+        category: 'length',
+        catName: 'Единицы длины · Сложный',
+        targetUnit: 'см',
+        hint: '1 м = 100 см, 1 дм = 10 см.',
+        terms: [
+          { value: randInt(2, 12), unit: 'м', mult: 100 },
+          { value: randInt(1, 9), unit: 'дм', mult: 10 },
+          { value: randInt(1, 9), unit: 'см', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'dm_cm_mm') {
+      return makeCompoundTask({
+        category: 'length',
+        catName: 'Единицы длины · Сложный',
+        targetUnit: 'мм',
+        hint: '1 дм = 100 мм, 1 см = 10 мм.',
+        terms: [
+          { value: randInt(2, 14), unit: 'дм', mult: 100 },
+          { value: randInt(1, 9), unit: 'см', mult: 10 },
+          { value: randInt(1, 9), unit: 'мм', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'm_cm_mm') {
+      return makeCompoundTask({
+        category: 'length',
+        catName: 'Единицы длины · Сложный',
+        targetUnit: 'мм',
+        hint: '1 м = 1 000 мм, 1 см = 10 мм.',
+        terms: [
+          { value: randInt(1, 8), unit: 'м', mult: 1000 },
+          { value: pickRandom([randInt(2, 9), randInt(12, 45)]), unit: 'см', mult: 10 },
+          { value: randInt(1, 9), unit: 'мм', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'm_dm_mm') {
+      return makeCompoundTask({
+        category: 'length',
+        catName: 'Единицы длины · Сложный',
+        targetUnit: 'мм',
+        hint: '1 м = 1 000 мм, 1 дм = 100 мм.',
+        terms: [
+          { value: randInt(1, 7), unit: 'м', mult: 1000 },
+          { value: randInt(1, 9), unit: 'дм', mult: 100 },
+          { value: pickRandom([randInt(2, 9), randInt(12, 65)]), unit: 'мм', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'km_m_dm') {
+      return makeCompoundTask({
+        category: 'length',
+        catName: 'Единицы длины · Сложный',
+        targetUnit: 'дм',
+        hint: '1 км = 1 000 м = 10 000 дм, 1 м = 10 дм.',
+        terms: [
+          { value: randInt(1, 5), unit: 'км', mult: 10000 },
+          { value: pickRandom([randInt(4, 9), randInt(15, 95), randInt(120, 450)]), unit: 'м', mult: 10 },
+          { value: randInt(1, 9), unit: 'дм', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'km_m_cm') {
+      return makeCompoundTask({
+        category: 'length',
+        catName: 'Единицы длины · Сложный',
+        targetUnit: 'см',
+        hint: '1 км = 100 000 см, 1 м = 100 см.',
+        terms: [
+          { value: randInt(1, 4), unit: 'км', mult: 100000 },
+          { value: pickRandom([randInt(3, 9), randInt(12, 85)]), unit: 'м', mult: 100 },
+          { value: pickRandom([randInt(2, 9), randInt(15, 75)]), unit: 'см', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'm_dm_cm_mm') {
+      return makeCompoundTask({
+        category: 'length',
+        catName: 'Единицы длины · Сложный',
+        targetUnit: 'мм',
+        hint: '1 м = 1 000 мм, 1 дм = 100 мм, 1 см = 10 мм.',
+        terms: [
+          { value: randInt(1, 8), unit: 'м', mult: 1000 },
+          { value: randInt(1, 9), unit: 'дм', mult: 100 },
+          { value: randInt(1, 9), unit: 'см', mult: 10 },
+          { value: randInt(1, 9), unit: 'мм', mult: 1 }
+        ]
+      });
+    }
+    return makeCompoundTask({
+      category: 'length',
+      catName: 'Единицы длины · Сложный',
+      targetUnit: 'см',
+      hint: '1 км = 100 000 см, 1 м = 100 см, 1 дм = 10 см.',
+      terms: [
+        { value: randInt(1, 3), unit: 'км', mult: 100000 },
+        { value: randInt(2, 18), unit: 'м', mult: 100 },
+        { value: randInt(1, 9), unit: 'дм', mult: 10 },
+        { value: randInt(1, 9), unit: 'см', mult: 1 }
+      ]
+    });
+  }
+
+  function genMassHardTask() {
+    const template = pickRandom([
+      't_c_kg',
+      'c_kg_g',
+      't_kg_g',
+      't_c_kg_g'
+    ]);
+
+    if (template === 't_c_kg') {
+      return makeCompoundTask({
+        category: 'mass',
+        catName: 'Единицы массы · Сложный',
+        targetUnit: 'кг',
+        hint: '1 т = 1 000 кг, 1 ц = 100 кг.',
+        terms: [
+          { value: randInt(1, 9), unit: 'т', mult: 1000 },
+          { value: randInt(1, 9), unit: 'ц', mult: 100 },
+          { value: pickRandom([randInt(3, 9), randInt(12, 85)]), unit: 'кг', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'c_kg_g') {
+      return makeCompoundTask({
+        category: 'mass',
+        catName: 'Единицы массы · Сложный',
+        targetUnit: 'г',
+        hint: '1 ц = 100 кг = 100 000 г, 1 кг = 1 000 г.',
+        terms: [
+          { value: randInt(1, 6), unit: 'ц', mult: 100000 },
+          { value: randInt(2, 25), unit: 'кг', mult: 1000 },
+          { value: pickRandom([randInt(15, 95), randInt(150, 850)]), unit: 'г', mult: 1 }
+        ]
+      });
+    }
+    if (template === 't_kg_g') {
+      return makeCompoundTask({
+        category: 'mass',
+        catName: 'Единицы массы · Сложный',
+        targetUnit: 'г',
+        hint: '1 т = 1 000 кг = 1 000 000 г, 1 кг = 1 000 г.',
+        terms: [
+          { value: randInt(1, 4), unit: 'т', mult: 1000000 },
+          { value: pickRandom([randInt(4, 9), randInt(15, 95)]), unit: 'кг', mult: 1000 },
+          { value: randInt(100, 900), unit: 'г', mult: 1 }
+        ]
+      });
+    }
+    return makeCompoundTask({
+      category: 'mass',
+      catName: 'Единицы массы · Сложный',
+      targetUnit: 'г',
+      hint: '1 т = 1 000 000 г, 1 ц = 100 000 г, 1 кг = 1 000 г.',
+      terms: [
+        { value: randInt(1, 3), unit: 'т', mult: 1000000 },
+        { value: randInt(1, 9), unit: 'ц', mult: 100000 },
+        { value: randInt(2, 25), unit: 'кг', mult: 1000 },
+        { value: randInt(100, 800), unit: 'г', mult: 1 }
+      ]
+    });
+  }
+
+  function genTimeHardTask() {
+    const template = pickRandom([
+      'h_min_s',
+      'sut_h_min',
+      'ned_sut_h',
+      'v_g_mes',
+      'sut_h_min_s',
+      'ned_sut_h_min'
+    ]);
+
+    if (template === 'h_min_s') {
+      return makeCompoundTask({
+        category: 'time',
+        catName: 'Единицы времени · Сложный',
+        targetUnit: 'с',
+        hint: '1 ч = 3 600 с, 1 мин = 60 с.',
+        terms: [
+          { value: randInt(1, 3), unit: 'ч', mult: 3600 },
+          { value: randInt(2, 25), unit: 'мин', mult: 60 },
+          { value: randInt(5, 55), unit: 'с', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'sut_h_min') {
+      return makeCompoundTask({
+        category: 'time',
+        catName: 'Единицы времени · Сложный',
+        targetUnit: 'мин',
+        hint: '1 сут = 24 ч = 1 440 мин, 1 ч = 60 мин.',
+        terms: [
+          { value: randInt(1, 3), unit: 'сут', mult: 1440 },
+          { value: randInt(2, 12), unit: 'ч', mult: 60 },
+          { value: randInt(5, 55), unit: 'мин', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'ned_sut_h') {
+      return makeCompoundTask({
+        category: 'time',
+        catName: 'Единицы времени · Сложный',
+        targetUnit: 'ч',
+        hint: '1 нед = 7 сут = 168 ч, 1 сут = 24 ч.',
+        terms: [
+          { value: randInt(1, 3), unit: 'нед', mult: 168 },
+          { value: randInt(1, 6), unit: 'сут', mult: 24 },
+          { value: randInt(2, 18), unit: 'ч', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'v_g_mes') {
+      return makeCompoundTask({
+        category: 'time',
+        catName: 'Единицы времени · Сложный',
+        targetUnit: 'мес',
+        hint: '1 век = 100 лет = 1 200 мес, 1 год = 12 мес.',
+        terms: [
+          { value: randInt(1, 2), unit: 'в.', mult: 1200 },
+          { value: randInt(2, 9), unit: 'г.', mult: 12 },
+          { value: randInt(1, 11), unit: 'мес', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'sut_h_min_s') {
+      return makeCompoundTask({
+        category: 'time',
+        catName: 'Единицы времени · Сложный',
+        targetUnit: 'с',
+        hint: '1 сут = 86 400 с, 1 ч = 3 600 с, 1 мин = 60 с.',
+        terms: [
+          { value: 1, unit: 'сут', mult: 86400 },
+          { value: randInt(1, 4), unit: 'ч', mult: 3600 },
+          { value: randInt(2, 15), unit: 'мин', mult: 60 },
+          { value: randInt(5, 50), unit: 'с', mult: 1 }
+        ]
+      });
+    }
+    return makeCompoundTask({
+      category: 'time',
+      catName: 'Единицы времени · Сложный',
+      targetUnit: 'мин',
+      hint: '1 нед = 10 080 мин, 1 сут = 1 440 мин, 1 ч = 60 мин.',
+      terms: [
+        { value: 1, unit: 'нед', mult: 10080 },
+        { value: randInt(1, 4), unit: 'сут', mult: 1440 },
+        { value: randInt(1, 8), unit: 'ч', mult: 60 },
+        { value: randInt(5, 50), unit: 'мин', mult: 1 }
+      ]
+    });
+  }
+
+  function genAreaHardTask() {
+    const template = pickRandom([
+      'm2_dm2_cm2',
+      'dm2_cm2_mm2',
+      'ha_a_m2',
+      'km2_ha_a',
+      'm2_dm2_cm2_mm2',
+      'km2_ha_a_m2'
+    ]);
+
+    if (template === 'm2_dm2_cm2') {
+      return makeCompoundTask({
+        category: 'area',
+        catName: 'Единицы площади · Сложный',
+        targetUnit: 'см²',
+        hint: '1 м² = 10 000 см², 1 дм² = 100 см².',
+        terms: [
+          { value: randInt(1, 7), unit: 'м²', mult: 10000 },
+          { value: randInt(2, 35), unit: 'дм²', mult: 100 },
+          { value: pickRandom([randInt(3, 9), randInt(12, 85)]), unit: 'см²', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'dm2_cm2_mm2') {
+      return makeCompoundTask({
+        category: 'area',
+        catName: 'Единицы площади · Сложный',
+        targetUnit: 'мм²',
+        hint: '1 дм² = 10 000 мм², 1 см² = 100 мм².',
+        terms: [
+          { value: randInt(1, 8), unit: 'дм²', mult: 10000 },
+          { value: randInt(2, 30), unit: 'см²', mult: 100 },
+          { value: pickRandom([randInt(4, 9), randInt(15, 80)]), unit: 'мм²', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'ha_a_m2') {
+      return makeCompoundTask({
+        category: 'area',
+        catName: 'Единицы площади · Сложный',
+        targetUnit: 'м²',
+        hint: '1 га = 10 000 м², 1 а = 100 м².',
+        terms: [
+          { value: randInt(1, 6), unit: 'га', mult: 10000 },
+          { value: randInt(2, 35), unit: 'а', mult: 100 },
+          { value: pickRandom([randInt(5, 9), randInt(15, 85)]), unit: 'м²', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'km2_ha_a') {
+      return makeCompoundTask({
+        category: 'area',
+        catName: 'Единицы площади · Сложный',
+        targetUnit: 'а',
+        hint: '1 км² = 100 га = 10 000 а, 1 га = 100 а.',
+        terms: [
+          { value: randInt(1, 5), unit: 'км²', mult: 10000 },
+          { value: randInt(2, 25), unit: 'га', mult: 100 },
+          { value: randInt(5, 85), unit: 'а', mult: 1 }
+        ]
+      });
+    }
+    if (template === 'm2_dm2_cm2_mm2') {
+      return makeCompoundTask({
+        category: 'area',
+        catName: 'Единицы площади · Сложный',
+        targetUnit: 'мм²',
+        hint: '1 м² = 1 000 000 мм², 1 дм² = 10 000 мм², 1 см² = 100 мм².',
+        terms: [
+          { value: randInt(1, 3), unit: 'м²', mult: 1000000 },
+          { value: randInt(2, 25), unit: 'дм²', mult: 10000 },
+          { value: randInt(2, 40), unit: 'см²', mult: 100 },
+          { value: randInt(3, 85), unit: 'мм²', mult: 1 }
+        ]
+      });
+    }
+    return makeCompoundTask({
+      category: 'area',
+      catName: 'Единицы площади · Сложный',
+      targetUnit: 'м²',
+      hint: '1 км² = 1 000 000 м², 1 га = 10 000 м², 1 а = 100 м².',
+      terms: [
+        { value: randInt(1, 2), unit: 'км²', mult: 1000000 },
+        { value: randInt(2, 18), unit: 'га', mult: 10000 },
+        { value: randInt(2, 35), unit: 'а', mult: 100 },
+        { value: randInt(10, 90), unit: 'м²', mult: 1 }
+      ]
+    });
+  }
+
   const GENERATORS = {
     length: genLengthTask,
     mass: genMassTask,
@@ -787,18 +1188,32 @@
     area: genAreaTask
   };
 
-  function generateTask(category) {
+  const HARD_GENERATORS = {
+    length: genLengthHardTask,
+    mass: genMassHardTask,
+    time: genTimeHardTask,
+    area: genAreaHardTask
+  };
+
+  function generateTask(category, difficulty) {
     let cat = String(category || 'all').trim();
     if (cat.startsWith('units14_')) {
       cat = cat.replace('units14_', '');
     }
 
-    if (GENERATORS[cat]) {
-      return GENERATORS[cat]();
+    let diff = difficulty === 'hard' ? 'hard' : 'easy';
+    if (cat.startsWith('hard_')) {
+      diff = 'hard';
+      cat = cat.replace('hard_', '');
     }
 
-    const keys = Object.keys(GENERATORS);
-    return GENERATORS[pickRandom(keys)]();
+    const pool = diff === 'hard' ? HARD_GENERATORS : GENERATORS;
+    if (pool[cat]) {
+      return pool[cat]();
+    }
+
+    const keys = Object.keys(pool);
+    return pool[pickRandom(keys)]();
   }
 
   function checkAnswer(task, rawUserAnswer) {
