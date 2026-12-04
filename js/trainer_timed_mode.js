@@ -473,7 +473,7 @@
             <a href="${window.location.pathname}" class="timed-btn-secondary">
               📖 Перейти в обычный режим
             </a>
-            <a href="../pages/math_9.html#trainers" class="timed-btn-secondary">
+            <a href="../pages/maths/math_9.html#trainers" class="timed-btn-secondary">
               ← Назад в раздел ОГЭ 9 класс
             </a>
           </div>
@@ -574,7 +574,7 @@
       const accuracy = this.attemptCount > 0 
         ? Math.round((this.solvedCount / this.attemptCount) * 100) 
         : 0;
-      const earnedBonusXp = (this.solvedCount * 15) + (this.solvedCount > 0 ? 50 : 0);
+      const earnedBonusXp = (this.solvedCount * 5) + (this.solvedCount > 0 ? 50 : 0);
 
       try {
         const curXp = parseInt(localStorage.getItem('user_xp') || '0', 10);

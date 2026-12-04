@@ -376,7 +376,7 @@
 
   <!-- SITE NAV -->
   <header class="site-nav">
-    <a class="brand" href="../pages/math_5.html">
+    <a class="brand" href="../pages/maths/math_5.html">
       <span class="brand-mark">数</span>
       <div class="brand-text">
         <span class="brand-name">НЕШкола</span>
@@ -387,7 +387,7 @@
       <span class="xp-counter" id="xp-counter">⚡ 0 XP</span>
       <a class="nav-btn" href="divisibility_trainer.html">Тренажёр №1 (Да/Нет)</a>
       <a class="nav-btn" href="../profile.html">Мой профиль</a>
-      <a class="nav-btn" href="../pages/math_5.html">← В 5 класс</a>
+      <a class="nav-btn" href="../pages/maths/math_5.html">← В 5 класс</a>
     </div>
   </header>
 
@@ -892,13 +892,13 @@
           playSuccessSound();
 
           feedbackBanner.className = 'feedback-banner success show';
-          feedbackBanner.innerHTML = `🎉 <strong>Отлично!</strong> Все числа, делящиеся на ${currentTask.divisor}, выбраны верно: ${correctList}. (+20 XP)`;
+          feedbackBanner.innerHTML = `🎉 <strong>Отлично!</strong> Все числа, делящиеся на ${currentTask.divisor}, выбраны верно: ${correctList}. (+2 XP)`;
 
           try {
             const curXp = parseInt(localStorage.getItem('user_xp') || '0', 10);
-            localStorage.setItem('user_xp', String(curXp + 20));
+            localStorage.setItem('user_xp', String(curXp + 2));
             const curBonus = parseInt(localStorage.getItem('studyBonusXp') || '0', 10);
-            localStorage.setItem('studyBonusXp', String(curBonus + 20));
+            localStorage.setItem('studyBonusXp', String(curBonus + 2));
           } catch (e) {}
 
           if (window.TrainerTracker) {

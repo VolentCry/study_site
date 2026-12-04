@@ -322,8 +322,8 @@
     </a>
     <div class="nav-actions">
       <span class="xp-counter" id="nav-xp-counter">⚡ 0 XP</span>
-      <a class="nav-btn" href="../pages/math_5_parallelepiped_lesson.html">📘 3D-конспект</a>
-      <a class="nav-btn" href="../pages/math_5.html">← В 5 класс</a>
+      <a class="nav-btn" href="../pages/maths/math_5_parallelepiped_lesson.html">📘 3D-конспект</a>
+      <a class="nav-btn" href="../pages/maths/math_5.html">← В 5 класс</a>
       <a class="nav-btn" href="../profile.html">Профиль</a>
     </div>
   </header>
@@ -455,7 +455,7 @@
 
   <footer class="page-footer">
     <span>НЕШкола · Математика 5 класс · Параллелепипед и куб</span>
-    <a href="../pages/math_5.html">← Вернуться в 5 класс</a>
+    <a href="../pages/maths/math_5.html">← Вернуться в 5 класс</a>
   </footer>
 
   <script src="../js/trainer_rank_tracker.js?v=2.2"></script>
@@ -560,7 +560,7 @@
         if (showChoice) {
           optionsGrid.style.display = 'grid';
           inputModeBox.style.display = 'none';
-          toggleLabel.textContent = 'Режим: Выбор варианта (1–4)';
+          toggleLabel.textContent = 'Режим: Выбор варианта (1–3)';
         } else {
           optionsGrid.style.display = 'none';
           inputModeBox.style.display = 'flex';
@@ -636,13 +636,13 @@
           playSuccessSound();
           feedbackBanner.className = 'feedback-banner correct show';
           feedbackIcon.textContent = '✓';
-          feedbackText.innerHTML = `<strong>Верно!</strong> Ответ: <strong>${fullAns}</strong> (+15 XP)`;
+          feedbackText.innerHTML = `<strong>Верно!</strong> Ответ: <strong>${fullAns}</strong> (+2 XP)`;
 
           try {
             const curXp = parseInt(localStorage.getItem('user_xp') || '0', 10);
-            localStorage.setItem('user_xp', String(curXp + 15));
+            localStorage.setItem('user_xp', String(curXp + 2));
             const curBonus = parseInt(localStorage.getItem('studyBonusXp') || '0', 10);
-            localStorage.setItem('studyBonusXp', String(curBonus + 15));
+            localStorage.setItem('studyBonusXp', String(curBonus + 2));
           } catch (e) {}
 
           if (window.TrainerTracker) {

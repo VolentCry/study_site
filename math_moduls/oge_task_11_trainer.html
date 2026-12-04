@@ -945,7 +945,7 @@
           setTimeout(() => playTone(880, 'sine', 0.25), 120);
 
           feedbackBanner.className = 'feedback-banner show success';
-          feedbackBanner.innerHTML = '🎉 <strong>Отлично!</strong> Графики сопоставлены безошибочно (+15 XP).';
+          feedbackBanner.innerHTML = '🎉 <strong>Отлично!</strong> Графики сопоставлены безошибочно (+5 XP).';
 
           if (window.TrainerTimedMode && window.TrainerTimedMode.isActive) {
             window.TrainerTimedMode.recordAttempt(true);
@@ -958,7 +958,7 @@
           // XP начисление
           try {
             const curXp = parseInt(localStorage.getItem('user_xp') || '0', 10);
-            localStorage.setItem('user_xp', String(curXp + 15));
+            localStorage.setItem('user_xp', String(curXp + 5));
           } catch(e) {}
 
           // Запись в TrainerTracker

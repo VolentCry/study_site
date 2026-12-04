@@ -2267,21 +2267,21 @@
     const taskType = (task.answerData && task.answerData.type) || task.type;
 
     // Подбираем ссылку на нужный тематический конспект
-    let lessonUrl = '../pages/math_9_intervals_lesson.html';
+    let lessonUrl = '../pages/maths/math_9_intervals_lesson.html';
     let lessonLabel = 'Разобрать тему в конспекте';
     if (taskType === 'equation') {
       if (id.startsWith('eq_odz_')) {
-        lessonUrl = '../pages/math_8_roots_lesson.html';
+        lessonUrl = '../pages/maths/math_8_roots_lesson.html';
         lessonLabel = 'Разобрать корни и ОДЗ в конспекте';
       } else {
-        lessonUrl = '../pages/math_8_quadratic_lesson.html';
+        lessonUrl = '../pages/maths/math_8_quadratic_lesson.html';
         lessonLabel = 'Разобрать квадратные уравнения в конспекте';
       }
     } else if (taskType === 'inequality') {
-      lessonUrl = '../pages/math_9_intervals_lesson.html';
+      lessonUrl = '../pages/maths/math_9_intervals_lesson.html';
       lessonLabel = 'Разобрать метод интервалов и ОДЗ';
     } else if (taskType === 'system') {
-      lessonUrl = '../pages/math_9_graphs_param_lesson.html';
+      lessonUrl = '../pages/maths/math_9_graphs_param_lesson.html';
       lessonLabel = 'Разобрать системы и графики';
     }
 

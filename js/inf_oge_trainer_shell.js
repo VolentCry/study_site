@@ -334,7 +334,7 @@
 
         if (feedbackBanner) {
           feedbackBanner.className = 'feedback-banner show success';
-          feedbackBanner.innerHTML = '🎉 <strong>Верно!</strong> Ответ полностью совпадает с эталоном ОГЭ (+15 XP).';
+          feedbackBanner.innerHTML = '🎉 <strong>Верно!</strong> Ответ полностью совпадает с эталоном ОГЭ (+5 XP).';
         }
 
         if (root.TrainerTimedMode && root.TrainerTimedMode.isActive) {
@@ -349,7 +349,7 @@
 
         try {
           const curXp = parseInt(localStorage.getItem('user_xp') || '0', 10) || 0;
-          localStorage.setItem('user_xp', String(curXp + 15));
+          localStorage.setItem('user_xp', String(curXp + 5));
         } catch (e) {}
 
         if (root.TrainerTracker) {

@@ -406,7 +406,7 @@
       stats.correct++;
       feedbackBanner.className = 'feedback-banner show correct';
       feedbackIcon.textContent = '✓';
-      feedbackText.innerHTML = `<strong>Великолепно!</strong> Ответ правильный. Серия ответов увеличена (+10 XP).`;
+      feedbackText.innerHTML = `<strong>Великолепно!</strong> Ответ правильный. Серия ответов увеличена (+2 XP).`;
     } else {
       stats.streak = 0;
       feedbackBanner.className = 'feedback-banner show wrong';

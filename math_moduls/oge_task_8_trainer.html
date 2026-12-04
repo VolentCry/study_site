@@ -439,7 +439,7 @@
 
   <!-- SITE NAV -->
   <header class="site-nav" role="banner">
-    <a class="brand" href="../pages/math_9.html" aria-label="Вернуться в Математика 9 класс">
+    <a class="brand" href="../pages/maths/math_9.html" aria-label="Вернуться в Математика 9 класс">
       <span class="brand-mark" aria-hidden="true">数</span>
       <div class="brand-text">
         <span class="brand-name">НЕШкола</span>
@@ -470,7 +470,7 @@
         <span>👤 Мой профиль</span>
         <span class="xp-counter" id="nav-xp-badge">XP +0</span>
       </a>
-      <a href="../pages/oge_roadmap.html" class="nav-btn">🗺️ Роадмап</a>
+      <a href="../pages/maths/oge_roadmap.html" class="nav-btn">🗺️ Роадмап</a>
       <a href="../index.html" class="nav-btn">В лобби</a>
     </div>
   </header>
@@ -731,7 +731,7 @@
           setTimeout(() => playTone(880, 'sine', 0.25), 120);
 
           feedbackBanner.className = 'feedback-banner show success';
-          feedbackBanner.innerHTML = '🎉 <strong>Отлично!</strong> Ответ верный (+15 XP).';
+          feedbackBanner.innerHTML = '🎉 <strong>Отлично!</strong> Ответ верный (+5 XP).';
 
           if (window.TrainerTimedMode && window.TrainerTimedMode.isActive) {
             window.TrainerTimedMode.recordAttempt(true);
@@ -743,7 +743,7 @@
 
           try {
             const curXp = parseInt(localStorage.getItem('user_xp') || '0', 10);
-            localStorage.setItem('user_xp', String(curXp + 15));
+            localStorage.setItem('user_xp', String(curXp + 5));
           } catch(e) {}
 
           if (window.TrainerTracker) {
@@ -765,7 +765,7 @@
           const userNum = parseFloat(val.replace(',', '.'));
           const isSignError = !isNaN(userNum) && Math.abs(userNum + currentTask.answer) < 0.0001 && currentTask.answer !== 0;
           const isPowers = (currentTask.category || '').startsWith('powers');
-          const lessonUrl = isPowers ? '../pages/math_7_powers_lesson.html' : '../pages/math_8_roots_lesson.html';
+          const lessonUrl = isPowers ? '../pages/maths/math_7_powers_lesson.html' : '../pages/maths/math_8_roots_lesson.html';
           const lessonTitle = isPowers ? 'Повторить свойства степеней' : 'Разобрать корни в конспекте';
 
           let diagHint = currentTask.hint || 'Проверь вычисления и попробуй ещё раз.';
