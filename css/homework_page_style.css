@@ -763,6 +763,7 @@ sup sup {
     color: var(--accent-emerald);
     font-weight: 600;
 }
+.teacher-grade-form,
 .teacher-review-form {
     display: grid;
     grid-template-columns: 140px 1fr auto;
@@ -826,13 +827,63 @@ sup sup {
     box-shadow: 0 6px 20px var(--accent-emerald-glow);
 }
 @media (max-width: 768px) {
+    .teacher-grade-form,
     .teacher-review-form {
         grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    .btn-save-grade {
+        justify-self: start;
+        margin-top: 0.25rem;
     }
     .teacher-review-bar {
         padding: 1.25rem;
         margin-top: 1.5rem;
         margin-bottom: 2rem;
+    }
+}
+.hw-scroll-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 90;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(10px);
+    color: var(--ink);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.hw-scroll-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.hw-scroll-top:hover {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+    box-shadow: 0 8px 26px var(--accent-emerald-glow);
+    transform: translateY(-2px);
+}
+@media (max-width: 768px) {
+    .hw-scroll-top {
+        right: 16px;
+        bottom: 16px;
+        width: 42px;
+        height: 42px;
     }
 }
 .btn-cta {

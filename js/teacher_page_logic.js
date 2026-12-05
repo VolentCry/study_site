@@ -5708,17 +5708,72 @@
         const normStudent = studentAns.replace(/\s+/g, '').replace(',', '.');
         const normPrimary = primaryCorrectAns.replace(/\s+/g, '').replace(',', '.');
         const normDisplay = correctAns.replace(/\s+/g, '').replace(',', '.');
-        let isCorrect = false;
+        let isCorrect = (typeof rawAns === 'object' && rawAns !== null && rawAns.isCorrect === true);
 
-        if (typeof rawAns === 'object' && rawAns !== null && typeof rawAns.isCorrect === 'boolean') {
-            isCorrect = rawAns.isCorrect;
-        } else if (normStudent !== '' && (normPrimary !== '' || normDisplay !== '')) {
-            const checkEquiv = (s, c) => {
-                if (!s || !c) return false;
-                const fs = parseFloat(s);
-                const fc = parseFloat(c);
-                if (!isNaN(fs) && !isNaN(fc)) return Math.abs(fs - fc) < 0.0001;
+        if (!isCorrect && studentAns !== '' && (primaryCorrectAns !== '' || correctAns !== '')) {
+            const parseRational = (raw) => {
+                if (raw === null || raw === undefined) return null;
+                const str = String(raw).trim().replace(/−|—/g, '-').replace(',', '.');
+                if (!str) return null;
+                const gcd = (x, y) => {
+                    x = Math.abs(x);
+                    y = Math.abs(y);
+                    while (y) { const tmp = y; y = x % y; x = tmp; }
+                    return x || 1;
+                };
+                const reduce = (n, d, kind) => {
+                    if (!d) return null;
+                    if (d < 0) { n = -n; d = -d; }
+                    const g = gcd(n, d);
+                    return { n: n / g, d: d / g, kind };
+                };
+
+                let m = str.match(/^([+-]?\d+)\s+(?:\+\s*)?(\d+)\s*\/\s*(\d+)$/) || str.match(/^([+-]?\d+)\s*\+\s*(\d+)\s*\/\s*(\d+)$/);
+                if (m) {
+                    const w = parseInt(m[1], 10);
+                    const num = parseInt(m[2], 10);
+                    const den = parseInt(m[3], 10);
+                    if (!den) return null;
+                    const totalNum = Math.abs(w) * den + num;
+                    const signedNum = (w < 0 || m[1].startsWith('-')) ? -totalNum : totalNum;
+                    return reduce(signedNum, den, 'mixed');
+                }
+                m = str.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);
+                if (m) {
+                    return reduce(parseInt(m[1], 10), parseInt(m[2], 10), 'fraction');
+                }
+                m = str.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
+                if (m) {
+                    const dec = m[1];
+                    const dot = dec.indexOf('.');
+                    if (dot === -1) return reduce(parseInt(dec, 10), 1, 'decimal');
+                    const fracLen = dec.length - dot - 1;
+                    const den = Math.pow(10, fracLen);
+                    const num = parseInt(dec.replace('.', ''), 10);
+                    return reduce(num, den, 'decimal');
+                }
+                return null;
+            };
+
+            const catStr = `${t.catName || ''} ${t.category || ''}`.toLowerCase();
+            const isExtractWhole = catStr.includes('выделение целой части') || catStr.includes('extract_whole');
+
+            const checkEquiv = (rawS, rawC) => {
+                if (!rawS || !rawC) return false;
+                const s = String(rawS).replace(/\s+/g, '').replace(',', '.');
+                const c = String(rawC).replace(/\s+/g, '').replace(',', '.');
                 if (s.toLowerCase() === c.toLowerCase()) return true;
+
+                const rs = parseRational(rawS);
+                const rc = parseRational(rawC);
+                if (rs && rc) {
+                    if (isExtractWhole && rc.kind === 'mixed' && rs.kind === 'fraction' && Math.abs(rs.n) >= rs.d) {
+                        return false;
+                    }
+                    return rs.n === rc.n && rs.d === rc.d;
+                }
+                if (rs || rc) return false;
+
                 const getNums = (str) => (str.replace(/−/g, '-').replace(/;/g, ' ').replace(/,/g, ' ').match(/[-+]?\d+(?:\.\d+)?/g) || []);
                 const ns = getNums(s);
                 const nc = getNums(c);
@@ -5727,9 +5782,9 @@
                 }
                 return false;
             };
-            isCorrect = checkEquiv(normStudent, normPrimary) || checkEquiv(normStudent, normDisplay);
+            isCorrect = checkEquiv(studentAns, primaryCorrectAns) || checkEquiv(studentAns, correctAns);
             if (!isCorrect && Array.isArray(t.acceptedAnswers)) {
-                isCorrect = t.acceptedAnswers.some(acc => checkEquiv(normStudent, String(acc).replace(/\s+/g, '').replace(',', '.')));
+                isCorrect = t.acceptedAnswers.some(acc => checkEquiv(studentAns, String(acc)));
             }
         }
 

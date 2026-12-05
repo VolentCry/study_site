@@ -269,21 +269,39 @@
     let displayAns = '';
     let accepted = [];
 
+    const gcdVal = (a, b) => {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b) { const t = b; b = a % b; a = t; }
+      return a || 1;
+    };
+    const g = rem > 0 ? gcdVal(rem, den) : 1;
+    const redRem = rem / g;
+    const redDen = den / g;
+    const mixedVariants = rem > 0
+      ? Array.from(new Set([
+          `${whole} ${rem}/${den}`,
+          `${whole}+${rem}/${den}`,
+          `${whole} ${redRem}/${redDen}`,
+          `${whole}+${redRem}/${redDen}`
+        ]))
+      : [String(whole)];
+
     if (p.mode === 'to_decimal') {
       questionHtml = `<div class="math-expr">Переведите неправильную дробь в десятичную:<br><span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span> = ?</div>`;
       primaryAns = decStr;
       displayAns = decStr;
-      accepted = [decStr, String(p.decimalValue), `${whole} ${rem}/${den}`];
+      accepted = [decStr, String(p.decimalValue), ...mixedVariants];
     } else if (p.mode === 'extract_only') {
       questionHtml = `<div class="math-expr">Выделите целую часть из неправильной дроби (запишите смешанное число):<br><span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span> = ?</div>`;
       primaryAns = rem > 0 ? `${whole} ${rem}/${den}` : String(whole);
       displayAns = primaryAns;
-      accepted = rem > 0 ? [`${whole} ${rem}/${den}`, `${whole} ${rem}/${den}`, `${whole}+${rem}/${den}`] : [String(whole)];
+      accepted = mixedVariants;
     } else {
       questionHtml = `<div class="math-expr">Выделите целую часть и запишите десятичную дробь:<br><span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span> = ?</div>`;
       primaryAns = decStr;
       displayAns = rem > 0 ? `${whole} ${rem}/${den} = ${decStr}` : `${whole} = ${decStr}`;
-      accepted = [decStr, String(p.decimalValue), `${whole} ${rem}/${den}`];
+      accepted = [decStr, String(p.decimalValue), ...mixedVariants];
     }
 
     return {

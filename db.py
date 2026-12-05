@@ -14,6 +14,7 @@ import random
 import string
 from collections import Counter
 from datetime import datetime, timezone, date, timedelta
+from fractions import Fraction
 from pathlib import Path
 from typing import Optional, Dict, Any, Tuple, List, Set
 try:
@@ -2722,6 +2723,49 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
             primary_ans = str(t.get('answer') if t.get('answer') is not None and str(t.get('answer')).strip() != '' else (t.get('displayAnswer') or '')).strip()
             display_ans = str(t.get('displayAnswer') or t.get('answer') or '').strip()
 
+            cat_str = f"{t.get('catName') or ''} {t.get('category') or ''}".lower()
+            is_extract_whole = ('выделение целой части' in cat_str) or ('extract_whole' in cat_str)
+
+            def _parse_rational(val: str):
+                """Parse integer, decimal, simple fraction, or mixed number into (Fraction, kind)."""
+                if not val:
+                    return None
+                s = str(val).strip().replace('−', '-').replace('—', '-').replace(',', '.')
+                if not s:
+                    return None
+
+                m_mixed = re.match(r'^\s*([+-]?\d+)\s+(?:\+\s*)?(\d+)\s*/\s*(\d+)\s*$', s)
+                if not m_mixed:
+                    m_mixed = re.match(r'^\s*([+-]?\d+)\s*\+\s*(\d+)\s*/\s*(\d+)\s*$', s)
+                if m_mixed:
+                    whole_str = m_mixed.group(1)
+                    whole = int(whole_str)
+                    num = int(m_mixed.group(2))
+                    den = int(m_mixed.group(3))
+                    if den == 0:
+                        return None
+                    frac = Fraction(abs(whole)) + Fraction(num, den)
+                    if whole < 0 or whole_str.startswith('-'):
+                        frac = -frac
+                    return (frac, 'mixed')
+
+                m_frac = re.match(r'^\s*([+-]?\d+)\s*/\s*(\d+)\s*$', s)
+                if m_frac:
+                    num = int(m_frac.group(1))
+                    den = int(m_frac.group(2))
+                    if den == 0:
+                        return None
+                    return (Fraction(num, den), 'fraction')
+
+                m_dec = re.match(r'^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*$', s)
+                if m_dec:
+                    try:
+                        return (Fraction(m_dec.group(1)), 'decimal')
+                    except ValueError:
+                        return None
+
+                return None
+
             def _answers_match(u_val: str, c_val: str) -> bool:
                 if not u_val or not c_val:
                     return False
@@ -2730,21 +2774,19 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
                 if u_str.lower() == c_str.lower():
                     return True
 
-                import re
-
                 def normalize_str(s: str) -> str:
                     return s.replace('−', '-').replace('—', '-').replace('∪', 'U').replace(',', '.')
 
                 nu = normalize_str(u_str)
                 nc = normalize_str(c_str)
 
-                # 1. Single float compare
-                try:
-                    fu = float(nu.replace(' ', ''))
-                    fc = float(nc.replace(' ', ''))
-                    return abs(fu - fc) < 0.0001
-                except ValueError:
-                    pass
+                # 1. Rational / mixed-number / fraction / decimal equivalence (e.g. "191 3/10" == "191 12/40")
+                ru = _parse_rational(u_str)
+                rc = _parse_rational(c_str)
+                if ru is not None and rc is not None:
+                    if is_extract_whole and rc[1] == 'mixed' and ru[1] == 'fraction' and abs(ru[0].numerator) >= ru[0].denominator:
+                        return False
+                    return ru[0] == rc[0]
 
                 if nu.replace(' ', '').lower() == nc.replace(' ', '').lower():
                     return True
@@ -2827,6 +2869,9 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
                     return False
 
                 # 4. Multi-root equations (set of numbers in any order)
+                if ru is not None or rc is not None:
+                    return False
+
                 def extract_nums(s: str):
                     s_clean = s.replace('−', '-').replace(';', ' ')
                     s_clean = re.sub(r'[,]+', ' ', s_clean)

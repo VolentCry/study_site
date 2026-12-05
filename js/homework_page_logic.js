@@ -463,24 +463,76 @@
                 }
             } else if (status === 'submitted') {
                 let isCorrect = (task.is_correct === true || task.isCorrect === true);
-                if (task.is_correct === null || task.is_correct === undefined) {
+                if (!isCorrect) {
+                    const parseRational = (raw) => {
+                        if (raw === null || raw === undefined) return null;
+                        const str = String(raw).trim().replace(/−|—/g, '-').replace(',', '.');
+                        if (!str) return null;
+                        const gcd = (x, y) => {
+                            x = Math.abs(x);
+                            y = Math.abs(y);
+                            while (y) { const t = y; y = x % y; x = t; }
+                            return x || 1;
+                        };
+                        const reduce = (n, d, kind) => {
+                            if (!d) return null;
+                            if (d < 0) { n = -n; d = -d; }
+                            const g = gcd(n, d);
+                            return { n: n / g, d: d / g, kind };
+                        };
+
+                        let m = str.match(/^([+-]?\d+)\s+(?:\+\s*)?(\d+)\s*\/\s*(\d+)$/) || str.match(/^([+-]?\d+)\s*\+\s*(\d+)\s*\/\s*(\d+)$/);
+                        if (m) {
+                            const w = parseInt(m[1], 10);
+                            const num = parseInt(m[2], 10);
+                            const den = parseInt(m[3], 10);
+                            if (!den) return null;
+                            const totalNum = Math.abs(w) * den + num;
+                            const signedNum = (w < 0 || m[1].startsWith('-')) ? -totalNum : totalNum;
+                            return reduce(signedNum, den, 'mixed');
+                        }
+                        m = str.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);
+                        if (m) {
+                            return reduce(parseInt(m[1], 10), parseInt(m[2], 10), 'fraction');
+                        }
+                        m = str.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
+                        if (m) {
+                            const dec = m[1];
+                            const dot = dec.indexOf('.');
+                            if (dot === -1) return reduce(parseInt(dec, 10), 1, 'decimal');
+                            const fracLen = dec.length - dot - 1;
+                            const den = Math.pow(10, fracLen);
+                            const num = parseInt(dec.replace('.', ''), 10);
+                            return reduce(num, den, 'decimal');
+                        }
+                        return null;
+                    };
+
+                    const catStr = `${task.catName || ''} ${task.category || ''}`.toLowerCase();
+                    const isExtractWhole = catStr.includes('выделение целой части') || catStr.includes('extract_whole');
+
+                    const equiv = (uStr, cStr) => {
+                        if (!uStr || !cStr) return false;
+                        const norm = str => str.replace(/\s+/g, '').replace(',', '.').toLowerCase();
+                        if (norm(uStr) === norm(cStr)) return true;
+                        const ru = parseRational(uStr);
+                        const rc = parseRational(cStr);
+                        if (ru && rc) {
+                            if (isExtractWhole && rc.kind === 'mixed' && ru.kind === 'fraction' && Math.abs(ru.n) >= ru.d) {
+                                return false;
+                            }
+                            return ru.n === rc.n && ru.d === rc.d;
+                        }
+                        return false;
+                    };
+
                     const s = String(studentVal || '').trim();
                     const a = String(task.answer || '').trim();
                     const d = String(task.displayAnswer || '').trim();
                     if (s && (a || d)) {
-                        const norm = str => str.replace(/\s+/g, '').replace(',', '.').toLowerCase();
-                        const ns = norm(s);
-                        const na = norm(a);
-                        const nd = norm(d);
-                        if (ns === na || ns === nd) {
-                            isCorrect = true;
-                        } else {
-                            const fs = parseFloat(ns);
-                            const fa = parseFloat(na);
-                            const fd = parseFloat(nd);
-                            if (!isNaN(fs) && ((!isNaN(fa) && Math.abs(fs - fa) < 0.0001) || (!isNaN(fd) && Math.abs(fs - fd) < 0.0001))) {
-                                isCorrect = true;
-                            }
+                        isCorrect = equiv(s, a) || equiv(s, d);
+                        if (!isCorrect && Array.isArray(task.acceptedAnswers)) {
+                            isCorrect = task.acceptedAnswers.some(acc => equiv(s, String(acc)));
                         }
                     }
                 }
@@ -835,6 +887,19 @@
             p.style.display = p.dataset.lang === lang ? 'block' : 'none';
         });
     });
+
+    // Scroll to top button
+    const scrollTopBtn = document.getElementById('btn-hw-scroll-top');
+    if (scrollTopBtn) {
+        const toggleScrollTopBtn = () => {
+            scrollTopBtn.classList.toggle('is-visible', window.scrollY > 260);
+        };
+        window.addEventListener('scroll', toggleScrollTopBtn, { passive: true });
+        toggleScrollTopBtn();
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
 
     // Start loading
     loadHomework();
