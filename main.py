@@ -148,7 +148,6 @@ def api_auth_register():
     username = str(payload.get('username', '')).strip()
     password = str(payload.get('password', ''))
     display_name = str(payload.get('displayName', '')).strip() or None
-    local_data = payload.get('localData')
     requested_role = str(payload.get('role', 'student')).strip().lower()
     parent_code = str(payload.get('parentCode', '')).strip().upper() if payload.get('parentCode') else None
 
@@ -169,7 +168,7 @@ def api_auth_register():
             username=username,
             password=password,
             display_name=display_name,
-            initial_data=local_data if isinstance(local_data, dict) else None,
+            initial_data=None,
             role=role
         )
     except ValueError as e:

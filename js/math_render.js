@@ -143,7 +143,7 @@
     function isMixedProseHtml(str) {
         if (!str) return false;
         // 1. Структурные или текстовые HTML-теги (вне математических обёрток)
-        if (/<(?:br|code|pre|ul|ol|li|table|tr|td|th|h[1-6]|p|blockquote|strong)\b/i.test(str)) {
+        if (/<(?:br|code|pre|ul|ol|li|table|tr|td|th|h[1-6]|p|blockquote|strong|svg)\b/i.test(str)) {
             return true;
         }
         // 2. Встроенные формулы $...$ вперемешку с текстом (например, "Находим $\angle C = ...$.")

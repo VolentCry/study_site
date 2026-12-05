@@ -131,7 +131,6 @@
         .auth-dialog .hidden,
         .auth-dialog [hidden],
         .auth-field.hidden,
-        .auth-progress-save-hint.hidden,
         .auth-error-box.hidden {
             display: none !important;
         }
@@ -317,19 +316,6 @@
             color: var(--ink, #fff);
             border-color: rgba(255, 255, 255, 0.2);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-        }
-        /* Notice block */
-        .auth-progress-save-hint {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
-            background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            border-radius: var(--r-sm, 8px);
-            font-size: 0.8rem;
-            color: #34d399;
-            line-height: 1.35;
         }
         .auth-error-box {
             padding: 10px 12px;
@@ -1256,11 +1242,6 @@
                         </div>
                     </div>
 
-                    <div class="auth-progress-save-hint hidden" id="auth-register-hint" style="display: none;">
-                        <span>⚡</span>
-                        <span>Ваш текущий гостевой прогресс (XP, серии, рекорды) будет автоматически привязан к новому аккаунту!</span>
-                    </div>
-
                     <div class="auth-error-box hidden" id="auth-error-box" role="alert"></div>
 
                     <button type="submit" class="auth-submit-btn" id="auth-submit-btn">
@@ -1291,7 +1272,6 @@
         const roleBtnStudent = dialog.querySelector('#auth-role-student');
         const roleBtnParent = dialog.querySelector('#auth-role-parent');
         const fieldDisplayName = dialog.querySelector('#auth-field-display-name');
-        const registerHint = dialog.querySelector('#auth-register-hint');
         const titleEl = dialog.querySelector('#auth-modal-title');
         const submitText = dialog.querySelector('#auth-submit-text');
         const errorBox = dialog.querySelector('#auth-error-box');
@@ -1310,10 +1290,6 @@
                     fieldParentCode.classList.remove('hidden');
                     fieldParentCode.style.display = 'flex';
                 }
-                if (registerHint) {
-                    registerHint.classList.add('hidden');
-                    registerHint.style.display = 'none';
-                }
             } else {
                 if (roleBtnStudent) {
                     roleBtnStudent.classList.add('active');
@@ -1326,10 +1302,6 @@
                 if (fieldParentCode) {
                     fieldParentCode.classList.add('hidden');
                     fieldParentCode.style.display = 'none';
-                }
-                if (registerHint) {
-                    registerHint.classList.remove('hidden');
-                    registerHint.style.display = 'flex';
                 }
             }
         }
@@ -1374,8 +1346,6 @@
                 }
                 fieldDisplayName.classList.add('hidden');
                 fieldDisplayName.style.display = 'none';
-                registerHint.classList.add('hidden');
-                registerHint.style.display = 'none';
                 titleEl.textContent = 'Вход в аккаунт';
                 submitText.textContent = 'Войти';
             }
@@ -1418,15 +1388,10 @@
                         const pCodeInput = dialog.querySelector('#auth-input-parent-code');
                         parentCode = pCodeInput ? pCodeInput.value.trim().toUpperCase() : null;
                     }
-                    // Если ранее в браузере был другой авторизованный пользователь — не переносим его прогресс в новый аккаунт
-                    try {
-                        if (localStorage.getItem(ACTIVE_USER_STORAGE_KEY)) {
-                            clearUserLocalStorage();
-                        }
-                    } catch (e) {}
-                    const localData = role === 'student' ? collectLocalState() : null;
-                    const res = await apiRegister(username, password, displayName, localData, role, parentCode);
+                    // Гостевой прогресс не переносится в новый аккаунт — создаём чистый профиль
+                    const res = await apiRegister(username, password, displayName, null, role, parentCode);
                     currentUser = res.user;
+                    clearUserLocalStorage();
                     ensureLocalStorageOwner(currentUser.id);
                     const authDisplayName = res.user.displayName || res.user.username;
                     localStorage.setItem('studyUserName', authDisplayName);
@@ -2080,14 +2045,10 @@
         return res;
     }
 
-    async function register(username, password, displayName, localData) {
-        try {
-            if (localStorage.getItem(ACTIVE_USER_STORAGE_KEY)) {
-                clearUserLocalStorage();
-            }
-        } catch (e) {}
-        const res = await apiRegister(username, password, displayName, localData || collectLocalState());
+    async function register(username, password, displayName) {
+        const res = await apiRegister(username, password, displayName, null);
         currentUser = res.user;
+        clearUserLocalStorage();
         ensureLocalStorageOwner(currentUser.id);
         updateUIForAuthState();
         return res;
