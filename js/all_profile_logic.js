@@ -1325,11 +1325,13 @@ document.addEventListener('DOMContentLoaded', () => {
         studentHomeworksList.innerHTML = studentHomeworksData.map(h => {
             const sub = h.submission || {};
             const status = sub.status || 'not_started';
+            const isCheckpoint = (h.hwType || h.hw_type) === 'checkpoint';
+            const cpThreshold = h.passThreshold ?? h.pass_threshold ?? 70;
             let statusBadge = '';
             let actionBtn = '';
             let passBtn = '';
 
-            if (status !== 'checked' && status !== 'submitted' && status !== 'waived') {
+            if (!isCheckpoint && status !== 'checked' && status !== 'submitted' && status !== 'waived') {
                 try {
                     const rawInv = localStorage.getItem('study_boosts_inventory');
                     const inv = rawInv ? JSON.parse(rawInv) : {};
@@ -1347,7 +1349,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 statusBadge = `<span class="badge" style="background:rgba(255, 119, 40, 0.15); color:var(--accent); font-weight:700; border:1px solid rgba(255,119,40,0.3);">📜 Освобождён бустом (100%)</span>`;
                 actionBtn = `<a href="homework.html?id=${h.id}" class="hw-action-btn hw-btn-secondary">Смотреть задание</a>`;
             } else if (status === 'checked') {
-                statusBadge = `<span class="badge badge-status status-checked">Оценка: ${sub.score}/${sub.maxScore || sub.max_score || h.tasksCount || 0}</span>`;
+                const maxSc = sub.maxScore || sub.max_score || h.tasksCount || 0;
+                if (isCheckpoint) {
+                    const pct = (sub.percent != null) ? sub.percent : (maxSc > 0 ? Math.round((sub.score || 0) / maxSc * 100) : 0);
+                    const grade = (sub.grade != null) ? sub.grade : (pct >= 85 ? 5 : (pct >= 70 ? 4 : (pct >= 60 ? 3 : 2)));
+                    const passed = (sub.passed != null) ? sub.passed : (pct >= cpThreshold);
+                    statusBadge = `<span class="badge ${passed ? 'badge-status status-checked' : 'badge-wrong'}" style="font-weight:800;">${passed ? '✓ Зачёт' : '✕ Незачёт'}: ${sub.score}/${maxSc} (${pct}%, оц. ${grade})</span>`;
+                } else {
+                    statusBadge = `<span class="badge badge-status status-checked">Оценка: ${sub.score}/${maxSc}</span>`;
+                }
                 actionBtn = `<a href="homework.html?id=${h.id}" class="hw-action-btn hw-btn-secondary">Результаты и разбор</a>`;
             } else if (status === 'submitted') {
                 const curScore = (sub.score != null) ? sub.score : 0;
@@ -1369,11 +1379,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? new Date(h.deadline || h.deadlineAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
                 : 'Бессрочно';
 
+            const cpMetaBadge = isCheckpoint
+                ? `<span class="badge" style="background:rgba(245,158,11,0.16); color:var(--accent-gold); border:1px solid rgba(245,158,11,0.4); font-weight:800; font-size:0.72rem; padding:2px 7px;">🏁 Контрольная точка · порог ${cpThreshold}%</span>`
+                : '';
+
             return `
-                <div class="student-hw-card" id="student-hw-${h.id}">
+                <div class="student-hw-card ${isCheckpoint ? 'student-hw-checkpoint' : ''}" id="student-hw-${h.id}" ${isCheckpoint ? 'style="border-color:rgba(245,158,11,0.45);"' : ''}>
                     <div class="student-hw-card-top">
                         <div>
-                            <div class="student-hw-title">${escapeHtml(h.title)}</div>
+                            <div class="student-hw-title" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <span>${escapeHtml(h.title)}</span>
+                                ${cpMetaBadge}
+                            </div>
                             <div class="student-hw-meta">
                                 <span style="color:var(--accent-cyan); font-weight:700;">${escapeHtml(h.subject)}</span>
                                 <span title="Дата выдачи задания">📅 Выдано: ${createdStr}</span>

@@ -1924,6 +1924,56 @@
                 barsCont.innerHTML = '<div style="font-size:0.82rem; color:var(--muted);">Нет данных по предметам.</div>';
             }
 
+            // Render Checkpoints Summary & History
+            const cpSummaryEl = document.getElementById('dossier-checkpoints-summary');
+            const cpTbody = document.getElementById('dossier-checkpoints-tbody');
+            const cpList = Array.isArray(dossier.checkpoints) ? dossier.checkpoints : [];
+            const cpSum = dossier.checkpointSummary || { total: cpList.length, completed: 0, passed: 0, failed: 0, pending: cpList.length, avgPercent: 0 };
+
+            if (cpSummaryEl) {
+                if (cpSum.total > 0) {
+                    cpSummaryEl.innerHTML = `
+                        <span class="badge" style="background:rgba(148,163,184,0.12); color:var(--ink);">Всего: ${cpSum.total}</span>
+                        <span class="badge" style="background:rgba(16,185,129,0.15); color:var(--accent-emerald);">✓ Зачёт: ${cpSum.passed}</span>
+                        <span class="badge" style="background:rgba(239,68,68,0.15); color:#ef4444;">✕ Незачёт: ${cpSum.failed}</span>
+                        <span class="badge" style="background:rgba(245,158,11,0.15); color:var(--accent-gold);">Ср. балл: ${cpSum.avgPercent}%</span>
+                    `;
+                } else {
+                    cpSummaryEl.innerHTML = '';
+                }
+            }
+
+            if (cpTbody) {
+                if (cpList.length > 0) {
+                    cpTbody.innerHTML = cpList.map(cp => {
+                        const isDone = (cp.status === 'checked' || cp.status === 'submitted');
+                        const scoreCell = isDone
+                            ? `<strong>${cp.score}/${cp.maxScore}</strong> (${cp.percent}%)`
+                            : `<span style="color:var(--muted);">— / ${cp.maxScore}</span>`;
+                        const gradeCell = (isDone && cp.grade != null)
+                            ? `<span class="badge" style="font-weight:800; background:${cp.grade >= 4 ? 'rgba(16,185,129,0.15)' : (cp.grade === 3 ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)')}; color:${cp.grade >= 4 ? 'var(--accent-emerald)' : (cp.grade === 3 ? 'var(--accent-gold)' : '#ef4444')};">${cp.grade}</span>`
+                            : '—';
+                        let stBadge = `<span class="badge badge-status status-pending">⏳ Не сдано</span>`;
+                        if (isDone) {
+                            stBadge = cp.passed
+                                ? `<span class="badge badge-status status-checked">✓ Зачёт (≥${cp.passThreshold}%)</span>`
+                                : `<span class="badge badge-wrong">✕ Незачёт (&lt;${cp.passThreshold}%)</span>`;
+                        }
+                        return `
+                            <tr>
+                                <td><a href="homework.html?id=${cp.id}&student_id=${u.id}" target="_blank" style="color:var(--ink); font-weight:700; text-decoration:none;">🏁 ${escapeHtml(cp.title)} ↗</a></td>
+                                <td>${escapeHtml(cp.subject || '—')}</td>
+                                <td>${scoreCell}</td>
+                                <td>${gradeCell}</td>
+                                <td style="text-align:right;">${stBadge}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    cpTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Нет назначенных контрольных точек</td></tr>';
+                }
+            }
+
             // Render Tasks Log (Журнал выполненных заданий)
             const tasksTbody = document.getElementById('dossier-tasks-tbody');
             if (dossier.recentTasks && dossier.recentTasks.length) {
@@ -3625,10 +3675,67 @@
     const btnAddManualTask = document.getElementById('btn-add-manual-task');
 
     let editingHomeworkId = null;
+    let selectedHwType = 'homework';
+    const hwTypeSelector = document.getElementById('hw-type-selector');
+    const hwCheckpointSettings = document.getElementById('hw-checkpoint-settings');
+    const hwInputPassThreshold = document.getElementById('hw-input-pass-threshold');
     const hwEditModeBanner = document.getElementById('hw-edit-mode-banner');
     const hwEditModeBadge = document.getElementById('hw-edit-mode-badge');
     const hwEditModeSubtitle = document.getElementById('hw-edit-mode-subtitle');
     const btnCancelEditHw = document.getElementById('btn-cancel-edit-hw');
+
+    function setConstructorHwType(type, thresholdVal = 70) {
+        selectedHwType = (type === 'checkpoint') ? 'checkpoint' : 'homework';
+        if (hwTypeSelector) {
+            hwTypeSelector.querySelectorAll('.hw-type-btn').forEach(btn => {
+                const isAct = btn.getAttribute('data-hw-type') === selectedHwType;
+                btn.classList.toggle('active', isAct);
+                if (isAct) {
+                    const accentCol = selectedHwType === 'checkpoint' ? 'var(--accent-gold)' : 'var(--accent)';
+                    const bgCol = selectedHwType === 'checkpoint' ? 'rgba(245,158,11,0.14)' : 'rgba(99,102,241,0.12)';
+                    btn.style.border = `2px solid ${accentCol}`;
+                    btn.style.background = bgCol;
+                    btn.style.color = 'var(--ink)';
+                } else {
+                    btn.style.border = '';
+                    btn.style.background = '';
+                    btn.style.color = '';
+                }
+            });
+        }
+        if (hwCheckpointSettings) {
+            hwCheckpointSettings.style.display = (selectedHwType === 'checkpoint') ? 'block' : 'none';
+        }
+        if (hwInputPassThreshold && thresholdVal !== null && thresholdVal !== undefined) {
+            hwInputPassThreshold.value = String(thresholdVal);
+        }
+        if (btnPublishHomework) {
+            if (editingHomeworkId) {
+                btnPublishHomework.textContent = selectedHwType === 'checkpoint'
+                    ? '💾 Сохранить контрольную точку'
+                    : '💾 Сохранить изменения в задании';
+            } else {
+                btnPublishHomework.textContent = selectedHwType === 'checkpoint'
+                    ? '🏁 Опубликовать контрольную точку'
+                    : '🚀 Опубликовать домашнее задание';
+            }
+        }
+    }
+
+    if (hwTypeSelector) {
+        hwTypeSelector.querySelectorAll('.hw-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setConstructorHwType(btn.getAttribute('data-hw-type'), hwInputPassThreshold ? hwInputPassThreshold.value : 70);
+            });
+        });
+    }
+    document.querySelectorAll('.cp-threshold-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (hwInputPassThreshold) {
+                hwInputPassThreshold.value = btn.getAttribute('data-val') || '70';
+            }
+        });
+    });
 
     async function populateClassesSelect(targetClassId = null) {
         if (!hwTargetClass) return;
@@ -3712,6 +3819,7 @@
                 hwInputDeadline.value = dl ? dl.slice(0, 16) : '';
             }
             if (hwInputDesc) hwInputDesc.value = hw.description || '';
+            setConstructorHwType(hw.hwType || hw.hw_type || 'homework', hw.passThreshold ?? hw.pass_threshold ?? 70);
 
             constructorDraftTasks = Array.isArray(hw.tasks) ? JSON.parse(JSON.stringify(hw.tasks)) : [];
             renderConstructorDraft();
@@ -3719,9 +3827,7 @@
             if (hwEditModeBanner) hwEditModeBanner.style.display = 'flex';
             if (hwEditModeBadge) hwEditModeBadge.textContent = `ID: #${hw.id}`;
             if (hwEditModeSubtitle) hwEditModeSubtitle.textContent = `«${escapeHtml(hw.title)}» (${escapeHtml(hw.class_name || '')})`;
-            if (btnPublishHomework) {
-                btnPublishHomework.textContent = '💾 Сохранить изменения в задании';
-            }
+            setConstructorHwType(selectedHwType, hwInputPassThreshold ? hwInputPassThreshold.value : 70);
 
             showToast(`Редактирование Д/З #${hw.id}`);
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3734,9 +3840,7 @@
     function cancelEditingHomework() {
         editingHomeworkId = null;
         if (hwEditModeBanner) hwEditModeBanner.style.display = 'none';
-        if (btnPublishHomework) {
-            btnPublishHomework.textContent = '🚀 Опубликовать домашнее задание';
-        }
+        setConstructorHwType('homework', 70);
         if (hwInputTitle) hwInputTitle.value = '';
         if (hwInputDesc) hwInputDesc.value = '';
         if (hwTargetClass) hwTargetClass.value = '';
@@ -4556,6 +4660,10 @@
             const subject = hwInputSubject.value.trim() || 'Математика';
             const deadline = hwInputDeadline.value || null;
             const desc = hwInputDesc.value.trim();
+            const hwType = selectedHwType || 'homework';
+            const passThreshold = hwType === 'checkpoint'
+                ? Math.max(0, Math.min(100, parseInt(hwInputPassThreshold?.value || '70', 10) || 70))
+                : null;
 
             if (!classId) {
                 alert('Пожалуйста, выберите класс для назначения задания.');
@@ -4587,6 +4695,8 @@
                             description: desc,
                             deadline,
                             student_id: studentId,
+                            hw_type: hwType,
+                            pass_threshold: passThreshold,
                             tasks: constructorDraftTasks
                         })
                     });
@@ -4611,17 +4721,20 @@
                             subject,
                             description: desc,
                             deadline,
+                            hw_type: hwType,
+                            pass_threshold: passThreshold,
                             tasks: constructorDraftTasks
                         })
                     });
                     const data = await res.json();
                     if (data.success) {
                         studentBankHistoryCache.clear();
-                        showToast('Домашнее задание успешно опубликовано!');
+                        showToast(hwType === 'checkpoint' ? '🏁 Контрольная точка успешно опубликована!' : 'Домашнее задание успешно опубликовано!');
                         constructorDraftTasks = [];
                         saveDraftToStorage();
                         hwInputTitle.value = '';
                         hwInputDesc.value = '';
+                        setConstructorHwType('homework', 70);
                         if (hwTargetStudent) {
                             hwTargetStudent.innerHTML = '<option value="">👥 Всему классу (все ученики)</option>';
                         }
@@ -5163,8 +5276,10 @@
         let unreviewed = 0;
         let checked = 0;
         let pending = 0;
+        let checkpoints = 0;
 
         gradingHomeworksCache.forEach(h => {
+            if ((h.hwType || h.hw_type) === 'checkpoint') checkpoints++;
             const p = getHwGradingPriority(h);
             if (p === 0) unreviewed++;
             else if (p === 2) checked++;
@@ -5175,11 +5290,13 @@
         const cntUnrev = document.getElementById('count-grading-unreviewed');
         const cntChk = document.getElementById('count-grading-checked');
         const cntPend = document.getElementById('count-grading-pending');
+        const cntCp = document.getElementById('count-grading-checkpoints');
 
         if (cntAll) cntAll.textContent = total;
         if (cntUnrev) cntUnrev.textContent = unreviewed;
         if (cntChk) cntChk.textContent = checked;
         if (cntPend) cntPend.textContent = pending;
+        if (cntCp) cntCp.textContent = checkpoints;
 
         updateGradingTabBadge(gradingHomeworksCache);
     }
@@ -5208,6 +5325,7 @@
             if (activeGradingFilter === 'needs_review') return p === 0;
             if (activeGradingFilter === 'checked') return p === 2;
             if (activeGradingFilter === 'pending') return p === 1;
+            if (activeGradingFilter === 'checkpoints') return (h.hwType || h.hw_type) === 'checkpoint';
             return true;
         });
 
@@ -5329,10 +5447,17 @@
                 submissionsBtnClass = 'btn-secondary';
             }
 
+            const isCheckpoint = (h.hwType || h.hw_type) === 'checkpoint';
+            const cpThreshold = h.passThreshold ?? h.pass_threshold ?? 70;
+            const cpBadge = isCheckpoint
+                ? `<span class="badge" style="background:rgba(245,158,11,0.16); color:var(--accent-gold); font-weight:800; border:1px solid rgba(245,158,11,0.4);">🏁 Контрольная точка · порог ${cpThreshold}%</span>`
+                : '';
+
             html += `
-                <div class="hw-card ${cardExtraClass}" id="hw-card-${h.id}">
+                <div class="hw-card ${cardExtraClass} ${isCheckpoint ? 'hw-card-checkpoint' : ''}" id="hw-card-${h.id}" ${isCheckpoint ? 'style="border-color:rgba(245,158,11,0.45);"' : ''}>
                     <div class="hw-card-top">
                         <div class="hw-card-meta">
+                            ${cpBadge}
                             <span class="lesson-class-badge">🏫 ${escapeHtml(h.className || h.class_name)}</span>
                             ${h.studentName ? `<span class="lesson-class-badge" style="background:rgba(255,119,40,0.15); border-color:rgba(255,119,40,0.3); color:var(--accent);">👤 ${escapeHtml(h.studentName)}</span>` : ''}
                             ${statusBadge}
@@ -5583,9 +5708,17 @@
             }
 
             const maxSc = s.maxScore || s.max_score || (hw.tasks ? hw.tasks.length : (hw.tasksCount || 0));
-            const scoreDisplay = (s.status === 'checked' || s.status === 'waived') 
-                ? `<strong style="color:var(--accent-emerald); font-size:1rem;">${s.score}</strong> / ${maxSc}` 
-                : (s.status === 'submitted' ? `<span style="color:var(--accent-gold); font-weight:700;">${s.score} / ${maxSc}</span> (авто)` : '—');
+            const isCpHw = (hw.hwType || hw.hw_type) === 'checkpoint';
+            let cpVerdictHtml = '';
+            if (isCpHw && (s.status === 'checked' || s.status === 'submitted')) {
+                const pct = (s.percent !== undefined && s.percent !== null) ? s.percent : (maxSc > 0 ? Math.round((s.score || 0) / maxSc * 100) : 0);
+                const grade = (s.grade !== undefined && s.grade !== null) ? s.grade : (pct >= 85 ? 5 : (pct >= 70 ? 4 : (pct >= 60 ? 3 : 2)));
+                const passed = (s.passed !== undefined) ? s.passed : (pct >= (hw.passThreshold ?? hw.pass_threshold ?? 70));
+                cpVerdictHtml = ` <span class="badge" style="margin-left:4px; font-weight:800; background:${passed ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)'}; color:${passed ? 'var(--accent-emerald)' : '#ef4444'};">${passed ? '✓ Зачёт' : '✕ Незачёт'} (${pct}%, оц. ${grade})</span>`;
+            }
+            const scoreDisplay = (s.status === 'checked' || s.status === 'waived')
+                ? `<strong style="color:var(--accent-emerald); font-size:1rem;">${s.score}</strong> / ${maxSc}${cpVerdictHtml}`
+                : (s.status === 'submitted' ? `<span style="color:var(--accent-gold); font-weight:700;">${s.score} / ${maxSc}</span> (авто)${cpVerdictHtml}` : '—');
             const submitTime = (s.submittedAt || s.submitted_at) ? formatDateTime(s.submittedAt || s.submitted_at) : '—';
             const sName = s.displayName || s.display_name || s.username || s.student_username;
             const sUname = s.username || s.student_username;

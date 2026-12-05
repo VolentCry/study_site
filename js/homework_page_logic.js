@@ -176,12 +176,28 @@
         loader.style.display = 'none';
         content.style.display = 'block';
 
-        document.title = `${hwData.title} · Домашнее задание`;
+        const isCheckpoint = (hwData.hwType || hwData.hw_type) === 'checkpoint';
+        const cpThreshold = hwData.passThreshold ?? hwData.pass_threshold ?? 70;
+        document.title = `${hwData.title} · ${isCheckpoint ? 'Контрольная точка' : 'Домашнее задание'}`;
         document.getElementById('hw-title').textContent = hwData.title;
         document.getElementById('hw-subject').textContent = hwData.subject || 'Предмет';
         document.getElementById('hw-class').textContent = hwData.class_name || hwData.className || 'Класс';
         document.getElementById('hw-tasks-count').textContent = hwData.tasks ? hwData.tasks.length : 0;
         document.getElementById('hw-teacher-name').textContent = hwData.teacher_name || hwData.teacherName || 'Учитель';
+
+        const cpBadgeEl = document.getElementById('hw-checkpoint-badge');
+        if (cpBadgeEl) cpBadgeEl.style.display = isCheckpoint ? 'inline-flex' : 'none';
+        const thWrapEl = document.getElementById('hw-threshold-wrap');
+        const thValEl = document.getElementById('hw-threshold-val');
+        if (thWrapEl) thWrapEl.style.display = isCheckpoint ? '' : 'none';
+        if (thValEl) thValEl.textContent = `${cpThreshold}%`;
+
+        const confirmTitleEl = document.getElementById('confirm-modal-title');
+        const confirmDescEl = document.getElementById('confirm-modal-desc');
+        if (isCheckpoint) {
+            if (confirmTitleEl) confirmTitleEl.textContent = 'Завершить контрольную точку?';
+            if (confirmDescEl) confirmDescEl.textContent = 'После отправки контрольная точка будет проверена автоматически: вы сразу увидите баллы, оценку и разбор задач. Изменить ответы будет нельзя.';
+        }
 
         if (hwData.description && hwData.description.trim()) {
             const descEl = document.getElementById('hw-description');
@@ -262,12 +278,32 @@
             bottomBar.style.display = 'none';
         } else if (status === 'checked') {
             statusBadge.className = 'badge badge-status status-checked';
-            statusBadge.textContent = isTeacher ? `Проверено (ученик: ${escapeHtml(hwData.studentName || hwData.student_name || 'Ученик')})` : 'Проверено';
-            if (scoreLabel) scoreLabel.textContent = 'Итоговая оценка:';
-            scoreWrap.style.display = 'block';
-            scoreEl.style.color = 'var(--accent-emerald)';
             const maxScore = (sub.max_score != null) ? sub.max_score : ((sub.maxScore != null) ? sub.maxScore : hwData.tasks.length);
-            scoreEl.textContent = `${sub.score || 0} / ${maxScore} баллов`;
+            const curSc = sub.score || 0;
+            if (isCheckpoint) {
+                const pct = (sub.percent != null) ? sub.percent : (maxScore > 0 ? Math.round(curSc / maxScore * 100) : 0);
+                const grade = (sub.grade != null) ? sub.grade : (pct >= 85 ? 5 : (pct >= 70 ? 4 : (pct >= 60 ? 3 : 2)));
+                const passed = (sub.passed != null) ? sub.passed : (pct >= cpThreshold);
+                statusBadge.className = `badge badge-status ${passed ? 'status-checked' : 'status-pending'}`;
+                if (!passed) {
+                    statusBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+                    statusBadge.style.color = '#ef4444';
+                    statusBadge.style.border = '1px solid rgba(239, 68, 68, 0.35)';
+                }
+                statusBadge.textContent = isTeacher
+                    ? `${passed ? '✓ Зачёт' : '✕ Незачёт'} · Оценка ${grade} (${escapeHtml(hwData.studentName || hwData.student_name || 'Ученик')})`
+                    : `${passed ? '✓ Зачёт' : '✕ Незачёт'} · Оценка: ${grade}`;
+                if (scoreLabel) scoreLabel.textContent = 'Итог:';
+                scoreWrap.style.display = 'block';
+                scoreEl.style.color = passed ? 'var(--accent-emerald)' : '#ef4444';
+                scoreEl.textContent = `${curSc} / ${maxScore} б. (${pct}%) · Оценка ${grade}`;
+            } else {
+                statusBadge.textContent = isTeacher ? `Проверено (ученик: ${escapeHtml(hwData.studentName || hwData.student_name || 'Ученик')})` : 'Проверено';
+                if (scoreLabel) scoreLabel.textContent = 'Итоговая оценка:';
+                scoreWrap.style.display = 'block';
+                scoreEl.style.color = 'var(--accent-emerald)';
+                scoreEl.textContent = `${curSc} / ${maxScore} баллов`;
+            }
 
             if (pendingBanner) pendingBanner.style.display = 'none';
 
@@ -772,7 +808,27 @@
                 const maxVal = (data.maxScore != null) ? data.maxScore : (hwData && hwData.tasks ? hwData.tasks.length : 0);
 
                 if (resultModal && modalResultScore) {
-                    modalResultScore.textContent = `${scoreVal} / ${maxVal} баллов`;
+                    if (data.hwType === 'checkpoint' || data.status === 'checked') {
+                        const pct = (data.percent != null) ? data.percent : (maxVal > 0 ? Math.round(scoreVal / maxVal * 100) : 0);
+                        const grade = (data.grade != null) ? data.grade : (pct >= 85 ? 5 : (pct >= 70 ? 4 : (pct >= 60 ? 3 : 2)));
+                        const passed = !!data.passed;
+                        const iconEl = document.getElementById('result-modal-icon');
+                        const titleEl = document.getElementById('result-modal-title');
+                        const subEl = document.getElementById('result-modal-subtitle');
+                        const lblEl = document.getElementById('result-modal-score-label');
+                        const subLblEl = document.getElementById('result-modal-score-sub');
+                        const noteEl = document.getElementById('result-modal-note');
+                        if (iconEl) iconEl.textContent = passed ? '🏆' : '📝';
+                        if (titleEl) titleEl.textContent = passed ? 'Контрольная точка сдана: Зачёт!' : 'Контрольная точка завершена: Незачёт';
+                        if (subEl) subEl.textContent = `Порог зачёта: ${data.passThreshold ?? 70}%. Ваш результат рассчитан автоматически.`;
+                        if (lblEl) lblEl.textContent = `Оценка: ${grade} · ${passed ? 'Зачёт' : 'Незачёт'}`;
+                        modalResultScore.style.color = passed ? 'var(--accent-emerald)' : '#ef4444';
+                        modalResultScore.textContent = `${scoreVal} / ${maxVal} (${pct}%)`;
+                        if (subLblEl) subLblEl.textContent = 'Шкала: <60% → 2 · 60–69% → 3 · 70–84% → 4 · 85–100% → 5';
+                        if (noteEl) noteEl.innerHTML = '🔓 <strong>Правильные ответы и разбор уже открыты</strong> — закройте окно, чтобы посмотреть подробности по каждой задаче.';
+                    } else {
+                        modalResultScore.textContent = `${scoreVal} / ${maxVal} баллов`;
+                    }
                     resultModal.style.display = 'flex';
                 } else {
                     showToast(`Работа успешно сдана! Первоначальная оценка: ${scoreVal}/${maxVal} баллов`);

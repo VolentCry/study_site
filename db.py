@@ -306,11 +306,18 @@ def init_db() -> None:
                 conn.execute("ALTER TABLE homeworks ADD COLUMN is_deleted INTEGER DEFAULT 0;")
             if 'updated_at' not in hw_cols:
                 conn.execute("ALTER TABLE homeworks ADD COLUMN updated_at TEXT;")
+            if 'hw_type' not in hw_cols:
+                conn.execute("ALTER TABLE homeworks ADD COLUMN hw_type TEXT DEFAULT 'homework';")
+            if 'pass_threshold' not in hw_cols:
+                conn.execute("ALTER TABLE homeworks ADD COLUMN pass_threshold INTEGER;")
             conn.execute('''
                 CREATE INDEX IF NOT EXISTS idx_homeworks_student ON homeworks(student_id);
             ''')
             conn.execute('''
                 CREATE INDEX IF NOT EXISTS idx_homeworks_deleted ON homeworks(is_deleted);
+            ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_homeworks_type ON homeworks(hw_type);
             ''')
 
             # Миграция: инвентарь бустов и данные игрового режима в user_data
@@ -1803,6 +1810,97 @@ def get_student_dossier(
         original_display_name = row['display_name']
         effective_display_name = teacher_custom_name or original_display_name
 
+        # Контрольные точки ученика (индивидуальные и классные)
+        cursor.execute(
+            """
+            SELECT DISTINCT h.id, h.title, h.subject, h.deadline_at, h.created_at,
+                   h.pass_threshold, h.tasks_json,
+                   c.name as class_name,
+                   hs.status as sub_status, hs.score as sub_score, hs.max_score as sub_max_score,
+                   hs.submitted_at, hs.checked_at
+            FROM homeworks h
+            JOIN classes c ON h.class_id = c.id
+            LEFT JOIN class_members cm ON c.id = cm.class_id AND cm.student_id = ?
+            LEFT JOIN homework_submissions hs ON hs.homework_id = h.id AND hs.student_id = ?
+            WHERE COALESCE(h.is_deleted, 0) = 0
+              AND COALESCE(h.hw_type, 'homework') = 'checkpoint'
+              AND (h.student_id = ? OR (h.student_id IS NULL AND cm.student_id IS NOT NULL))
+            ORDER BY h.created_at DESC
+            """,
+            (student_id, student_id, student_id)
+        )
+        cp_rows = cursor.fetchall()
+        checkpoints = []
+        cp_completed = 0
+        cp_passed = 0
+        cp_failed = 0
+        cp_pending = 0
+        cp_percent_sum = 0
+
+        for cp in cp_rows:
+            try:
+                cp_tasks = json.loads(cp['tasks_json'] or '[]')
+            except Exception:
+                cp_tasks = []
+            max_sc = cp['sub_max_score'] if cp['sub_max_score'] else len(cp_tasks)
+            sc = cp['sub_score'] or 0
+            sub_status = cp['sub_status'] or 'not_started'
+            threshold = cp['pass_threshold'] if cp['pass_threshold'] is not None else DEFAULT_CHECKPOINT_PASS_THRESHOLD
+
+            if sub_status in ('checked', 'submitted'):
+                metrics_cp = compute_checkpoint_metrics(sc, max_sc, threshold)
+                cp_completed += 1
+                cp_percent_sum += metrics_cp['percent']
+                if metrics_cp['passed']:
+                    cp_passed += 1
+                else:
+                    cp_failed += 1
+                checkpoints.append({
+                    'id': cp['id'],
+                    'title': cp['title'],
+                    'subject': cp['subject'],
+                    'className': cp['class_name'],
+                    'deadlineAt': cp['deadline_at'],
+                    'createdAt': cp['created_at'],
+                    'submittedAt': cp['submitted_at'],
+                    'checkedAt': cp['checked_at'],
+                    'status': sub_status,
+                    'score': sc,
+                    'maxScore': max_sc,
+                    'percent': metrics_cp['percent'],
+                    'grade': metrics_cp['grade'],
+                    'passed': metrics_cp['passed'],
+                    'passThreshold': metrics_cp['passThreshold'],
+                })
+            else:
+                cp_pending += 1
+                checkpoints.append({
+                    'id': cp['id'],
+                    'title': cp['title'],
+                    'subject': cp['subject'],
+                    'className': cp['class_name'],
+                    'deadlineAt': cp['deadline_at'],
+                    'createdAt': cp['created_at'],
+                    'submittedAt': None,
+                    'checkedAt': None,
+                    'status': sub_status,
+                    'score': 0,
+                    'maxScore': max_sc,
+                    'percent': None,
+                    'grade': None,
+                    'passed': None,
+                    'passThreshold': threshold,
+                })
+
+        checkpoint_summary = {
+            'total': len(checkpoints),
+            'completed': cp_completed,
+            'passed': cp_passed,
+            'failed': cp_failed,
+            'pending': cp_pending,
+            'avgPercent': round(cp_percent_sum / cp_completed) if cp_completed > 0 else 0,
+        }
+
         return {
             'user': {
                 'id': row['id'],
@@ -1831,6 +1929,8 @@ def get_student_dossier(
             'classes': enrolled_classes,
             'recentTasks': sorted_tasks[:60],  # последние 60 выполненных заданий (внеурочных и домашних)
             'trainerRecords': trainer_records,
+            'checkpoints': checkpoints,
+            'checkpointSummary': checkpoint_summary,
             'billing': get_student_billing(student_id, conn=conn, tz_offset_minutes=tz_offset_minutes),
             'recurringSchedule': get_student_recurring_schedule(teacher_id, student_id, conn=conn) if teacher_id is not None else None
         }
@@ -2106,6 +2206,56 @@ def get_teacher_dashboard_stats(teacher_id: int) -> Dict[str, Any]:
 # ДОМАШНИЕ ЗАДАНИЯ И РАСПИСАНИЕ УРОКОВ
 # ============================================================================
 
+DEFAULT_CHECKPOINT_PASS_THRESHOLD = 70
+
+
+def _normalize_hw_type_and_threshold(
+    hw_type: Optional[str] = 'homework',
+    pass_threshold: Optional[Any] = None
+) -> Tuple[str, Optional[int]]:
+    """Нормализует тип домашнего задания ('homework' | 'checkpoint') и порог зачёта."""
+    clean_type = str(hw_type or 'homework').strip().lower()
+    if clean_type not in ('homework', 'checkpoint'):
+        raise ValueError("Недопустимый тип домашнего задания.")
+    if clean_type == 'checkpoint':
+        if pass_threshold is None or str(pass_threshold).strip() == '':
+            return clean_type, DEFAULT_CHECKPOINT_PASS_THRESHOLD
+        try:
+            val = int(pass_threshold)
+        except (ValueError, TypeError):
+            val = DEFAULT_CHECKPOINT_PASS_THRESHOLD
+        return clean_type, max(0, min(100, val))
+    return clean_type, None
+
+
+def compute_checkpoint_metrics(
+    score: int,
+    max_score: int,
+    pass_threshold: Optional[int] = None
+) -> Dict[str, Any]:
+    """Вычисляет процент выполнения, школьную оценку (2, 3, 4, 5) и зачёт/незачёт для контрольной точки."""
+    threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD if pass_threshold is None else max(0, min(100, int(pass_threshold)))
+    if max_score and max_score > 0:
+        percent = int(round((float(score) / float(max_score)) * 100))
+    else:
+        percent = 0
+    percent = max(0, min(100, percent))
+    if percent >= 85:
+        grade = 5
+    elif percent >= 70:
+        grade = 4
+    elif percent >= 60:
+        grade = 3
+    else:
+        grade = 2
+    return {
+        'percent': percent,
+        'grade': grade,
+        'passed': percent >= threshold,
+        'passThreshold': threshold,
+    }
+
+
 def create_homework(
     teacher_id: int,
     class_id: int,
@@ -2114,14 +2264,18 @@ def create_homework(
     tasks: List[Dict[str, Any]],
     description: str = '',
     deadline_at: Optional[str] = None,
-    student_id: Optional[int] = None
+    student_id: Optional[int] = None,
+    hw_type: str = 'homework',
+    pass_threshold: Optional[int] = None
 ) -> Dict[str, Any]:
-    """Создаёт новое домашнее задание для класса."""
+    """Создаёт новое домашнее задание или контрольную точку для класса."""
     title_clean = str(title).strip()
     if not title_clean:
         raise ValueError("Название домашнего задания не может быть пустым.")
     if not tasks:
         raise ValueError("Домашнее задание должно содержать хотя бы одну задачу.")
+
+    clean_hw_type, norm_threshold = _normalize_hw_type_and_threshold(hw_type, pass_threshold)
 
     # Deduplicate tasks defensively
     unique_tasks = []
@@ -2154,10 +2308,10 @@ def create_homework(
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO homeworks (teacher_id, class_id, student_id, title, description, subject, tasks_json, deadline_at, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO homeworks (teacher_id, class_id, student_id, title, description, subject, tasks_json, deadline_at, created_at, hw_type, pass_threshold)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (teacher_id, class_id, student_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, now_iso)
+                (teacher_id, class_id, student_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, now_iso, clean_hw_type, norm_threshold)
             )
             hw_id = cursor.lastrowid
             return {
@@ -2168,6 +2322,10 @@ def create_homework(
                 'title': title_clean,
                 'description': description.strip(),
                 'subject': subject.strip(),
+                'hwType': clean_hw_type,
+                'hw_type': clean_hw_type,
+                'passThreshold': norm_threshold,
+                'pass_threshold': norm_threshold,
                 'tasksCount': len(tasks),
                 'deadlineAt': deadline_at,
                 'createdAt': now_iso
@@ -2185,14 +2343,22 @@ def update_homework(
     description: str = '',
     deadline_at: Optional[str] = None,
     student_id: Optional[int] = None,
-    class_id: Optional[int] = None
+    class_id: Optional[int] = None,
+    hw_type: Optional[str] = None,
+    pass_threshold: Optional[int] = None
 ) -> Dict[str, Any]:
-    """Обновляет существующее домашнее задание учителя."""
+    """Обновляет существующее домашнее задание или контрольную точку учителя."""
     title_clean = str(title).strip()
     if not title_clean:
         raise ValueError("Название домашнего задания не может быть пустым.")
     if not tasks:
         raise ValueError("Домашнее задание должно содержать хотя бы одну задачу.")
+
+    clean_hw_type, norm_threshold = (
+        _normalize_hw_type_and_threshold(hw_type, pass_threshold)
+        if hw_type is not None
+        else (None, None)
+    )
 
     # Deduplicate tasks defensively
     unique_tasks = []
@@ -2224,25 +2390,36 @@ def update_homework(
         with conn:
             if teacher_id is not None:
                 cursor.execute(
-                    "SELECT id, class_id FROM homeworks WHERE id = ? AND teacher_id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
+                    "SELECT id, class_id, COALESCE(hw_type, 'homework') as hw_type, pass_threshold FROM homeworks WHERE id = ? AND teacher_id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
                     (homework_id, teacher_id)
                 )
             else:
                 cursor.execute(
-                    "SELECT id, class_id FROM homeworks WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
+                    "SELECT id, class_id, COALESCE(hw_type, 'homework') as hw_type, pass_threshold FROM homeworks WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
                     (homework_id,)
                 )
             row = cursor.fetchone()
             if not row:
                 raise ValueError("Домашнее задание не найдено или у вас нет прав на его редактирование.")
 
+            final_hw_type = clean_hw_type if clean_hw_type is not None else row['hw_type']
+            if final_hw_type == 'checkpoint':
+                if clean_hw_type is not None:
+                    final_threshold = norm_threshold
+                elif pass_threshold is not None:
+                    _, final_threshold = _normalize_hw_type_and_threshold('checkpoint', pass_threshold)
+                else:
+                    final_threshold = row['pass_threshold'] if row['pass_threshold'] is not None else DEFAULT_CHECKPOINT_PASS_THRESHOLD
+            else:
+                final_threshold = None
+
             cursor.execute(
                 """
                 UPDATE homeworks
-                SET class_id = COALESCE(?, class_id), title = ?, description = ?, subject = ?, tasks_json = ?, deadline_at = ?, student_id = ?, updated_at = ?
+                SET class_id = COALESCE(?, class_id), title = ?, description = ?, subject = ?, tasks_json = ?, deadline_at = ?, student_id = ?, hw_type = ?, pass_threshold = ?, updated_at = ?
                 WHERE id = ?
                 """,
-                (class_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, student_id, now_iso, homework_id)
+                (class_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, student_id, final_hw_type, final_threshold, now_iso, homework_id)
             )
 
             return {
@@ -2250,6 +2427,10 @@ def update_homework(
                 'title': title_clean,
                 'description': description.strip(),
                 'subject': subject.strip(),
+                'hwType': final_hw_type,
+                'hw_type': final_hw_type,
+                'passThreshold': final_threshold,
+                'pass_threshold': final_threshold,
                 'tasksCount': len(tasks),
                 'deadlineAt': deadline_at,
                 'studentId': student_id,
@@ -2271,12 +2452,14 @@ def waive_homework_submission(
         cursor = conn.cursor()
         with conn:
             cursor.execute(
-                "SELECT id, tasks_json FROM homeworks WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
+                "SELECT id, tasks_json, COALESCE(hw_type, 'homework') as hw_type FROM homeworks WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
                 (homework_id,)
             )
             hw = cursor.fetchone()
             if not hw:
                 raise ValueError("Домашнее задание не найдено.")
+            if hw['hw_type'] == 'checkpoint':
+                raise ValueError("Контрольную точку нельзя пропустить с помощью буста «Отказ от Д/З».")
             try:
                 tasks = json.loads(hw['tasks_json'] or '[]')
             except Exception:
@@ -2469,6 +2652,18 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
 
             sanitized_tasks.append(t_copy)
 
+        hw_type = row['hw_type'] if 'hw_type' in row.keys() and row['hw_type'] else 'homework'
+        pass_threshold = row['pass_threshold'] if 'pass_threshold' in row.keys() else None
+        if hw_type == 'checkpoint' and pass_threshold is None:
+            pass_threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD
+
+        if submission and hw_type == 'checkpoint' and submission.get('status') in ('checked', 'submitted'):
+            cp_m = compute_checkpoint_metrics(submission.get('score') or 0, submission.get('maxScore') or len(tasks), pass_threshold)
+            submission['percent'] = cp_m['percent']
+            submission['grade'] = cp_m['grade']
+            submission['passed'] = cp_m['passed']
+            submission['passThreshold'] = cp_m['passThreshold']
+
         return {
             'id': row['id'],
             'teacherId': row['teacher_id'],
@@ -2482,6 +2677,10 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
             'title': row['title'],
             'description': row['description'],
             'subject': row['subject'],
+            'hwType': hw_type,
+            'hw_type': hw_type,
+            'passThreshold': pass_threshold,
+            'pass_threshold': pass_threshold,
             'deadline': row['deadline_at'],
             'deadlineAt': row['deadline_at'],
             'deadline_at': row['deadline_at'],
@@ -2525,6 +2724,10 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
         res = []
         for r in cursor.fetchall():
             tasks = json.loads(r['tasks_json']) if r['tasks_json'] else []
+            r_hw_type = r['hw_type'] if 'hw_type' in r.keys() and r['hw_type'] else 'homework'
+            r_threshold = r['pass_threshold'] if 'pass_threshold' in r.keys() else None
+            if r_hw_type == 'checkpoint' and r_threshold is None:
+                r_threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD
             res.append({
                 'id': r['id'],
                 'classId': r['class_id'],
@@ -2535,6 +2738,10 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
                 'title': r['title'],
                 'description': r['description'],
                 'subject': r['subject'],
+                'hwType': r_hw_type,
+                'hw_type': r_hw_type,
+                'passThreshold': r_threshold,
+                'pass_threshold': r_threshold,
                 'deadlineAt': r['deadline_at'],
                 'deadline': r['deadline_at'],
                 'deadline_at': r['deadline_at'],
@@ -2559,6 +2766,7 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
         cursor.execute(
             """
             SELECT h.id, h.title, h.description, h.subject, h.deadline_at, h.created_at,
+                   COALESCE(h.hw_type, 'homework') as hw_type, h.pass_threshold,
                    c.id as class_id, c.name as class_name, u.display_name as teacher_name,
                    hs.id as submission_id, hs.status as submission_status,
                    hs.score, hs.max_score, hs.teacher_feedback, hs.submitted_at, hs.checked_at,
@@ -2576,11 +2784,32 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
         res = []
         for r in cursor.fetchall():
             status = r['submission_status'] or 'not_started'
+            r_hw_type = r['hw_type'] or 'homework'
+            r_threshold = r['pass_threshold']
+            if r_hw_type == 'checkpoint' and r_threshold is None:
+                r_threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD
+            tasks_cnt = r['tasks_count'] or 0
+            sub_dict = {
+                'id': r['submission_id'],
+                'status': status,
+                'score': r['score'] or 0,
+                'maxScore': r['max_score'] or 0,
+                'teacherFeedback': r['teacher_feedback'] or '',
+                'submittedAt': r['submitted_at'],
+                'checkedAt': r['checked_at']
+            }
+            if r_hw_type == 'checkpoint' and status in ('checked', 'submitted'):
+                cp_m = compute_checkpoint_metrics(sub_dict['score'], sub_dict['maxScore'] or tasks_cnt, r_threshold)
+                sub_dict.update(cp_m)
             res.append({
                 'id': r['id'],
                 'title': r['title'],
                 'description': r['description'],
                 'subject': r['subject'],
+                'hwType': r_hw_type,
+                'hw_type': r_hw_type,
+                'passThreshold': r_threshold,
+                'pass_threshold': r_threshold,
                 'deadlineAt': r['deadline_at'],
                 'deadline': r['deadline_at'],
                 'deadline_at': r['deadline_at'],
@@ -2589,16 +2818,8 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
                 'classId': r['class_id'],
                 'className': r['class_name'],
                 'teacherName': r['teacher_name'],
-                'tasksCount': r['tasks_count'] or 0,
-                'submission': {
-                    'id': r['submission_id'],
-                    'status': status,
-                    'score': r['score'] or 0,
-                    'maxScore': r['max_score'] or 0,
-                    'teacherFeedback': r['teacher_feedback'] or '',
-                    'submittedAt': r['submitted_at'],
-                    'checkedAt': r['checked_at']
-                }
+                'tasksCount': tasks_cnt,
+                'submission': sub_dict
             })
         return res
     finally:
@@ -2672,12 +2893,17 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
     try:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT tasks_json FROM homeworks WHERE id = ? AND COALESCE(is_deleted, 0) = 0",
+            "SELECT tasks_json, COALESCE(hw_type, 'homework') as hw_type, pass_threshold FROM homeworks WHERE id = ? AND COALESCE(is_deleted, 0) = 0",
             (homework_id,)
         )
         hw_row = cursor.fetchone()
         if not hw_row:
             raise ValueError("Домашнее задание не найдено.")
+
+        hw_type = hw_row['hw_type'] or 'homework'
+        pass_threshold = hw_row['pass_threshold']
+        if hw_type == 'checkpoint' and pass_threshold is None:
+            pass_threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD
 
         cursor.execute(
             "SELECT status FROM homework_submissions WHERE homework_id = ? AND student_id = ?",
@@ -2920,6 +3146,8 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
                 graded_answers[str(t.get('taskId'))] = record
 
         answers_json = json.dumps(graded_answers, ensure_ascii=False)
+        target_status = 'checked' if hw_type == 'checkpoint' else 'submitted'
+        checked_at_val = now_iso if hw_type == 'checkpoint' else None
 
         cursor = conn.cursor()
         with conn:
@@ -2927,28 +3155,34 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
             cur_tx.execute(
                 """
                 INSERT INTO homework_submissions (
-                    homework_id, student_id, status, answers_json, score, max_score, submitted_at, created_at
+                    homework_id, student_id, status, answers_json, score, max_score, submitted_at, checked_at, created_at
                 )
-                VALUES (?, ?, 'submitted', ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(homework_id, student_id) DO UPDATE SET
-                    status = 'submitted',
+                    status = excluded.status,
                     answers_json = excluded.answers_json,
                     score = excluded.score,
                     max_score = excluded.max_score,
-                    submitted_at = excluded.submitted_at
+                    submitted_at = excluded.submitted_at,
+                    checked_at = COALESCE(excluded.checked_at, homework_submissions.checked_at)
                 WHERE status = 'draft'
                 """,
-                (homework_id, student_id, answers_json, computed_score, total_points, now_iso, now_iso)
+                (homework_id, student_id, target_status, answers_json, computed_score, total_points, now_iso, checked_at_val, now_iso)
             )
             if cur_tx.rowcount == 0:
                 raise ValueError("Домашнее задание уже сдано или проверено и не может быть отправлено повторно.")
 
-        return {
+        result_payload = {
             'success': True,
+            'status': target_status,
+            'hwType': hw_type,
             'submittedAt': now_iso,
             'score': computed_score,
             'maxScore': total_points
         }
+        if hw_type == 'checkpoint':
+            result_payload.update(compute_checkpoint_metrics(computed_score, total_points, pass_threshold))
+        return result_payload
     finally:
         conn.close()
 
@@ -3000,13 +3234,20 @@ def get_homework_submissions_for_teacher(homework_id: int, teacher_id: Optional[
                 (homework_id, hw['class_id'])
             )
 
+        hw_type = hw['hw_type'] if 'hw_type' in hw.keys() and hw['hw_type'] else 'homework'
+        pass_threshold = hw['pass_threshold'] if 'pass_threshold' in hw.keys() else None
+        if hw_type == 'checkpoint' and pass_threshold is None:
+            pass_threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD
+
         aliases = get_teacher_student_aliases(teacher_id, conn=conn) if teacher_id is not None else {}
         submissions = []
         for r in cursor.fetchall():
             status = r['status'] or 'not_started'
             raw_answers = json.loads(r['answers_json']) if r['answers_json'] else {}
             eff_name = aliases.get(r['student_id']) or r['display_name']
-            submissions.append({
+            max_sc = r['max_score'] or len(tasks)
+            sc = r['score'] or 0
+            sub_item = {
                 'studentId': r['student_id'],
                 'student_id': r['student_id'],
                 'username': r['username'],
@@ -3016,9 +3257,9 @@ def get_homework_submissions_for_teacher(homework_id: int, teacher_id: Optional[
                 'submissionId': r['submission_id'],
                 'submission_id': r['submission_id'],
                 'status': status,
-                'score': r['score'] or 0,
-                'maxScore': r['max_score'] or len(tasks),
-                'max_score': r['max_score'] or len(tasks),
+                'score': sc,
+                'maxScore': max_sc,
+                'max_score': max_sc,
                 'teacherFeedback': r['teacher_feedback'] or '',
                 'teacher_feedback': r['teacher_feedback'] or '',
                 'submittedAt': r['submitted_at'],
@@ -3026,7 +3267,10 @@ def get_homework_submissions_for_teacher(homework_id: int, teacher_id: Optional[
                 'checkedAt': r['checked_at'],
                 'checked_at': r['checked_at'],
                 'answers': raw_answers
-            })
+            }
+            if hw_type == 'checkpoint' and status in ('checked', 'submitted'):
+                sub_item.update(compute_checkpoint_metrics(sc, max_sc, pass_threshold))
+            submissions.append(sub_item)
 
         return {
             'homework': {
@@ -3035,6 +3279,10 @@ def get_homework_submissions_for_teacher(homework_id: int, teacher_id: Optional[
                 'className': hw['class_name'],
                 'class_name': hw['class_name'],
                 'subject': hw['subject'],
+                'hwType': hw_type,
+                'hw_type': hw_type,
+                'passThreshold': pass_threshold,
+                'pass_threshold': pass_threshold,
                 'deadline': hw['deadline_at'],
                 'deadlineAt': hw['deadline_at'],
                 'deadline_at': hw['deadline_at'],

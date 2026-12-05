@@ -60,6 +60,7 @@
             <div class="hw-hero">
                 <div class="hw-meta-row">
                     <div class="hw-badges">
+                        <span class="badge" id="hw-checkpoint-badge" style="display: none; background: rgba(245, 158, 11, 0.16); color: var(--accent-gold); border: 1px solid rgba(245, 158, 11, 0.4); font-weight: 800;">🏁 Контрольная точка</span>
                         <span class="badge badge-subject" id="hw-subject">Математика</span>
                         <span class="badge badge-class" id="hw-class">Класс</span>
                         <span class="badge badge-status status-pending" id="hw-status-badge">Не начато</span>
@@ -78,6 +79,7 @@
                     <div>Учитель: <strong id="hw-teacher-name">—</strong></div>
                     <div id="hw-created-wrap">Выдано: <strong id="hw-created-at" style="color: var(--ink);">—</strong></div>
                     <div id="hw-submitted-wrap" style="display: none;">Сдано: <strong id="hw-submitted-at" style="color: var(--ink);">—</strong></div>
+                    <div id="hw-threshold-wrap" style="display: none;">Порог зачёта: <strong id="hw-threshold-val" style="color: var(--accent-gold);">70%</strong></div>
                     <div id="hw-score-wrap" style="display: none;"><span id="hw-score-label">Оценка:</span> <strong id="hw-score" style="color: var(--accent-emerald); font-size: 1.1rem;">0/0</strong></div>
                 </div>
             </div>
@@ -161,8 +163,8 @@
     <!-- Confirmation Modal -->
     <div class="modal-backdrop" id="submit-confirm-modal">
         <div class="modal-card">
-            <h3>Сдать работу на проверку?</h3>
-            <p>После отправки ответы будут зафиксированы и переданы учителю на проверку. Вы больше не сможете изменить введённые ответы.</p>
+            <h3 id="confirm-modal-title">Сдать работу на проверку?</h3>
+            <p id="confirm-modal-desc">После отправки ответы будут зафиксированы и переданы учителю на проверку. Вы больше не сможете изменить введённые ответы.</p>
             <div class="modal-actions">
                 <button type="button" class="btn-secondary" id="btn-cancel-modal">Отмена</button>
                 <button type="button" class="btn-cta" id="btn-confirm-submit">Да, сдать работу</button>
@@ -173,19 +175,19 @@
     <!-- Submission Result Modal -->
     <div class="modal-backdrop" id="submit-result-modal" style="display: none;">
         <div class="modal-card" style="text-align: center; max-width: 480px;">
-            <div style="font-size: 2.75rem; margin-bottom: 0.75rem;">📋</div>
-            <h3 style="margin-bottom: 0.5rem; font-family: var(--f-display);">Работа успешно сдана!</h3>
-            <p style="color: var(--muted-bright); font-size: 0.95rem; margin-bottom: 1.25rem;">
+            <div id="result-modal-icon" style="font-size: 2.75rem; margin-bottom: 0.75rem;">📋</div>
+            <h3 id="result-modal-title" style="margin-bottom: 0.5rem; font-family: var(--f-display);">Работа успешно сдана!</h3>
+            <p id="result-modal-subtitle" style="color: var(--muted-bright); font-size: 0.95rem; margin-bottom: 1.25rem;">
                 Ваши ответы зафиксированы и отправлены на проверку учителю.
             </p>
             
             <div style="display: inline-flex; flex-direction: column; align-items: center; padding: 0.85rem 1.5rem; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); border-radius: var(--r); margin-bottom: 1.25rem;">
-                <span style="font-size: 0.82rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em;">Первоначальная оценка</span>
+                <span id="result-modal-score-label" style="font-size: 0.82rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em;">Первоначальная оценка</span>
                 <strong style="font-size: 1.75rem; color: var(--accent-gold); font-family: var(--f-display); margin-top: 0.25rem;" id="modal-result-score">0 / 0 баллов</strong>
-                <span style="font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem;">(автоматическая сверка ответов)</span>
+                <span id="result-modal-score-sub" style="font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem;">(автоматическая сверка ответов)</span>
             </div>
 
-            <p style="color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.5rem;">
+            <p id="result-modal-note" style="color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.5rem;">
                 🔒 <strong>Правильные ответы не раскрываются</strong>, ведь работа требует проверки учителем. Преподаватель проверит ваши решения и выставит итоговый балл.
             </p>
 

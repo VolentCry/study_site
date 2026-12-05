@@ -425,6 +425,32 @@
                         <div class="constructor-box">
                             <h3 class="constructor-section-title">1. Параметры задания</h3>
                             <div class="form-group">
+                                <label class="form-label">Тип задания</label>
+                                <div class="hw-type-toggle" id="hw-type-selector" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                    <button type="button" class="btn btn-secondary btn-sm hw-type-btn active" data-hw-type="homework" style="justify-content:center; padding:10px 12px; font-weight:700; border:2px solid var(--accent); background:rgba(99,102,241,0.12); color:var(--ink);">
+                                        📝 Обычное Д/З
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm hw-type-btn" data-hw-type="checkpoint" style="justify-content:center; padding:10px 12px; font-weight:700;">
+                                        🏁 Контрольная точка
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="hw-checkpoint-settings" style="display:none; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.35); border-radius:var(--r-sm); padding:12px; margin-bottom:14px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                                    <label class="form-label" for="hw-input-pass-threshold" style="margin:0; color:var(--accent-gold);">🏁 Порог зачёта (%)</label>
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <input type="number" id="hw-input-pass-threshold" class="form-input" min="0" max="100" value="70" style="width:80px; text-align:center; padding:4px 8px; font-weight:800;">
+                                        <button type="button" class="btn btn-secondary btn-sm cp-threshold-preset" data-val="60" style="padding:4px 8px; font-size:0.75rem;">60%</button>
+                                        <button type="button" class="btn btn-secondary btn-sm cp-threshold-preset" data-val="70" style="padding:4px 8px; font-size:0.75rem;">70%</button>
+                                        <button type="button" class="btn btn-secondary btn-sm cp-threshold-preset" data-val="85" style="padding:4px 8px; font-size:0.75rem;">85%</button>
+                                    </div>
+                                </div>
+                                <div style="font-size:0.78rem; color:var(--muted); line-height:1.4;">
+                                    • Шкала оценки: <strong>&lt;60% → 2</strong> · <strong>60–69% → 3</strong> · <strong>70–84% → 4</strong> · <strong>85–100% → 5</strong><br>
+                                    • Ученик сразу видит баллы, оценку и разбор после сдачи · Буст «Отказ от Д/З» заблокирован.
+                                </div>
+                            </div>
+                            <div class="form-group">
                                 <label class="form-label">Класс для назначения *</label>
                                 <select id="hw-target-class" class="form-select">
                                     <option value="">Выберите класс...</option>
@@ -913,6 +939,9 @@
                         <button type="button" class="btn btn-secondary btn-sm grading-filter-btn" data-filter="pending">
                             ⏳ Ожидают сдачи (<span id="count-grading-pending">0</span>)
                         </button>
+                        <button type="button" class="btn btn-secondary btn-sm grading-filter-btn" data-filter="checkpoints">
+                            🏁 Контрольные точки (<span id="count-grading-checkpoints">0</span>)
+                        </button>
                     </div>
                     <div class="search-box-wrap" style="min-width: 220px; max-width: 320px;">
                         <span class="search-icon">🔍</span>
@@ -1174,6 +1203,30 @@
                 <h4 class="dossier-section-heading">Успеваемость по предметам</h4>
                 <div id="dossier-subjects-bars" class="dossier-subjects-bars-container">
                     <!-- Полосы успеваемости по предметам -->
+                </div>
+            </div>
+
+            <!-- Checkpoints Summary & History -->
+            <div class="dossier-section-block" id="dossier-checkpoints-block">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.6rem;">
+                    <h4 class="dossier-section-heading" style="margin:0;">🏁 Контрольные точки</h4>
+                    <div id="dossier-checkpoints-summary" style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.78rem;"></div>
+                </div>
+                <div class="table-responsive dossier-table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Контрольная точка</th>
+                                <th>Предмет</th>
+                                <th>Результат</th>
+                                <th>Оценка</th>
+                                <th style="text-align: right;">Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dossier-checkpoints-tbody">
+                            <tr><td colspan="5" style="text-align:center; color:var(--muted);">Нет назначенных контрольных точек</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
