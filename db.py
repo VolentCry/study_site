@@ -3017,6 +3017,17 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
                 if nu.replace(' ', '').lower() == nc.replace(' ', '').lower():
                     return True
 
+                # 1b. Radical expressions (e.g. 16√2 == 16sqrt(2) == 16*√2)
+                def _norm_rad(s: str) -> str:
+                    res = s.replace(' ', '').replace('*', '').replace('°', '').lower()
+                    res = re.sub(r'sqrt\(([^)]+)\)', r'√\1', res)
+                    res = re.sub(r'√\(([^)]+)\)', r'√\1', res)
+                    return res
+
+                if '√' in nc or 'sqrt' in nc.lower():
+                    if _norm_rad(nu) == _norm_rad(nc):
+                        return True
+
                 # 2. System of equations (pairs of coordinates in parentheses)
                 pair_regex = re.compile(r'\(\s*([-+]?\d+(?:\.\d+)?)\s*[;,]\s*([-+]?\d+(?:\.\d+)?)\s*\)')
                 is_c_system = bool(pair_regex.search(nc))

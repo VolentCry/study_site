@@ -4311,6 +4311,25 @@
                     };
                 }
             }
+        } else if (type.startsWith('oge23_')) {
+            if (window.OgeTask23Trainer) {
+                const catMap = {
+                    'oge23_all': 'mixed_all',
+                    'oge23_triangles': 'triangles',
+                    'oge23_quadrilaterals': 'quadrilaterals',
+                    'oge23_circles': 'circles'
+                };
+                const raw = window.OgeTask23Trainer.generateTask(catMap[type] || 'mixed_all');
+                if (raw) {
+                    const canonical = raw.canonicalAnswerStr || String(raw.answer !== undefined ? raw.answer : '');
+                    t = {
+                        ...raw,
+                        catName: raw.catName ? `ОГЭ №23 · ${raw.catName}` : 'ОГЭ №23 · Геометрия (Часть 2)',
+                        answer: canonical,
+                        displayAnswer: raw.displayAnswer || canonical
+                    };
+                }
+            }
         } else if (type.startsWith('inf_oge')) {
             const infMap = {
                 'inf_oge1_all': window.InfOgeTask1Trainer,
@@ -4500,7 +4519,7 @@
         if (!probnikMetaHint) return;
         const withPart2 = !probnikIncludePart2 || probnikIncludePart2.checked;
         probnikMetaHint.textContent = withPart2
-            ? 'Математика: 16 зад. (№6–20, 22) · Информатика: 10 зад. (№1–10)'
+            ? 'Математика: 17 зад. (№6–20, 22, 23) · Информатика: 10 зад. (№1–10)'
             : 'Математика: 14 зад. (Часть 1: №6–19) · Информатика: 10 зад. (№1–10)';
     }
 
@@ -4536,7 +4555,8 @@
                 { type: 'oge19_all', label: 'ОГЭ №19' },
                 ...(withPart2 ? [
                     { type: 'oge20_all', label: 'ОГЭ №20' },
-                    { type: 'oge22_all', label: 'ОГЭ №22' }
+                    { type: 'oge22_all', label: 'ОГЭ №22' },
+                    { type: 'oge23_all', label: 'ОГЭ №23' }
                 ] : [])
             ]
             : [
@@ -4586,7 +4606,7 @@
             const curTitle = hwInputTitle.value.trim();
             if (!curTitle || curTitle.startsWith('Пробник ОГЭ')) {
                 hwInputTitle.value = isMath
-                    ? `Пробник ОГЭ по математике (${withPart2 ? '№6–20, 22' : 'Часть 1: №6–19'})`
+                    ? `Пробник ОГЭ по математике (${withPart2 ? '№6–20, 22, 23' : 'Часть 1: №6–19'})`
                     : 'Пробник ОГЭ по информатике (№1–10)';
             }
         }
@@ -4594,7 +4614,7 @@
             const curDesc = hwInputDesc.value.trim();
             if (!curDesc || curDesc.startsWith('Пробный вариант ОГЭ')) {
                 hwInputDesc.value = isMath
-                    ? `Пробный вариант ОГЭ по математике из имеющихся заданий (${withPart2 ? '№6–19 — Часть 1, №20 и №22 — Часть 2' : '№6–19 — Часть 1'}).`
+                    ? `Пробный вариант ОГЭ по математике из имеющихся заданий (${withPart2 ? '№6–19 — Часть 1, №20, №22 и №23 — Часть 2' : '№6–19 — Часть 1'}).`
                     : 'Пробный вариант ОГЭ по информатике: задания №1–10 (Часть 1).';
             }
         }

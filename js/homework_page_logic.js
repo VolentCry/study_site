@@ -570,6 +570,10 @@
                         if (!isCorrect && Array.isArray(task.acceptedAnswers)) {
                             isCorrect = task.acceptedAnswers.some(acc => equiv(s, String(acc)));
                         }
+                        if (!isCorrect && window.OgeTask23Trainer && (String(task.id || '').startsWith('oge23_') || catStr.includes('№23'))) {
+                            const r23 = window.OgeTask23Trainer.checkAnswer(s, task);
+                            if (r23 && r23.isCorrect) isCorrect = true;
+                        }
                     }
                 }
 
@@ -660,17 +664,28 @@
                 } else {
                     const isOnlyDigits = /^-?\d+([.,]\d+)?$/.test(String(task.answer || task.displayAnswer || '').trim());
                     const inputModeAttr = isOnlyDigits ? 'decimal' : 'text';
+                    const isTask23 = Boolean(
+                        (task.id && String(task.id).startsWith('oge23_')) ||
+                        (task.catName && String(task.catName).includes('№23'))
+                    );
+                    const quickBar23 = isTask23 ? `
+                        <div class="hw-quick-chars" style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="√" style="padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.82rem; font-weight:700; cursor:pointer;">√ (корень)</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="; " style="padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.82rem; font-weight:700; cursor:pointer;">; (разделитель)</button>
+                        </div>
+                    ` : '';
                     answerUiHtml = `
                         <div class="answer-box">
                             <div class="input-group">
                                 <input type="text"
                                     class="answer-input"
                                     id="input-task-${index}"
-                                    placeholder="Ваш ответ..."
+                                    placeholder="${isTask23 ? 'Например: 16 или 16√2 или 60; 120' : 'Ваш ответ...'}"
                                     value="${escapeHtml(studentVal)}"
                                     autocomplete="off"
                                     inputmode="${inputModeAttr}">
                             </div>
+                            ${quickBar23}
                         </div>
                     `;
                 }
@@ -734,6 +749,18 @@
                         input.addEventListener('input', (e) => {
                             currentAnswers[index] = e.target.value.trim();
                             triggerAutoSaveDraft();
+                        });
+                        card.querySelectorAll('.hw-qchar-btn').forEach(qBtn => {
+                            qBtn.addEventListener('click', () => {
+                                const sym = qBtn.dataset.sym || '';
+                                const start = input.selectionStart != null ? input.selectionStart : input.value.length;
+                                const end = input.selectionEnd != null ? input.selectionEnd : input.value.length;
+                                input.value = input.value.slice(0, start) + sym + input.value.slice(end);
+                                input.focus();
+                                input.selectionStart = input.selectionEnd = start + sym.length;
+                                currentAnswers[index] = input.value.trim();
+                                triggerAutoSaveDraft();
+                            });
                         });
                     }
                 }

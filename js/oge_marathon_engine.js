@@ -206,13 +206,24 @@
       desc: 'Задания повышенного уровня на 2 балла: кусочные функции, гиперболы, выколотые точки, исследование параметров.'
     },
     {
+      id: 23,
+      taskNum: 23,
+      title: 'Геометрические задачи на вычисление (Часть 2)',
+      count: 15,
+      active: true,
+      icon: '📏',
+      trainer: 'OgeTask23Trainer',
+      category: 'mixed_all',
+      desc: 'Задания повышенного уровня на 2 балла: высоты, биссектрисы, подобие, трапеции, ромбы, параллелограммы, окружности и теорема синусов.'
+    },
+    {
       id: 'part2_other',
-      taskNum: '21, 23–25',
+      taskNum: '21, 24–25',
       title: 'Остальные задания Части 2',
       count: 15,
       active: false,
       icon: '🔥',
-      desc: 'Текстовые задачи на движение/работу и геометрические задачи на вычисление и доказательство.'
+      desc: 'Текстовые задачи на движение/работу и геометрические задачи на доказательство и повышенной сложности.'
     }
   ];
 
@@ -326,7 +337,7 @@
     const strUser = String(userRaw !== undefined && userRaw !== null ? userRaw : '').trim();
 
     // Задания с объектом задачи в checkAnswer
-    if (config.id === 19 || config.id === 20 || config.id === 22) {
+    if (config.id === 19 || config.id === 20 || config.id === 22 || config.id === 23) {
       const res = trainer.checkAnswer(strUser, taskObj);
       if (typeof res === 'boolean') return res;
       if (res && typeof res === 'object') return !!res.isCorrect;
