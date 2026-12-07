@@ -122,6 +122,8 @@ load_env_file()
 
 # Регулярное выражение для валидации логина (3-30 символов: буквы (рус/англ), цифры, дефис, подчёркивание)
 USERNAME_REGEX = re.compile(r'^[a-zA-Zа-яА-ЯёЁ0-9_\-]{3,30}$')
+# Запрещённые символы в отображаемом имени (HTML-теги и управляющие символы)
+DISPLAY_NAME_FORBIDDEN_RE = re.compile(r'[<>\x00-\x1f\x7f]')
 
 
 def get_teacher_access_code() -> str:
@@ -506,6 +508,18 @@ def validate_username(username: str) -> Tuple[bool, str]:
     return True, ""
 
 
+def validate_display_name(display_name: Optional[str], max_len: int = 30) -> Tuple[bool, str, str]:
+    """Проверяет и нормализует отображаемое имя (без HTML-тегов и управляющих символов)."""
+    if display_name is None:
+        return False, "Имя не может быть пустым.", ""
+    clean = str(display_name).strip()
+    if not clean:
+        return False, "Имя не может быть пустым.", ""
+    if DISPLAY_NAME_FORBIDDEN_RE.search(clean):
+        return False, "Имя не должно содержать символы < и > или управляющие символы.", ""
+    return True, "", clean[:max_len]
+
+
 def validate_password(password: str) -> Tuple[bool, str]:
     """Проверка корректности пароля."""
     if not password:
@@ -551,7 +565,12 @@ def create_user(
         raise ValueError(msg_p)
 
     username_clean = username.strip()
-    display_name_clean = (display_name or username_clean).strip()[:30]
+    if display_name is not None and str(display_name).strip():
+        valid_dn, msg_dn, display_name_clean = validate_display_name(display_name, max_len=30)
+        if not valid_dn:
+            raise ValueError(msg_dn)
+    else:
+        display_name_clean = username_clean[:30]
     password_hash = generate_password_hash(password, method='pbkdf2:sha256')
     now_iso = datetime.now(timezone.utc).isoformat()
     clean_role = role if role in ('student', 'teacher', 'admin', 'parent') else 'student'
@@ -940,10 +959,10 @@ def save_user_data(user_id: int, payload: Dict[str, Any]) -> str:
     try:
         cursor = conn.cursor()
         with conn:
-            # Обновляем отображаемое имя, если передано и не является гостевым дефолтом
+            # Обновляем отображаемое имя, если передано, валидно и не является гостевым дефолтом
             if display_name and isinstance(display_name, str):
-                clean_name = display_name.strip()[:30]
-                if clean_name and clean_name != 'Ученик':
+                valid_dn, _, clean_name = validate_display_name(display_name, max_len=30)
+                if valid_dn and clean_name != 'Ученик':
                     conn.execute('UPDATE users SET display_name = ? WHERE id = ?', (clean_name, user_id))
 
             cursor.execute("SELECT peak_xp FROM user_data WHERE user_id = ?", (user_id,))
@@ -1602,14 +1621,18 @@ def set_teacher_student_alias(
         if not cursor.fetchone():
             raise ValueError("Ученик не найден.")
 
-        clean = (custom_name or '').strip()[:60]
-        if not clean:
+        raw_clean = (custom_name or '').strip()
+        if not raw_clean:
             cursor.execute(
                 "DELETE FROM teacher_student_aliases WHERE teacher_id = ? AND student_id = ?",
                 (teacher_id, student_id)
             )
             conn.commit()
             return None
+
+        valid_dn, msg_dn, clean = validate_display_name(raw_clean, max_len=60)
+        if not valid_dn:
+            raise ValueError(msg_dn)
 
         now_iso = datetime.now(timezone.utc).isoformat()
         cursor.execute(
@@ -2440,6 +2463,18 @@ def update_homework(
         conn.close()
 
 
+def _student_has_homework_access(cursor: sqlite3.Cursor, hw_row: sqlite3.Row, student_id: int) -> bool:
+    """Проверяет, назначено ли домашнее задание данному ученику (индивидуально или через его класс)."""
+    hw_student_id = hw_row['student_id'] if 'student_id' in hw_row.keys() else None
+    if hw_student_id is not None:
+        return int(hw_student_id) == int(student_id)
+    cursor.execute(
+        "SELECT 1 FROM class_members WHERE class_id = ? AND student_id = ?",
+        (hw_row['class_id'], student_id)
+    )
+    return cursor.fetchone() is not None
+
+
 def waive_homework_submission(
     homework_id: int,
     student_id: int,
@@ -2452,11 +2487,11 @@ def waive_homework_submission(
         cursor = conn.cursor()
         with conn:
             cursor.execute(
-                "SELECT id, tasks_json, COALESCE(hw_type, 'homework') as hw_type FROM homeworks WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
+                "SELECT id, class_id, student_id, tasks_json, COALESCE(hw_type, 'homework') as hw_type FROM homeworks WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
                 (homework_id,)
             )
             hw = cursor.fetchone()
-            if not hw:
+            if not hw or not _student_has_homework_access(cursor, hw, student_id):
                 raise ValueError("Домашнее задание не найдено.")
             if hw['hw_type'] == 'checkpoint':
                 raise ValueError("Контрольную точку нельзя пропустить с помощью буста «Отказ от Д/З».")
@@ -2559,9 +2594,14 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
         if not row:
             return None
 
-        # Если это индивидуальное Д/З другого ученика - доступ запрещён
-        if role == 'student' and user_id and row['student_id'] is not None:
-            if int(row['student_id']) != int(user_id):
+        # Если запрашивает не учитель/админ, проверяем, что Д/З не удалено и назначено этому ученику
+        if role not in ('teacher', 'admin'):
+            if not user_id:
+                return None
+            is_del = row['is_deleted'] if 'is_deleted' in row.keys() else 0
+            if is_del:
+                return None
+            if not _student_has_homework_access(cursor, row, int(user_id)):
                 return None
 
         tasks = json.loads(row['tasks_json']) if row['tasks_json'] else []
@@ -2856,10 +2896,11 @@ def save_homework_draft(homework_id: int, student_id: int, answers: Dict[str, An
         with conn:
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT id FROM homeworks WHERE id = ? AND COALESCE(is_deleted, 0) = 0",
+                "SELECT id, class_id, student_id FROM homeworks WHERE id = ? AND COALESCE(is_deleted, 0) = 0",
                 (homework_id,)
             )
-            if not cursor.fetchone():
+            hw_row = cursor.fetchone()
+            if not hw_row or not _student_has_homework_access(cursor, hw_row, student_id):
                 return {'success': False, 'error': 'Домашнее задание не найдено.'}
 
             cursor.execute(
@@ -2893,11 +2934,11 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
     try:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT tasks_json, COALESCE(hw_type, 'homework') as hw_type, pass_threshold FROM homeworks WHERE id = ? AND COALESCE(is_deleted, 0) = 0",
+            "SELECT class_id, student_id, tasks_json, COALESCE(hw_type, 'homework') as hw_type, pass_threshold FROM homeworks WHERE id = ? AND COALESCE(is_deleted, 0) = 0",
             (homework_id,)
         )
         hw_row = cursor.fetchone()
-        if not hw_row:
+        if not hw_row or not _student_has_homework_access(cursor, hw_row, student_id):
             raise ValueError("Домашнее задание не найдено.")
 
         hw_type = hw_row['hw_type'] or 'homework'
@@ -3198,20 +3239,35 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
         conn.close()
 
 
-def get_homework_submissions_for_teacher(homework_id: int, teacher_id: Optional[int] = None) -> Dict[str, Any]:
+def get_homework_submissions_for_teacher(
+    homework_id: int,
+    teacher_id: Optional[int] = None,
+    owner_teacher_id: Optional[int] = None
+) -> Dict[str, Any]:
     """Возвращает список всех учеников класса и их решения по конкретной домашке."""
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
-        cursor.execute(
-            """
-            SELECT h.*, c.name as class_name
-            FROM homeworks h
-            JOIN classes c ON h.class_id = c.id
-            WHERE h.id = ?
-            """,
-            (homework_id,)
-        )
+        if owner_teacher_id is not None:
+            cursor.execute(
+                """
+                SELECT h.*, c.name as class_name
+                FROM homeworks h
+                JOIN classes c ON h.class_id = c.id
+                WHERE h.id = ? AND h.teacher_id = ?
+                """,
+                (homework_id, owner_teacher_id)
+            )
+        else:
+            cursor.execute(
+                """
+                SELECT h.*, c.name as class_name
+                FROM homeworks h
+                JOIN classes c ON h.class_id = c.id
+                WHERE h.id = ?
+                """,
+                (homework_id,)
+            )
         hw = cursor.fetchone()
         if not hw:
             return {}
@@ -3310,7 +3366,8 @@ def grade_submission(
     score: int = 0,
     teacher_feedback: str = '',
     homework_id: Optional[int] = None,
-    student_id: Optional[int] = None
+    student_id: Optional[int] = None,
+    teacher_id: Optional[int] = None
 ) -> bool:
     """Учитель выставляет итоговый балл и оставляет отзыв на работу ученика."""
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -3320,6 +3377,17 @@ def grade_submission(
         with conn:
             cursor = conn.cursor()
             if submission_id and submission_id > 0:
+                if teacher_id is not None:
+                    cursor.execute(
+                        """
+                        SELECT 1 FROM homework_submissions hs
+                        JOIN homeworks h ON hs.homework_id = h.id
+                        WHERE hs.id = ? AND h.teacher_id = ?
+                        """,
+                        (submission_id, teacher_id)
+                    )
+                    if not cursor.fetchone():
+                        return False
                 cursor.execute(
                     """
                     UPDATE homework_submissions
@@ -3330,6 +3398,13 @@ def grade_submission(
                 )
                 return cursor.rowcount > 0
             elif homework_id and student_id:
+                if teacher_id is not None:
+                    cursor.execute(
+                        "SELECT 1 FROM homeworks WHERE id = ? AND teacher_id = ?",
+                        (homework_id, teacher_id)
+                    )
+                    if not cursor.fetchone():
+                        return False
                 cursor.execute(
                     """
                     INSERT INTO homework_submissions (
@@ -4560,11 +4635,8 @@ def get_methodical_plans(teacher_id: Optional[int] = None, student_id: Optional[
             conds.append("p.teacher_id = ?")
             params.append(teacher_id)
         if student_id is not None:
-            conds.append("(p.student_id = ? OR (p.student_id IS NULL AND LOWER(p.student_name) LIKE ?))")
+            conds.append("p.student_id = ?")
             params.append(student_id)
-            cur_user = cursor.execute("SELECT display_name, username FROM users WHERE id = ?", (student_id,)).fetchone()
-            sname = (cur_user['display_name'] or cur_user['username']) if cur_user else ''
-            params.append(f"%{sname.lower()}%")
 
         if conds:
             query += " WHERE " + " AND ".join(conds)
@@ -4914,11 +4986,13 @@ def get_oge_math_template() -> Dict[str, Any]:
 
 def update_user_display_name(user_id: int, display_name: str) -> bool:
     """Обновляет отображаемое имя пользователя."""
+    valid_dn, msg_dn, clean = validate_display_name(display_name, max_len=30)
+    if not valid_dn:
+        raise ValueError(msg_dn)
     conn = get_db_connection()
     try:
         with conn:
             cursor = conn.cursor()
-            clean = display_name.strip()[:30]
             cursor.execute('UPDATE users SET display_name = ? WHERE id = ?', (clean, user_id))
             return cursor.rowcount > 0
     finally:

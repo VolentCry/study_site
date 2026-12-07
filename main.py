@@ -10,6 +10,7 @@
 
 import os
 import sys
+import secrets
 import argparse
 import mimetypes
 from datetime import datetime, timedelta
@@ -34,8 +35,26 @@ app = Flask(
     static_folder=None  # Отключаем дефолтный /static, чтобы раздавать файлы из корня проекта
 )
 
+def _load_or_create_secret_key() -> str:
+    """Возвращает SECRET_KEY из окружения или читает/создаёт локальный скрытый файл ключа."""
+    env_key = os.environ.get('SECRET_KEY', '').strip()
+    if env_key:
+        return env_key
+    key_file = BASE_DIR / '.flask_secret_key'
+    try:
+        if key_file.is_file():
+            stored = key_file.read_text(encoding='utf-8').strip()
+            if stored:
+                return stored
+        new_key = secrets.token_hex(32)
+        key_file.write_text(new_key, encoding='utf-8')
+        return new_key
+    except OSError:
+        return secrets.token_hex(32)
+
+
 # Секретный ключ для подписанных cookies сессии (минимальное использование RAM/диска)
-app.secret_key = os.environ.get('SECRET_KEY', 'study-platform-pa-secret-key-salt-2026')
+app.secret_key = _load_or_create_secret_key()
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
@@ -43,20 +62,54 @@ app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
 # Инициализируем SQLite таблицы при старте
 db.init_db()
 
+PUBLIC_STATIC_DIRS = {'assets', 'css', 'js', 'pages', 'tasks', 'inf_moduls', 'math_moduls'}
+PUBLIC_ROOT_FILES = {'robots.txt', 'sitemap.xml'}
+PUBLIC_ROOT_EXTENSIONS = {'.html', '.htm', '.css', '.ico', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.webmanifest'}
+PUBLIC_ASSET_EXTENSIONS = {
+    '.html', '.htm', '.css', '.js', '.mjs', '.json',
+    '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico',
+    '.woff', '.woff2', '.ttf', '.eot',
+    '.mp4', '.webm', '.mp3', '.wav'
+}
+
 
 def is_safe_path(target_path: Path) -> bool:
     """Проверяет, что путь находится внутри BASE_DIR и не обращается к скрытым файлам."""
     try:
         resolved = target_path.resolve()
         # Проверка выхода за пределы рабочей директории
-        resolved.relative_to(BASE_DIR)
+        rel = resolved.relative_to(BASE_DIR)
         # Блокировка доступа к скрытым файлам и системным папкам (.git, .vscode, .env и т.д.)
-        for part in resolved.relative_to(BASE_DIR).parts:
+        for part in rel.parts:
             if part.startswith('.') and part not in ('.', '..'):
                 return False
         return True
     except (ValueError, RuntimeError):
         return False
+
+
+def is_public_file(target_path: Path) -> bool:
+    """Разрешает раздачу только публичных веб-страниц и статических ассетов."""
+    if not is_safe_path(target_path):
+        return False
+    try:
+        rel = target_path.resolve().relative_to(BASE_DIR)
+    except (ValueError, RuntimeError):
+        return False
+
+    parts = rel.parts
+    if not parts:
+        return False
+
+    if len(parts) == 1:
+        name_lower = parts[0].lower()
+        if name_lower in PUBLIC_ROOT_FILES:
+            return True
+        return target_path.suffix.lower() in PUBLIC_ROOT_EXTENSIONS
+
+    if parts[0].lower() not in PUBLIC_STATIC_DIRS:
+        return False
+    return target_path.suffix.lower() in PUBLIC_ASSET_EXTENSIONS
 
 
 def parse_tz_offset():
@@ -285,14 +338,16 @@ def api_update_user_profile():
 
     payload = request.get_json(silent=True) or {}
     display_name = payload.get('displayName') or payload.get('userName')
-    if display_name and isinstance(display_name, str):
-        clean_name = display_name.strip()[:30]
-        if clean_name:
-            db.update_user_display_name(user_id, clean_name)
-            user = db.get_user_by_id(user_id)
-            return jsonify({'success': True, 'displayName': user['display_name']})
+    if not display_name or not isinstance(display_name, str) or not display_name.strip():
+        return jsonify({'success': False, 'error': 'Не указано имя.'}), 400
 
-    return jsonify({'success': False, 'error': 'Не указано имя.'}), 400
+    try:
+        db.update_user_display_name(user_id, display_name)
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+
+    user = db.get_user_by_id(user_id)
+    return jsonify({'success': True, 'displayName': user['display_name']})
 
 
 # ============================================================================
@@ -312,6 +367,7 @@ def api_teacher_become():
         return jsonify({'success': False, 'error': 'Неверный код доступа учителя.'}), 400
 
     db.set_user_role(user_id, 'teacher')
+    session['role'] = 'teacher'
     user = db.get_user_by_id(user_id)
     return jsonify({
         'success': True,
@@ -475,8 +531,19 @@ def api_teacher_set_user_role(user_id: int):
     if err:
         return err
 
+    target_user = db.get_user_by_id(user_id)
+    if not target_user:
+        return jsonify({'success': False, 'error': 'Пользователь не найден.'}), 404
+
     payload = request.get_json(silent=True) or {}
-    new_role = payload.get('role')
+    new_role = str(payload.get('role') or '').strip().lower()
+
+    if teacher.get('role') != 'admin':
+        if new_role == 'admin':
+            return jsonify({'success': False, 'error': 'Назначать роль администратора может только администратор.'}), 403
+        if target_user.get('role') == 'admin':
+            return jsonify({'success': False, 'error': 'Учитель не может изменять роль администратора.'}), 403
+
     try:
         ok = db.set_user_role(user_id, new_role)
         if not ok:
@@ -556,7 +623,8 @@ def api_teacher_update_student_display_name(student_id: int):
     try:
         custom_name = db.set_teacher_student_alias(teacher['id'], student_id, raw_name or '')
     except ValueError as e:
-        return jsonify({'success': False, 'error': str(e)}), 404
+        status_code = 404 if 'не найден' in str(e).lower() else 400
+        return jsonify({'success': False, 'error': str(e)}), status_code
 
     student = db.get_user_by_id(student_id)
     original_name = (student['display_name'] if student else '') or ''
@@ -853,6 +921,10 @@ def api_teacher_create_lesson():
     if not class_id or not title or not scheduled_at:
         return jsonify({'success': False, 'error': 'Заполните класс, тему и время занятия.'}), 400
 
+    tid = None if teacher.get('role') == 'admin' else teacher['id']
+    if not db.get_class_details(int(class_id), tid):
+        return jsonify({'success': False, 'error': 'Класс не найден.'}), 404
+
     try:
         lesson = db.create_lesson(
             teacher_id=teacher['id'],
@@ -1097,10 +1169,18 @@ def api_get_methodical_plan(plan_id: int):
     if not plan:
         return jsonify({'success': False, 'error': 'Методический план не найден.'}), 404
 
-    if user.get('role') not in ('teacher', 'admin') and plan.get('studentId') != user['id']:
-        student_name = (user.get('display_name') or user.get('username') or '').strip().lower()
-        plan_sname = (plan.get('studentName') or '').strip().lower()
-        if student_name not in plan_sname and plan_sname not in student_name:
+    role = user.get('role', 'student')
+    if role == 'admin':
+        pass
+    elif role == 'teacher':
+        if plan.get('teacherId') != user['id']:
+            return jsonify({'success': False, 'error': 'Нет доступа к этому плану.'}), 403
+    elif role == 'parent':
+        linked_ids = {s['id'] for s in db.get_linked_students_for_parent(user['id'])}
+        if plan.get('studentId') not in linked_ids:
+            return jsonify({'success': False, 'error': 'Нет доступа к этому плану.'}), 403
+    else:
+        if plan.get('studentId') != user['id']:
             return jsonify({'success': False, 'error': 'Нет доступа к этому плану.'}), 403
 
     return jsonify({'success': True, 'plan': plan})
@@ -1260,6 +1340,10 @@ def api_teacher_homeworks():
     if not isinstance(tasks, list) or len(tasks) == 0:
         return jsonify({'success': False, 'error': 'Добавьте хотя бы одно задание в домашнюю работу.'}), 400
 
+    tid = None if teacher.get('role') == 'admin' else teacher['id']
+    if not db.get_class_details(int(class_id), tid):
+        return jsonify({'success': False, 'error': 'Класс не найден.'}), 404
+
     try:
         hw = db.create_homework(
             teacher_id=teacher['id'],
@@ -1346,7 +1430,7 @@ def api_teacher_homework_detail(homework_id: int):
             return jsonify({'success': False, 'error': 'Ошибка при обновлении домашнего задания: ' + str(e)}), 500
 
     hw = db.get_homework_by_id(homework_id, role=teacher.get('role', 'teacher'))
-    if not hw:
+    if not hw or (teacher.get('role') != 'admin' and hw.get('teacherId') != teacher['id']):
         return jsonify({'success': False, 'error': 'Домашнее задание не найдено.'}), 404
     return jsonify({'success': True, 'homework': hw})
 
@@ -1358,7 +1442,10 @@ def api_teacher_homework_submissions(homework_id: int):
     if err:
         return err
 
-    data = db.get_homework_submissions_for_teacher(homework_id, teacher['id'])
+    owner_tid = None if teacher.get('role') == 'admin' else teacher['id']
+    data = db.get_homework_submissions_for_teacher(homework_id, teacher['id'], owner_teacher_id=owner_tid)
+    if not data:
+        return jsonify({'success': False, 'error': 'Домашнее задание не найдено.'}), 404
     return jsonify({'success': True, **data})
 
 
@@ -1378,14 +1465,18 @@ def api_teacher_grade_submission(submission_id: int):
     if score is None:
         return jsonify({'success': False, 'error': 'Укажите итоговый балл.'}), 400
 
+    owner_tid = None if teacher.get('role') == 'admin' else teacher['id']
     try:
         ok = db.grade_submission(
             submission_id=submission_id if submission_id > 0 else None,
             score=int(score),
             teacher_feedback=str(teacher_feedback or ''),
             homework_id=int(homework_id) if homework_id else None,
-            student_id=int(student_id) if student_id else None
+            student_id=int(student_id) if student_id else None,
+            teacher_id=owner_tid
         )
+        if not ok:
+            return jsonify({'success': False, 'error': 'Работа не найдена или нет прав на проверку.'}), 404
         return jsonify({'success': ok})
     except Exception as e:
         return jsonify({'success': False, 'error': 'Ошибка сохранения оценки.'}), 500
@@ -1422,7 +1513,7 @@ def api_student_homework_detail(homework_id: int):
     target_user_id = student_id if (student_id and role in ('teacher', 'admin')) else user_id
 
     hw = db.get_homework_by_id(homework_id, user_id=target_user_id, role=role)
-    if not hw:
+    if not hw or (role == 'teacher' and hw.get('teacherId') != user_id):
         return jsonify({'success': False, 'error': 'Домашнее задание не найдено или недоступно.'}), 404
     return jsonify({
         'success': True,
@@ -1531,20 +1622,22 @@ def serve_file(subpath: str):
     if not is_safe_path(target):
         abort(404)
 
-    # 1. Прямой файл
+    # 1. Прямой файл (только публичные страницы и статические ассеты)
     if target.is_file():
+        if not is_public_file(target):
+            abort(404)
         return send_from_directory(BASE_DIR, subpath)
 
     # 2. Поиск с добавлением .html (ЧПУ /clean-urls)
     html_target = target.with_suffix('.html')
-    if is_safe_path(html_target) and html_target.is_file():
+    if is_public_file(html_target) and html_target.is_file():
         rel_path = str(html_target.relative_to(BASE_DIR)).replace('\\', '/')
         return send_from_directory(BASE_DIR, rel_path)
 
     # 3. Директория с index.html
     if target.is_dir():
         dir_index = target / 'index.html'
-        if dir_index.is_file():
+        if is_public_file(dir_index) and dir_index.is_file():
             rel_path = str(dir_index.relative_to(BASE_DIR)).replace('\\', '/')
             return send_from_directory(BASE_DIR, rel_path)
 

@@ -1023,7 +1023,12 @@
 
         const icon = type === 'success' ? '☁️' : '⚠️';
         toast.className = `auth-sync-toast ${type} show`;
-        toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+        toast.innerHTML = '';
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = icon;
+        const msgSpan = document.createElement('span');
+        msgSpan.textContent = message == null ? '' : String(message);
+        toast.append(iconSpan, ' ', msgSpan);
 
         clearTimeout(toast.__timer);
         toast.__timer = setTimeout(() => {
@@ -1896,11 +1901,11 @@
                     <button type="button" class="auth-close-btn" id="account-quick-close" aria-label="Закрыть">✕</button>
                 </div>
                 <div style="background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:var(--r, 16px); padding:16px;">
-                    <div style="font-weight:800; font-size:1.15rem; color:var(--ink);">${name}</div>
-                    <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">@${uname}</div>
+                    <div style="font-weight:800; font-size:1.15rem; color:var(--ink);">${escapeHtml(name)}</div>
+                    <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">@${escapeHtml(uname)}</div>
                     <div style="display:flex; gap:16px; font-size:0.85rem; color:var(--muted);">
-                        <div>Опыт: <strong style="color:var(--accent-gold); font-size:0.95rem;">${xp} XP</strong></div>
-                        <div>Решено: <strong style="color:var(--accent-cyan); font-size:0.95rem;">${solved}</strong></div>
+                        <div>Опыт: <strong style="color:var(--accent-gold); font-size:0.95rem;">${escapeHtml(xp)} XP</strong></div>
+                        <div>Решено: <strong style="color:var(--accent-cyan); font-size:0.95rem;">${escapeHtml(solved)}</strong></div>
                     </div>
                 </div>
                 <div style="display:flex; flex-direction:column; gap:10px;">
