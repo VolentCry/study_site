@@ -177,12 +177,23 @@
         content.style.display = 'block';
 
         const isCheckpoint = (hwData.hwType || hwData.hw_type) === 'checkpoint';
+        const allTasks = Array.isArray(hwData.tasks) ? hwData.tasks : [];
+        const bonusTasksCount = (hwData.bonusCount != null)
+            ? hwData.bonusCount
+            : allTasks.filter(t => Boolean(t && (t.isBonus || t.is_bonus))).length;
+        const mandatoryTasksCount = (hwData.mandatoryCount != null)
+            ? hwData.mandatoryCount
+            : Math.max(0, allTasks.length - bonusTasksCount);
+        const baseMaxScore = mandatoryTasksCount > 0 ? mandatoryTasksCount : allTasks.length;
+
         const cpThreshold = hwData.passThreshold ?? hwData.pass_threshold ?? 70;
         document.title = `${hwData.title} · ${isCheckpoint ? 'Контрольная точка' : 'Домашнее задание'}`;
         document.getElementById('hw-title').textContent = hwData.title;
         document.getElementById('hw-subject').textContent = hwData.subject || 'Предмет';
         document.getElementById('hw-class').textContent = hwData.class_name || hwData.className || 'Класс';
-        document.getElementById('hw-tasks-count').textContent = hwData.tasks ? hwData.tasks.length : 0;
+        document.getElementById('hw-tasks-count').textContent = bonusTasksCount > 0
+            ? `${mandatoryTasksCount} обяз. + ${bonusTasksCount} доп.`
+            : allTasks.length;
         document.getElementById('hw-teacher-name').textContent = hwData.teacher_name || hwData.teacherName || 'Учитель';
 
         const cpBadgeEl = document.getElementById('hw-checkpoint-badge');
@@ -278,7 +289,7 @@
             if (scoreLabel) scoreLabel.textContent = 'Оценка:';
             scoreWrap.style.display = 'block';
             scoreEl.style.color = 'var(--accent-emerald)';
-            const maxScore = (sub.max_score != null) ? sub.max_score : ((sub.maxScore != null) ? sub.maxScore : hwData.tasks.length);
+            const maxScore = (sub.max_score != null && sub.max_score > 0) ? sub.max_score : ((sub.maxScore != null && sub.maxScore > 0) ? sub.maxScore : baseMaxScore);
             scoreEl.textContent = `${sub.score || maxScore} / ${maxScore} (100%)`;
             feedbackBanner.style.display = 'flex';
             feedbackText.textContent = sub.teacher_feedback || 'Официально освобождён от выполнения по игровому бусту «Отказ от Д/З» 📜';
@@ -286,10 +297,11 @@
             bottomBar.style.display = 'none';
         } else if (status === 'checked') {
             statusBadge.className = 'badge badge-status status-checked';
-            const maxScore = (sub.max_score != null) ? sub.max_score : ((sub.maxScore != null) ? sub.maxScore : hwData.tasks.length);
+            const maxScore = (sub.max_score != null && sub.max_score > 0) ? sub.max_score : ((sub.maxScore != null && sub.maxScore > 0) ? sub.maxScore : baseMaxScore);
             const curSc = sub.score || 0;
+            const bonusSuffix = bonusTasksCount > 0 ? ` (+${bonusTasksCount}⭐ доп.)` : '';
             if (isCheckpoint) {
-                const pct = (sub.percent != null) ? sub.percent : (maxScore > 0 ? Math.round(curSc / maxScore * 100) : 0);
+                const pct = (sub.percent != null) ? sub.percent : (maxScore > 0 ? Math.min(100, Math.round(curSc / maxScore * 100)) : 0);
                 const grade = (sub.grade != null) ? sub.grade : (pct >= 85 ? 5 : (pct >= 70 ? 4 : (pct >= 60 ? 3 : 2)));
                 const passed = (sub.passed != null) ? sub.passed : (pct >= cpThreshold);
                 statusBadge.className = `badge badge-status ${passed ? 'status-checked' : 'status-pending'}`;
@@ -304,13 +316,13 @@
                 if (scoreLabel) scoreLabel.textContent = 'Итог:';
                 scoreWrap.style.display = 'block';
                 scoreEl.style.color = passed ? 'var(--accent-emerald)' : '#ef4444';
-                scoreEl.textContent = `${curSc} / ${maxScore} б. (${pct}%) · Оценка ${grade}`;
+                scoreEl.textContent = `${curSc} / ${maxScore} б.${bonusSuffix} (${pct}%) · Оценка ${grade}`;
             } else {
                 statusBadge.textContent = isTeacher ? `Проверено (ученик: ${escapeHtml(hwData.studentName || hwData.student_name || 'Ученик')})` : 'Проверено';
                 if (scoreLabel) scoreLabel.textContent = 'Итоговая оценка:';
                 scoreWrap.style.display = 'block';
                 scoreEl.style.color = 'var(--accent-emerald)';
-                scoreEl.textContent = `${curSc} / ${maxScore} баллов`;
+                scoreEl.textContent = `${curSc} / ${maxScore} баллов${bonusSuffix}`;
             }
 
             if (pendingBanner) pendingBanner.style.display = 'none';
@@ -328,15 +340,16 @@
             statusBadge.textContent = isTeacher ? `Сдано на проверку (ученик: ${escapeHtml(hwData.studentName || hwData.student_name || 'Ученик')})` : 'На проверке';
             bottomBar.style.display = 'none';
 
-            const maxScore = (sub.max_score != null) ? sub.max_score : ((sub.maxScore != null) ? sub.maxScore : (hwData.tasks ? hwData.tasks.length : 0));
+            const maxScore = (sub.max_score != null && sub.max_score > 0) ? sub.max_score : ((sub.maxScore != null && sub.maxScore > 0) ? sub.maxScore : baseMaxScore);
             const curScore = (sub.score != null) ? sub.score : 0;
+            const bonusSuffix = bonusTasksCount > 0 ? ` (+${bonusTasksCount}⭐ доп.)` : '';
 
             if (scoreLabel) {
                 scoreLabel.textContent = isTeacher ? 'Авто-балл ученика:' : 'Первоначальная оценка:';
             }
             if (scoreEl) {
                 scoreEl.style.color = 'var(--accent-gold)';
-                scoreEl.textContent = `${curScore} / ${maxScore} баллов`;
+                scoreEl.textContent = `${curScore} / ${maxScore} баллов${bonusSuffix}`;
             }
             scoreWrap.style.display = 'block';
 
@@ -346,7 +359,7 @@
                 if (!isTeacher) {
                     pendingBanner.style.display = 'flex';
                     if (pendingScoreEl) {
-                        pendingScoreEl.textContent = `${curScore} / ${maxScore} баллов`;
+                        pendingScoreEl.textContent = `${curScore} / ${maxScore} баллов${bonusSuffix}`;
                     }
                 } else {
                     pendingBanner.style.display = 'none';
@@ -384,9 +397,10 @@
                 const studentDisplayName = hwData.studentName || hwData.student_name || 'Ученик';
                 document.getElementById('teacher-grade-student-name').textContent = studentDisplayName;
 
-                const maxScore = (sub.max_score != null) ? sub.max_score : ((sub.maxScore != null) ? sub.maxScore : (hwData.tasks ? hwData.tasks.length : 0));
-                document.getElementById('teacher-grade-max-score').textContent = maxScore;
-                document.getElementById('teacher-max-score-label').textContent = maxScore;
+                const maxScore = (sub.max_score != null && sub.max_score > 0) ? sub.max_score : ((sub.maxScore != null && sub.maxScore > 0) ? sub.maxScore : baseMaxScore);
+                const maxWithBonus = Math.max(maxScore, allTasks.length);
+                document.getElementById('teacher-grade-max-score').textContent = bonusTasksCount > 0 ? `${maxScore} (+${bonusTasksCount} доп.)` : maxScore;
+                document.getElementById('teacher-max-score-label').textContent = bonusTasksCount > 0 ? `${maxScore}, с доп. до ${maxWithBonus}` : maxScore;
 
                 // Calculate auto-score (count of correct answers)
                 let autoScore = 0;
@@ -399,7 +413,7 @@
                 document.getElementById('teacher-grade-calc-score').textContent = autoScore;
 
                 const scoreInput = document.getElementById('teacher-score-input');
-                scoreInput.max = maxScore;
+                scoreInput.max = maxWithBonus;
                 scoreInput.value = (sub.score != null) ? sub.score : autoScore;
 
                 const feedbackInput = document.getElementById('teacher-feedback-input');
@@ -416,11 +430,30 @@
             teacherReviewBar.style.display = 'none';
         }
 
-        // Render task cards
+        // Render task cards (mandatory part first, then optional bonus part)
         tasksContainer.innerHTML = '';
-        (hwData.tasks || []).forEach((task, index) => {
+        const indexedTasks = allTasks.map((task, index) => ({
+            task,
+            index,
+            isBonus: Boolean(task && (task.isBonus || task.is_bonus))
+        }));
+        const mandatoryList = indexedTasks.filter(item => !item.isBonus);
+        const bonusList = indexedTasks.filter(item => item.isBonus);
+        const hasSplitParts = bonusList.length > 0 && mandatoryList.length > 0;
+
+        const appendSectionHeader = (title, subtitle, isBonusSection) => {
+            const hdr = document.createElement('div');
+            hdr.className = `hw-section-divider${isBonusSection ? ' hw-section-bonus' : ''}`;
+            hdr.innerHTML = `
+                <div class="hw-section-divider-title">${title}</div>
+                <div class="hw-section-divider-sub">${subtitle}</div>
+            `;
+            tasksContainer.appendChild(hdr);
+        };
+
+        const renderTaskEntry = ({ task, index, isBonus }) => {
             const card = document.createElement('div');
-            card.className = 'task-card';
+            card.className = `task-card${isBonus ? ' is-bonus' : ''}`;
             card.id = `task-card-${index}`;
 
             // Extract student answer
@@ -473,22 +506,25 @@
                 }
             } else if (status === 'checked') {
                 const isCorrect = (task.is_correct === true || task.isCorrect === true);
+                const isSkippedBonus = isBonus && !isCorrect && !studentVal;
                 if (isCorrect) {
                     card.classList.add('is-correct');
-                } else {
+                } else if (!isSkippedBonus) {
                     card.classList.add('is-incorrect');
                 }
 
                 answerUiHtml = `
                     <div class="answer-box">
-                        <div class="submitted-pill ${isCorrect ? 'pill-correct' : 'pill-incorrect'}">
+                        <div class="submitted-pill ${isCorrect ? 'pill-correct' : (isSkippedBonus ? '' : 'pill-incorrect')}">
                             <span class="submitted-pill-label">${isTeacher ? 'Ответ ученика:' : 'Ваш ответ:'}</span>
                             <strong class="submitted-pill-val">${escapeHtml(studentVal || '— (не решено)')}</strong>
                         </div>
-                        <span class="task-result-status ${isCorrect ? 'res-correct' : 'res-incorrect'}">
+                        <span class="task-result-status ${isCorrect ? 'res-correct' : (isSkippedBonus ? '' : 'res-incorrect')}" ${isSkippedBonus ? 'style="color:var(--accent-gold); font-weight:600;"' : ''}>
                             ${isCorrect 
-                                ? '✓ Верно (+1 балл)' 
-                                : `✗ Неверно (Правильный ответ: <strong>${correctAnsDisplay}</strong>)`}
+                                ? (isBonus ? '✓ Верно (+1 доп. балл)' : '✓ Верно (+1 балл)')
+                                : (isSkippedBonus
+                                    ? `⭐ Не решалось (по желанию · Правильный ответ: <strong>${correctAnsDisplay}</strong>)`
+                                    : `✗ Неверно (Правильный ответ: <strong>${correctAnsDisplay}</strong>)`)}
                         </span>
                     </div>
                 `;
@@ -590,21 +626,24 @@
                 }
 
                 if (isTeacher) {
+                    const isSkippedBonus = isBonus && !isCorrect && !studentVal;
                     if (isCorrect) {
                         card.classList.add('is-correct');
-                    } else {
+                    } else if (!isSkippedBonus) {
                         card.classList.add('is-incorrect');
                     }
 
                     answerUiHtml = `
                         <div class="answer-box">
                             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                                <div class="submitted-pill ${isCorrect ? 'pill-correct' : 'pill-incorrect'}">
+                                <div class="submitted-pill ${isCorrect ? 'pill-correct' : (isSkippedBonus ? '' : 'pill-incorrect')}">
                                     <span class="submitted-pill-label">Ответ ученика:</span>
                                     <strong class="submitted-pill-val">${escapeHtml(studentVal || '— (не заполнено)')}</strong>
                                 </div>
-                                <span class="task-result-status ${isCorrect ? 'res-correct' : 'res-incorrect'}" style="font-weight:700; font-size:0.85rem;">
-                                    ${isCorrect ? '✓ Ответ совпал (+1 балл)' : '✗ Ответ не совпал (0 баллов)'}
+                                <span class="task-result-status ${isCorrect ? 'res-correct' : (isSkippedBonus ? '' : 'res-incorrect')}" style="font-weight:700; font-size:0.85rem;${isSkippedBonus ? ' color:var(--accent-gold);' : ''}">
+                                    ${isCorrect
+                                        ? (isBonus ? '✓ Ответ совпал (+1 доп. балл)' : '✓ Ответ совпал (+1 балл)')
+                                        : (isSkippedBonus ? '⭐ Не решалось (необязательно)' : '✗ Ответ не совпал (0 баллов)')}
                                 </span>
                             </div>
                             <div class="submitted-pill pill-correct" style="margin-top:8px; display:inline-flex;">
@@ -715,7 +754,10 @@
 
             card.innerHTML = `
                 <div class="task-header">
-                    <span class="task-number">Задание №${index + 1}</span>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span class="task-number">Задание №${index + 1}</span>
+                        ${isBonus ? '<span class="task-bonus-badge">⭐ На доп. балл</span>' : ''}
+                    </div>
                     <span class="task-cat">${escapeHtml(categoryName)}</span>
                 </div>
                 <div class="task-body">
@@ -785,7 +827,25 @@
                     }
                 }
             }
-        });
+        };
+
+        if (hasSplitParts) {
+            appendSectionHeader(
+                `📋 Обязательная часть (${mandatoryList.length})`,
+                'Эти задания формируют основной балл за работу',
+                false
+            );
+            mandatoryList.forEach(renderTaskEntry);
+
+            appendSectionHeader(
+                `⭐ Дополнительная часть · на дополнительный балл (${bonusList.length})`,
+                'По желанию: верное решение добавляет баллы сверх обязательной нормы',
+                true
+            );
+            bonusList.forEach(renderTaskEntry);
+        } else {
+            indexedTasks.forEach(renderTaskEntry);
+        }
     }
 
     function triggerAutoSaveDraft() {
@@ -853,10 +913,12 @@
                 
                 const scoreVal = (data.score != null) ? data.score : 0;
                 const maxVal = (data.maxScore != null) ? data.maxScore : (hwData && hwData.tasks ? hwData.tasks.length : 0);
+                const resBonusCnt = (data.bonusCount != null) ? data.bonusCount : (hwData && hwData.bonusCount != null ? hwData.bonusCount : 0);
+                const resBonusNote = resBonusCnt > 0 ? ` (+${resBonusCnt}⭐ доп.)` : '';
 
                 if (resultModal && modalResultScore) {
                     if (data.hwType === 'checkpoint' || data.status === 'checked') {
-                        const pct = (data.percent != null) ? data.percent : (maxVal > 0 ? Math.round(scoreVal / maxVal * 100) : 0);
+                        const pct = (data.percent != null) ? data.percent : (maxVal > 0 ? Math.min(100, Math.round(scoreVal / maxVal * 100)) : 0);
                         const grade = (data.grade != null) ? data.grade : (pct >= 85 ? 5 : (pct >= 70 ? 4 : (pct >= 60 ? 3 : 2)));
                         const passed = !!data.passed;
                         const iconEl = document.getElementById('result-modal-icon');
@@ -870,15 +932,15 @@
                         if (subEl) subEl.textContent = `Порог зачёта: ${data.passThreshold ?? 70}%. Ваш результат рассчитан автоматически.`;
                         if (lblEl) lblEl.textContent = `Оценка: ${grade} · ${passed ? 'Зачёт' : 'Незачёт'}`;
                         modalResultScore.style.color = passed ? 'var(--accent-emerald)' : '#ef4444';
-                        modalResultScore.textContent = `${scoreVal} / ${maxVal} (${pct}%)`;
+                        modalResultScore.textContent = `${scoreVal} / ${maxVal}${resBonusNote} (${pct}%)`;
                         if (subLblEl) subLblEl.textContent = 'Шкала: <60% → 2 · 60–69% → 3 · 70–84% → 4 · 85–100% → 5';
                         if (noteEl) noteEl.innerHTML = '🔓 <strong>Правильные ответы и разбор уже открыты</strong> — закройте окно, чтобы посмотреть подробности по каждой задаче.';
                     } else {
-                        modalResultScore.textContent = `${scoreVal} / ${maxVal} баллов`;
+                        modalResultScore.textContent = `${scoreVal} / ${maxVal} баллов${resBonusNote}`;
                     }
                     resultModal.style.display = 'flex';
                 } else {
-                    showToast(`Работа успешно сдана! Первоначальная оценка: ${scoreVal}/${maxVal} баллов`);
+                    showToast(`Работа успешно сдана! Первоначальная оценка: ${scoreVal}/${maxVal} баллов${resBonusNote}`);
                     setTimeout(() => {
                         window.location.reload();
                     }, 1200);

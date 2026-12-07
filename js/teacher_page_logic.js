@@ -4052,6 +4052,17 @@
 
     if (draftTasksList) {
         draftTasksList.addEventListener('click', (e) => {
+            const toggleBonusBtn = e.target.closest('.btn-toggle-bonus-task');
+            if (toggleBonusBtn) {
+                const idx = parseInt(toggleBonusBtn.getAttribute('data-draft-idx'), 10);
+                if (!Number.isNaN(idx) && idx >= 0 && idx < constructorDraftTasks.length) {
+                    const cur = Boolean(constructorDraftTasks[idx].isBonus || constructorDraftTasks[idx].is_bonus);
+                    constructorDraftTasks[idx].isBonus = !cur;
+                    delete constructorDraftTasks[idx].is_bonus;
+                    renderConstructorDraft();
+                }
+                return;
+            }
             const delBtn = e.target.closest('.btn-delete-draft-task');
             if (!delBtn) return;
             const idx = parseInt(delBtn.getAttribute('data-draft-idx'), 10);
@@ -4065,6 +4076,22 @@
     function renderConstructorDraft() {
         draftCountBadge.textContent = constructorDraftTasks.length;
 
+        const partsSummaryEl = document.getElementById('draft-parts-summary');
+        const mandatoryCountEl = document.getElementById('draft-mandatory-count');
+        const bonusCountEl = document.getElementById('draft-bonus-count');
+        const bonusCount = constructorDraftTasks.filter(t => Boolean(t && (t.isBonus || t.is_bonus))).length;
+        const mandatoryCount = constructorDraftTasks.length - bonusCount;
+
+        if (partsSummaryEl) {
+            if (constructorDraftTasks.length > 0) {
+                partsSummaryEl.style.display = 'flex';
+                if (mandatoryCountEl) mandatoryCountEl.textContent = mandatoryCount;
+                if (bonusCountEl) bonusCountEl.textContent = bonusCount;
+            } else {
+                partsSummaryEl.style.display = 'none';
+            }
+        }
+
         if (constructorDraftTasks.length === 0) {
             draftTasksList.innerHTML = `
                 <div style="text-align: center; padding: 3rem 1rem; color: var(--muted);" id="draft-empty-state">
@@ -4075,13 +4102,23 @@
             return;
         }
 
-        draftTasksList.innerHTML = constructorDraftTasks.map((t, idx) => `
-            <div class="draft-task-item" id="draft-task-${idx}">
+        draftTasksList.innerHTML = constructorDraftTasks.map((t, idx) => {
+            const isBonus = Boolean(t && (t.isBonus || t.is_bonus));
+            return `
+            <div class="draft-task-item${isBonus ? ' is-bonus' : ''}" id="draft-task-${idx}">
                 <div class="draft-task-header">
-                    <span class="draft-task-num">№${idx + 1} · ${escapeHtml(t.catName || t.category || 'Задание')}</span>
-                    <button type="button" class="btn btn-secondary btn-sm btn-delete-draft-task" data-draft-idx="${idx}" style="padding:2px 8px; font-size:0.75rem;">
-                        ✕ Удалить
-                    </button>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="draft-task-num">№${idx + 1} · ${escapeHtml(t.catName || t.category || 'Задание')}</span>
+                        ${isBonus ? '<span class="draft-bonus-badge">⭐ На доп. балл</span>' : ''}
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn-toggle-bonus-task${isBonus ? ' active' : ''}" data-draft-idx="${idx}" title="${isBonus ? 'Сделать обязательной задачей' : 'Перенести в дополнительную часть (на доп. балл)'}">
+                            ${isBonus ? '⭐ Доп. балл ✓' : '☆ На доп. балл'}
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm btn-delete-draft-task" data-draft-idx="${idx}" style="padding:2px 8px; font-size:0.75rem;">
+                            ✕ Удалить
+                        </button>
+                    </div>
                 </div>
                 <div class="draft-task-body">
                     ${t.questionHtml ? formatMathHtml(t.questionHtml) : formatMathHtml(escapeHtml(t.text || ''))}
@@ -4092,7 +4129,8 @@
                     ${t.solutionSteps && t.solutionSteps.length ? `<span style="color:var(--muted); font-size:0.75rem;">Шагов разбора: ${t.solutionSteps.length}</span>` : ''}
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
 
         if (!editingHomeworkId) saveDraftToStorage();
     }
@@ -4753,6 +4791,8 @@
 
             const parsedAns = parseFloat(ans.replace(',', '.'));
             const finalAns = isNaN(parsedAns) ? ans : parsedAns;
+            const manualBonusCb = document.getElementById('manual-task-is-bonus');
+            const isBonus = Boolean(manualBonusCb && manualBonusCb.checked);
 
             constructorDraftTasks.push({
                 category: 'custom',
@@ -4760,13 +4800,15 @@
                 questionHtml: `<div>${formatMathHtml(escapeHtml(condition)).replace(/\n/g, '<br>')}</div>`,
                 answer: finalAns,
                 displayAnswer: ans,
-                solutionSteps: sol ? [formatMathHtml(escapeHtml(sol))] : []
+                solutionSteps: sol ? [formatMathHtml(escapeHtml(sol))] : [],
+                isBonus
             });
 
             // Clear fields
             document.getElementById('manual-task-condition').value = '';
             document.getElementById('manual-task-ans').value = '';
             document.getElementById('manual-task-solution').value = '';
+            if (manualBonusCb) manualBonusCb.checked = false;
 
             renderConstructorDraft();
             showToast('Авторская задача добавлена в список');
@@ -4801,6 +4843,11 @@
             }
             if (constructorDraftTasks.length === 0) {
                 alert('Домашнее задание должно содержать хотя бы одну задачу.');
+                return;
+            }
+            const mandatoryDraftCount = constructorDraftTasks.filter(t => !(t && (t.isBonus || t.is_bonus))).length;
+            if (mandatoryDraftCount === 0) {
+                alert('Домашнее задание должно содержать хотя бы одну обязательную задачу (не все задачи могут быть дополнительными).');
                 return;
             }
 
@@ -5547,6 +5594,9 @@
             }
 
             const taskCount = h.tasks ? h.tasks.length : (h.tasksCount || 0);
+            const bonusCnt = (h.bonusCount != null) ? h.bonusCount : (Array.isArray(h.tasks) ? h.tasks.filter(t => t && (t.isBonus || t.is_bonus)).length : 0);
+            const mandatoryCnt = (h.mandatoryCount != null) ? h.mandatoryCount : Math.max(0, taskCount - bonusCnt);
+            const taskCountDisplay = bonusCnt > 0 ? `${mandatoryCnt} <span style="font-size:0.75rem; color:var(--accent-gold);">+${bonusCnt}⭐</span>` : `${taskCount}`;
             const subCount = h.submittedCount !== undefined ? h.submittedCount : (h.submissions_count || 0);
             const chkCount = h.checkedCount !== undefined ? h.checkedCount : (h.checked_count || 0);
             const unreviewedCount = Math.max(0, subCount - chkCount);
@@ -5598,8 +5648,8 @@
 
                     <div class="hw-card-stats">
                         <div>
-                            <div class="hw-stat-val" style="color:var(--accent);">${taskCount}</div>
-                            <div class="hw-stat-lbl">Заданий</div>
+                            <div class="hw-stat-val" style="color:var(--accent);">${taskCountDisplay}</div>
+                            <div class="hw-stat-lbl">${bonusCnt > 0 ? 'Обяз. + доп.' : 'Заданий'}</div>
                         </div>
                         <div>
                             <div class="hw-stat-val" style="color:var(--accent-gold);">${subCount}</div>
@@ -5834,18 +5884,22 @@
                 statusBadge = `<span class="badge badge-status status-pending">Не начато</span>`;
             }
 
-            const maxSc = s.maxScore || s.max_score || (hw.tasks ? hw.tasks.length : (hw.tasksCount || 0));
+            const hwTotalTasks = hw.tasks ? hw.tasks.length : (hw.tasksCount || 0);
+            const hwBonusCnt = (hw.bonusCount != null) ? hw.bonusCount : (Array.isArray(hw.tasks) ? hw.tasks.filter(t => t && (t.isBonus || t.is_bonus)).length : 0);
+            const hwMandatoryCnt = (hw.mandatoryCount != null) ? hw.mandatoryCount : Math.max(0, hwTotalTasks - hwBonusCnt);
+            const maxSc = s.maxScore || s.max_score || (hwMandatoryCnt > 0 ? hwMandatoryCnt : hwTotalTasks);
+            const bonusScoreTag = hwBonusCnt > 0 ? ` <span style="font-size:0.75rem; color:var(--accent-gold);">(+${hwBonusCnt}⭐)</span>` : '';
             const isCpHw = (hw.hwType || hw.hw_type) === 'checkpoint';
             let cpVerdictHtml = '';
             if (isCpHw && (s.status === 'checked' || s.status === 'submitted')) {
-                const pct = (s.percent !== undefined && s.percent !== null) ? s.percent : (maxSc > 0 ? Math.round((s.score || 0) / maxSc * 100) : 0);
+                const pct = (s.percent !== undefined && s.percent !== null) ? s.percent : (maxSc > 0 ? Math.min(100, Math.round((s.score || 0) / maxSc * 100)) : 0);
                 const grade = (s.grade !== undefined && s.grade !== null) ? s.grade : (pct >= 85 ? 5 : (pct >= 70 ? 4 : (pct >= 60 ? 3 : 2)));
                 const passed = (s.passed !== undefined) ? s.passed : (pct >= (hw.passThreshold ?? hw.pass_threshold ?? 70));
                 cpVerdictHtml = ` <span class="badge" style="margin-left:4px; font-weight:800; background:${passed ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)'}; color:${passed ? 'var(--accent-emerald)' : '#ef4444'};">${passed ? '✓ Зачёт' : '✕ Незачёт'} (${pct}%, оц. ${grade})</span>`;
             }
             const scoreDisplay = (s.status === 'checked' || s.status === 'waived')
-                ? `<strong style="color:var(--accent-emerald); font-size:1rem;">${s.score}</strong> / ${maxSc}${cpVerdictHtml}`
-                : (s.status === 'submitted' ? `<span style="color:var(--accent-gold); font-weight:700;">${s.score} / ${maxSc}</span> (авто)${cpVerdictHtml}` : '—');
+                ? `<strong style="color:var(--accent-emerald); font-size:1rem;">${s.score}</strong> / ${maxSc}${bonusScoreTag}${cpVerdictHtml}`
+                : (s.status === 'submitted' ? `<span style="color:var(--accent-gold); font-weight:700;">${s.score} / ${maxSc}${bonusScoreTag}</span> (авто)${cpVerdictHtml}` : '—');
             const submitTime = (s.submittedAt || s.submitted_at) ? formatDateTime(s.submittedAt || s.submitted_at) : '—';
             const sName = s.displayName || s.display_name || s.username || s.student_username;
             const sUname = s.username || s.student_username;
@@ -5931,10 +5985,13 @@
                 hw = Object.assign(hw, data.homework);
                 currentReviewHw = hw;
                 const updatedTaskCount = (hw.tasks && hw.tasks.length) ? hw.tasks.length : (hw.tasksCount || 0);
+                const updBonusCnt = (hw.bonusCount != null) ? hw.bonusCount : (Array.isArray(hw.tasks) ? hw.tasks.filter(t => t && (t.isBonus || t.is_bonus)).length : 0);
+                const updMandatoryCnt = (hw.mandatoryCount != null) ? hw.mandatoryCount : Math.max(0, updatedTaskCount - updBonusCnt);
+                const updTasksLabel = updBonusCnt > 0 ? `Обяз.: ${updMandatoryCnt} · Доп.: ${updBonusCnt}⭐` : `Всего заданий: ${updatedTaskCount}`;
                 const sNameUpd = hw.studentName || (hw.student_name ? hw.student_name : '');
                 const studentSubUpd = sNameUpd ? ` · 👤 Индивидуально: ${sNameUpd}` : '';
                 const crDateUpd = (hw.created_at || hw.createdAt) ? formatDateTime(hw.created_at || hw.createdAt) : '—';
-                document.getElementById('submissions-modal-subtitle').textContent = `Класс: ${hw.class_name || hw.className || ''}${studentSubUpd} · 📅 Выдано: ${crDateUpd} · Всего заданий: ${updatedTaskCount}`;
+                document.getElementById('submissions-modal-subtitle').textContent = `Класс: ${hw.class_name || hw.className || ''}${studentSubUpd} · 📅 Выдано: ${crDateUpd} · ${updTasksLabel}`;
             }
 
             currentHwSubmissions = data.submissions || [];
@@ -6065,6 +6122,7 @@
         }
 
         const stats = tasks.map((t, i) => {
+            const isBonus = Boolean(t && (t.isBonus || t.is_bonus));
             let errorCount = 0;
             completedSubs.forEach(s => {
                 const { isCorrect } = evaluateStudentTaskAnswer(t, i, s.answers);
@@ -6073,6 +6131,7 @@
             const errorPct = Math.round((errorCount / completedSubs.length) * 100);
             return {
                 index: i + 1,
+                isBonus,
                 label: t.catName || t.category || `Задача №${i + 1}`,
                 errorCount,
                 total: completedSubs.length,
@@ -6104,7 +6163,7 @@
                     return `
                         <div title="${escapeHtml(st.label)}: ${st.errorCount} ошибок из ${st.total}" style="padding: 7px 9px; border-radius: 8px; background: ${bg}; border: 1px solid ${border};">
                             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; margin-bottom: 4px;">
-                                <strong style="color: var(--ink);">Задача №${st.index}</strong>
+                                <strong style="color: var(--ink);">Задача №${st.index}${st.isBonus ? ' ⭐' : ''}</strong>
                                 <span style="font-weight: 800; color: ${color};">${st.errorPct}%</span>
                             </div>
                             <div style="height: 4px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 4px;">
@@ -6166,29 +6225,44 @@
 
         tasks.forEach((t, i) => {
             const { studentAns, correctAns, isCorrect } = evaluateStudentTaskAnswer(t, i, answers);
+            const isBonus = Boolean(t && (t.isBonus || t.is_bonus));
+            const isSkippedBonus = isBonus && !studentAns;
 
             if (isCorrect) autoCorrectCount++;
 
             const item = document.createElement('div');
-            item.className = 'draft-task-item ' + (isCorrect ? 'task-item-correct' : 'task-item-incorrect');
-            item.style.borderLeft = isCorrect ? '5px solid var(--accent-emerald)' : '5px solid var(--danger)';
-            if (!isCorrect) {
-                item.style.borderColor = 'rgba(239, 68, 68, 0.55)';
-                item.style.background = 'linear-gradient(180deg, rgba(239, 68, 68, 0.08) 0%, var(--surface-card) 100%)';
-                item.style.boxShadow = '0 0 14px rgba(239, 68, 68, 0.08)';
+            item.className = 'draft-task-item ' + (isCorrect ? 'task-item-correct' : (isSkippedBonus ? 'is-bonus' : 'task-item-incorrect'));
+            if (isSkippedBonus) {
+                item.style.borderLeft = '5px solid #f59e0b';
+                item.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+                item.style.background = 'linear-gradient(180deg, rgba(245, 158, 11, 0.06) 0%, var(--surface-card) 100%)';
             } else {
-                item.style.borderColor = 'rgba(16, 185, 129, 0.35)';
-                item.style.background = 'linear-gradient(180deg, rgba(16, 185, 129, 0.04) 0%, var(--surface-card) 100%)';
+                item.style.borderLeft = isCorrect ? '5px solid var(--accent-emerald)' : '5px solid var(--danger)';
+                if (!isCorrect) {
+                    item.style.borderColor = 'rgba(239, 68, 68, 0.55)';
+                    item.style.background = 'linear-gradient(180deg, rgba(239, 68, 68, 0.08) 0%, var(--surface-card) 100%)';
+                    item.style.boxShadow = '0 0 14px rgba(239, 68, 68, 0.08)';
+                } else {
+                    item.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+                    item.style.background = 'linear-gradient(180deg, rgba(16, 185, 129, 0.04) 0%, var(--surface-card) 100%)';
+                }
             }
 
-            const ansBoxBorder = isCorrect ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.45)';
-            const ansBoxBg = isCorrect ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)';
+            const ansBoxBorder = isCorrect ? 'rgba(16, 185, 129, 0.35)' : (isSkippedBonus ? 'rgba(245, 158, 11, 0.35)' : 'rgba(239, 68, 68, 0.45)');
+            const ansBoxBg = isCorrect ? 'rgba(16, 185, 129, 0.08)' : (isSkippedBonus ? 'rgba(245, 158, 11, 0.07)' : 'rgba(239, 68, 68, 0.08)');
+            const statusColor = isCorrect ? 'var(--accent-emerald)' : (isSkippedBonus ? 'var(--accent-gold)' : 'var(--danger)');
+            const statusText = isCorrect
+                ? (isBonus ? '✓ Верно (+1 доп. балл)' : '✓ Ответ совпал')
+                : (isSkippedBonus ? '⭐ Не решалось (необязательно)' : (studentAns ? '✗ Ответ не совпал' : '— Не решено'));
 
             item.innerHTML = `
                 <div class="draft-task-header">
-                    <span class="draft-task-num">Задание №${i + 1} · ${escapeHtml(t.catName || t.category || 'Задание')}</span>
-                    <span style="font-weight:700; color:${isCorrect ? 'var(--accent-emerald)' : 'var(--danger)'};">
-                        ${isCorrect ? '✓ Ответ совпал' : (studentAns ? '✗ Ответ не совпал' : '— Не решено')}
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="draft-task-num">Задание №${i + 1} · ${escapeHtml(t.catName || t.category || 'Задание')}</span>
+                        ${isBonus ? '<span class="draft-bonus-badge">⭐ На доп. балл</span>' : ''}
+                    </div>
+                    <span style="font-weight:700; color:${statusColor};">
+                        ${statusText}
                     </span>
                 </div>
                 <div class="draft-task-body" style="font-size:0.95rem; line-height:1.5; margin:0.5rem 0;">

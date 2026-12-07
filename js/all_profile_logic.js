@@ -1372,20 +1372,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 statusBadge = `<span class="badge" style="background:rgba(255, 119, 40, 0.15); color:var(--accent); font-weight:700; border:1px solid rgba(255,119,40,0.3);">📜 Освобождён бустом (100%)</span>`;
                 actionBtn = `<a href="homework.html?id=${h.id}" class="hw-action-btn hw-btn-secondary">Смотреть задание</a>`;
             } else if (status === 'checked') {
-                const maxSc = sub.maxScore || sub.max_score || h.tasksCount || 0;
+                const maxSc = sub.maxScore || sub.max_score || h.mandatoryCount || h.tasksCount || 0;
+                const bonusNote = (h.bonusCount > 0) ? ` (+${h.bonusCount}⭐)` : '';
                 if (isCheckpoint) {
                     const pct = (sub.percent != null) ? sub.percent : (maxSc > 0 ? Math.round((sub.score || 0) / maxSc * 100) : 0);
                     const grade = (sub.grade != null) ? sub.grade : (pct >= 85 ? 5 : (pct >= 70 ? 4 : (pct >= 60 ? 3 : 2)));
                     const passed = (sub.passed != null) ? sub.passed : (pct >= cpThreshold);
-                    statusBadge = `<span class="badge ${passed ? 'badge-status status-checked' : 'badge-wrong'}" style="font-weight:800;">${passed ? '✓ Зачёт' : '✕ Незачёт'}: ${sub.score}/${maxSc} (${pct}%, оц. ${grade})</span>`;
+                    statusBadge = `<span class="badge ${passed ? 'badge-status status-checked' : 'badge-wrong'}" style="font-weight:800;">${passed ? '✓ Зачёт' : '✕ Незачёт'}: ${sub.score}/${maxSc}${bonusNote} (${pct}%, оц. ${grade})</span>`;
                 } else {
-                    statusBadge = `<span class="badge badge-status status-checked">Оценка: ${sub.score}/${maxSc}</span>`;
+                    statusBadge = `<span class="badge badge-status status-checked">Оценка: ${sub.score}/${maxSc}${bonusNote}</span>`;
                 }
                 actionBtn = `<a href="homework.html?id=${h.id}" class="hw-action-btn hw-btn-secondary">Результаты и разбор</a>`;
             } else if (status === 'submitted') {
                 const curScore = (sub.score != null) ? sub.score : 0;
-                const maxScore = sub.maxScore || sub.max_score || h.tasksCount || 0;
-                statusBadge = `<span class="badge badge-status status-submitted" title="Ожидает проверки учителем">На проверке: ${curScore}/${maxScore} б.</span>`;
+                const maxScore = sub.maxScore || sub.max_score || h.mandatoryCount || h.tasksCount || 0;
+                const bonusNote = (h.bonusCount > 0) ? ` (+${h.bonusCount}⭐)` : '';
+                statusBadge = `<span class="badge badge-status status-submitted" title="Ожидает проверки учителем">На проверке: ${curScore}/${maxScore}${bonusNote} б.</span>`;
                 actionBtn = `<a href="homework.html?id=${h.id}" class="hw-action-btn hw-btn-secondary">Смотреть работу</a>`;
             } else {
                 const hasDraft = (sub.answers && Object.keys(sub.answers).length > 0);
@@ -1418,7 +1420,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <span style="color:var(--accent-cyan); font-weight:700;">${escapeHtml(h.subject)}</span>
                                 <span title="Дата выдачи задания">📅 Выдано: ${createdStr}</span>
                                 <span title="Срок сдачи задания">⏳ Срок: ${deadlineStr}</span>
-                                <span>${h.tasksCount || (h.tasks ? h.tasks.length : 0)} зад.</span>
+                                <span>${(h.bonusCount > 0) ? `${h.mandatoryCount ?? ((h.tasksCount || 0) - h.bonusCount)} + ${h.bonusCount}⭐ зад.` : `${h.tasksCount || (h.tasks ? h.tasks.length : 0)} зад.`}</span>
                             </div>
                         </div>
                         ${statusBadge}

@@ -930,6 +930,12 @@
                                         <label class="form-label">Решение / Пояснение (для разбора)</label>
                                         <textarea id="manual-task-solution" class="form-textarea" rows="2" placeholder="Ход решения, который увидит ученик после проверки..."></textarea>
                                     </div>
+                                    <div class="form-group" style="margin-bottom: 0.85rem;">
+                                        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--accent-gold);">
+                                            <input type="checkbox" id="manual-task-is-bonus" style="width: 16px; height: 16px; accent-color: #f59e0b;">
+                                            <span>⭐ Задача на дополнительный балл (по желанию ученика)</span>
+                                        </label>
+                                    </div>
                                     <button type="button" class="btn btn-secondary btn-sm" id="btn-add-manual-task">
                                         Добавить задачу в список
                                     </button>
@@ -943,6 +949,10 @@
                         <div class="constructor-section-title">
                             <span>Состав домашнего задания (<span id="draft-count-badge">0</span>)</span>
                             <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-draft-tasks">Очистить</button>
+                        </div>
+                        <div id="draft-parts-summary" style="display: none; margin-bottom: 0.75rem; padding: 0.55rem 0.8rem; border-radius: var(--r-sm); background: rgba(255,255,255,0.03); border: 1px solid var(--line); font-size: 0.82rem; color: var(--muted); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <span>📋 Обязательных: <strong id="draft-mandatory-count" style="color: var(--ink);">0</strong></span>
+                            <span>⭐ На доп. балл: <strong id="draft-bonus-count" style="color: var(--accent-gold);">0</strong></span>
                         </div>
 
                         <div id="draft-tasks-list" class="draft-tasks-wrap" style="flex: 1;">

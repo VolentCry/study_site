@@ -1893,7 +1893,8 @@ def get_student_dossier(
                 cp_tasks = json.loads(cp['tasks_json'] or '[]')
             except Exception:
                 cp_tasks = []
-            max_sc = cp['sub_max_score'] if cp['sub_max_score'] else len(cp_tasks)
+            cp_mandatory, cp_bonus = _split_homework_tasks_counts(cp_tasks)
+            max_sc = cp['sub_max_score'] if cp['sub_max_score'] else (cp_mandatory if cp_mandatory > 0 else len(cp_tasks))
             sc = cp['sub_score'] or 0
             sub_status = cp['sub_status'] or 'not_started'
             threshold = cp['pass_threshold'] if cp['pass_threshold'] is not None else DEFAULT_CHECKPOINT_PASS_THRESHOLD
@@ -1918,6 +1919,8 @@ def get_student_dossier(
                     'status': sub_status,
                     'score': sc,
                     'maxScore': max_sc,
+                    'mandatoryCount': cp_mandatory,
+                    'bonusCount': cp_bonus,
                     'percent': metrics_cp['percent'],
                     'grade': metrics_cp['grade'],
                     'passed': metrics_cp['passed'],
@@ -1937,6 +1940,8 @@ def get_student_dossier(
                     'status': sub_status,
                     'score': 0,
                     'maxScore': max_sc,
+                    'mandatoryCount': cp_mandatory,
+                    'bonusCount': cp_bonus,
                     'percent': None,
                     'grade': None,
                     'passed': None,
@@ -2279,6 +2284,23 @@ def _normalize_hw_type_and_threshold(
     return clean_type, None
 
 
+def _is_bonus_task(task: Any) -> bool:
+    """Возвращает True, если задача отмечена как дополнительная (на дополнительный балл)."""
+    if not isinstance(task, dict):
+        return False
+    return bool(task.get('isBonus') or task.get('is_bonus'))
+
+
+def _split_homework_tasks_counts(tasks: List[Dict[str, Any]]) -> Tuple[int, int]:
+    """Возвращает (mandatory_count, bonus_count) для списка задач домашнего задания."""
+    if not isinstance(tasks, list):
+        return 0, 0
+    valid = [t for t in tasks if isinstance(t, dict)]
+    bonus_count = sum(1 for t in valid if _is_bonus_task(t))
+    mandatory_count = len(valid) - bonus_count
+    return mandatory_count, bonus_count
+
+
 def compute_checkpoint_metrics(
     score: int,
     max_score: int,
@@ -2347,8 +2369,14 @@ def create_homework(
             fp = f"{t.get('category', '')}:{clean_text}|ans:{ans}"
         if fp not in seen_fps:
             seen_fps.add(fp)
-            unique_tasks.append(t)
+            t_norm = dict(t)
+            t_norm['isBonus'] = _is_bonus_task(t_norm)
+            t_norm.pop('is_bonus', None)
+            unique_tasks.append(t_norm)
     tasks = unique_tasks or tasks
+    mandatory_count, bonus_count = _split_homework_tasks_counts(tasks)
+    if mandatory_count == 0:
+        raise ValueError("Домашнее задание должно содержать хотя бы одну обязательную задачу.")
 
     now_iso = datetime.now(timezone.utc).isoformat()
     tasks_json = json.dumps(tasks, ensure_ascii=False)
@@ -2382,6 +2410,8 @@ def create_homework(
                 'conspectUrl': conspect_clean,
                 'conspect_url': conspect_clean,
                 'tasksCount': len(tasks),
+                'mandatoryCount': mandatory_count,
+                'bonusCount': bonus_count,
                 'deadlineAt': deadline_at,
                 'createdAt': now_iso
             }
@@ -2434,8 +2464,14 @@ def update_homework(
             fp = f"{t.get('category', '')}:{clean_text}|ans:{ans}"
         if fp not in seen_fps:
             seen_fps.add(fp)
-            unique_tasks.append(t)
+            t_norm = dict(t)
+            t_norm['isBonus'] = _is_bonus_task(t_norm)
+            t_norm.pop('is_bonus', None)
+            unique_tasks.append(t_norm)
     tasks = unique_tasks or tasks
+    mandatory_count, bonus_count = _split_homework_tasks_counts(tasks)
+    if mandatory_count == 0:
+        raise ValueError("Домашнее задание должно содержать хотя бы одну обязательную задачу.")
 
     now_iso = datetime.now(timezone.utc).isoformat()
     tasks_json = json.dumps(tasks, ensure_ascii=False)
@@ -2491,6 +2527,8 @@ def update_homework(
                 'conspectUrl': conspect_clean,
                 'conspect_url': conspect_clean,
                 'tasksCount': len(tasks),
+                'mandatoryCount': mandatory_count,
+                'bonusCount': bonus_count,
                 'deadlineAt': deadline_at,
                 'studentId': student_id,
                 'updatedAt': now_iso
@@ -2535,7 +2573,8 @@ def waive_homework_submission(
                 tasks = json.loads(hw['tasks_json'] or '[]')
             except Exception:
                 tasks = []
-            max_score = len(tasks)
+            mandatory_count, _ = _split_homework_tasks_counts(tasks)
+            max_score = mandatory_count if mandatory_count > 0 else len(tasks)
 
             cursor.execute(
                 "SELECT id, status FROM homework_submissions WHERE homework_id = ? AND student_id = ?",
@@ -2689,8 +2728,14 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
             submission['answers'] = clean_answers
 
         sanitized_tasks = []
+        mandatory_count, bonus_count = _split_homework_tasks_counts(tasks)
+        mandatory_correct = 0
+        bonus_correct = 0
         for idx, t in enumerate(tasks):
             t_copy = dict(t)
+            is_bonus = _is_bonus_task(t)
+            t_copy['isBonus'] = is_bonus
+            t_copy.pop('is_bonus', None)
             t_id = t.get('taskId') or t.get('id') or f"task_{idx + 1}"
             t_copy['taskId'] = t_id
 
@@ -2725,6 +2770,11 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
             else:
                 t_copy['is_correct'] = is_correct
                 t_copy['isCorrect'] = is_correct
+                if is_correct is True:
+                    if is_bonus:
+                        bonus_correct += 1
+                    else:
+                        mandatory_correct += 1
 
             sanitized_tasks.append(t_copy)
 
@@ -2733,8 +2783,13 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
         if hw_type == 'checkpoint' and pass_threshold is None:
             pass_threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD
 
+        if submission and (is_teacher_or_admin or is_checked):
+            submission['mandatoryScore'] = mandatory_correct
+            submission['bonusScore'] = bonus_correct
+
         if submission and hw_type == 'checkpoint' and submission.get('status') in ('checked', 'submitted'):
-            cp_m = compute_checkpoint_metrics(submission.get('score') or 0, submission.get('maxScore') or len(tasks), pass_threshold)
+            cp_max = submission.get('maxScore') or (mandatory_count if mandatory_count > 0 else len(tasks))
+            cp_m = compute_checkpoint_metrics(submission.get('score') or 0, cp_max, pass_threshold)
             submission['percent'] = cp_m['percent']
             submission['grade'] = cp_m['grade']
             submission['passed'] = cp_m['passed']
@@ -2765,6 +2820,9 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
             'createdAt': row['created_at'],
             'created_at': row['created_at'],
             'tasks': sanitized_tasks,
+            'tasksCount': len(sanitized_tasks),
+            'mandatoryCount': mandatory_count,
+            'bonusCount': bonus_count,
             'submission': submission,
             'studentName': actual_student_name,
             'student_name': actual_student_name,
@@ -2802,6 +2860,7 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
         res = []
         for r in cursor.fetchall():
             tasks = json.loads(r['tasks_json']) if r['tasks_json'] else []
+            mandatory_count, bonus_count = _split_homework_tasks_counts(tasks)
             r_hw_type = r['hw_type'] if 'hw_type' in r.keys() and r['hw_type'] else 'homework'
             r_threshold = r['pass_threshold'] if 'pass_threshold' in r.keys() else None
             if r_hw_type == 'checkpoint' and r_threshold is None:
@@ -2827,6 +2886,8 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
                 'created_at': r['created_at'],
                 'tasks': tasks,
                 'tasksCount': len(tasks),
+                'mandatoryCount': mandatory_count,
+                'bonusCount': bonus_count,
                 'totalStudents': r['total_students'],
                 'submittedCount': r['submitted_count'],
                 'checkedCount': r['checked_count']
@@ -2848,7 +2909,7 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
                    c.id as class_id, c.name as class_name, u.display_name as teacher_name,
                    hs.id as submission_id, hs.status as submission_status,
                    hs.score, hs.max_score, hs.teacher_feedback, hs.submitted_at, hs.checked_at,
-                   (SELECT COUNT(*) FROM json_each(h.tasks_json)) as tasks_count
+                   h.tasks_json
             FROM homeworks h
             JOIN classes c ON h.class_id = c.id
             JOIN class_members cm ON c.id = cm.class_id
@@ -2866,18 +2927,24 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
             r_threshold = r['pass_threshold']
             if r_hw_type == 'checkpoint' and r_threshold is None:
                 r_threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD
-            tasks_cnt = r['tasks_count'] or 0
+            try:
+                hw_tasks = json.loads(r['tasks_json'] or '[]')
+            except Exception:
+                hw_tasks = []
+            tasks_cnt = len(hw_tasks)
+            mandatory_cnt, bonus_cnt = _split_homework_tasks_counts(hw_tasks)
+            base_max_cnt = mandatory_cnt if mandatory_cnt > 0 else tasks_cnt
             sub_dict = {
                 'id': r['submission_id'],
                 'status': status,
                 'score': r['score'] or 0,
-                'maxScore': r['max_score'] or 0,
+                'maxScore': r['max_score'] if r['max_score'] else base_max_cnt,
                 'teacherFeedback': r['teacher_feedback'] or '',
                 'submittedAt': r['submitted_at'],
                 'checkedAt': r['checked_at']
             }
             if r_hw_type == 'checkpoint' and status in ('checked', 'submitted'):
-                cp_m = compute_checkpoint_metrics(sub_dict['score'], sub_dict['maxScore'] or tasks_cnt, r_threshold)
+                cp_m = compute_checkpoint_metrics(sub_dict['score'], sub_dict['maxScore'] or base_max_cnt, r_threshold)
                 sub_dict.update(cp_m)
             res.append({
                 'id': r['id'],
@@ -2897,6 +2964,8 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
                 'className': r['class_name'],
                 'teacherName': r['teacher_name'],
                 'tasksCount': tasks_cnt,
+                'mandatoryCount': mandatory_cnt,
+                'bonusCount': bonus_cnt,
                 'submission': sub_dict
             })
         return res
@@ -3008,8 +3077,11 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
             raise ValueError("Домашнее задание уже сдано или проверено и не может быть отправлено повторно.")
 
         tasks = json.loads(hw_row['tasks_json']) if hw_row['tasks_json'] else []
-        total_points = len(tasks)
+        mandatory_count, bonus_count = _split_homework_tasks_counts(tasks)
+        total_points = mandatory_count if mandatory_count > 0 else len(tasks)
         computed_score = 0
+        mandatory_correct = 0
+        bonus_correct = 0
 
         # Автоматическая проверка ответов
         graded_answers = {}
@@ -3244,12 +3316,18 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
                                 is_correct = True
                                 break
 
+            is_bonus = _is_bonus_task(t)
             if is_correct:
                 computed_score += 1
+                if is_bonus:
+                    bonus_correct += 1
+                else:
+                    mandatory_correct += 1
 
             record = {
                 'answer': user_ans,
-                'isCorrect': is_correct
+                'isCorrect': is_correct,
+                'isBonus': is_bonus
             }
             # Key by index (string) and by task ID so all lookups succeed
             graded_answers[str(idx)] = record
@@ -3290,7 +3368,11 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
             'hwType': hw_type,
             'submittedAt': now_iso,
             'score': computed_score,
-            'maxScore': total_points
+            'maxScore': total_points,
+            'mandatoryCount': mandatory_count,
+            'bonusCount': bonus_count,
+            'mandatoryScore': mandatory_correct,
+            'bonusScore': bonus_correct
         }
         if hw_type == 'checkpoint':
             result_payload.update(compute_checkpoint_metrics(computed_score, total_points, pass_threshold))
@@ -3333,6 +3415,8 @@ def get_homework_submissions_for_teacher(
             return {}
 
         tasks = json.loads(hw['tasks_json']) if hw['tasks_json'] else []
+        mandatory_count, bonus_count = _split_homework_tasks_counts(tasks)
+        base_max_score = mandatory_count if mandatory_count > 0 else len(tasks)
 
         if hw['student_id'] is not None:
             cursor.execute(
@@ -3372,7 +3456,7 @@ def get_homework_submissions_for_teacher(
             status = r['status'] or 'not_started'
             raw_answers = json.loads(r['answers_json']) if r['answers_json'] else {}
             eff_name = aliases.get(r['student_id']) or r['display_name']
-            max_sc = r['max_score'] or len(tasks)
+            max_sc = r['max_score'] if r['max_score'] else base_max_score
             sc = r['score'] or 0
             sub_item = {
                 'studentId': r['student_id'],
@@ -3413,7 +3497,10 @@ def get_homework_submissions_for_teacher(
                 'deadline': hw['deadline_at'],
                 'deadlineAt': hw['deadline_at'],
                 'deadline_at': hw['deadline_at'],
-                'tasks': tasks
+                'tasks': tasks,
+                'tasksCount': len(tasks),
+                'mandatoryCount': mandatory_count,
+                'bonusCount': bonus_count
             },
             'submissions': submissions
         }
