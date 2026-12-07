@@ -496,7 +496,7 @@
                                     <span class="probnik-badge">1 клик</span>
                                 </div>
                                 <div class="probnik-actions-row">
-                                    <button type="button" class="btn btn-emerald" id="btn-build-oge-math" title="Собрать вариант ОГЭ по математике из всех доступных заданий (№6–20, 22, 23)">
+                                    <button type="button" class="btn btn-emerald" id="btn-build-oge-math" title="Собрать вариант ОГЭ по математике из всех доступных заданий (№6–23)">
                                         📐 Пробник ОГЭ · Математика
                                     </button>
                                     <button type="button" class="btn btn-secondary" id="btn-build-oge-inf" title="Собрать вариант ОГЭ по информатике из всех доступных заданий (№1–10)">
@@ -506,10 +506,10 @@
                                 <div class="probnik-options-row">
                                     <label class="probnik-checkbox-label" for="probnik-include-part2">
                                         <input type="checkbox" id="probnik-include-part2" checked>
-                                        <span>Включать Часть 2 по математике (№20, №22, №23)</span>
+                                        <span>Включать Часть 2 по математике (№20–23)</span>
                                     </label>
                                     <span class="probnik-meta-hint" id="probnik-meta-hint">
-                                        Математика: 17 зад. (№6–20, 22, 23) · Информатика: 10 зад. (№1–10)
+                                        Математика: 18 зад. (№6–23) · Информатика: 10 зад. (№1–10)
                                     </span>
                                 </div>
                             </div>
@@ -656,6 +656,13 @@
                                             <option value="oge20_equations">ОГЭ №20 · Уравнения (3–4 ст., биквадратные, ОДЗ)</option>
                                             <option value="oge20_inequalities">ОГЭ №20 · Неравенства (дробно-рациональные, метод интервалов)</option>
                                             <option value="oge20_systems">ОГЭ №20 · Системы уравнений (нелинейные, симметричные)</option>
+                                        </optgroup>
+                                        <optgroup label="ОГЭ Математика Задание №21 (Текстовые задачи · Часть 2 · 2 балла)" data-subject="math" data-grade="oge">
+                                            <option value="oge21_all">ОГЭ №21 · Все типы задания №21 (Часть 2)</option>
+                                            <option value="oge21_water">ОГЭ №21 · Движение по воде (баржи, плоты, теплоходы)</option>
+                                            <option value="oge21_road">ОГЭ №21 · Движение по суше (поезда, авто, круговые трассы)</option>
+                                            <option value="oge21_work">ОГЭ №21 · Работа и трубы</option>
+                                            <option value="oge21_mixtures">ОГЭ №21 · Смеси, растворы и высушивание фруктов</option>
                                         </optgroup>
                                         <optgroup label="ОГЭ Математика Задание №22 (Графики функций с параметром · Часть 2 · 2 балла)" data-subject="math" data-grade="oge">
                                             <option value="oge22_all">ОГЭ №22 · Все типы задания №22 (Часть 2)</option>
@@ -1327,10 +1334,14 @@
                     <input type="datetime-local" id="lesson-input-date" class="form-input" required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Прикрепить домашнее задание (необязательно)</label>
+                    <label class="form-label">Прикрепить домашние задания (необязательно)</label>
+                    <div id="lesson-attached-hws-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
                     <select id="lesson-attach-hw" class="form-select">
-                        <option value="">Без прикреплённого Д/З</option>
+                        <option value="">➕ Выбрать Д/З для прикрепления...</option>
                     </select>
+                    <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">
+                        Можно прикрепить несколько домашних заданий — выберите их по очереди из списка.
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Заметки / Ссылка на созвон (необязательно)</label>
@@ -1692,6 +1703,7 @@
     <script src="js/oge_task_18_trainer.js"></script>
     <script src="js/oge_task_19_trainer.js"></script>
     <script src="js/oge_task_20_trainer.js"></script>
+    <script src="js/oge_task_21_trainer.js"></script>
     <script src="js/oge_task_22_trainer.js"></script>
     <script src="js/oge_task_23_trainer.js"></script>
     <script src="js/inf_oge_task_1_trainer.js"></script>

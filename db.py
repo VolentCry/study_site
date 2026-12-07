@@ -299,6 +299,32 @@ def init_db() -> None:
                 CREATE INDEX IF NOT EXISTS idx_lessons_student ON lessons(student_id);
             ''')
 
+            # 6.1. Таблица связи уроков и прикреплённых домашних заданий (несколько Д/З на один урок)
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS lesson_homeworks (
+                    lesson_id INTEGER NOT NULL,
+                    homework_id INTEGER NOT NULL,
+                    sort_order INTEGER DEFAULT 0,
+                    created_at TEXT NOT NULL,
+                    PRIMARY KEY (lesson_id, homework_id),
+                    FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE,
+                    FOREIGN KEY (homework_id) REFERENCES homeworks(id) ON DELETE CASCADE
+                );
+            ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_lesson_homeworks_lesson ON lesson_homeworks(lesson_id);
+            ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_lesson_homeworks_hw ON lesson_homeworks(homework_id);
+            ''')
+            # Миграция существующих привязок lessons.homework_id в lesson_homeworks
+            conn.execute('''
+                INSERT OR IGNORE INTO lesson_homeworks (lesson_id, homework_id, sort_order, created_at)
+                SELECT id, homework_id, 0, created_at
+                FROM lessons
+                WHERE homework_id IS NOT NULL;
+            ''')
+
             # Миграция: student_id в homeworks для назначения Д/З конкретному ученику
             cursor.execute('PRAGMA table_info(homeworks);')
             hw_cols = [row['name'] for row in cursor.fetchall()]
@@ -2877,10 +2903,25 @@ def delete_homework(homework_id: int, teacher_id: Optional[int] = None) -> bool:
                 cursor.execute("UPDATE homeworks SET is_deleted = 1 WHERE id = ? AND teacher_id = ?", (homework_id, teacher_id))
             else:
                 cursor.execute("UPDATE homeworks SET is_deleted = 1 WHERE id = ?", (homework_id,))
-            
+            deleted = cursor.rowcount > 0
+
             # Также отвязываем удалённое Д/З от запланированных уроков в расписании
-            cursor.execute("UPDATE lessons SET homework_id = NULL WHERE homework_id = ?", (homework_id,))
-            return cursor.rowcount > 0
+            cursor.execute("DELETE FROM lesson_homeworks WHERE homework_id = ?", (homework_id,))
+            cursor.execute(
+                """
+                UPDATE lessons
+                SET homework_id = (
+                    SELECT lh.homework_id
+                    FROM lesson_homeworks lh
+                    WHERE lh.lesson_id = lessons.id
+                    ORDER BY lh.sort_order ASC, lh.rowid ASC
+                    LIMIT 1
+                )
+                WHERE homework_id = ?
+                """,
+                (homework_id,)
+            )
+            return deleted
     finally:
         conn.close()
 
@@ -3067,6 +3108,13 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
 
                 if '√' in nc or 'sqrt' in nc.lower():
                     if _norm_rad(nu) == _norm_rad(nc):
+                        return True
+
+                # 1c. Ratio expressions (e.g. "3:1" == "3 к 1" == "3/1")
+                if ':' in nc:
+                    def _norm_ratio(s: str) -> str:
+                        return s.replace(' ', '').lower().replace('к', ':').replace('/', ':')
+                    if _norm_ratio(nu) == _norm_ratio(nc):
                         return True
 
                 # 2. System of equations (pairs of coordinates in parentheses)
@@ -3425,6 +3473,108 @@ def grade_submission(
         conn.close()
 
 
+def _normalize_lesson_homework_ids(
+    homework_id: Optional[int] = None,
+    homework_ids: Optional[List[Any]] = None
+) -> List[int]:
+    """Нормализует список ID домашних заданий, прикреплённых к уроку (без дубликатов, с сохранением порядка)."""
+    raw_list: List[Any] = []
+    if homework_ids is not None:
+        raw_list = list(homework_ids)
+    elif homework_id is not None:
+        raw_list = [homework_id]
+
+    result: List[int] = []
+    seen = set()
+    for item in raw_list:
+        if item is None or item == '':
+            continue
+        try:
+            val = int(item)
+        except (TypeError, ValueError):
+            continue
+        if val > 0 and val not in seen:
+            seen.add(val)
+            result.append(val)
+    return result
+
+
+def _sync_lesson_homeworks(
+    cursor: sqlite3.Cursor,
+    lesson_id: int,
+    homework_ids: List[int],
+    now_iso: Optional[str] = None
+) -> None:
+    """Перезаписывает привязанные к уроку домашние задания в lesson_homeworks и обновляет lessons.homework_id."""
+    ts = now_iso or datetime.now(timezone.utc).isoformat()
+    cursor.execute("DELETE FROM lesson_homeworks WHERE lesson_id = ?", (lesson_id,))
+    for idx, hw_id in enumerate(homework_ids):
+        cursor.execute(
+            """
+            INSERT OR IGNORE INTO lesson_homeworks (lesson_id, homework_id, sort_order, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (lesson_id, hw_id, idx, ts)
+        )
+    first_hw_id = homework_ids[0] if homework_ids else None
+    cursor.execute("UPDATE lessons SET homework_id = ? WHERE id = ?", (first_hw_id, lesson_id))
+
+
+def _get_lessons_homeworks_map(
+    cursor: sqlite3.Cursor,
+    lesson_ids: List[int],
+    student_id: Optional[int] = None
+) -> Dict[int, List[Dict[str, Any]]]:
+    """Загружает все прикреплённые к урокам домашние задания (упорядоченные по sort_order)."""
+    if not lesson_ids:
+        return {}
+    placeholders = ','.join('?' for _ in lesson_ids)
+    if student_id is not None:
+        cursor.execute(
+            f"""
+            SELECT lh.lesson_id, h.id, h.title, h.deadline_at, COALESCE(h.hw_type, 'homework') as hw_type,
+                   hs.status as submission_status, hs.score as submission_score, hs.max_score as submission_max_score
+            FROM lesson_homeworks lh
+            JOIN homeworks h ON lh.homework_id = h.id
+            LEFT JOIN homework_submissions hs ON h.id = hs.homework_id AND hs.student_id = ?
+            WHERE lh.lesson_id IN ({placeholders})
+              AND (h.is_deleted IS NULL OR h.is_deleted = 0)
+            ORDER BY lh.sort_order ASC, lh.rowid ASC
+            """,
+            [student_id] + list(lesson_ids)
+        )
+    else:
+        cursor.execute(
+            f"""
+            SELECT lh.lesson_id, h.id, h.title, h.deadline_at, COALESCE(h.hw_type, 'homework') as hw_type
+            FROM lesson_homeworks lh
+            JOIN homeworks h ON lh.homework_id = h.id
+            WHERE lh.lesson_id IN ({placeholders})
+              AND (h.is_deleted IS NULL OR h.is_deleted = 0)
+            ORDER BY lh.sort_order ASC, lh.rowid ASC
+            """,
+            list(lesson_ids)
+        )
+
+    hw_map: Dict[int, List[Dict[str, Any]]] = {}
+    for row in cursor.fetchall():
+        lid = row['lesson_id']
+        hw_item: Dict[str, Any] = {
+            'id': row['id'],
+            'title': row['title'],
+            'deadline': row['deadline_at'],
+            'deadline_at': row['deadline_at'],
+            'hwType': row['hw_type'] or 'homework',
+            'hw_type': row['hw_type'] or 'homework'
+        }
+        if student_id is not None:
+            hw_item['submissionStatus'] = row['submission_status'] or 'not_started'
+            hw_item['submissionScore'] = row['submission_score']
+            hw_item['submissionMaxScore'] = row['submission_max_score']
+        hw_map.setdefault(lid, []).append(hw_item)
+    return hw_map
+
+
 def create_lesson(
     teacher_id: int,
     class_id: int,
@@ -3433,13 +3583,17 @@ def create_lesson(
     duration_min: int = 60,
     description: str = '',
     homework_id: Optional[int] = None,
-    student_id: Optional[int] = None
+    student_id: Optional[int] = None,
+    homework_ids: Optional[List[Any]] = None
 ) -> Dict[str, Any]:
     """Создаёт урок в расписании (для всего класса или персонально для одного ученика)."""
     now_iso = datetime.now(timezone.utc).isoformat()
     title_clean = str(title).strip()
     if not title_clean:
         raise ValueError("Тема занятия не может быть пустой.")
+
+    norm_hw_ids = _normalize_lesson_homework_ids(homework_id=homework_id, homework_ids=homework_ids)
+    first_hw_id = norm_hw_ids[0] if norm_hw_ids else None
 
     conn = get_db_connection()
     try:
@@ -3451,9 +3605,14 @@ def create_lesson(
                 INSERT INTO lessons (teacher_id, class_id, title, description, scheduled_at, duration_min, homework_id, student_id, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (teacher_id, class_id, title_clean, description.strip(), scheduled_at.strip(), duration_min, homework_id, student_id, now_iso)
+                (teacher_id, class_id, title_clean, description.strip(), scheduled_at.strip(), duration_min, first_hw_id, student_id, now_iso)
             )
             lesson_id = cursor.lastrowid
+            if norm_hw_ids:
+                _sync_lesson_homeworks(cursor, lesson_id, norm_hw_ids, now_iso=now_iso)
+            hw_map = _get_lessons_homeworks_map(cursor, [lesson_id])
+            attached_hws = hw_map.get(lesson_id, [])
+            attached_ids = [h['id'] for h in attached_hws]
             return {
                 'id': lesson_id,
                 'teacherId': teacher_id,
@@ -3461,7 +3620,11 @@ def create_lesson(
                 'title': title_clean,
                 'scheduledAt': scheduled_at.strip(),
                 'durationMin': duration_min,
-                'homeworkId': homework_id,
+                'homeworkId': attached_ids[0] if attached_ids else None,
+                'homework_id': attached_ids[0] if attached_ids else None,
+                'homeworkIds': attached_ids,
+                'homework_ids': attached_ids,
+                'homeworks': attached_hws,
                 'studentId': student_id,
                 'createdAt': now_iso
             }
@@ -3478,7 +3641,8 @@ def update_lesson(
     duration_min: Optional[int] = None,
     description: Optional[str] = None,
     homework_id: Any = 'UNCHANGED',
-    student_id: Any = 'UNCHANGED'
+    student_id: Any = 'UNCHANGED',
+    homework_ids: Any = 'UNCHANGED'
 ) -> Optional[Dict[str, Any]]:
     """Обновляет существующее занятие в расписании."""
     conn = get_db_connection()
@@ -3498,7 +3662,16 @@ def update_lesson(
         final_duration = int(duration_min) if duration_min is not None else current['duration_min']
         final_description = str(description).strip() if description is not None else (current['description'] or '')
 
-        final_homework_id = current['homework_id'] if homework_id == 'UNCHANGED' else homework_id
+        norm_hw_ids: Optional[List[int]] = None
+        if homework_ids != 'UNCHANGED':
+            norm_hw_ids = _normalize_lesson_homework_ids(homework_ids=homework_ids)
+            final_homework_id = norm_hw_ids[0] if norm_hw_ids else None
+        elif homework_id != 'UNCHANGED':
+            norm_hw_ids = _normalize_lesson_homework_ids(homework_id=homework_id)
+            final_homework_id = norm_hw_ids[0] if norm_hw_ids else None
+        else:
+            final_homework_id = current['homework_id']
+
         final_student_id = current['student_id'] if student_id == 'UNCHANGED' else student_id
 
         with conn:
@@ -3512,6 +3685,8 @@ def update_lesson(
                 (final_class_id, final_title, final_scheduled_at, final_duration,
                  final_description, final_homework_id, final_student_id, lesson_id)
             )
+            if norm_hw_ids is not None:
+                _sync_lesson_homeworks(cursor, lesson_id, norm_hw_ids)
 
         cursor.execute(
             """
@@ -3529,6 +3704,11 @@ def update_lesson(
         if not r:
             return None
 
+        hw_map = _get_lessons_homeworks_map(cursor, [lesson_id])
+        attached_hws = hw_map.get(lesson_id, [])
+        attached_ids = [h['id'] for h in attached_hws]
+        first_hw = attached_hws[0] if attached_hws else None
+
         is_comp = bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False
         return {
             'id': r['id'],
@@ -3544,12 +3724,15 @@ def update_lesson(
             'starts_at': r['scheduled_at'],
             'durationMin': r['duration_min'],
             'duration_min': r['duration_min'],
-            'homeworkId': r['homework_id'],
-            'homework_id': r['homework_id'],
-            'homeworkTitle': r['homework_title'],
-            'homework_title': r['homework_title'],
-            'homeworkDeadline': r['homework_deadline'],
-            'homework_deadline': r['homework_deadline'],
+            'homeworkId': first_hw['id'] if first_hw else r['homework_id'],
+            'homework_id': first_hw['id'] if first_hw else r['homework_id'],
+            'homeworkTitle': first_hw['title'] if first_hw else r['homework_title'],
+            'homework_title': first_hw['title'] if first_hw else r['homework_title'],
+            'homeworkDeadline': first_hw['deadline'] if first_hw else r['homework_deadline'],
+            'homework_deadline': first_hw['deadline'] if first_hw else r['homework_deadline'],
+            'homeworkIds': attached_ids,
+            'homework_ids': attached_ids,
+            'homeworks': attached_hws,
             'studentId': r['student_id'],
             'student_id': r['student_id'],
             'studentName': r['student_name'] or '',
@@ -3603,9 +3786,15 @@ def get_teacher_lessons(teacher_id: int) -> List[Dict[str, Any]]:
             """,
             (teacher_id,)
         )
+        rows = cursor.fetchall()
+        lesson_ids = [r['id'] for r in rows]
+        hw_map = _get_lessons_homeworks_map(cursor, lesson_ids)
         lessons = []
-        for r in cursor.fetchall():
+        for r in rows:
             eff_student_name = (aliases.get(r['student_id']) if r['student_id'] else None) or r['student_name'] or ''
+            attached_hws = hw_map.get(r['id'], [])
+            attached_ids = [h['id'] for h in attached_hws]
+            first_hw = attached_hws[0] if attached_hws else None
             lessons.append({
                 'id': r['id'],
                 'classId': r['class_id'],
@@ -3620,12 +3809,15 @@ def get_teacher_lessons(teacher_id: int) -> List[Dict[str, Any]]:
                 'starts_at': r['scheduled_at'],
                 'durationMin': r['duration_min'],
                 'duration_min': r['duration_min'],
-                'homeworkId': r['homework_id'],
-                'homework_id': r['homework_id'],
-                'homeworkTitle': r['homework_title'],
-                'homework_title': r['homework_title'],
-                'homeworkDeadline': r['homework_deadline'],
-                'homework_deadline': r['homework_deadline'],
+                'homeworkId': first_hw['id'] if first_hw else None,
+                'homework_id': first_hw['id'] if first_hw else None,
+                'homeworkTitle': first_hw['title'] if first_hw else None,
+                'homework_title': first_hw['title'] if first_hw else None,
+                'homeworkDeadline': first_hw['deadline'] if first_hw else None,
+                'homework_deadline': first_hw['deadline'] if first_hw else None,
+                'homeworkIds': attached_ids,
+                'homework_ids': attached_ids,
+                'homeworks': attached_hws,
                 'isCompleted': bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False,
                 'is_completed': bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False,
                 'isPaid': bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False,
@@ -3636,10 +3828,6 @@ def get_teacher_lessons(teacher_id: int) -> List[Dict[str, Any]]:
                 'student_name': eff_student_name,
                 'studentUsername': r['student_username'] or '',
                 'student_username': r['student_username'] or '',
-                'isCompleted': bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False,
-                'is_completed': bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False,
-                'isPaid': bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False,
-                'is_paid': bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False,
                 'createdAt': r['created_at'],
                 'created_at': r['created_at']
             })
@@ -3700,8 +3888,16 @@ def get_month_schedule(
                 (user_id, user_id, user_id, f"{month_prefix}%")
             )
 
+        month_rows = cursor.fetchall()
+        month_lesson_ids = [r['id'] for r in month_rows]
+        hw_student_id = None if role in ('teacher', 'admin') else user_id
+        month_hw_map = _get_lessons_homeworks_map(cursor, month_lesson_ids, student_id=hw_student_id)
+
         lessons = []
-        for r in cursor.fetchall():
+        for r in month_rows:
+            attached_hws = month_hw_map.get(r['id'], [])
+            attached_ids = [h['id'] for h in attached_hws]
+            first_hw = attached_hws[0] if attached_hws else None
             item = {
                 'id': r['id'],
                 'classId': r['class_id'],
@@ -3716,12 +3912,15 @@ def get_month_schedule(
                 'starts_at': r['scheduled_at'],
                 'durationMin': r['duration_min'],
                 'duration_min': r['duration_min'],
-                'homeworkId': r['homework_id'],
-                'homework_id': r['homework_id'],
-                'homeworkTitle': r['homework_title'],
-                'homework_title': r['homework_title'],
-                'homeworkDeadline': r['homework_deadline'],
-                'homework_deadline': r['homework_deadline'],
+                'homeworkId': first_hw['id'] if first_hw else None,
+                'homework_id': first_hw['id'] if first_hw else None,
+                'homeworkTitle': first_hw['title'] if first_hw else None,
+                'homework_title': first_hw['title'] if first_hw else None,
+                'homeworkDeadline': first_hw['deadline'] if first_hw else None,
+                'homework_deadline': first_hw['deadline'] if first_hw else None,
+                'homeworkIds': attached_ids,
+                'homework_ids': attached_ids,
+                'homeworks': attached_hws,
                 'isCompleted': bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False,
                 'is_completed': bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False,
                 'isPaid': bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False,
@@ -3737,9 +3936,9 @@ def get_month_schedule(
                 item['studentName'] = r['student_name'] or ''
                 item['student_name'] = r['student_name'] or ''
             if role == 'student':
-                item['submissionStatus'] = r['submission_status'] or ('not_started' if r['homework_id'] else None)
-                item['submissionScore'] = r['submission_score']
-                item['submissionMaxScore'] = r['submission_max_score']
+                item['submissionStatus'] = (first_hw.get('submissionStatus') if first_hw else None) or (r['submission_status'] or ('not_started' if first_hw else None))
+                item['submissionScore'] = first_hw.get('submissionScore') if first_hw else r['submission_score']
+                item['submissionMaxScore'] = first_hw.get('submissionMaxScore') if first_hw else r['submission_max_score']
             lessons.append(item)
 
         # Homeworks with deadlines in this month for calendar dots
@@ -3816,6 +4015,10 @@ def get_month_schedule(
             )
         row_up = cursor.fetchone()
         if row_up:
+            up_hw_map = _get_lessons_homeworks_map(cursor, [row_up['id']], student_id=hw_student_id)
+            up_hws = up_hw_map.get(row_up['id'], [])
+            up_ids = [h['id'] for h in up_hws]
+            up_first = up_hws[0] if up_hws else None
             upcoming_lesson = {
                 'id': row_up['id'],
                 'classId': row_up['class_id'],
@@ -3830,12 +4033,15 @@ def get_month_schedule(
                 'starts_at': row_up['scheduled_at'],
                 'durationMin': row_up['duration_min'],
                 'duration_min': row_up['duration_min'],
-                'homeworkId': row_up['homework_id'],
-                'homework_id': row_up['homework_id'],
-                'homeworkTitle': row_up['homework_title'],
-                'homework_title': row_up['homework_title'],
-                'homeworkDeadline': row_up['homework_deadline'],
-                'homework_deadline': row_up['homework_deadline'],
+                'homeworkId': up_first['id'] if up_first else None,
+                'homework_id': up_first['id'] if up_first else None,
+                'homeworkTitle': up_first['title'] if up_first else None,
+                'homework_title': up_first['title'] if up_first else None,
+                'homeworkDeadline': up_first['deadline'] if up_first else None,
+                'homework_deadline': up_first['deadline'] if up_first else None,
+                'homeworkIds': up_ids,
+                'homework_ids': up_ids,
+                'homeworks': up_hws,
                 'teacherName': row_up['teacher_name'] if 'teacher_name' in row_up.keys() else '',
                 'teacher_name': row_up['teacher_name'] if 'teacher_name' in row_up.keys() else '',
                 'studentId': row_up['student_id'] if 'student_id' in row_up.keys() else None,
@@ -5156,7 +5362,10 @@ def get_parent_dashboard_data(
             """,
             (sid, sid)
         )
-        for r in cursor.fetchall():
+        parent_rows = cursor.fetchall()
+        parent_lesson_ids = [r['id'] for r in parent_rows]
+        parent_hw_map = _get_lessons_homeworks_map(cursor, parent_lesson_ids, student_id=sid)
+        for r in parent_rows:
             is_comp = bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False
             is_pd = bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False
 
@@ -5167,6 +5376,8 @@ def get_parent_dashboard_data(
             if is_comp and not is_pd:
                 unpaid_count += 1
 
+            attached_hws = parent_hw_map.get(r['id'], [])
+            first_hw = attached_hws[0] if attached_hws else None
             lessons_list.append({
                 'id': r['id'],
                 'classId': r['class_id'],
@@ -5178,8 +5389,10 @@ def get_parent_dashboard_data(
                 'durationMin': r['duration_min'] or 60,
                 'isCompleted': is_comp,
                 'isPaid': is_pd,
-                'homeworkTitle': r['homework_title'] or '',
-                'homeworkDeadline': r['homework_deadline'] or ''
+                'homeworkTitle': first_hw['title'] if first_hw else (r['homework_title'] or ''),
+                'homeworkDeadline': first_hw['deadline'] if first_hw else (r['homework_deadline'] or ''),
+                'homeworkIds': [h['id'] for h in attached_hws],
+                'homeworks': attached_hws
             })
     finally:
         conn.close()

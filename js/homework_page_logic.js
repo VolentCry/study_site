@@ -574,6 +574,10 @@
                             const r23 = window.OgeTask23Trainer.checkAnswer(s, task);
                             if (r23 && r23.isCorrect) isCorrect = true;
                         }
+                        if (!isCorrect && window.OgeTask21Trainer && (String(task.id || '').startsWith('oge21_') || catStr.includes('№21'))) {
+                            const r21 = window.OgeTask21Trainer.checkAnswer(s, task);
+                            if (r21 && r21.isCorrect) isCorrect = true;
+                        }
                     }
                 }
 
@@ -668,19 +672,27 @@
                         (task.id && String(task.id).startsWith('oge23_')) ||
                         (task.catName && String(task.catName).includes('№23'))
                     );
+                    const isTask21 = Boolean(
+                        (task.id && String(task.id).startsWith('oge21_')) ||
+                        (task.catName && String(task.catName).includes('№21'))
+                    );
                     const quickBar23 = isTask23 ? `
                         <div class="hw-quick-chars" style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
                             <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="√" style="padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.82rem; font-weight:700; cursor:pointer;">√ (корень)</button>
                             <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="; " style="padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.82rem; font-weight:700; cursor:pointer;">; (разделитель)</button>
                         </div>
-                    ` : '';
+                    ` : (isTask21 ? `
+                        <div class="hw-quick-chars" style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym=":" style="padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.82rem; font-weight:700; cursor:pointer;">: (отношение)</button>
+                        </div>
+                    ` : '');
                     answerUiHtml = `
                         <div class="answer-box">
                             <div class="input-group">
                                 <input type="text"
                                     class="answer-input"
                                     id="input-task-${index}"
-                                    placeholder="${isTask23 ? 'Например: 16 или 16√2 или 60; 120' : 'Ваш ответ...'}"
+                                    placeholder="${isTask23 ? 'Например: 16 или 16√2 или 60; 120' : (isTask21 ? 'Например: 18 или 76,5 или 3:1' : 'Ваш ответ...')}"
                                     value="${escapeHtml(studentVal)}"
                                     autocomplete="off"
                                     inputmode="${inputModeAttr}">

@@ -2768,9 +2768,66 @@
     const lessonTargetClass = document.getElementById('lesson-target-class');
     const lessonTargetStudent = document.getElementById('lesson-target-student');
     const lessonAttachHw = document.getElementById('lesson-attach-hw');
+    const lessonAttachedHwsList = document.getElementById('lesson-attached-hws-list');
     const lessonPlanTopicGroup = document.getElementById('lesson-methodical-plan-topic-group');
     const lessonPlanTopicSelect = document.getElementById('lesson-plan-topic-select');
     const lessonInputTitle = document.getElementById('lesson-input-title');
+
+    let selectedLessonHomeworkIds = [];
+    let availableLessonHomeworks = [];
+
+    function renderAttachedLessonHomeworks() {
+        if (!lessonAttachedHwsList) return;
+        if (selectedLessonHomeworkIds.length === 0) {
+            lessonAttachedHwsList.innerHTML = '<span style="font-size:0.8rem; color:var(--muted);">Нет прикреплённых Д/З</span>';
+        } else {
+            lessonAttachedHwsList.innerHTML = selectedLessonHomeworkIds.map(hwId => {
+                const hwObj = availableLessonHomeworks.find(h => Number(h.id) === Number(hwId));
+                const label = hwObj
+                    ? `${hwObj.title}${hwObj.class_name ? ` (${hwObj.class_name})` : ''}`
+                    : `Д/З #${hwId}`;
+                return `
+                    <span class="lesson-hw-chip" style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:9999px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35); color:var(--ink); font-size:0.8rem; font-weight:600;">
+                        <span>📝 ${escapeHtml(label)}</span>
+                        <button type="button" class="btn-remove-lesson-hw" data-hw-id="${hwId}" title="Убрать Д/З" style="background:none; border:none; color:var(--muted); cursor:pointer; font-size:0.85rem; line-height:1; padding:0 2px;">✕</button>
+                    </span>
+                `;
+            }).join('');
+
+            lessonAttachedHwsList.querySelectorAll('.btn-remove-lesson-hw').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idToRemove = parseInt(btn.getAttribute('data-hw-id'), 10);
+                    selectedLessonHomeworkIds = selectedLessonHomeworkIds.filter(id => id !== idToRemove);
+                    renderAttachedLessonHomeworks();
+                    refreshLessonAttachHwSelectOptions();
+                });
+            });
+        }
+    }
+
+    function refreshLessonAttachHwSelectOptions() {
+        if (!lessonAttachHw) return;
+        const selectedSet = new Set(selectedLessonHomeworkIds.map(Number));
+        lessonAttachHw.innerHTML = '<option value="">➕ Выбрать Д/З для прикрепления...</option>' +
+            availableLessonHomeworks.map(h => {
+                const isSelected = selectedSet.has(Number(h.id));
+                return `<option value="${h.id}" ${isSelected ? 'disabled' : ''}>${escapeHtml(h.title)} (${escapeHtml(h.class_name)})${isSelected ? ' ✓' : ''}</option>`;
+            }).join('');
+        lessonAttachHw.value = '';
+    }
+
+    if (lessonAttachHw && !lessonAttachHw.__hasMultiHwListener) {
+        lessonAttachHw.__hasMultiHwListener = true;
+        lessonAttachHw.addEventListener('change', () => {
+            const val = lessonAttachHw.value ? parseInt(lessonAttachHw.value, 10) : null;
+            if (val && !selectedLessonHomeworkIds.includes(val)) {
+                selectedLessonHomeworkIds.push(val);
+                renderAttachedLessonHomeworks();
+                refreshLessonAttachHwSelectOptions();
+            }
+            lessonAttachHw.value = '';
+        });
+    }
 
     async function updateLessonMethodicalPlanTopics() {
         if (!lessonPlanTopicGroup || !lessonPlanTopicSelect) return;
@@ -2854,8 +2911,11 @@
             document.getElementById('btn-submit-lesson').textContent = 'Сохранить занятие';
             if (lessonPlanTopicGroup) lessonPlanTopicGroup.style.display = 'none';
             if (lessonPlanTopicSelect) lessonPlanTopicSelect.innerHTML = '<option value="">-- Выберите тему из методического плана --</option>';
+            selectedLessonHomeworkIds = [];
             await populateLessonModalSelects();
             formCreateLesson.reset();
+            renderAttachedLessonHomeworks();
+            refreshLessonAttachHwSelectOptions();
             document.getElementById('lesson-edit-id').value = '';
             if (lessonTargetStudent) {
                 lessonTargetStudent.innerHTML = '<option value="">👥 Всему классу (групповой урок)</option>';
@@ -2910,9 +2970,12 @@
             const resHw = await fetch('/api/teacher/homeworks', { cache: 'no-store' });
             const dataHw = await resHw.json();
             if (dataHw.success && dataHw.homeworks) {
-                lessonAttachHw.innerHTML = '<option value="">Без прикреплённого Д/З</option>' +
-                    dataHw.homeworks.map(h => `<option value="${h.id}">${escapeHtml(h.title)} (${escapeHtml(h.class_name)})</option>`).join('');
+                availableLessonHomeworks = dataHw.homeworks;
+            } else {
+                availableLessonHomeworks = [];
             }
+            renderAttachedLessonHomeworks();
+            refreshLessonAttachHwSelectOptions();
         } catch(e) {
             console.error('Error populating lesson modal', e);
         }
@@ -2927,7 +2990,8 @@
             const studentId = studentIdVal ? parseInt(studentIdVal, 10) : null;
             const title = document.getElementById('lesson-input-title').value.trim();
             const startsAt = document.getElementById('lesson-input-date').value;
-            const homeworkId = lessonAttachHw.value ? parseInt(lessonAttachHw.value, 10) : null;
+            const homeworkIds = [...selectedLessonHomeworkIds];
+            const homeworkId = homeworkIds.length > 0 ? homeworkIds[0] : null;
             const notes = document.getElementById('lesson-input-notes').value.trim();
 
             if (!classId || !title || !startsAt) {
@@ -2950,6 +3014,7 @@
                         title,
                         starts_at: startsAt,
                         homework_id: homeworkId,
+                        homework_ids: homeworkIds,
                         notes
                     })
                 });
@@ -3188,13 +3253,15 @@
                 const sName = (l.student_name || '').toLowerCase();
                 const sUname = (l.student_username || '').toLowerCase();
                 const notes = (l.notes || l.description || '').toLowerCase();
-                const hwTitle = (l.homework_title || l.homeworkTitle || '').toLowerCase();
+                const hwTitles = (Array.isArray(l.homeworks) && l.homeworks.length > 0)
+                    ? l.homeworks.map(h => (h.title || '').toLowerCase()).join(' ')
+                    : (l.homework_title || l.homeworkTitle || '').toLowerCase();
                 return title.includes(searchQuery) ||
                        cName.includes(searchQuery) ||
                        sName.includes(searchQuery) ||
                        sUname.includes(searchQuery) ||
                        notes.includes(searchQuery) ||
-                       hwTitle.includes(searchQuery);
+                       hwTitles.includes(searchQuery);
             });
         }
 
@@ -3252,15 +3319,17 @@
             const timeStr = d ? d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—';
             const todayBadge = isToday ? '<span class="lesson-today-pill">Сегодня</span> ' : '';
 
-            const hwId = les.homework_id || les.homeworkId;
-            const hwTitle = les.homework_title || les.homeworkTitle;
+            const attachedHws = (Array.isArray(les.homeworks) && les.homeworks.length > 0)
+                ? les.homeworks
+                : ((les.homework_id || les.homeworkId) && (les.homework_title || les.homeworkTitle)
+                    ? [{ id: les.homework_id || les.homeworkId, title: les.homework_title || les.homeworkTitle }]
+                    : []);
             const cName = les.class_name || les.className || '';
             const notes = les.notes || les.description || '';
 
-            let hwBadgeHtml = '';
-            if (hwId && hwTitle) {
-                hwBadgeHtml = `<a href="homework.html?id=${hwId}" target="_blank" class="lesson-hw-badge" title="Смотреть домашнее задание с ответами">👀 Д/З: ${escapeHtml(hwTitle)} ↗</a>`;
-            }
+            const hwBadgeHtml = attachedHws.map(hw =>
+                `<a href="homework.html?id=${hw.id}" target="_blank" class="lesson-hw-badge" title="Смотреть домашнее задание с ответами">👀 Д/З: ${escapeHtml(hw.title)} ↗</a>`
+            ).join('');
 
             let studentBadgeHtml = '';
             if (les.student_id && (les.student_name || les.student_username)) {
@@ -3418,7 +3487,17 @@
                     document.getElementById('lesson-input-date').value = '';
                 }
 
-                lessonAttachHw.value = (les.homework_id || les.homeworkId) ? String(les.homework_id || les.homeworkId) : '';
+                if (Array.isArray(les.homeworkIds) && les.homeworkIds.length > 0) {
+                    selectedLessonHomeworkIds = les.homeworkIds.map(Number).filter(n => n > 0);
+                } else if (Array.isArray(les.homeworks) && les.homeworks.length > 0) {
+                    selectedLessonHomeworkIds = les.homeworks.map(h => Number(h.id)).filter(n => n > 0);
+                } else if (les.homework_id || les.homeworkId) {
+                    selectedLessonHomeworkIds = [Number(les.homework_id || les.homeworkId)];
+                } else {
+                    selectedLessonHomeworkIds = [];
+                }
+                renderAttachedLessonHomeworks();
+                refreshLessonAttachHwSelectOptions();
                 document.getElementById('lesson-input-notes').value = les.notes || les.description || '';
 
                 modalCreateLesson.showModal();
@@ -4284,6 +4363,26 @@
                 };
                 t = window.OgeTask20Trainer.generateTask(catMap[type] || 'mixed_all');
             }
+        } else if (type.startsWith('oge21_')) {
+            if (window.OgeTask21Trainer) {
+                const catMap = {
+                    'oge21_all': 'mixed_all',
+                    'oge21_water': 'water_motion',
+                    'oge21_road': 'road_motion',
+                    'oge21_work': 'work_pipes',
+                    'oge21_mixtures': 'mixtures_fruits'
+                };
+                const raw = window.OgeTask21Trainer.generateTask(catMap[type] || 'mixed_all');
+                if (raw) {
+                    const canonical = raw.canonicalAnswerStr || String(raw.answer !== undefined ? raw.answer : '');
+                    t = {
+                        ...raw,
+                        catName: raw.catName ? `ОГЭ №21 · ${raw.catName}` : 'ОГЭ №21 · Текстовые задачи (Часть 2)',
+                        answer: canonical,
+                        displayAnswer: raw.displayAnswer || canonical
+                    };
+                }
+            }
         } else if (type.startsWith('oge22_')) {
             if (window.OgeTask22Trainer) {
                 const catMap = {
@@ -4519,7 +4618,7 @@
         if (!probnikMetaHint) return;
         const withPart2 = !probnikIncludePart2 || probnikIncludePart2.checked;
         probnikMetaHint.textContent = withPart2
-            ? 'Математика: 17 зад. (№6–20, 22, 23) · Информатика: 10 зад. (№1–10)'
+            ? 'Математика: 18 зад. (№6–23) · Информатика: 10 зад. (№1–10)'
             : 'Математика: 14 зад. (Часть 1: №6–19) · Информатика: 10 зад. (№1–10)';
     }
 
@@ -4555,6 +4654,7 @@
                 { type: 'oge19_all', label: 'ОГЭ №19' },
                 ...(withPart2 ? [
                     { type: 'oge20_all', label: 'ОГЭ №20' },
+                    { type: 'oge21_all', label: 'ОГЭ №21' },
                     { type: 'oge22_all', label: 'ОГЭ №22' },
                     { type: 'oge23_all', label: 'ОГЭ №23' }
                 ] : [])
@@ -4606,7 +4706,7 @@
             const curTitle = hwInputTitle.value.trim();
             if (!curTitle || curTitle.startsWith('Пробник ОГЭ')) {
                 hwInputTitle.value = isMath
-                    ? `Пробник ОГЭ по математике (${withPart2 ? '№6–20, 22, 23' : 'Часть 1: №6–19'})`
+                    ? `Пробник ОГЭ по математике (${withPart2 ? '№6–23' : 'Часть 1: №6–19'})`
                     : 'Пробник ОГЭ по информатике (№1–10)';
             }
         }
@@ -4614,7 +4714,7 @@
             const curDesc = hwInputDesc.value.trim();
             if (!curDesc || curDesc.startsWith('Пробный вариант ОГЭ')) {
                 hwInputDesc.value = isMath
-                    ? `Пробный вариант ОГЭ по математике из имеющихся заданий (${withPart2 ? '№6–19 — Часть 1, №20, №22 и №23 — Часть 2' : '№6–19 — Часть 1'}).`
+                    ? `Пробный вариант ОГЭ по математике из имеющихся заданий (${withPart2 ? '№6–19 — Часть 1, №20–23 — Часть 2' : '№6–19 — Часть 1'}).`
                     : 'Пробный вариант ОГЭ по информатике: задания №1–10 (Часть 1).';
             }
         }

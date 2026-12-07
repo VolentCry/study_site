@@ -1109,7 +1109,11 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (isTmrw) whenText = `Завтра в ${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
         else whenText = d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
-        const hwId = next.homework_id || next.homeworkId;
+        const attachedHws = (Array.isArray(next.homeworks) && next.homeworks.length > 0)
+            ? next.homeworks
+            : ((next.homework_id || next.homeworkId)
+                ? [{ id: next.homework_id || next.homeworkId, title: next.homework_title || next.homeworkTitle || '' }]
+                : []);
         const cName = next.class_name || next.className || '';
         const tName = next.teacher_name || next.teacherName || '';
 
@@ -1121,15 +1125,26 @@ document.addEventListener('DOMContentLoaded', () => {
         nextLessonClass.innerHTML = `🏫 ${escapeHtml(cName)}${indBadge}`;
         nextLessonTeacher.textContent = tName ? `Учитель: ${tName}` : '';
 
-        if (hwId) {
+        if (attachedHws.length > 0) {
             const isTeacher = isTeacherUser();
-            const actionLabel = isTeacher ? '👀 Смотреть домашнее задание' : '📝 Решать домашнее задание';
-            const noticeText = isTeacher ? 'К уроку прикреплено домашнее задание:' : 'К уроку прикреплено задание:';
+            const noticeText = attachedHws.length === 1
+                ? (isTeacher ? 'К уроку прикреплено домашнее задание:' : 'К уроку прикреплено задание:')
+                : (isTeacher ? `К уроку прикреплено домашних заданий (${attachedHws.length}):` : `К уроку прикреплено заданий (${attachedHws.length}):`);
+            const btnsHtml = attachedHws.map(hw => {
+                const label = hw.title
+                    ? `${isTeacher ? '👀' : '📝'} ${escapeHtml(hw.title)}`
+                    : (isTeacher ? '👀 Смотреть домашнее задание' : '📝 Решать домашнее задание');
+                return `
+                    <a href="homework.html?id=${hw.id}" class="hw-action-btn hw-btn-primary" style="text-decoration:none;">
+                        ${label}
+                    </a>
+                `;
+            }).join('');
             nextLessonActionWrap.innerHTML = `
                 <div style="font-size:0.8rem; color:var(--muted); text-align:right;">${noticeText}</div>
-                <a href="homework.html?id=${hwId}" class="hw-action-btn hw-btn-primary" style="text-decoration:none;">
-                    ${actionLabel}
-                </a>
+                <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+                    ${btnsHtml}
+                </div>
             `;
         } else {
             nextLessonActionWrap.innerHTML = `
@@ -1178,20 +1193,28 @@ document.addEventListener('DOMContentLoaded', () => {
         dayLessons.forEach(les => {
             const rawDate = les.starts_at || les.scheduled_at || les.scheduledAt;
             const t = rawDate ? new Date(rawDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—';
-            const hwId = les.homework_id || les.homeworkId;
+            const attachedHws = (Array.isArray(les.homeworks) && les.homeworks.length > 0)
+                ? les.homeworks
+                : ((les.homework_id || les.homeworkId)
+                    ? [{ id: les.homework_id || les.homeworkId, title: les.homework_title || les.homeworkTitle || '' }]
+                    : []);
             const cName = les.class_name || les.className || '';
             const desc = les.notes || les.description || '';
             let hwLine = '';
-            if (hwId) {
+            if (attachedHws.length > 0) {
                 const isTeacher = isTeacherUser();
-                const linkText = isTeacher ? '👀 Смотреть домашнее задание →' : '📝 Прикреплена домашка →';
-                hwLine = `
-                    <div style="margin-top:0.35rem;">
-                        <a href="homework.html?id=${hwId}" style="color:var(--accent); font-weight:700; font-size:0.82rem; text-decoration:none;">
-                            ${linkText}
-                        </a>
-                    </div>
-                `;
+                hwLine = attachedHws.map(hw => {
+                    const linkText = hw.title
+                        ? `${isTeacher ? '👀' : '📝'} Д/З: ${escapeHtml(hw.title)} →`
+                        : (isTeacher ? '👀 Смотреть домашнее задание →' : '📝 Прикреплена домашка →');
+                    return `
+                        <div style="margin-top:0.35rem;">
+                            <a href="homework.html?id=${hw.id}" style="color:var(--accent); font-weight:700; font-size:0.82rem; text-decoration:none;">
+                                ${linkText}
+                            </a>
+                        </div>
+                    `;
+                }).join('');
             }
             const isInd = Boolean(les.student_id);
             const indBadge = isInd ? '<span style="font-size:0.72rem; padding:2px 7px; border-radius:9999px; background:rgba(251, 191, 36, 0.15); color:var(--accent-gold); font-weight:700; margin-left:6px; border:1px solid rgba(251, 191, 36, 0.35);">👤 1-на-1</span>' : '';

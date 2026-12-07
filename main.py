@@ -915,6 +915,9 @@ def api_teacher_create_lesson():
     duration_min = payload.get('durationMin', payload.get('duration_min', 60))
     description = payload.get('description') or payload.get('notes') or ''
     homework_id = payload.get('homeworkId') or payload.get('homework_id')
+    homework_ids = payload.get('homeworkIds') if 'homeworkIds' in payload else payload.get('homework_ids')
+    if homework_ids is not None and not isinstance(homework_ids, list):
+        homework_ids = [homework_ids]
     student_id = payload.get('studentId') or payload.get('student_id')
     student_id = int(student_id) if (student_id and str(student_id).isdigit()) else None
 
@@ -933,8 +936,9 @@ def api_teacher_create_lesson():
             scheduled_at=str(scheduled_at),
             duration_min=int(duration_min or 60),
             description=str(description or ''),
-            homework_id=int(homework_id) if homework_id else None,
-            student_id=student_id
+            homework_id=int(homework_id) if (homework_id and str(homework_id).isdigit()) else None,
+            student_id=student_id,
+            homework_ids=homework_ids
         )
         return jsonify({'success': True, 'lesson': lesson})
     except ValueError as e:
@@ -964,6 +968,14 @@ def api_teacher_update_lesson(lesson_id: int):
         raw_hw = payload.get('homeworkId') if 'homeworkId' in payload else payload.get('homework_id')
         homework_id = int(raw_hw) if (raw_hw and str(raw_hw).isdigit()) else None
 
+    homework_ids = 'UNCHANGED'
+    if 'homeworkIds' in payload or 'homework_ids' in payload:
+        raw_hws = payload.get('homeworkIds') if 'homeworkIds' in payload else payload.get('homework_ids')
+        if isinstance(raw_hws, list):
+            homework_ids = [int(x) for x in raw_hws if x is not None and str(x).isdigit()]
+        elif raw_hws is None:
+            homework_ids = []
+
     student_id = 'UNCHANGED'
     if 'studentId' in payload or 'student_id' in payload:
         raw_st = payload.get('studentId') if 'studentId' in payload else payload.get('student_id')
@@ -979,7 +991,8 @@ def api_teacher_update_lesson(lesson_id: int):
             duration_min=int(duration_min) if duration_min else None,
             description=str(description) if description is not None else None,
             homework_id=homework_id,
-            student_id=student_id
+            student_id=student_id,
+            homework_ids=homework_ids
         )
         if not updated:
             return jsonify({'success': False, 'error': 'Занятие не найдено или нет прав на изменение.'}), 404
