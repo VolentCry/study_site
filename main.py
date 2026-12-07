@@ -1347,6 +1347,7 @@ def api_teacher_homeworks():
     deadline_at = payload.get('deadlineAt') or payload.get('deadline') or payload.get('deadline_at')
     hw_type = payload.get('hwType') or payload.get('hw_type') or 'homework'
     pass_threshold = payload.get('passThreshold') if 'passThreshold' in payload else payload.get('pass_threshold')
+    conspect_url = payload.get('conspectUrl') if 'conspectUrl' in payload else payload.get('conspect_url', '')
 
     if not class_id or not title:
         return jsonify({'success': False, 'error': 'Укажите класс и название домашней работы.'}), 400
@@ -1368,7 +1369,8 @@ def api_teacher_homeworks():
             deadline_at=str(deadline_at) if deadline_at else None,
             student_id=student_id,
             hw_type=str(hw_type),
-            pass_threshold=pass_threshold
+            pass_threshold=pass_threshold,
+            conspect_url=str(conspect_url or '')
         )
         return jsonify({'success': True, 'homework': hw})
     except ValueError as e:
@@ -1399,6 +1401,7 @@ def api_teacher_homework_detail(homework_id: int):
         deadline_at = payload.get('deadlineAt') or payload.get('deadline') or payload.get('deadline_at')
         hw_type = payload.get('hwType') if 'hwType' in payload else payload.get('hw_type')
         pass_threshold = payload.get('passThreshold') if 'passThreshold' in payload else payload.get('pass_threshold')
+        conspect_url = payload.get('conspectUrl') if 'conspectUrl' in payload else payload.get('conspect_url')
         student_id = payload.get('studentId') or payload.get('student_id')
         if student_id:
             try:
@@ -1434,7 +1437,8 @@ def api_teacher_homework_detail(homework_id: int):
                 student_id=student_id,
                 class_id=class_id,
                 hw_type=str(hw_type) if hw_type is not None else None,
-                pass_threshold=pass_threshold
+                pass_threshold=pass_threshold,
+                conspect_url=str(conspect_url) if conspect_url is not None else None
             )
             return jsonify({'success': True, 'homework': hw})
         except ValueError as e:

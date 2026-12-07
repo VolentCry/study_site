@@ -338,6 +338,8 @@ def init_db() -> None:
                 conn.execute("ALTER TABLE homeworks ADD COLUMN hw_type TEXT DEFAULT 'homework';")
             if 'pass_threshold' not in hw_cols:
                 conn.execute("ALTER TABLE homeworks ADD COLUMN pass_threshold INTEGER;")
+            if 'conspect_url' not in hw_cols:
+                conn.execute("ALTER TABLE homeworks ADD COLUMN conspect_url TEXT DEFAULT '';")
             conn.execute('''
                 CREATE INDEX IF NOT EXISTS idx_homeworks_student ON homeworks(student_id);
             ''')
@@ -2315,7 +2317,8 @@ def create_homework(
     deadline_at: Optional[str] = None,
     student_id: Optional[int] = None,
     hw_type: str = 'homework',
-    pass_threshold: Optional[int] = None
+    pass_threshold: Optional[int] = None,
+    conspect_url: str = ''
 ) -> Dict[str, Any]:
     """Создаёт новое домашнее задание или контрольную точку для класса."""
     title_clean = str(title).strip()
@@ -2355,12 +2358,13 @@ def create_homework(
         cursor = conn.cursor()
         with conn:
             cursor = conn.cursor()
+            conspect_clean = str(conspect_url or '').strip()
             cursor.execute(
                 """
-                INSERT INTO homeworks (teacher_id, class_id, student_id, title, description, subject, tasks_json, deadline_at, created_at, hw_type, pass_threshold)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO homeworks (teacher_id, class_id, student_id, title, description, subject, tasks_json, deadline_at, created_at, hw_type, pass_threshold, conspect_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (teacher_id, class_id, student_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, now_iso, clean_hw_type, norm_threshold)
+                (teacher_id, class_id, student_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, now_iso, clean_hw_type, norm_threshold, conspect_clean)
             )
             hw_id = cursor.lastrowid
             return {
@@ -2375,6 +2379,8 @@ def create_homework(
                 'hw_type': clean_hw_type,
                 'passThreshold': norm_threshold,
                 'pass_threshold': norm_threshold,
+                'conspectUrl': conspect_clean,
+                'conspect_url': conspect_clean,
                 'tasksCount': len(tasks),
                 'deadlineAt': deadline_at,
                 'createdAt': now_iso
@@ -2394,7 +2400,8 @@ def update_homework(
     student_id: Optional[int] = None,
     class_id: Optional[int] = None,
     hw_type: Optional[str] = None,
-    pass_threshold: Optional[int] = None
+    pass_threshold: Optional[int] = None,
+    conspect_url: Optional[str] = None
 ) -> Dict[str, Any]:
     """Обновляет существующее домашнее задание или контрольную точку учителя."""
     title_clean = str(title).strip()
@@ -2462,13 +2469,14 @@ def update_homework(
             else:
                 final_threshold = None
 
+            conspect_clean = str(conspect_url).strip() if conspect_url is not None else None
             cursor.execute(
                 """
                 UPDATE homeworks
-                SET class_id = COALESCE(?, class_id), title = ?, description = ?, subject = ?, tasks_json = ?, deadline_at = ?, student_id = ?, hw_type = ?, pass_threshold = ?, updated_at = ?
+                SET class_id = COALESCE(?, class_id), title = ?, description = ?, subject = ?, tasks_json = ?, deadline_at = ?, student_id = ?, hw_type = ?, pass_threshold = ?, conspect_url = COALESCE(?, conspect_url), updated_at = ?
                 WHERE id = ?
                 """,
-                (class_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, student_id, final_hw_type, final_threshold, now_iso, homework_id)
+                (class_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, student_id, final_hw_type, final_threshold, conspect_clean, now_iso, homework_id)
             )
 
             return {
@@ -2480,6 +2488,8 @@ def update_homework(
                 'hw_type': final_hw_type,
                 'passThreshold': final_threshold,
                 'pass_threshold': final_threshold,
+                'conspectUrl': conspect_clean,
+                'conspect_url': conspect_clean,
                 'tasksCount': len(tasks),
                 'deadlineAt': deadline_at,
                 'studentId': student_id,
@@ -2747,6 +2757,8 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
             'hw_type': hw_type,
             'passThreshold': pass_threshold,
             'pass_threshold': pass_threshold,
+            'conspectUrl': (row['conspect_url'] if 'conspect_url' in row.keys() else '') or '',
+            'conspect_url': (row['conspect_url'] if 'conspect_url' in row.keys() else '') or '',
             'deadline': row['deadline_at'],
             'deadlineAt': row['deadline_at'],
             'deadline_at': row['deadline_at'],

@@ -205,6 +205,14 @@
             descEl.style.display = 'block';
         }
 
+        const conspectUrl = (hwData.conspectUrl || hwData.conspect_url || '').trim();
+        const conspectWrap = document.getElementById('hw-conspect-wrap');
+        const conspectLink = document.getElementById('hw-conspect-link');
+        if (conspectUrl && conspectWrap && conspectLink) {
+            conspectLink.href = conspectUrl.startsWith('/') ? conspectUrl : `/${conspectUrl}`;
+            conspectWrap.style.display = 'block';
+        }
+
         const rawCreated = hwData.created_at || hwData.createdAt;
         if (rawCreated) {
             const cd = new Date(rawCreated);

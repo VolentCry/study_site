@@ -3533,6 +3533,7 @@
     const hwInputSubject = document.getElementById('hw-input-subject');
     const hwInputDeadline = document.getElementById('hw-input-deadline');
     const hwInputDesc = document.getElementById('hw-input-desc');
+    const hwInputConspect = document.getElementById('hw-input-conspect');
     const genTrainerType = document.getElementById('gen-trainer-type');
     const genFilterSubject = document.getElementById('gen-filter-subject');
     const genFilterGrade = document.getElementById('gen-filter-grade');
@@ -3898,6 +3899,7 @@
                 hwInputDeadline.value = dl ? dl.slice(0, 16) : '';
             }
             if (hwInputDesc) hwInputDesc.value = hw.description || '';
+            if (hwInputConspect) hwInputConspect.value = hw.conspectUrl || hw.conspect_url || '';
             setConstructorHwType(hw.hwType || hw.hw_type || 'homework', hw.passThreshold ?? hw.pass_threshold ?? 70);
 
             constructorDraftTasks = Array.isArray(hw.tasks) ? JSON.parse(JSON.stringify(hw.tasks)) : [];
@@ -3922,6 +3924,7 @@
         setConstructorHwType('homework', 70);
         if (hwInputTitle) hwInputTitle.value = '';
         if (hwInputDesc) hwInputDesc.value = '';
+        if (hwInputConspect) hwInputConspect.value = '';
         if (hwTargetClass) hwTargetClass.value = '';
         if (hwTargetStudent) hwTargetStudent.innerHTML = '<option value="">👥 Всему классу (все ученики)</option>';
         syncFullBankLink();
@@ -4780,6 +4783,7 @@
             const subject = hwInputSubject.value.trim() || 'Математика';
             const deadline = hwInputDeadline.value || null;
             const desc = hwInputDesc.value.trim();
+            const conspectUrl = hwInputConspect ? hwInputConspect.value.trim() : '';
             const hwType = selectedHwType || 'homework';
             const passThreshold = hwType === 'checkpoint'
                 ? Math.max(0, Math.min(100, parseInt(hwInputPassThreshold?.value || '70', 10) || 70))
@@ -4817,6 +4821,7 @@
                             student_id: studentId,
                             hw_type: hwType,
                             pass_threshold: passThreshold,
+                            conspect_url: conspectUrl,
                             tasks: constructorDraftTasks
                         })
                     });
@@ -4843,6 +4848,7 @@
                             deadline,
                             hw_type: hwType,
                             pass_threshold: passThreshold,
+                            conspect_url: conspectUrl,
                             tasks: constructorDraftTasks
                         })
                     });
@@ -4854,6 +4860,7 @@
                         saveDraftToStorage();
                         hwInputTitle.value = '';
                         hwInputDesc.value = '';
+                        if (hwInputConspect) hwInputConspect.value = '';
                         setConstructorHwType('homework', 70);
                         if (hwTargetStudent) {
                             hwTargetStudent.innerHTML = '<option value="">👥 Всему классу (все ученики)</option>';
