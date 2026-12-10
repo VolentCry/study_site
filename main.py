@@ -194,7 +194,8 @@ def api_auth_me():
         'role': role,
         'createdAt': user['created_at'],
         'lastLogin': user['last_login'],
-        'parentCode': user.get('parent_code') or user.get('parentCode')
+        'parentCode': user.get('parent_code') or user.get('parentCode'),
+        'schoolGrade': user.get('school_grade') or user.get('schoolGrade') or ''
     }
     if role == 'parent':
         user_resp['linkedStudents'] = db.get_linked_students_for_parent(user['id'])
@@ -255,6 +256,7 @@ def api_auth_register():
         'displayName': user['display_name'],
         'role': user.get('role', 'student'),
         'parentCode': user.get('parent_code') or user.get('parentCode'),
+        'schoolGrade': user.get('school_grade') or user.get('schoolGrade') or '',
         'createdAt': user['created_at']
     }
     if role == 'parent':
@@ -292,7 +294,8 @@ def api_auth_login():
         'username': user['username'],
         'displayName': user['display_name'],
         'role': role,
-        'parentCode': user.get('parent_code') or user.get('parentCode')
+        'parentCode': user.get('parent_code') or user.get('parentCode'),
+        'schoolGrade': user.get('school_grade') or user.get('schoolGrade') or ''
     }
     if role == 'parent':
         user_resp['linkedStudents'] = db.get_linked_students_for_parent(user['id'])
@@ -636,6 +639,28 @@ def api_teacher_student_dossier(student_id: int):
     if not dossier:
         return jsonify({'success': False, 'error': 'Ученик не найден.'}), 404
     return jsonify({'success': True, 'dossier': dossier})
+
+
+@app.route('/api/teacher/students/<int:student_id>/monthly-report', methods=['GET'])
+def api_teacher_student_monthly_report(student_id: int):
+    """Формирует ежемесячный отчёт по ученику для родителя (доступен при >= 4 занятиях в месяце)."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+
+    month_str = (request.args.get('month') or '').strip() or None
+    teacher_comment = (request.args.get('comment') or '').strip() or None
+    report = db.build_student_monthly_parent_report(
+        student_id=student_id,
+        month_str=month_str,
+        teacher_id=teacher['id'],
+        tz_offset_minutes=parse_tz_offset(),
+        min_lessons=4,
+        teacher_comment=teacher_comment
+    )
+    if not report:
+        return jsonify({'success': False, 'error': 'Ученик не найден.'}), 404
+    return jsonify({'success': True, 'report': report})
 
 
 @app.route('/api/teacher/students/<int:student_id>/bank-history', methods=['GET'])
@@ -1160,16 +1185,50 @@ def api_parent_unlink_student():
 
 @app.route('/api/parent/dashboard', methods=['GET'])
 def api_parent_dashboard():
-    """Сводные данные для кабинета родителя: расписание, домашки, методический план, KPI."""
+    """Сводные данные для кабинета родителя: расписание, домашки, методический план, KPI и ежемесячный отчёт."""
     parent, err = check_parent_auth()
     if err:
         return err
 
     sid_arg = request.args.get('studentId') or request.args.get('student_id')
     student_id = int(sid_arg) if sid_arg and str(sid_arg).isdigit() else None
+    report_month = (request.args.get('reportMonth') or request.args.get('month') or '').strip() or None
 
-    dashboard = db.get_parent_dashboard_data(parent['id'], student_id=student_id, tz_offset_minutes=parse_tz_offset())
+    dashboard = db.get_parent_dashboard_data(
+        parent['id'],
+        student_id=student_id,
+        tz_offset_minutes=parse_tz_offset(),
+        report_month=report_month
+    )
     return jsonify({'success': True, 'dashboard': dashboard})
+
+
+@app.route('/api/parent/monthly-report', methods=['GET'])
+def api_parent_monthly_report():
+    """Возвращает ежемесячный отчёт по привязанному ребёнку (если прошло >= 4 занятий в месяце)."""
+    parent, err = check_parent_auth()
+    if err:
+        return err
+
+    sid_arg = request.args.get('studentId') or request.args.get('student_id')
+    student_id = int(sid_arg) if sid_arg and str(sid_arg).isdigit() else None
+    month_str = (request.args.get('month') or '').strip() or None
+
+    linked_students = db.get_linked_students_for_parent(parent['id'])
+    if not linked_students:
+        return jsonify({'success': False, 'error': 'К кабинету не привязан ни один ребёнок.'}), 404
+
+    active_student = next((s for s in linked_students if s['id'] == student_id), None) if student_id else linked_students[0]
+    if not active_student:
+        return jsonify({'success': False, 'error': 'Доступ к данному ученику запрещён.'}), 403
+
+    report = db.build_student_monthly_parent_report(
+        student_id=active_student['id'],
+        month_str=month_str,
+        tz_offset_minutes=parse_tz_offset(),
+        min_lessons=4
+    )
+    return jsonify({'success': True, 'report': report})
 
 
 # ============================================================================
@@ -1634,6 +1693,109 @@ def api_student_waive_homework(homework_id: int):
         return jsonify({'success': False, 'error': str(e)}), 400
     except Exception as e:
         return jsonify({'success': False, 'error': 'Ошибка при списании домашнего задания: ' + str(e)}), 500
+
+
+# Простой in-memory ограничитель частоты отправки публичных заявок (защита от спама)
+_DIAG_LEAD_RATE_BUCKET = {}
+
+
+def _is_diag_lead_rate_limited(client_ip: str, limit: int = 12, window_sec: int = 600) -> bool:
+    """Ограничивает частоту создания заявок с одного IP в скользящем окне."""
+    now_ts = datetime.utcnow().timestamp()
+    key = client_ip or 'unknown'
+    recent = [ts for ts in _DIAG_LEAD_RATE_BUCKET.get(key, []) if now_ts - ts < window_sec]
+    if len(recent) >= limit:
+        _DIAG_LEAD_RATE_BUCKET[key] = recent
+        return True
+    recent.append(now_ts)
+    _DIAG_LEAD_RATE_BUCKET[key] = recent
+    if len(_DIAG_LEAD_RATE_BUCKET) > 1000:
+        stale_keys = [
+            ip for ip, stamps in _DIAG_LEAD_RATE_BUCKET.items()
+            if not stamps or (now_ts - stamps[-1]) >= window_sec
+        ]
+        for ip in stale_keys:
+            _DIAG_LEAD_RATE_BUCKET.pop(ip, None)
+    return False
+
+
+# ============================================================================
+# API МАРШРУТЫ: ЭКСПРЕСС-ДИАГНОСТИКА И ЗАЯВКИ
+# ============================================================================
+
+@app.route('/api/diagnostic/leads', methods=['POST'])
+def api_create_diagnostic_lead():
+    """Сохраняет заявку и результаты экспресс-диагностики на сервер."""
+    data = request.get_json(silent=True) or {}
+    # Тихая защита от ботов через скрытое honeypot-поле
+    if str(data.get('website') or '').strip():
+        return jsonify({'success': True, 'leadId': 0})
+
+    client_ip = (request.headers.get('X-Forwarded-For') or request.remote_addr or '').split(',')[0].strip()
+    if _is_diag_lead_rate_limited(client_ip):
+        return jsonify({
+            'success': False,
+            'error': 'Слишком много отправок подряд. Подождите пару минут или напишите в Telegram.'
+        }), 429
+
+    ok, err_msg, lead = db.create_diagnostic_lead(data)
+    if not ok or not lead:
+        return jsonify({'success': False, 'error': err_msg or 'Не удалось сохранить заявку.'}), 400
+
+    return jsonify({'success': True, 'leadId': lead['id'], 'lead': lead}), 201
+
+
+@app.route('/api/teacher/diagnostic-leads', methods=['GET'])
+def api_teacher_list_diagnostic_leads():
+    """Возвращает преподавателю все заявки с экспресс-диагностики."""
+    _, err = check_teacher_auth()
+    if err:
+        return err
+
+    status_filter = (request.args.get('status') or '').strip().lower() or None
+    result = db.list_diagnostic_leads(status_filter=status_filter)
+    return jsonify({
+        'success': True,
+        'leads': result['leads'],
+        'counts': result['counts'],
+    })
+
+
+@app.route('/api/teacher/diagnostic-leads/<int:lead_id>', methods=['PATCH', 'PUT', 'POST'])
+def api_teacher_update_diagnostic_lead(lead_id: int):
+    """Обновляет статус и заметку преподавателя по заявке."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    status = data.get('status') if 'status' in data else None
+    teacher_note = data.get('teacherNote') if 'teacherNote' in data else None
+
+    ok, err_msg, lead = db.update_diagnostic_lead(
+        lead_id=lead_id,
+        status=status,
+        teacher_note=teacher_note,
+        handled_by=teacher['id'],
+    )
+    if not ok:
+        code = 404 if 'не найдена' in err_msg.lower() else 400
+        return jsonify({'success': False, 'error': err_msg}), code
+
+    return jsonify({'success': True, 'lead': lead})
+
+
+@app.route('/api/teacher/diagnostic-leads/<int:lead_id>', methods=['DELETE'])
+def api_teacher_delete_diagnostic_lead(lead_id: int):
+    """Удаляет заявку с экспресс-диагностики."""
+    _, err = check_teacher_auth()
+    if err:
+        return err
+
+    deleted = db.delete_diagnostic_lead(lead_id)
+    if not deleted:
+        return jsonify({'success': False, 'error': 'Заявка не найдена.'}), 404
+    return jsonify({'success': True})
 
 
 # ============================================================================

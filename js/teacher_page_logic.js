@@ -84,6 +84,7 @@
             showDashboard(data.stats, data.siteSettings);
             loadClasses();
             refreshGradingTabBadge();
+            refreshDiagnosticLeadsBadge();
 
             document.getElementById('grading-notify-open-btn')?.addEventListener('click', () => {
                 activeGradingFilter = 'needs_review';
@@ -98,6 +99,7 @@
                 gradingPollTimer = setInterval(() => {
                     if (currentTeacher && !document.hidden) {
                         refreshGradingTabBadge();
+                        refreshDiagnosticLeadsBadge();
                     }
                 }, 60000);
             }
@@ -263,7 +265,8 @@
         { id: 'schedule', btn: document.getElementById('tab-btn-schedule'), pane: document.getElementById('pane-schedule') },
         { id: 'constructor', btn: document.getElementById('tab-btn-constructor'), pane: document.getElementById('pane-constructor') },
         { id: 'grading', btn: document.getElementById('tab-btn-grading'), pane: document.getElementById('pane-grading') },
-        { id: 'users', btn: document.getElementById('tab-btn-users'), pane: document.getElementById('pane-users') }
+        { id: 'users', btn: document.getElementById('tab-btn-users'), pane: document.getElementById('pane-users') },
+        { id: 'leads', btn: document.getElementById('tab-btn-leads'), pane: document.getElementById('pane-leads') }
     ];
 
     function switchTab(targetId) {
@@ -284,6 +287,7 @@
         if (targetId === 'constructor') loadConstructor();
         if (targetId === 'grading') loadGrading();
         if (targetId === 'users') loadAllUsers();
+        if (targetId === 'leads') loadDiagnosticLeads();
     }
 
     tabBtns.forEach(t => {
@@ -1412,6 +1416,123 @@
     let currentDossierParents = [];
     let currentDossierBilling = null;
     let currentDossierRecurringSchedule = null;
+    let currentDossierMonthlyReport = null;
+    let dossierReportControlsBound = false;
+
+    function renderDossierMonthlyReport(report) {
+        currentDossierMonthlyReport = report || null;
+        const monthSel = document.getElementById('dossier-report-month-select');
+        const statusPill = document.getElementById('dossier-report-status-pill');
+        const gateBox = document.getElementById('dossier-report-gate-box');
+        const gateText = document.getElementById('dossier-report-gate-text');
+        const gateFill = document.getElementById('dossier-report-gate-fill');
+        const readyBox = document.getElementById('dossier-report-ready-box');
+        const previewEl = document.getElementById('dossier-report-preview');
+        const commentInp = document.getElementById('dossier-report-comment');
+        const copyBtn = document.getElementById('dossier-btn-copy-parent-report');
+
+        if (!report) {
+            if (gateBox) gateBox.classList.add('hidden');
+            if (readyBox) readyBox.classList.add('hidden');
+            return;
+        }
+
+        if (monthSel) {
+            const months = Array.isArray(report.availableMonths) ? report.availableMonths : [];
+            monthSel.innerHTML = months.map(m => {
+                const badge = m.eligible ? '✓ отчёт готов' : `${m.lessonsPassed}/4 ур.`;
+                return `<option value="${escapeHtml(m.month)}" ${m.month === report.month ? 'selected' : ''}>${escapeHtml(m.label)} (${badge})</option>`;
+            }).join('');
+        }
+
+        const passed = Number(report.lessonsPassed || 0);
+        const minReq = Number(report.minLessonsRequired || 4);
+
+        if (!report.eligible) {
+            if (statusPill) {
+                statusPill.textContent = `⏳ ${passed} / ${minReq} зан.`;
+                statusPill.style.background = 'rgba(245, 158, 11, 0.16)';
+                statusPill.style.color = 'var(--accent-gold, #fbbf24)';
+            }
+            if (gateBox) gateBox.classList.remove('hidden');
+            if (readyBox) readyBox.classList.add('hidden');
+            if (gateText) {
+                gateText.textContent = report.reason || `Для формирования ежемесячного отчёта за ${report.monthLabel} должно пройти не менее ${minReq} занятий (сейчас ${passed} из ${minReq}).`;
+            }
+            if (gateFill) {
+                gateFill.style.width = `${Math.min(100, Math.round((passed / minReq) * 100))}%`;
+            }
+            if (copyBtn) copyBtn.disabled = true;
+            return;
+        }
+
+        if (statusPill) {
+            statusPill.textContent = `✓ Готов (${passed} зан.)`;
+            statusPill.style.background = 'rgba(16, 185, 129, 0.16)';
+            statusPill.style.color = 'var(--accent-emerald, #10b981)';
+        }
+        if (gateBox) gateBox.classList.add('hidden');
+        if (readyBox) readyBox.classList.remove('hidden');
+        if (copyBtn) copyBtn.disabled = false;
+
+        const updatePreviewText = () => {
+            if (!previewEl) return;
+            const baseText = report.formattedText || '';
+            const extra = (commentInp ? commentInp.value : '').trim();
+            previewEl.textContent = extra
+                ? `${baseText}\n\n💬 Комментарий преподавателя: ${extra}`
+                : baseText;
+        };
+        updatePreviewText();
+
+        if (commentInp) {
+            commentInp.oninput = updatePreviewText;
+        }
+    }
+
+    async function loadDossierMonthlyReport(studentId, monthStr = null) {
+        if (!studentId) return;
+        if (!dossierReportControlsBound) {
+            dossierReportControlsBound = true;
+
+            document.getElementById('dossier-btn-scroll-report')?.addEventListener('click', () => {
+                document.getElementById('dossier-monthly-report-block')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+
+            document.getElementById('dossier-report-month-select')?.addEventListener('change', (e) => {
+                if (currentDossierStudentId) {
+                    loadDossierMonthlyReport(currentDossierStudentId, e.target.value);
+                }
+            });
+
+            document.getElementById('dossier-btn-copy-parent-report')?.addEventListener('click', async () => {
+                const previewEl = document.getElementById('dossier-report-preview');
+                const text = previewEl ? previewEl.textContent : '';
+                if (!text || !currentDossierMonthlyReport || !currentDossierMonthlyReport.eligible) return;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    if (typeof showToast === 'function') {
+                        showToast('✓ Ежемесячный отчёт для родителя скопирован');
+                    }
+                } catch (err) {
+                    alert('Не удалось скопировать в буфер обмена');
+                }
+            });
+        }
+
+        try {
+            const tzOff = new Date().getTimezoneOffset();
+            let url = `/api/teacher/students/${studentId}/monthly-report?tzOffset=${encodeURIComponent(tzOff)}`;
+            if (monthStr) url += `&month=${encodeURIComponent(monthStr)}`;
+            const res = await fetch(url, { cache: 'no-store' });
+            const d = await res.json();
+            if (res.ok && d && d.success && d.report) {
+                renderDossierMonthlyReport(d.report);
+            }
+        } catch (err) {
+            console.error('Failed to load monthly report:', err);
+        }
+    }
 
     function renderDossierIdentity(u) {
         if (!u) return;
@@ -1903,6 +2024,9 @@
             currentDossierRecurringSchedule = dossier.recurringSchedule || null;
             renderDossierIdentity(u);
             initDossierNameEditEvents();
+            const reportCommentInp = document.getElementById('dossier-report-comment');
+            if (reportCommentInp) reportCommentInp.value = '';
+            loadDossierMonthlyReport(u.id);
 
             const dossierGradeSel = document.getElementById('dossier-school-grade');
             if (dossierGradeSel) {
@@ -6416,6 +6540,291 @@
         });
     }
 
+
+    // --- Diagnostic Leads Logic ---
+    let diagnosticLeadsCache = [];
+    let diagnosticLeadCounts = { all: 0, new: 0, contacted: 0, scheduled: 0, archived: 0 };
+    let activeLeadStatusFilter = 'all';
+    let leadsToolbarBound = false;
+
+    function updateDiagnosticLeadsCounters(counts) {
+        const c = counts || diagnosticLeadCounts;
+        const map = {
+            'count-leads-all': c.all || 0,
+            'count-leads-new': c.new || 0,
+            'count-leads-contacted': c.contacted || 0,
+            'count-leads-scheduled': c.scheduled || 0,
+            'count-leads-archived': c.archived || 0
+        };
+        Object.keys(map).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = String(map[id]);
+        });
+
+        const badge = document.getElementById('tab-leads-badge');
+        if (badge) {
+            const newCount = Number(c.new || 0);
+            if (newCount > 0) {
+                badge.textContent = newCount > 99 ? '99+' : String(newCount);
+                badge.classList.remove('hidden');
+            } else {
+                badge.textContent = '0';
+                badge.classList.add('hidden');
+            }
+        }
+    }
+
+    async function refreshDiagnosticLeadsBadge() {
+        try {
+            const res = await fetch('/api/teacher/diagnostic-leads', { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.success) {
+                diagnosticLeadsCache = Array.isArray(data.leads) ? data.leads : [];
+                if (data.counts) diagnosticLeadCounts = data.counts;
+                updateDiagnosticLeadsCounters(diagnosticLeadCounts);
+            }
+        } catch (e) {
+            console.error('Error refreshing diagnostic leads badge:', e);
+        }
+    }
+
+    function bindLeadsToolbarEvents() {
+        if (leadsToolbarBound) return;
+        leadsToolbarBound = true;
+
+        document.querySelectorAll('.leads-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeLeadStatusFilter = btn.getAttribute('data-status') || 'all';
+                document.querySelectorAll('.leads-filter-btn').forEach(b => {
+                    b.classList.toggle('active', b === btn);
+                });
+                renderDiagnosticLeads();
+            });
+        });
+
+        document.getElementById('leads-search-input')?.addEventListener('input', () => {
+            renderDiagnosticLeads();
+        });
+
+        document.getElementById('btn-refresh-leads')?.addEventListener('click', () => {
+            loadDiagnosticLeads();
+        });
+    }
+
+    function formatLeadContactHtml(rawContact) {
+        const clean = String(rawContact || '').trim();
+        if (!clean) return '—';
+        if (clean.startsWith('@') && /^[A-Za-z0-9_]{3,40}$/.test(clean.slice(1))) {
+            const handle = clean.slice(1);
+            return `<a href="https://t.me/${encodeURIComponent(handle)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-cyan); font-weight:700; text-decoration:none;">${escapeHtml(clean)} ↗</a>`;
+        }
+        const digits = clean.replace(/[^\d+]/g, '');
+        if (digits.length >= 10 && /^[+\d]/.test(clean)) {
+            return `<a href="tel:${escapeHtml(digits)}" style="color:var(--accent-cyan); font-weight:700; text-decoration:none;">${escapeHtml(clean)}</a>`;
+        }
+        return `<strong>${escapeHtml(clean)}</strong>`;
+    }
+
+    async function loadDiagnosticLeads() {
+        bindLeadsToolbarEvents();
+        const grid = document.getElementById('leads-cards-grid');
+        if (grid) {
+            grid.innerHTML = '<div class="empty-state" style="grid-column:1 / -1;">Загрузка заявок...</div>';
+        }
+        try {
+            const res = await fetch('/api/teacher/diagnostic-leads', { cache: 'no-store' });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error((data && data.error) || 'Не удалось загрузить заявки');
+            }
+            diagnosticLeadsCache = Array.isArray(data.leads) ? data.leads : [];
+            if (data.counts) diagnosticLeadCounts = data.counts;
+            updateDiagnosticLeadsCounters(diagnosticLeadCounts);
+            renderDiagnosticLeads();
+        } catch (err) {
+            if (grid) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column:1 / -1;">Ошибка загрузки: ${escapeHtml(err.message || '')}</div>`;
+            }
+        }
+    }
+
+    function renderDiagnosticLeads() {
+        const grid = document.getElementById('leads-cards-grid');
+        if (!grid) return;
+
+        const q = (document.getElementById('leads-search-input')?.value || '').trim().toLowerCase();
+        const filtered = diagnosticLeadsCache.filter(item => {
+            if (activeLeadStatusFilter !== 'all' && item.status !== activeLeadStatusFilter) {
+                return false;
+            }
+            if (!q) return true;
+            const haystack = [
+                item.studentName,
+                item.contact,
+                item.trackTitle,
+                item.studentGrade,
+                item.preferredTime,
+                item.comment,
+                (item.gaps || []).join(' '),
+                (item.strengths || []).join(' ')
+            ].join(' ').toLowerCase();
+            return haystack.includes(q);
+        });
+
+        if (!filtered.length) {
+            grid.innerHTML = `
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <div class="empty-icon">📋</div>
+                    <div style="font-weight:700; margin-bottom:4px;">Заявок пока нет</div>
+                    <div style="font-size:0.86rem; color:var(--muted);">Когда ученики или родители оставят контакт после прохождения диагностики, карточки появятся здесь.</div>
+                </div>
+            `;
+            return;
+        }
+
+        const statusMeta = {
+            new: { label: 'Новая', color: '#10b981' },
+            contacted: { label: 'Связались', color: '#38bdf8' },
+            scheduled: { label: 'Записан', color: '#B993D6' },
+            archived: { label: 'Архив', color: '#94a3b8' }
+        };
+
+        grid.innerHTML = filtered.map(lead => {
+            const st = statusMeta[lead.status] || statusMeta.new;
+            const gapsList = Array.isArray(lead.gaps) ? lead.gaps : [];
+            const strengthsList = Array.isArray(lead.strengths) ? lead.strengths : [];
+            const answersList = Array.isArray(lead.answers) ? lead.answers : [];
+
+            const answersHtml = answersList.length
+                ? `<details style="margin-top:8px;">
+                        <summary style="cursor:pointer; font-size:0.82rem; font-weight:600; color:var(--muted);">
+                            Разбор ответов (${answersList.length} задач)
+                        </summary>
+                        <div style="display:grid; gap:6px; margin-top:8px; font-size:0.8rem;">
+                            ${answersList.map((a, idx) => `
+                                <div style="padding:6px 10px; border-radius:var(--r-sm); background:rgba(255,255,255,0.03); border:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                                    <span>${idx + 1}. ${escapeHtml(a.topic || '')}</span>
+                                    <span style="font-family:var(--f-mono); color:${a.correct ? 'var(--accent-emerald)' : '#fbbf24'};">
+                                        ${a.correct ? '✓ ' + escapeHtml(a.given || '') : '✗ ' + escapeHtml(a.given || '—') + ' (верно: ' + escapeHtml(a.expected || '') + ')'}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                   </details>`
+                : '';
+
+            return `
+                <article class="class-card" data-lead-id="${lead.id}" style="display:flex; flex-direction:column; gap:10px; justify-content:space-between;">
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                            <div>
+                                <div style="font-weight:800; font-size:1.05rem;">
+                                    ${escapeHtml(lead.studentName || 'Без имени')}
+                                    <span style="font-size:0.78rem; color:var(--muted); font-weight:600;">#${lead.id}</span>
+                                </div>
+                                <div style="font-size:0.84rem; margin-top:2px;">
+                                    Контакт: ${formatLeadContactHtml(lead.contact)}
+                                </div>
+                            </div>
+                            <span style="padding:4px 10px; border-radius:999px; font-size:0.74rem; font-weight:700; border:1px solid ${st.color}; color:${st.color};">
+                                ${st.label}
+                            </span>
+                        </div>
+
+                        <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:0.78rem;">
+                            <span style="padding:3px 9px; border-radius:999px; background:var(--surface); border:1px solid var(--line); font-weight:600;">
+                                ${escapeHtml(lead.trackTitle || lead.trackId)}
+                            </span>
+                            <span style="padding:3px 9px; border-radius:999px; background:var(--surface); border:1px solid var(--line); font-family:var(--f-mono); font-weight:700; color:var(--accent-cyan);">
+                                ${Number(lead.correctCount || 0)} / ${Number(lead.totalCount || 0)} верно
+                            </span>
+                            ${lead.studentGrade ? `<span style="padding:3px 9px; border-radius:999px; background:var(--surface); border:1px solid var(--line);">${escapeHtml(lead.studentGrade)}</span>` : ''}
+                            <span style="padding:3px 9px; border-radius:999px; background:var(--surface); border:1px solid var(--line); color:var(--muted);" title="${escapeHtml(formatDateTime(lead.createdAt))}">
+                                ${escapeHtml(formatRelativeTime(lead.createdAt))}
+                            </span>
+                        </div>
+
+                        ${lead.preferredTime ? `<div style="font-size:0.82rem; color:var(--muted);">🕒 Удобное время: <strong style="color:var(--ink);">${escapeHtml(lead.preferredTime)}</strong></div>` : ''}
+                        ${lead.comment ? `<div style="font-size:0.82rem; color:var(--muted);">💬 Комментарий: <span style="color:var(--ink);">${escapeHtml(lead.comment)}</span></div>` : ''}
+
+                        <div style="font-size:0.82rem; line-height:1.45;">
+                            <div><strong style="color:var(--accent-emerald);">Уверенно:</strong> ${gapsList.length === (lead.totalCount || 0) && !strengthsList.length ? 'пока нужна базовая опора' : escapeHtml(strengthsList.join(', ') || '—')}</div>
+                            <div><strong style="color:#fbbf24;">Пробелы:</strong> ${escapeHtml(gapsList.join(', ') || 'ошибок нет')}</div>
+                        </div>
+
+                        ${answersHtml}
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:8px; padding-top:10px; border-top:1px solid var(--line);">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <select class="form-select lead-status-select" data-lead-id="${lead.id}" style="flex:1; min-width:140px; padding:6px 10px; font-size:0.84rem; height:36px;">
+                                <option value="new" ${lead.status === 'new' ? 'selected' : ''}>🟢 Новая</option>
+                                <option value="contacted" ${lead.status === 'contacted' ? 'selected' : ''}>💬 Связались</option>
+                                <option value="scheduled" ${lead.status === 'scheduled' ? 'selected' : ''}>📅 Записан на урок</option>
+                                <option value="archived" ${lead.status === 'archived' ? 'selected' : ''}>📦 В архиве</option>
+                            </select>
+                            <button type="button" class="btn btn-emerald btn-sm btn-save-lead" data-lead-id="${lead.id}">
+                                Сохранить
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm btn-delete-lead" data-lead-id="${lead.id}" title="Удалить заявку">
+                                🗑
+                            </button>
+                        </div>
+                        <input type="text" class="search-input lead-note-input" data-lead-id="${lead.id}" value="${escapeHtml(lead.teacherNote || '')}" placeholder="Заметка преподавателя (когда договорились, план...)" style="padding:7px 10px; font-size:0.82rem;">
+                    </div>
+                </article>
+            `;
+        }).join('');
+
+        grid.querySelectorAll('.btn-save-lead').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = Number(btn.getAttribute('data-lead-id'));
+                const card = grid.querySelector(`article.class-card[data-lead-id="${id}"]`);
+                const statusSel = card ? card.querySelector('.lead-status-select') : null;
+                const noteInp = card ? card.querySelector('.lead-note-input') : null;
+                btn.disabled = true;
+                try {
+                    const res = await fetch(`/api/teacher/diagnostic-leads/${id}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            status: statusSel ? statusSel.value : undefined,
+                            teacherNote: noteInp ? noteInp.value : ''
+                        })
+                    });
+                    const d = await res.json();
+                    if (!res.ok || !d.success) throw new Error(d.error || 'Ошибка сохранения');
+                    showToast('Заявка #' + id + ' обновлена');
+                    await loadDiagnosticLeads();
+                } catch (err) {
+                    alert(err.message || 'Не удалось обновить заявку');
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        });
+
+        grid.querySelectorAll('.btn-delete-lead').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = Number(btn.getAttribute('data-lead-id'));
+                if (!confirm('Удалить заявку #' + id + '?')) return;
+                btn.disabled = true;
+                try {
+                    const res = await fetch(`/api/teacher/diagnostic-leads/${id}`, {
+                        method: 'DELETE'
+                    });
+                    const d = await res.json();
+                    if (!res.ok || !d.success) throw new Error(d.error || 'Ошибка удаления');
+                    showToast('Заявка #' + id + ' удалена');
+                    await loadDiagnosticLeads();
+                } catch (err) {
+                    alert(err.message || 'Не удалось удалить заявку');
+                    btn.disabled = false;
+                }
+            });
+        });
+    }
 
     // --- Toast Notification Helper ---
     function showToast(msg) {

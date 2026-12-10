@@ -1569,7 +1569,7 @@ function updateStudentParentCodeSettings(user) {
 
 async function checkAndApplyRoleView() {
     let u = window.AuthSync && typeof window.AuthSync.getUser === 'function' ? window.AuthSync.getUser() : null;
-    if (!u) {
+    if (!u || u.schoolGrade === undefined) {
         try {
             const res = await fetch('/api/auth/me', { cache: 'no-store' });
             const data = await res.json();
@@ -1595,6 +1595,7 @@ async function checkAndApplyRoleView() {
         if (heroSection) heroSection.style.display = 'none';
         document.documentElement.classList.add('hide-profile-hero');
         studentContents.forEach(c => { if (c) c.classList.add('hidden'); });
+        renderOgeGoalTracker(null);
 
         if (parentDashboard) {
             parentDashboard.classList.remove('hidden');
@@ -1605,6 +1606,458 @@ async function checkAndApplyRoleView() {
         if (heroSection) heroSection.style.display = '';
         if (parentDashboard) parentDashboard.classList.add('hidden');
         updateStudentParentCodeSettings(u);
+        renderOgeGoalTracker(u);
+    }
+}
+
+const OGE_TRACKER_MATH_TASKS = [
+    { num: 6, title: 'Числа и дроби', domain: 'algebra', maxPts: 1, id: 'oge_task_6', url: 'math_moduls/oge_task_6_trainer.html' },
+    { num: 7, title: 'Координатная прямая', domain: 'algebra', maxPts: 1, id: 'oge_task_7', url: 'math_moduls/oge_task_7_trainer.html' },
+    { num: 8, title: 'Степени и корни', domain: 'algebra', maxPts: 1, id: 'oge_task_8', url: 'math_moduls/oge_task_8_trainer.html' },
+    { num: 9, title: 'Уравнения', domain: 'algebra', maxPts: 1, id: 'oge_task_9', url: 'math_moduls/oge_task_9_trainer.html' },
+    { num: 10, title: 'Вероятность', domain: 'algebra', maxPts: 1, id: 'oge_task_10', url: 'math_moduls/oge_task_10_trainer.html' },
+    { num: 11, title: 'Графики функций', domain: 'algebra', maxPts: 1, id: 'oge_task_11', url: 'math_moduls/oge_task_11_trainer.html' },
+    { num: 12, title: 'Расчёты по формулам', domain: 'algebra', maxPts: 1, id: 'oge_task_12', url: 'math_moduls/oge_task_12_trainer.html' },
+    { num: 13, title: 'Неравенства', domain: 'algebra', maxPts: 1, id: 'oge_task_13', url: 'math_moduls/oge_task_13_trainer.html' },
+    { num: 14, title: 'Прогрессии', domain: 'algebra', maxPts: 1, id: 'oge_task_14', url: 'math_moduls/oge_task_14_trainer.html' },
+    { num: 15, title: 'Треугольники и углы', domain: 'geometry', maxPts: 1, id: 'oge_task_15', url: 'math_moduls/oge_task_15_trainer.html' },
+    { num: 16, title: 'Окружность', domain: 'geometry', maxPts: 1, id: 'oge_task_16', url: 'math_moduls/oge_task_16_trainer.html' },
+    { num: 17, title: 'Площади фигур', domain: 'geometry', maxPts: 1, id: 'oge_task_17', url: 'math_moduls/oge_task_17_trainer.html' },
+    { num: 18, title: 'Фигуры на клетках', domain: 'geometry', maxPts: 1, id: 'oge_task_18', url: 'math_moduls/oge_task_18_trainer.html' },
+    { num: 19, title: 'Верные утверждения', domain: 'geometry', maxPts: 1, id: 'oge_task_19', url: 'math_moduls/oge_task_19_trainer.html' },
+    { num: 20, title: 'Уравнения и системы (ч.2)', domain: 'algebra', maxPts: 2, id: 'oge_task_20', url: 'math_moduls/oge_task_20_trainer.html' },
+    { num: 21, title: 'Текстовые задачи (ч.2)', domain: 'algebra', maxPts: 2, id: 'oge_task_21', url: 'math_moduls/oge_task_21_trainer.html' },
+    { num: 22, title: 'Графики с параметром', domain: 'algebra', maxPts: 2, id: 'oge_task_22', url: 'math_moduls/oge_task_22_trainer.html' },
+    { num: 23, title: 'Геометрия на вычисление', domain: 'geometry', maxPts: 2, id: 'oge_task_23', url: 'math_moduls/oge_task_23_trainer.html' }
+];
+
+const OGE_TRACKER_INF_TASKS = [
+    { num: 1, title: 'Кодирование и объём', domain: 'part1', maxPts: 1, id: 'inf_oge_task_1', url: 'inf_moduls/inf_oge_task_1_trainer.html' },
+    { num: 2, title: 'Декодирование (Фано)', domain: 'part1', maxPts: 1, id: 'inf_oge_task_2', url: 'inf_moduls/inf_oge_task_2_trainer.html' },
+    { num: 3, title: 'Алгебра логики', domain: 'part1', maxPts: 1, id: 'inf_oge_task_3', url: 'inf_moduls/inf_oge_task_3_trainer.html' },
+    { num: 4, title: 'Таблицы дорог (графы)', domain: 'part1', maxPts: 1, id: 'inf_oge_task_4', url: 'inf_moduls/inf_oge_task_4_trainer.html' },
+    { num: 5, title: 'Алгоритмы исполнителя', domain: 'part1', maxPts: 1, id: 'inf_oge_task_5', url: 'inf_moduls/inf_oge_task_5_trainer.html' },
+    { num: 6, title: 'Трассировка программ', domain: 'part1', maxPts: 1, id: 'inf_oge_task_6', url: 'inf_moduls/inf_oge_task_6_trainer.html' },
+    { num: 7, title: 'URL и IP-адресация', domain: 'part1', maxPts: 1, id: 'inf_oge_task_7', url: 'inf_moduls/inf_oge_task_7_trainer.html' },
+    { num: 8, title: 'Круги Эйлера', domain: 'part1', maxPts: 1, id: 'inf_oge_task_8', url: 'inf_moduls/inf_oge_task_8_trainer.html' },
+    { num: 9, title: 'Пути в графе', domain: 'part1', maxPts: 1, id: 'inf_oge_task_9', url: 'inf_moduls/inf_oge_task_9_trainer.html' },
+    { num: 10, title: 'Системы счисления', domain: 'part1', maxPts: 1, id: 'inf_oge_task_10', url: 'inf_moduls/inf_oge_task_10_trainer.html' }
+];
+
+let ogeTrackerControlsBound = false;
+let lastOgeTrackerUser = null;
+
+function getUpcomingOgeCountdown(subj) {
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const targetMonth = 4; // Май (0-indexed)
+    const targetDay = subj === 'inf' ? 30 : 27;
+    let examDate = new Date(curYear, targetMonth, targetDay);
+    if (now > examDate) {
+        examDate = new Date(curYear + 1, targetMonth, targetDay);
+    }
+    const diffDays = Math.max(0, Math.ceil((examDate - now) / (1000 * 60 * 60 * 24)));
+    const dateLabel = `~${targetDay} мая ${examDate.getFullYear()}`;
+    return { daysLeft: diffDays, dateLabel };
+}
+
+function readOgeTrainerStatsMap() {
+    let metrics = [];
+    let records = {};
+    try {
+        const rawM = localStorage.getItem('studyMetrics');
+        const parsedM = rawM ? JSON.parse(rawM) : [];
+        if (Array.isArray(parsedM)) metrics = parsedM;
+    } catch (e) {}
+    try {
+        if (window.TrainerTracker && typeof window.TrainerTracker.getTrainerRecords === 'function') {
+            records = window.TrainerTracker.getTrainerRecords() || {};
+        } else {
+            const rawR = localStorage.getItem('studyTrainerRecords');
+            records = rawR ? JSON.parse(rawR) : {};
+        }
+    } catch (e) {}
+    return { metrics, records };
+}
+
+function evaluateOgeTaskScore(task, metrics, records) {
+    const matching = metrics.filter(m => {
+        const tid = String((m && m.taskId) || '').toLowerCase();
+        return tid.includes(`${task.id}_trainer`) || tid.endsWith(task.url.toLowerCase());
+    });
+    const attempts = matching.length;
+    const correct = matching.filter(m => m && m.correct).length;
+    const rec = records[task.id] || {};
+    const totalSolved = Number(rec.totalSolved || 0);
+    const maxStreak = Number(rec.maxStreak || 0);
+
+    let acc = attempts > 0 ? Math.round((correct / attempts) * 100) : null;
+    if (acc === null && totalSolved > 0) {
+        acc = maxStreak >= 4 ? 85 : 65;
+    }
+
+    let earned = 0;
+    if (attempts >= 2) {
+        if (acc >= 75 || maxStreak >= 5) {
+            earned = task.maxPts;
+        } else if (task.maxPts === 2 && (acc >= 50 || maxStreak >= 2)) {
+            earned = 1;
+        }
+    } else if (totalSolved >= 3 || maxStreak >= 4) {
+        earned = task.maxPts;
+    } else if (task.maxPts === 2 && totalSolved >= 1) {
+        earned = 1;
+    }
+
+    return {
+        ...task,
+        attempts: Math.max(attempts, totalSolved),
+        acc,
+        earned
+    };
+}
+
+function renderOgeGoalTracker(u) {
+    const card = document.getElementById('oge-goal-tracker-card');
+    if (!card) return;
+
+    const isEligibleStudent = Boolean(
+        u &&
+        (u.role === 'student' || !u.role) &&
+        String(u.schoolGrade || '').trim() === '9'
+    );
+    if (!isEligibleStudent) {
+        card.classList.add('hidden');
+        return;
+    }
+
+    lastOgeTrackerUser = u;
+    card.classList.remove('hidden');
+
+    const subjKey = `oge_tracker_subj_${u.id}`;
+    const goalKey = `oge_tracker_goal_${u.id}`;
+    let activeSubj = 'math';
+    let targetGrade = 5;
+    try {
+        const savedSubj = localStorage.getItem(subjKey);
+        if (savedSubj === 'math' || savedSubj === 'inf') activeSubj = savedSubj;
+        const savedGoal = parseInt(localStorage.getItem(goalKey) || '5', 10);
+        if (savedGoal === 4 || savedGoal === 5) targetGrade = savedGoal;
+    } catch (e) {}
+
+    if (!ogeTrackerControlsBound) {
+        ogeTrackerControlsBound = true;
+        card.querySelectorAll('.oge-goal-switch-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!lastOgeTrackerUser) return;
+                const next = btn.getAttribute('data-oge-subj');
+                if (next === 'math' || next === 'inf') {
+                    try { localStorage.setItem(`oge_tracker_subj_${lastOgeTrackerUser.id}`, next); } catch (e) {}
+                    renderOgeGoalTracker(lastOgeTrackerUser);
+                }
+            });
+        });
+        card.querySelectorAll('.oge-goal-target-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!lastOgeTrackerUser) return;
+                const next = parseInt(btn.getAttribute('data-oge-target'), 10);
+                if (next === 4 || next === 5) {
+                    try { localStorage.setItem(`oge_tracker_goal_${lastOgeTrackerUser.id}`, String(next)); } catch (e) {}
+                    renderOgeGoalTracker(lastOgeTrackerUser);
+                }
+            });
+        });
+    }
+
+    card.querySelectorAll('.oge-goal-switch-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-oge-subj') === activeSubj);
+    });
+    card.querySelectorAll('.oge-goal-target-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.getAttribute('data-oge-target'), 10) === targetGrade);
+    });
+
+    const isMath = activeSubj === 'math';
+    const maxScore = isMath ? 31 : 19;
+    const thresholds = isMath
+        ? [{ score: 8, grade: 3, label: '«3» (8)' }, { score: 15, grade: 4, label: '«4» (15)' }, { score: 22, grade: 5, label: '«5» (22)' }]
+        : [{ score: 5, grade: 3, label: '«3» (5)' }, { score: 11, grade: 4, label: '«4» (11)' }, { score: 16, grade: 5, label: '«5» (16)' }];
+
+    const { metrics, records } = readOgeTrainerStatsMap();
+    const taskList = (isMath ? OGE_TRACKER_MATH_TASKS : OGE_TRACKER_INF_TASKS).map(t => evaluateOgeTaskScore(t, metrics, records));
+
+    const totalEarned = taskList.reduce((acc, t) => acc + t.earned, 0);
+    const algebraEarned = isMath ? taskList.filter(t => t.domain === 'algebra').reduce((acc, t) => acc + t.earned, 0) : 0;
+    const geometryEarned = isMath ? taskList.filter(t => t.domain === 'geometry').reduce((acc, t) => acc + t.earned, 0) : 0;
+    const geoFailed = isMath && geometryEarned < 2;
+
+    let currentGrade = 2;
+    thresholds.forEach(t => {
+        if (totalEarned >= t.score) currentGrade = t.grade;
+    });
+    if (geoFailed) currentGrade = 2;
+
+    const targetTh = thresholds.find(t => t.grade === targetGrade) || thresholds[thresholds.length - 1];
+    const cd = getUpcomingOgeCountdown(activeSubj);
+
+    const subjTagEl = document.getElementById('oge-goal-subject-tag');
+    const gradePillEl = document.getElementById('oge-goal-grade-pill');
+    const headlineEl = document.getElementById('oge-goal-headline');
+    const subtextEl = document.getElementById('oge-goal-subtext');
+    const daysEl = document.getElementById('oge-goal-days-left');
+    const dateEl = document.getElementById('oge-goal-exam-date');
+    const ratioEl = document.getElementById('oge-goal-score-ratio');
+    const fillEl = document.getElementById('oge-goal-bar-fill');
+    const thWrapEl = document.getElementById('oge-goal-thresholds');
+    const modWrapEl = document.getElementById('oge-goal-modules-row');
+    const recTitleEl = document.getElementById('oge-goal-rec-title');
+    const recsGridEl = document.getElementById('oge-goal-recs-grid');
+
+    if (subjTagEl) subjTagEl.textContent = isMath ? 'ОГЭ · МАТЕМАТИКА' : 'ОГЭ · ИНФОРМАТИКА';
+    if (daysEl) daysEl.textContent = String(cd.daysLeft);
+    if (dateEl) dateEl.textContent = cd.dateLabel;
+    if (ratioEl) ratioEl.textContent = `${totalEarned} / ${maxScore} б.`;
+
+    // Рекомендации: задачи с недобранными баллами, сначала слабые или геометрия при провале порога
+    const incomplete = taskList.filter(t => t.earned < t.maxPts);
+    incomplete.sort((a, b) => {
+        if (geoFailed) {
+            const aGeo = a.domain === 'geometry' ? 0 : 1;
+            const bGeo = b.domain === 'geometry' ? 0 : 1;
+            if (aGeo !== bGeo) return aGeo - bGeo;
+        }
+        const aTried = a.attempts > 0 ? 0 : 1;
+        const bTried = b.attempts > 0 ? 0 : 1;
+        if (aTried !== bTried) return aTried - bTried;
+        const aAcc = a.acc === null ? 999 : a.acc;
+        const bAcc = b.acc === null ? 999 : b.acc;
+        if (aAcc !== bAcc) return aAcc - bAcc;
+        return a.num - b.num;
+    });
+    const topRecs = incomplete.slice(0, 3);
+    const recNumsStr = topRecs.slice(0, 2).map(r => `№${r.num}`).join(' и ');
+
+    if (gradePillEl && headlineEl && subtextEl && fillEl) {
+        if (geoFailed && totalEarned >= 8) {
+            gradePillEl.textContent = 'Незачёт по геометрии · «2»';
+            gradePillEl.className = 'oge-goal-grade-pill is-err';
+            headlineEl.textContent = `Сейчас ${totalEarned} из ${maxScore} б., но геометрия — ${geometryEarned} из 2 обязательных`;
+            subtextEl.textContent = `По правилам ОГЭ без 2 баллов по геометрии ставится «2». Доберите баллы на ${recNumsStr || 'геометрии'}.`;
+            fillEl.style.backgroundColor = 'var(--danger, #ef4444)';
+        } else if (currentGrade >= targetGrade) {
+            gradePillEl.textContent = `Оценка «${currentGrade}» · Цель достигнута`;
+            gradePillEl.className = 'oge-goal-grade-pill is-ok';
+            headlineEl.textContent = `Сейчас вы решаете на ${totalEarned} из ${maxScore} б. — оценка «${currentGrade}»`;
+            subtextEl.textContent = `Порог оценки «${targetGrade}» (${targetTh.score} б.) пройден! Закрепляйте скорость и переходите к более сложным номерам.`;
+            fillEl.style.backgroundColor = 'var(--accent-emerald, #10b981)';
+        } else {
+            const need = Math.max(0, targetTh.score - totalEarned);
+            gradePillEl.textContent = `Текущая оценка: «${currentGrade}»`;
+            gradePillEl.className = currentGrade >= 3 ? 'oge-goal-grade-pill is-warn' : 'oge-goal-grade-pill is-err';
+            headlineEl.textContent = `Сейчас вы решаете на ${totalEarned} из ${maxScore} б. — оценка «${currentGrade}»`;
+            subtextEl.textContent = `До оценки «${targetGrade}» (${targetTh.score} б.) нужно ещё ${need} б.${recNumsStr ? ` Быстрее всего подтянуть ${recNumsStr}.` : ''}`;
+            fillEl.style.backgroundColor = 'var(--accent)';
+        }
+        fillEl.style.width = `${Math.min(100, Math.round((totalEarned / maxScore) * 100))}%`;
+    }
+
+    if (thWrapEl) {
+        thWrapEl.innerHTML = thresholds.map(t => {
+            const leftPct = Math.round((t.score / maxScore) * 100);
+            const isGoal = t.grade === targetGrade;
+            return `<span class="oge-goal-th-mark ${isGoal ? 'is-goal' : ''}" style="left:${leftPct}%;">${t.label}${isGoal ? ' ★' : ''}</span>`;
+        }).join('');
+    }
+
+    if (modWrapEl) {
+        if (isMath) {
+            const geoOk = geometryEarned >= 2;
+            modWrapEl.innerHTML = `
+                <span class="oge-goal-mod-chip">Алгебра (№6–14, 20–22): <strong>${algebraEarned}/15</strong> б.</span>
+                <span class="oge-goal-mod-chip ${geoOk ? '' : 'is-danger'}">Геометрия (№15–19, 23): <strong>${geometryEarned}/7</strong> б. (${geoOk ? 'порог ≥ 2 ✓' : 'нужно ≥ 2 б.!'})</span>
+            `;
+        } else {
+            modWrapEl.innerHTML = `
+                <span class="oge-goal-mod-chip">Часть 1 (тренажёры №1–10): <strong>${totalEarned}/10</strong> б.</span>
+                <span class="oge-goal-mod-chip">Часть 2 (№11–16): выполняется с учителем / на экзамене</span>
+            `;
+        }
+    }
+
+    if (recTitleEl) {
+        recTitleEl.textContent = geoFailed
+            ? 'Срочно закрыть порог по геометрии'
+            : currentGrade >= targetGrade
+                ? 'Удержать результат и добрать запас баллов'
+                : `До оценки «${targetGrade}» быстрее всего подтянуть:`;
+    }
+
+    if (recsGridEl) {
+        const displayRecs = topRecs.length ? topRecs : taskList.slice(0, 3);
+        recsGridEl.innerHTML = displayRecs.map(rec => {
+            const urgent = geoFailed && rec.domain === 'geometry';
+            const gainLabel = rec.earned < rec.maxPts
+                ? `+${rec.maxPts - rec.earned} б.${urgent ? ' (порог!)' : ''}`
+                : 'освоено ✓';
+            const accText = rec.acc !== null ? `Точность: ${rec.acc}%` : 'Ещё не решалось';
+            return `
+                <div class="oge-goal-rec-item ${urgent ? 'is-urgent' : ''}">
+                    <div>
+                        <div class="oge-goal-rec-top">
+                            <span class="oge-goal-rec-num">№${rec.num}</span>
+                            <span class="oge-goal-rec-gain">${gainLabel}</span>
+                        </div>
+                        <div class="oge-goal-rec-title" style="margin-top:6px;">${escapeHtml(rec.title)}</div>
+                        <div class="oge-goal-rec-acc" style="margin-top:3px;">${accText}</div>
+                    </div>
+                    <a href="${escapeHtml(rec.url)}" class="oge-goal-rec-btn">Тренировать →</a>
+                </div>
+            `;
+        }).join('');
+    }
+}
+
+function renderParentMonthlyReport(report, studentId) {
+    const contentEl = document.getElementById('parent-monthly-report-content');
+    const selectEl = document.getElementById('parent-report-month-select');
+    const badgeEl = document.getElementById('parent-report-status-badge');
+    if (!contentEl) return;
+
+    if (!report || !studentId) {
+        if (badgeEl) badgeEl.textContent = 'Нет данных';
+        if (selectEl) selectEl.innerHTML = '';
+        contentEl.innerHTML = `<div class="parent-empty-state">Привяжите аккаунт ребёнка, чтобы видеть ежемесячный отчёт.</div>`;
+        return;
+    }
+
+    const months = Array.isArray(report.availableMonths) ? report.availableMonths : [];
+    if (selectEl) {
+        selectEl.innerHTML = months.map(m => {
+            const mark = m.eligible ? '✓' : `${m.lessonsPassed}/4`;
+            return `<option value="${escapeHtml(m.month)}" ${m.month === report.month ? 'selected' : ''}>${escapeHtml(m.label)} (${mark})</option>`;
+        }).join('');
+
+        selectEl.onchange = async () => {
+            const chosenMonth = selectEl.value;
+            contentEl.innerHTML = `<div class="parent-empty-state">Загрузка отчёта за выбранный месяц...</div>`;
+            try {
+                const tzOff = new Date().getTimezoneOffset();
+                const res = await fetch(
+                    `/api/parent/monthly-report?studentId=${encodeURIComponent(studentId)}&month=${encodeURIComponent(chosenMonth)}&tzOffset=${encodeURIComponent(tzOff)}`,
+                    { cache: 'no-store' }
+                );
+                const d = await res.json();
+                if (d && d.success && d.report) {
+                    renderParentMonthlyReport(d.report, studentId);
+                } else {
+                    contentEl.innerHTML = `<div class="parent-empty-state">Не удалось загрузить отчёт.</div>`;
+                }
+            } catch (e) {
+                contentEl.innerHTML = `<div class="parent-empty-state">Ошибка сети при загрузке отчёта.</div>`;
+            }
+        };
+    }
+
+    if (!report.eligible || !report.summary) {
+        const minReq = report.minLessonsRequired || 4;
+        const passed = Number(report.lessonsPassed || 0);
+        const pct = Math.min(100, Math.round((passed / minReq) * 100));
+        if (badgeEl) badgeEl.textContent = `${passed} / ${minReq} занятий`;
+
+        contentEl.innerHTML = `
+            <div class="parent-report-gate">
+                <div class="parent-report-gate-head">
+                    <div>
+                        <div style="font-weight:700; font-size:0.98rem; color:var(--ink);">
+                            Отчёт за ${escapeHtml(report.monthLabel || report.month)} пока недоступен
+                        </div>
+                        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
+                            ${escapeHtml(report.reason || `Ежемесячный отчёт формируется после ${minReq} проведённых занятий.`)}
+                        </div>
+                    </div>
+                    <span class="parent-status-pill status-planned">Проведено: ${passed} из ${minReq}</span>
+                </div>
+                <div class="parent-report-progress-bar" aria-hidden="true">
+                    <div class="parent-report-progress-fill" style="width:${pct}%;"></div>
+                </div>
+                <div style="font-size:0.8rem; color:var(--muted);">
+                    Осталось провести занятий в этом месяце: <strong style="color:var(--ink);">${report.remainingLessons || Math.max(0, minReq - passed)}</strong>. Вы также можете выбрать прошлый месяц в списке выше.
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    const s = report.summary;
+    if (badgeEl) badgeEl.textContent = `✓ Готов (${s.lessonsPassed} зан.)`;
+
+    const topicsHtml = (s.topicsCovered && s.topicsCovered.length)
+        ? s.topicsCovered.map(t => `<span class="parent-badge-count" style="font-size:0.78rem;">${escapeHtml(t)}</span>`).join(' ')
+        : '<span style="color:var(--muted);">Темы уроков не указаны</span>';
+
+    const strongHtml = (s.strongTopics && s.strongTopics.length)
+        ? s.strongTopics.map(t => `<div>✅ <strong>${escapeHtml(t.topic)}</strong> — ${t.accuracy}% (${t.correct}/${t.total})</div>`).join('')
+        : '<div style="color:var(--muted);">Пока недостаточно решённых примеров на платформе</div>';
+
+    const growthHtml = (s.growthTopics && s.growthTopics.length)
+        ? s.growthTopics.map(t => `<div>🔎 <strong>${escapeHtml(t.topic)}</strong> — ${t.accuracy}% (${t.correct}/${t.total})</div>`).join('')
+        : '<div style="color:var(--accent-emerald);">Критичных пробелов не выявлено</div>';
+
+    contentEl.innerHTML = `
+        <div class="parent-report-metrics-grid">
+            <div class="parent-report-stat">
+                <div class="parent-report-stat-val" style="color:var(--accent-cyan);">${s.lessonsPassed}</div>
+                <div class="parent-report-stat-lbl">Занятий прошло (из ${s.lessonsPlanned} по плану)</div>
+            </div>
+            <div class="parent-report-stat">
+                <div class="parent-report-stat-val" style="color:var(--accent-emerald);">${s.hwCompleted} / ${s.hwAssigned}</div>
+                <div class="parent-report-stat-lbl">Выполнено Д/З${s.hwAveragePercent !== null ? ` · ср. ${s.hwAveragePercent}%` : ''}</div>
+            </div>
+            <div class="parent-report-stat">
+                <div class="parent-report-stat-val">${s.trainerAttempts}</div>
+                <div class="parent-report-stat-lbl">Задач в тренажёрах${s.trainerAccuracy !== null ? ` · точность ${s.trainerAccuracy}%` : ''}</div>
+            </div>
+            <div class="parent-report-stat">
+                <div class="parent-report-stat-val">${s.checkpointsPassed} / ${s.checkpointsCount}</div>
+                <div class="parent-report-stat-lbl">Контрольные точки</div>
+            </div>
+        </div>
+
+        <div class="parent-report-blocks">
+            <div class="parent-report-block">
+                <h4>Пройденные темы уроков</h4>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">${topicsHtml}</div>
+            </div>
+            <div class="parent-report-block">
+                <h4>Динамика по навыкам</h4>
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    ${strongHtml}
+                    ${growthHtml}
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" id="btn-parent-copy-report" class="settings-btn settings-btn-secondary" style="padding:8px 14px; font-size:0.84rem; min-height:auto;">
+                📋 Скопировать текстовый отчёт
+            </button>
+        </div>
+    `;
+
+    const copyBtn = contentEl.querySelector('#btn-parent-copy-report');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(report.formattedText || '');
+                if (window.AuthSync && typeof window.AuthSync.showToast === 'function') {
+                    window.AuthSync.showToast('Ежемесячный отчёт скопирован', 'success');
+                } else {
+                    copyBtn.textContent = '✓ Скопировано';
+                    setTimeout(() => { copyBtn.textContent = '📋 Скопировать текстовый отчёт'; }, 2000);
+                }
+            } catch (err) {
+                alert('Не удалось скопировать автоматически.');
+            }
+        });
     }
 }
 
@@ -1799,6 +2252,9 @@ async function initParentDashboard(user, selectedStudentId = null) {
                 bindParentInlineLinkForm(childBox, user);
             }
         }
+
+        // 2.5. MONTHLY REPORT (>= 4 LESSONS GATE)
+        renderParentMonthlyReport(dash.monthlyReport, dash.student ? dash.student.id : null);
 
         // 3. SCHEDULE
         if (lessonsCounter) {

@@ -523,6 +523,35 @@ def init_db() -> None:
                 VALUES ('new_year_decor', '1', ?);
             ''', (now_utc_iso(),))
 
+            # 14. Заявки с экспресс-диагностики на бесплатный разбор / пробный урок
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS diagnostic_leads (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    track_id TEXT NOT NULL,
+                    track_title TEXT NOT NULL,
+                    correct_count INTEGER NOT NULL DEFAULT 0,
+                    total_count INTEGER NOT NULL DEFAULT 0,
+                    strengths_json TEXT NOT NULL DEFAULT '[]',
+                    gaps_json TEXT NOT NULL DEFAULT '[]',
+                    answers_json TEXT NOT NULL DEFAULT '[]',
+                    student_name TEXT NOT NULL DEFAULT '',
+                    contact TEXT NOT NULL,
+                    student_grade TEXT NOT NULL DEFAULT '',
+                    preferred_time TEXT NOT NULL DEFAULT '',
+                    comment TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'new',
+                    teacher_note TEXT NOT NULL DEFAULT '',
+                    handled_by INTEGER,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY (handled_by) REFERENCES users(id) ON DELETE SET NULL
+                );
+            ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_diagnostic_leads_status_created
+                ON diagnostic_leads(status, created_at DESC);
+            ''')
+
             # Auto-heal: recalculate user_xp and total_solved for records with metrics
             try:
                 cur_heal = conn.cursor()
@@ -713,7 +742,7 @@ def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
     try:
         cursor = conn.cursor()
         cursor.execute(
-            'SELECT id, username, display_name, password_hash, created_at, last_login, role, parent_code FROM users WHERE username = ? COLLATE NOCASE',
+            'SELECT id, username, display_name, password_hash, created_at, last_login, role, parent_code, school_grade FROM users WHERE username = ? COLLATE NOCASE',
             (username_clean,)
         )
         row = cursor.fetchone()
@@ -734,6 +763,7 @@ def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
             'display_name': row['display_name'],
             'role': row['role'] or 'student',
             'parent_code': row['parent_code'],
+            'school_grade': row['school_grade'] or '',
             'parentCode': row['parent_code'],
             'created_at': row['created_at'],
             'last_login': now_iso
@@ -748,7 +778,7 @@ def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
     try:
         cursor = conn.cursor()
         cursor.execute(
-            'SELECT id, username, display_name, created_at, last_login, role, parent_code FROM users WHERE id = ?',
+            'SELECT id, username, display_name, created_at, last_login, role, parent_code, school_grade FROM users WHERE id = ?',
             (user_id,)
         )
         row = cursor.fetchone()
@@ -758,6 +788,7 @@ def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
         if not res.get('role'):
             res['role'] = 'student'
         res['parentCode'] = res.get('parent_code')
+        res['schoolGrade'] = res.get('school_grade') or ''
         return res
     finally:
         conn.close()
@@ -5418,7 +5449,8 @@ def get_linked_students_for_parent(parent_id: int) -> List[Dict[str, Any]]:
 def get_parent_dashboard_data(
     parent_id: int,
     student_id: Optional[int] = None,
-    tz_offset_minutes: Optional[int] = None
+    tz_offset_minutes: Optional[int] = None,
+    report_month: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Формирует полный набор данных для кабинета родителя:
@@ -5520,6 +5552,14 @@ def get_parent_dashboard_data(
     # 4. Биллинг и финансовые расчёты
     billing_data = get_student_billing(sid, tz_offset_minutes=tz_offset_minutes)
 
+    # 5. Ежемесячный отчёт для родителя (формируется только при >= 4 проведённых занятиях в месяце)
+    monthly_report = build_student_monthly_parent_report(
+        sid,
+        month_str=report_month,
+        tz_offset_minutes=tz_offset_minutes,
+        min_lessons=4
+    )
+
     return {
         'linked': True,
         'students': linked_students,
@@ -5536,7 +5576,8 @@ def get_parent_dashboard_data(
         'billing': billing_data,
         'lessons': lessons_list,
         'homeworks': homeworks_list,
-        'methodicalPlans': plans_list
+        'methodicalPlans': plans_list,
+        'monthlyReport': monthly_report
     }
 
 
@@ -5583,4 +5624,635 @@ def set_new_year_decor_enabled(enabled: bool, updated_by: Optional[int] = None) 
     finally:
         conn.close()
     return get_site_settings()
+
+
+# ============================================================================
+# ЗАЯВКИ С ЭКСПРЕСС-ДИАГНОСТИКИ
+# ============================================================================
+
+DIAGNOSTIC_LEAD_STATUSES = ('new', 'contacted', 'scheduled', 'archived')
+
+
+def _clean_lead_str(value: Any, max_len: int) -> str:
+    """Нормализует текстовое поле заявки: убирает управляющие символы и ограничивает длину."""
+    if value is None:
+        return ''
+    text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', str(value)).strip()
+    if len(text) > max_len:
+        text = text[:max_len].rstrip()
+    return text
+
+
+def _serialize_diagnostic_lead(row: sqlite3.Row) -> Dict[str, Any]:
+    """Преобразует строку таблицы diagnostic_leads в словарь для API."""
+    def _safe_json_list(raw: Optional[str]) -> List[Any]:
+        if not raw:
+            return []
+        try:
+            parsed = json.loads(raw)
+            return parsed if isinstance(parsed, list) else []
+        except (TypeError, ValueError):
+            return []
+
+    return {
+        'id': row['id'],
+        'trackId': row['track_id'],
+        'trackTitle': row['track_title'],
+        'correctCount': int(row['correct_count'] or 0),
+        'totalCount': int(row['total_count'] or 0),
+        'strengths': _safe_json_list(row['strengths_json']),
+        'gaps': _safe_json_list(row['gaps_json']),
+        'answers': _safe_json_list(row['answers_json']),
+        'studentName': row['student_name'] or '',
+        'contact': row['contact'] or '',
+        'studentGrade': row['student_grade'] or '',
+        'preferredTime': row['preferred_time'] or '',
+        'comment': row['comment'] or '',
+        'status': row['status'] or 'new',
+        'teacherNote': row['teacher_note'] or '',
+        'handledBy': row['handled_by'],
+        'createdAt': row['created_at'],
+        'updatedAt': row['updated_at'],
+    }
+
+
+def create_diagnostic_lead(payload: Dict[str, Any]) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+    """Создаёт новую заявку с результатами экспресс-диагностики."""
+    if not isinstance(payload, dict):
+        return False, 'Некорректный формат данных.', None
+
+    contact = _clean_lead_str(payload.get('contact'), 120)
+    if len(contact) < 3:
+        return False, 'Укажите контакт для связи (Telegram или телефон, минимум 3 символа).', None
+
+    track_id = _clean_lead_str(payload.get('trackId'), 40) or 'math_oge'
+    track_title = _clean_lead_str(payload.get('trackTitle'), 120) or track_id
+    student_name = _clean_lead_str(payload.get('studentName'), 80)
+    student_grade = _clean_lead_str(payload.get('studentGrade'), 40)
+    preferred_time = _clean_lead_str(payload.get('preferredTime'), 120)
+    comment = _clean_lead_str(payload.get('comment'), 500)
+
+    try:
+        total_count = max(0, min(50, int(payload.get('totalCount') or 0)))
+    except (TypeError, ValueError):
+        total_count = 0
+    try:
+        correct_count = max(0, min(total_count if total_count > 0 else 50, int(payload.get('correctCount') or 0)))
+    except (TypeError, ValueError):
+        correct_count = 0
+
+    raw_strengths = payload.get('strengths') if isinstance(payload.get('strengths'), list) else []
+    raw_gaps = payload.get('gaps') if isinstance(payload.get('gaps'), list) else []
+    strengths = [_clean_lead_str(item, 120) for item in raw_strengths[:20] if _clean_lead_str(item, 120)]
+    gaps = [_clean_lead_str(item, 120) for item in raw_gaps[:20] if _clean_lead_str(item, 120)]
+
+    raw_answers = payload.get('answers') if isinstance(payload.get('answers'), list) else []
+    clean_answers = []
+    for item in raw_answers[:20]:
+        if not isinstance(item, dict):
+            continue
+        clean_answers.append({
+            'topic': _clean_lead_str(item.get('topic'), 120),
+            'given': _clean_lead_str(item.get('given'), 80),
+            'expected': _clean_lead_str(item.get('expected'), 80),
+            'correct': bool(item.get('correct')),
+        })
+
+    now = now_utc_iso()
+    conn = get_db_connection()
+    try:
+        with conn:
+            cur = conn.execute(
+                '''
+                INSERT INTO diagnostic_leads (
+                    track_id, track_title, correct_count, total_count,
+                    strengths_json, gaps_json, answers_json,
+                    student_name, contact, student_grade, preferred_time, comment,
+                    status, teacher_note, created_at, updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', '', ?, ?)
+                ''',
+                (
+                    track_id,
+                    track_title,
+                    correct_count,
+                    total_count,
+                    json.dumps(strengths, ensure_ascii=False),
+                    json.dumps(gaps, ensure_ascii=False),
+                    json.dumps(clean_answers, ensure_ascii=False),
+                    student_name,
+                    contact,
+                    student_grade,
+                    preferred_time,
+                    comment,
+                    now,
+                    now,
+                ),
+            )
+            lead_id = cur.lastrowid
+            row = conn.execute('SELECT * FROM diagnostic_leads WHERE id = ?', (lead_id,)).fetchone()
+            return True, '', _serialize_diagnostic_lead(row) if row else None
+    finally:
+        conn.close()
+
+
+def list_diagnostic_leads(status_filter: Optional[str] = None, limit: int = 200) -> Dict[str, Any]:
+    """Возвращает список заявок с диагностики и счётчики по статусам."""
+    safe_limit = max(1, min(500, int(limit or 200)))
+    conn = get_db_connection()
+    try:
+        counts = {'all': 0, 'new': 0, 'contacted': 0, 'scheduled': 0, 'archived': 0}
+        for crow in conn.execute('SELECT status, COUNT(*) AS cnt FROM diagnostic_leads GROUP BY status').fetchall():
+            st = crow['status'] or 'new'
+            cnt = int(crow['cnt'] or 0)
+            counts['all'] += cnt
+            if st in counts:
+                counts[st] = cnt
+
+        if status_filter and status_filter in DIAGNOSTIC_LEAD_STATUSES:
+            rows = conn.execute(
+                '''
+                SELECT * FROM diagnostic_leads
+                WHERE status = ?
+                ORDER BY created_at DESC, id DESC
+                LIMIT ?
+                ''',
+                (status_filter, safe_limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                '''
+                SELECT * FROM diagnostic_leads
+                ORDER BY
+                    CASE status
+                        WHEN 'new' THEN 0
+                        WHEN 'contacted' THEN 1
+                        WHEN 'scheduled' THEN 2
+                        ELSE 3
+                    END,
+                    created_at DESC,
+                    id DESC
+                LIMIT ?
+                ''',
+                (safe_limit,),
+            ).fetchall()
+
+        return {
+            'leads': [_serialize_diagnostic_lead(r) for r in rows],
+            'counts': counts,
+        }
+    finally:
+        conn.close()
+
+
+def update_diagnostic_lead(
+    lead_id: int,
+    status: Optional[str] = None,
+    teacher_note: Optional[str] = None,
+    handled_by: Optional[int] = None,
+) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+    """Обновляет статус и заметку преподавателя по заявке с диагностики."""
+    conn = get_db_connection()
+    try:
+        existing = conn.execute('SELECT * FROM diagnostic_leads WHERE id = ?', (lead_id,)).fetchone()
+        if not existing:
+            return False, 'Заявка не найдена.', None
+
+        next_status = existing['status']
+        if status is not None:
+            clean_st = str(status).strip().lower()
+            if clean_st not in DIAGNOSTIC_LEAD_STATUSES:
+                return False, 'Недопустимый статус заявки.', None
+            next_status = clean_st
+
+        next_note = existing['teacher_note'] or ''
+        if teacher_note is not None:
+            next_note = _clean_lead_str(teacher_note, 600)
+
+        next_handler = handled_by if handled_by is not None else existing['handled_by']
+        now = now_utc_iso()
+        with conn:
+            conn.execute(
+                '''
+                UPDATE diagnostic_leads
+                SET status = ?, teacher_note = ?, handled_by = ?, updated_at = ?
+                WHERE id = ?
+                ''',
+                (next_status, next_note, next_handler, now, lead_id),
+            )
+        updated = conn.execute('SELECT * FROM diagnostic_leads WHERE id = ?', (lead_id,)).fetchone()
+        return True, '', _serialize_diagnostic_lead(updated) if updated else None
+    finally:
+        conn.close()
+
+
+def delete_diagnostic_lead(lead_id: int) -> bool:
+    """Удаляет заявку с диагностики по ID."""
+    conn = get_db_connection()
+    try:
+        with conn:
+            cur = conn.execute('DELETE FROM diagnostic_leads WHERE id = ?', (lead_id,))
+            return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+# ============================================================================
+# ЕЖЕМЕСЯЧНЫЙ ОТЧЁТ ПО РЕБЁНКУ ДЛЯ РОДИТЕЛЯ (УСЛОВИЕ: >= 4 ЗАНЯТИЙ)
+# ============================================================================
+
+_RU_MONTHS_NOM = {
+    1: 'Январь', 2: 'Февраль', 3: 'Март', 4: 'Апрель',
+    5: 'Май', 6: 'Июнь', 7: 'Июль', 8: 'Август',
+    9: 'Сентябрь', 10: 'Октябрь', 11: 'Ноябрь', 12: 'Декабрь',
+}
+
+_RU_MONTHS_PREP = {
+    1: 'январе', 2: 'феврале', 3: 'марте', 4: 'апреле',
+    5: 'мае', 6: 'июне', 7: 'июле', 8: 'августе',
+    9: 'сентябре', 10: 'октябре', 11: 'ноябре', 12: 'декабре',
+}
+
+
+def _extract_local_month_key(ts_str: Any, tz_offset_minutes: Optional[int] = None) -> Optional[str]:
+    """Извлекает ключ месяца YYYY-MM из даты/времени в локальной таймзоне приложения."""
+    if not ts_str:
+        return None
+    raw = str(ts_str).strip()
+    if not raw:
+        return None
+    app_tz = get_app_timezone(tz_offset_minutes)
+    try:
+        iso = raw.replace(' ', 'T')
+        if iso.endswith('Z'):
+            dt = datetime.fromisoformat(iso[:-1]).replace(tzinfo=timezone.utc).astimezone(app_tz)
+            return dt.strftime('%Y-%m')
+        if '+' in iso[10:] or '-' in iso[10:]:
+            dt = datetime.fromisoformat(iso).astimezone(app_tz)
+            return dt.strftime('%Y-%m')
+    except Exception:
+        pass
+    m = re.match(r'^(\d{4})-(\d{2})', raw)
+    if m:
+        yr, mo = int(m.group(1)), int(m.group(2))
+        if 1 <= mo <= 12:
+            return f'{yr:04d}-{mo:02d}'
+    return None
+
+
+def _format_month_label(month_key: str, prepositional: bool = False) -> str:
+    """Форматирует YYYY-MM как 'Декабрь 2026' или 'декабре 2026'."""
+    try:
+        yr_s, mo_s = month_key.split('-')
+        yr = int(yr_s)
+        mo = int(mo_s)
+        table = _RU_MONTHS_PREP if prepositional else _RU_MONTHS_NOM
+        return f'{table.get(mo, month_key)} {yr}'
+    except Exception:
+        return month_key
+
+
+def build_student_monthly_parent_report(
+    student_id: int,
+    month_str: Optional[str] = None,
+    teacher_id: Optional[int] = None,
+    tz_offset_minutes: Optional[int] = None,
+    min_lessons: int = 4,
+    teacher_comment: Optional[str] = None
+) -> Optional[Dict[str, Any]]:
+    """
+    Формирует ежемесячный отчёт по ученику для родителя.
+    Отчёт открывается/формируется только при условии, что в выбранном месяце
+    прошло не меньше min_lessons (по умолчанию 4) занятий.
+    """
+    app_now = now_app_local(tz_offset_minutes)
+    current_month = app_now.strftime('%Y-%m')
+    target_month = current_month
+    if month_str and re.match(r'^\d{4}-\d{2}$', str(month_str).strip()):
+        try:
+            mo_num = int(str(month_str).strip().split('-')[1])
+            if 1 <= mo_num <= 12:
+                target_month = str(month_str).strip()
+        except Exception:
+            pass
+
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        u_row = cursor.execute(
+            '''
+            SELECT u.id, u.username, u.display_name, u.school_grade,
+                   d.metrics_json, d.user_xp
+            FROM users u
+            LEFT JOIN user_data d ON d.user_id = u.id
+            WHERE u.id = ?
+            ''',
+            (student_id,)
+        ).fetchone()
+        if not u_row:
+            return None
+
+        custom_name = get_teacher_student_alias(teacher_id, student_id, conn=conn) if teacher_id is not None else None
+        student_name = custom_name or u_row['display_name'] or u_row['username']
+
+        # 1. Занятия ученика (личные и групповые)
+        lesson_rows = cursor.execute(
+            f'''
+            SELECT l.id, l.title, l.description, l.scheduled_at, l.duration_min,
+                   l.is_completed, l.is_paid, c.name AS class_name
+            FROM lessons l
+            JOIN classes c ON l.class_id = c.id
+            {STUDENT_LESSONS_JOIN_WHERE}
+            ORDER BY l.scheduled_at ASC
+            ''',
+            (student_id, student_id)
+        ).fetchall()
+
+        month_stats_map: Dict[str, Dict[str, int]] = {current_month: {'passed': 0, 'planned': 0}}
+        target_passed_lessons: List[Dict[str, Any]] = []
+        target_planned_count = 0
+
+        for lr in lesson_rows:
+            m_key = _extract_local_month_key(lr['scheduled_at'], tz_offset_minutes=tz_offset_minutes)
+            if not m_key:
+                continue
+            if m_key not in month_stats_map:
+                month_stats_map[m_key] = {'passed': 0, 'planned': 0}
+            month_stats_map[m_key]['planned'] += 1
+            passed = is_lesson_passed(lr['scheduled_at'], lr['is_completed'], tz_offset_minutes=tz_offset_minutes)
+            if passed:
+                month_stats_map[m_key]['passed'] += 1
+
+            if m_key == target_month:
+                target_planned_count += 1
+                if passed:
+                    target_passed_lessons.append({
+                        'id': lr['id'],
+                        'title': (lr['title'] or 'Занятие').strip(),
+                        'scheduledAt': lr['scheduled_at'],
+                        'durationMin': int(lr['duration_min'] or 60),
+                        'className': lr['class_name'] or '',
+                        'isPaid': bool(lr['is_paid'])
+                    })
+
+        if target_month not in month_stats_map:
+            month_stats_map[target_month] = {'passed': 0, 'planned': 0}
+
+        available_months = [
+            {
+                'month': m_key,
+                'label': _format_month_label(m_key, prepositional=False),
+                'lessonsPassed': st['passed'],
+                'lessonsPlanned': st['planned'],
+                'eligible': st['passed'] >= min_lessons
+            }
+            for m_key, st in sorted(month_stats_map.items(), key=lambda item: item[0], reverse=True)
+        ]
+
+        lessons_passed = len(target_passed_lessons)
+        eligible = lessons_passed >= min_lessons
+        remaining_lessons = max(0, min_lessons - lessons_passed)
+        month_label = _format_month_label(target_month, prepositional=False)
+        month_prep_label = _format_month_label(target_month, prepositional=True)
+
+        if not eligible:
+            return {
+                'eligible': False,
+                'minLessonsRequired': min_lessons,
+                'lessonsPassed': lessons_passed,
+                'lessonsPlanned': target_planned_count,
+                'remainingLessons': remaining_lessons,
+                'month': target_month,
+                'monthLabel': month_label,
+                'studentId': student_id,
+                'studentName': student_name,
+                'availableMonths': available_months,
+                'reason': f'Ежемесячный отчёт формируется при условии не менее {min_lessons} проведённых занятий в месяце (в {month_prep_label}: {lessons_passed} из {min_lessons}).',
+                'summary': None,
+                'formattedText': ''
+            }
+
+        # 2. Домашние задания и контрольные точки за выбранный месяц
+        hw_rows = cursor.execute(
+            '''
+            SELECT DISTINCT h.id, h.title, h.subject, h.hw_type, h.pass_threshold,
+                   h.tasks_json, h.deadline_at, h.created_at,
+                   hs.status AS sub_status, hs.score AS sub_score, hs.max_score AS sub_max_score,
+                   hs.submitted_at, hs.checked_at, hs.teacher_feedback
+            FROM homeworks h
+            JOIN classes c ON h.class_id = c.id
+            LEFT JOIN class_members cm ON c.id = cm.class_id AND cm.student_id = ?
+            LEFT JOIN homework_submissions hs ON hs.homework_id = h.id AND hs.student_id = ?
+            WHERE COALESCE(h.is_deleted, 0) = 0
+              AND (h.student_id = ? OR (h.student_id IS NULL AND cm.student_id IS NOT NULL))
+            ORDER BY COALESCE(hs.submitted_at, h.deadline_at, h.created_at) DESC
+            ''',
+            (student_id, student_id, student_id)
+        ).fetchall()
+
+        hw_assigned = 0
+        hw_completed = 0
+        hw_checked = 0
+        hw_percents: List[int] = []
+        hw_items: List[Dict[str, Any]] = []
+        checkpoints: List[Dict[str, Any]] = []
+
+        for hr in hw_rows:
+            ref_ts = hr['submitted_at'] or hr['checked_at'] or hr['deadline_at'] or hr['created_at']
+            if _extract_local_month_key(ref_ts, tz_offset_minutes=tz_offset_minutes) != target_month:
+                continue
+
+            try:
+                hw_tasks = json.loads(hr['tasks_json'] or '[]')
+            except Exception:
+                hw_tasks = []
+            mandatory_cnt, _ = _split_homework_tasks_counts(hw_tasks)
+            max_sc = int(hr['sub_max_score'] or 0) or (mandatory_cnt if mandatory_cnt > 0 else len(hw_tasks))
+            sc = int(hr['sub_score'] or 0)
+            st = hr['sub_status'] or 'not_started'
+            hw_type = hr['hw_type'] or 'homework'
+
+            if hw_type == 'checkpoint':
+                if st in ('submitted', 'checked'):
+                    thr = hr['pass_threshold'] if hr['pass_threshold'] is not None else DEFAULT_CHECKPOINT_PASS_THRESHOLD
+                    cp_m = compute_checkpoint_metrics(sc, max_sc, thr)
+                    checkpoints.append({
+                        'title': hr['title'] or 'Контрольная точка',
+                        'subject': hr['subject'] or 'Математика',
+                        'score': sc,
+                        'maxScore': max_sc,
+                        'percent': cp_m['percent'],
+                        'grade': cp_m['grade'],
+                        'passed': cp_m['passed']
+                    })
+                continue
+
+            hw_assigned += 1
+            if st in ('submitted', 'checked'):
+                hw_completed += 1
+                if st == 'checked':
+                    hw_checked += 1
+                pct = round((sc / max_sc) * 100) if max_sc > 0 else 0
+                hw_percents.append(pct)
+            hw_items.append({
+                'title': hr['title'] or 'Домашнее задание',
+                'subject': hr['subject'] or 'Математика',
+                'status': st,
+                'score': sc,
+                'maxScore': max_sc,
+                'feedback': (hr['teacher_feedback'] or '').strip()
+            })
+
+        hw_avg_percent = round(sum(hw_percents) / len(hw_percents)) if hw_percents else None
+
+        # 3. Самостоятельная практика в тренажёрах за выбранный месяц
+        try:
+            metrics = json.loads(u_row['metrics_json'] or '[]')
+            if not isinstance(metrics, list):
+                metrics = []
+        except Exception:
+            metrics = []
+
+        trainer_attempts = 0
+        trainer_correct = 0
+        topic_stats: Dict[str, Dict[str, int]] = {}
+        for m in metrics:
+            if not isinstance(m, dict):
+                continue
+            if _extract_local_month_key(m.get('timestamp'), tz_offset_minutes=tz_offset_minutes) != target_month:
+                continue
+            trainer_attempts += 1
+            is_ok = bool(m.get('correct'))
+            if is_ok:
+                trainer_correct += 1
+            topic_name = _clean_lead_str(m.get('skill') or m.get('subject') or 'Практика', 80) or 'Практика'
+            if topic_name not in topic_stats:
+                topic_stats[topic_name] = {'total': 0, 'correct': 0}
+            topic_stats[topic_name]['total'] += 1
+            if is_ok:
+                topic_stats[topic_name]['correct'] += 1
+
+        trainer_accuracy = round((trainer_correct / trainer_attempts) * 100) if trainer_attempts > 0 else None
+
+        ranked_topics = []
+        for t_name, st_vals in topic_stats.items():
+            tot = st_vals['total']
+            cor = st_vals['correct']
+            acc = round((cor / tot) * 100) if tot > 0 else 0
+            ranked_topics.append({'topic': t_name, 'total': tot, 'correct': cor, 'accuracy': acc})
+
+        strong_topics = [
+            t for t in sorted(ranked_topics, key=lambda x: (-x['accuracy'], -x['total']))
+            if t['total'] >= 2 and t['accuracy'] >= 75
+        ][:3]
+        growth_topics = [
+            t for t in sorted(ranked_topics, key=lambda x: (x['accuracy'], -x['total']))
+            if t['total'] >= 2 and t['accuracy'] < 70
+        ][:3]
+
+        # 4. Уникальные темы проведённых уроков месяца
+        seen_topics = set()
+        topics_covered = []
+        for les in target_passed_lessons:
+            title_clean = les['title']
+            if title_clean and title_clean not in seen_topics:
+                seen_topics.add(title_clean)
+                topics_covered.append(title_clean)
+
+        # 5. Биллинг ученика (передаём открытый conn)
+        billing = get_student_billing(student_id, conn=conn, tz_offset_minutes=tz_offset_minutes)
+
+        # 6. Готовый текст отчёта в 1 клик для мессенджера
+        lines = [
+            f'📊 Ежемесячный отчёт по обучению · {student_name}',
+            f'Период: {month_label}',
+            '',
+            f'📅 Занятия: проведено {lessons_passed} (по плану в месяце: {target_planned_count})'
+        ]
+        if topics_covered:
+            topics_preview = ', '.join(topics_covered[:6])
+            if len(topics_covered) > 6:
+                topics_preview += f' и ещё {len(topics_covered) - 6}'
+            lines.append(f'📚 Ключевые темы уроков: {topics_preview}')
+
+        if hw_assigned > 0:
+            hw_line = f'📝 Домашние задания: выполнено {hw_completed} из {hw_assigned}'
+            if hw_avg_percent is not None:
+                hw_line += f' (средний результат: {hw_avg_percent}%)'
+            lines.append(hw_line)
+        else:
+            lines.append('📝 Домашние задания: в этом месяце не назначались')
+
+        if trainer_attempts > 0:
+            lines.append(
+                f'🎯 Самостоятельная практика на платформе: {trainer_attempts} задач, точность {trainer_accuracy}%'
+            )
+
+        if strong_topics:
+            lines.append('✅ Получается уверенно: ' + ', '.join(f"{t['topic']} ({t['accuracy']}%)" for t in strong_topics))
+        if growth_topics:
+            lines.append('🔎 На что делаем упор дальше: ' + ', '.join(f"{t['topic']} ({t['accuracy']}%)" for t in growth_topics))
+
+        if checkpoints:
+            cp_passed_cnt = sum(1 for c in checkpoints if c['passed'])
+            lines.append(f'🏁 Контрольные точки: сдано {cp_passed_cnt} из {len(checkpoints)}')
+
+        unpaid_cnt = int(billing.get('unpaidLessons') or 0)
+        debt_amt = int(billing.get('debtAmount') or 0)
+        prepaid_cnt = int(billing.get('prepaidLessons') or 0)
+        if unpaid_cnt > 0:
+            lines.append(f'💳 По оплате: к оплате {unpaid_cnt} зан. ({debt_amt:,} ₽)'.replace(',', ' '))
+        elif prepaid_cnt > 0:
+            lines.append(f'💳 По оплате: всё оплачено, аванс +{prepaid_cnt} зан.')
+        else:
+            lines.append('💳 По оплате: задолженности нет')
+
+        clean_comment = _clean_lead_str(teacher_comment, 500)
+        if clean_comment:
+            lines.append('')
+            lines.append(f'💬 Комментарий преподавателя: {clean_comment}')
+
+        summary = {
+            'lessonsPassed': lessons_passed,
+            'lessonsPlanned': target_planned_count,
+            'topicsCovered': topics_covered,
+            'hwAssigned': hw_assigned,
+            'hwCompleted': hw_completed,
+            'hwChecked': hw_checked,
+            'hwAveragePercent': hw_avg_percent,
+            'hwItems': hw_items[:8],
+            'trainerAttempts': trainer_attempts,
+            'trainerCorrect': trainer_correct,
+            'trainerAccuracy': trainer_accuracy,
+            'strongTopics': strong_topics,
+            'growthTopics': growth_topics,
+            'checkpointsCount': len(checkpoints),
+            'checkpointsPassed': sum(1 for c in checkpoints if c['passed']),
+            'checkpoints': checkpoints[:5],
+            'billing': {
+                'passedLessons': billing.get('passedLessons', 0),
+                'paidLessons': billing.get('paidLessons', 0),
+                'unpaidLessons': unpaid_cnt,
+                'debtAmount': debt_amt,
+                'prepaidLessons': prepaid_cnt,
+                'lessonPrice': billing.get('lessonPrice', 700),
+            }
+        }
+
+        return {
+            'eligible': True,
+            'minLessonsRequired': min_lessons,
+            'lessonsPassed': lessons_passed,
+            'lessonsPlanned': target_planned_count,
+            'remainingLessons': 0,
+            'month': target_month,
+            'monthLabel': month_label,
+            'studentId': student_id,
+            'studentName': student_name,
+            'availableMonths': available_months,
+            'summary': summary,
+            'formattedText': '\n'.join(lines)
+        }
+    finally:
+        conn.close()
 

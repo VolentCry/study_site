@@ -175,6 +175,10 @@
                 <button type="button" class="teacher-tab-btn" id="tab-btn-users" role="tab" aria-selected="false" aria-controls="pane-users">
                     <span>👥 Все пользователи</span>
                 </button>
+                <button type="button" class="teacher-tab-btn" id="tab-btn-leads" role="tab" aria-selected="false" aria-controls="pane-leads">
+                    <span>📋 Заявки диагностики</span>
+                    <span id="tab-leads-badge" class="hidden" style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #10b981; color: #fff; font-size: 0.72rem; font-weight: 800; line-height: 1; box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);" title="Новые заявки с диагностики">0</span>
+                </button>
             </nav>
 
             <!-- PANE 1: МОИ КЛАССЫ -->
@@ -1040,6 +1044,47 @@
                 </div>
                 <div id="grading-pagination-bar" class="pagination-bar hidden"></div>
             </section>
+
+            <!-- PANE 7: ЗАЯВКИ С ЭКСПРЕСС-ДИАГНОСТИКИ -->
+            <section id="pane-leads" class="tab-pane hidden" role="tabpanel">
+                <div class="schedule-hero">
+                    <div>
+                        <h2 style="font-family: var(--f-display); font-size: 1.4rem; font-weight: 800;">Заявки с экспресс-диагностики</h2>
+                        <p style="color: var(--muted); font-size: 0.9rem;">Результаты 5-минутного теста, пробелы по темам и контакты для пробного урока</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="btn-refresh-leads">
+                        🔄 Обновить список
+                    </button>
+                </div>
+
+                <div class="grading-toolbar">
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                        <button type="button" class="btn btn-secondary btn-sm leads-filter-btn active" data-status="all">
+                            Все (<span id="count-leads-all">0</span>)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm leads-filter-btn" data-status="new">
+                            🟢 Новые (<span id="count-leads-new">0</span>)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm leads-filter-btn" data-status="contacted">
+                            💬 Связались (<span id="count-leads-contacted">0</span>)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm leads-filter-btn" data-status="scheduled">
+                            📅 Записаны (<span id="count-leads-scheduled">0</span>)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm leads-filter-btn" data-status="archived">
+                            📦 Архив (<span id="count-leads-archived">0</span>)
+                        </button>
+                    </div>
+                    <div class="search-box-wrap" style="min-width: 220px; max-width: 340px;">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="leads-search-input" class="search-input" placeholder="Поиск по имени, контакту, предмету...">
+                    </div>
+                </div>
+
+                <div class="hw-cards-grid" id="leads-cards-grid">
+                    <!-- Загружается динамически -->
+                </div>
+            </section>
         </div>
     </main>
 
@@ -1147,6 +1192,9 @@
                     </button>
                     <button type="button" class="btn btn-secondary btn-sm" id="dossier-btn-recurring-schedule" title="Задать постоянные дни и время занятий на неделю">
                         🗓️ Задать постоянное расписание...
+                    </button>
+                    <button type="button" class="btn btn-emerald btn-sm" id="dossier-btn-scroll-report" title="Сформировать ежемесячный отчёт для родителя в 1 клик">
+                        📨 Отчёт родителю
                     </button>
                 </div>
             </div>
@@ -1261,6 +1309,39 @@
                             💾 Сохранить
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- БЛОК ЕЖЕМЕСЯЧНОГО ОТЧЁТА ДЛЯ РОДИТЕЛЯ (В 1 КЛИК, УСЛОВИЕ >= 4 ЗАНЯТИЙ) -->
+            <div class="dossier-section-block" id="dossier-monthly-report-block" style="background:rgba(255,255,255,0.025); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                    <div>
+                        <h4 class="dossier-section-heading" style="margin:0;">📨 Ежемесячный отчёт для родителя (в 1 клик)</h4>
+                        <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+                            Формируется при условии не менее 4 проведённых занятий за выбранный месяц
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <select id="dossier-report-month-select" class="form-select" style="width:auto; min-width:170px; padding:5px 10px; font-size:0.84rem; height:34px; border-radius:var(--r-sm);" aria-label="Месяц отчёта"></select>
+                        <span id="dossier-report-status-pill" class="badge" style="font-size:0.78rem; padding:5px 10px;">Проверка...</span>
+                    </div>
+                </div>
+
+                <div id="dossier-report-gate-box" class="hidden" style="padding:12px 14px; border-radius:var(--r-sm); border:1px dashed var(--line-active); background:rgba(245,158,11,0.08); font-size:0.85rem; line-height:1.5;">
+                    <div id="dossier-report-gate-text" style="font-weight:600; color:var(--ink);"></div>
+                    <div style="margin-top:8px; width:100%; height:8px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                        <div id="dossier-report-gate-fill" style="height:100%; width:0%; background:var(--accent-gold); border-radius:999px; transition:width 0.3s ease;"></div>
+                    </div>
+                </div>
+
+                <div id="dossier-report-ready-box" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="dossier-report-comment" class="search-input" maxlength="500" placeholder="Дополнительный комментарий преподавателя (необязательно)..." style="flex:1; min-width:220px; padding:8px 12px; font-size:0.84rem;">
+                        <button type="button" class="btn btn-emerald btn-sm" id="dossier-btn-copy-parent-report" style="white-space:nowrap;">
+                            📋 Скопировать отчёт родителю
+                        </button>
+                    </div>
+                    <pre id="dossier-report-preview" style="margin:0; padding:12px 14px; border-radius:var(--r-sm); background:var(--surface); border:1px solid var(--line); color:var(--ink); font-family:var(--f-body); font-size:0.84rem; line-height:1.55; white-space:pre-wrap; word-break:break-word; max-height:260px; overflow-y:auto;"></pre>
                 </div>
             </div>
 
@@ -1815,6 +1896,6 @@
     <script src="assets/katex/katex.min.js"></script>
     <script src="js/math_render.js"></script>
 
-    <script src="js/teacher_page_logic.js?v=4"></script>
+    <script src="js/teacher_page_logic.js?v=6"></script>
 </body>
 </html>

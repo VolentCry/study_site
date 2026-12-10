@@ -8,7 +8,7 @@
     <title>Личный профиль исследователя · НЕШкола</title>
     <meta name="description" content="Личный кабинет и панель прогресса в НЕШколе: серии решений, звания в тренажерах, опыт XP и карта навыков.">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="stylesheet" href="css/profile_style.css?v=2">
+    <link rel="stylesheet" href="css/profile_style.css?v=4">
 
     <!-- Pure WOFF2 Subsets (Zero Bloat, High-speed local fonts) -->
     <link rel="stylesheet" href="assets/fonts/fonts.css">
@@ -167,6 +167,27 @@
 
             <!-- DASHBOARD SECTIONS -->
             <div class="parent-sections-stack">
+                <!-- 0. ЕЖЕМЕСЯЧНЫЙ ОТЧЁТ ПО РЕБЁНКУ (ОТКРЫВАЕТСЯ ПОСЛЕ 4 ЗАНЯТИЙ В МЕСЯЦЕ) -->
+                <div class="parent-section-card" id="parent-monthly-report-card">
+                    <div class="parent-section-head" style="flex-wrap: wrap; gap: 12px;">
+                        <div class="parent-section-title-wrap">
+                            <span class="parent-section-icon" aria-hidden="true">📊</span>
+                            <div>
+                                <h2 class="parent-section-title">Ежемесячный отчёт по ребёнку</h2>
+                                <p class="parent-section-sub">Сводка по занятиям, ДЗ и самостоятельной практике (открывается после 4 проведённых уроков за месяц)</p>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <select id="parent-report-month-select" class="settings-name-input" aria-label="Выбор месяца отчёта" style="width:auto; min-width:170px; padding:6px 10px; font-size:0.85rem;"></select>
+                            <span class="parent-badge-count" id="parent-report-status-badge">Проверка...</span>
+                        </div>
+                    </div>
+
+                    <div id="parent-monthly-report-content" class="parent-monthly-report-content">
+                        <div class="parent-empty-state">Загрузка ежемесячного отчёта...</div>
+                    </div>
+                </div>
+
                 <!-- 1. РАСПИСАНИЕ РЕБЁНКА -->
                 <div class="parent-section-card">
                     <div class="parent-section-head">
@@ -306,6 +327,64 @@
             <div class="teacher-feedback-hero-card" id="latest-teacher-feedback-card" style="display: none;">
                 <!-- Контент динамически загружается в all_profile_logic.js -->
             </div>
+
+            <!-- ТРЕКЕР ЦЕЛИ ДО ОГЭ (ТОЛЬКО ДЛЯ УЧЕНИКОВ, КОМУ УЧИТЕЛЬ УКАЗАЛ 9 КЛАСС) -->
+            <section class="oge-goal-card hidden" id="oge-goal-tracker-card" aria-label="Трекер цели до ОГЭ">
+                <div class="oge-goal-top">
+                    <div class="oge-goal-head-info">
+                        <div class="oge-goal-badges">
+                            <span class="oge-goal-eyebrow" id="oge-goal-subject-tag">ОГЭ · МАТЕМАТИКА</span>
+                            <span class="oge-goal-grade-pill" id="oge-goal-grade-pill">Оценка «2»</span>
+                        </div>
+                        <h2 class="oge-goal-headline" id="oge-goal-headline">Считаем готовность к ОГЭ...</h2>
+                        <p class="oge-goal-subtext" id="oge-goal-subtext"></p>
+                    </div>
+
+                    <div class="oge-goal-controls-col">
+                        <div class="oge-goal-countdown">
+                            <span class="oge-goal-cd-label">До ОГЭ</span>
+                            <div class="oge-goal-cd-num-row">
+                                <span class="oge-goal-cd-num" id="oge-goal-days-left">—</span>
+                                <span class="oge-goal-cd-unit">дн.</span>
+                            </div>
+                            <span class="oge-goal-cd-date" id="oge-goal-exam-date">~27 мая</span>
+                        </div>
+
+                        <div class="oge-goal-switches">
+                            <div class="oge-goal-pill-group" role="group" aria-label="Предмет ОГЭ">
+                                <button type="button" class="oge-goal-switch-btn active" data-oge-subj="math">Мат.</button>
+                                <button type="button" class="oge-goal-switch-btn" data-oge-subj="inf">Инф.</button>
+                            </div>
+                            <div class="oge-goal-pill-group" role="group" aria-label="Целевая оценка ОГЭ">
+                                <button type="button" class="oge-goal-target-btn" data-oge-target="4">Цель «4»</button>
+                                <button type="button" class="oge-goal-target-btn active" data-oge-target="5">Цель «5»</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="oge-goal-scale-block">
+                    <div class="oge-goal-scale-head">
+                        <span>Прогноз по точности в тренажёрах ОГЭ</span>
+                        <strong id="oge-goal-score-ratio">0 / 31 б.</strong>
+                    </div>
+                    <div class="oge-goal-bar-wrap">
+                        <div class="oge-goal-bar-track">
+                            <div class="oge-goal-bar-fill" id="oge-goal-bar-fill"></div>
+                        </div>
+                        <div class="oge-goal-thresholds" id="oge-goal-thresholds"></div>
+                    </div>
+                    <div class="oge-goal-modules-row" id="oge-goal-modules-row"></div>
+                </div>
+
+                <div class="oge-goal-recs-block">
+                    <div class="oge-goal-recs-head">
+                        <h3 id="oge-goal-rec-title">Быстрые точки роста</h3>
+                        <span id="oge-goal-rec-hint">Нажмите на карточку, чтобы отработать тему</span>
+                    </div>
+                    <div class="oge-goal-recs-grid" id="oge-goal-recs-grid"></div>
+                </div>
+            </section>
 
             <!-- СЕТКА: КАЛЕНДАРЬ МЕСЯЦА + СОБЫТИЯ И Д/З -->
             <div class="study-dashboard-grid">
@@ -1438,6 +1517,6 @@
     <script src="js/profile_metrics.js?v=2.2"></script>
     <script src="js/auth_sync.js?v=1.0"></script>
     <script src="js/methodical_plan.js"></script>
-    <script src="js/all_profile_logic.js"></script>
+    <script src="js/all_profile_logic.js?v=3"></script>
 </body>
 </html>

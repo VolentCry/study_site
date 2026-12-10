@@ -240,6 +240,8 @@
   let activeTrackId = 'math_oge';
   let currentIndex = 0;
   let userAnswers = [];
+  let lastResultPayload = null;
+  let leadSubmittedForCurrentRun = false;
 
   const trackGrid = document.getElementById('diag-track-grid');
   const quizView = document.getElementById('diag-quiz-view');
@@ -262,6 +264,15 @@
   const breakdownListEl = document.getElementById('diag-breakdown-list');
   const tgSendBtn = document.getElementById('diag-tg-send-btn');
   const restartBtn = document.getElementById('diag-restart-btn');
+  const leadForm = document.getElementById('diag-lead-form');
+  const leadNameEl = document.getElementById('diag-lead-name');
+  const leadContactEl = document.getElementById('diag-lead-contact');
+  const leadGradeEl = document.getElementById('diag-lead-grade');
+  const leadTimeEl = document.getElementById('diag-lead-time');
+  const leadCommentEl = document.getElementById('diag-lead-comment');
+  const leadHpEl = document.getElementById('diag-lead-hp');
+  const leadSubmitBtn = document.getElementById('diag-lead-submit-btn');
+  const leadFeedbackEl = document.getElementById('diag-lead-feedback');
 
   function normalizeAnswer(raw) {
     return String(raw || '')
@@ -305,11 +316,27 @@
     });
   }
 
+  function resetLeadFormState() {
+    leadSubmittedForCurrentRun = false;
+    if (leadSubmitBtn) {
+      leadSubmitBtn.disabled = false;
+      const span = leadSubmitBtn.querySelector('span');
+      if (span) span.textContent = 'Сохранить заявку на разбор';
+    }
+    if (leadFeedbackEl) {
+      leadFeedbackEl.classList.add('hidden');
+      leadFeedbackEl.classList.remove('is-ok', 'is-err');
+      leadFeedbackEl.textContent = '';
+    }
+  }
+
   function startTrack(trackId) {
     if (!TRACKS[trackId]) trackId = 'math_oge';
     activeTrackId = trackId;
     currentIndex = 0;
     userAnswers = new Array(TRACKS[trackId].questions.length).fill('');
+    lastResultPayload = null;
+    resetLeadFormState();
 
     // Update URL query gently without reload
     try {
@@ -364,6 +391,7 @@
     let correctCount = 0;
     const strengths = [];
     const gaps = [];
+    const detailedAnswers = [];
 
     breakdownListEl.innerHTML = '';
 
@@ -376,6 +404,12 @@
       } else {
         gaps.push(q.topic);
       }
+      detailedAnswers.push({
+        topic: q.topic,
+        given: given,
+        expected: q.answers[0] || '',
+        correct: ok
+      });
 
       const item = document.createElement('div');
       item.className = 'diag-breakdown-item ' + (ok ? 'is-ok' : 'is-gap');
@@ -441,9 +475,89 @@
 
     tgSendBtn.href = 'https://t.me/' + TELEGRAM_USERNAME + '?text=' + encodeURIComponent(messageText);
 
+    lastResultPayload = {
+      trackId: track.id,
+      trackTitle: track.shortTitle,
+      correctCount: correctCount,
+      totalCount: total,
+      strengths: strengths,
+      gaps: gaps,
+      answers: detailedAnswers
+    };
+    resetLeadFormState();
+
     quizView.classList.add('hidden');
     resultView.classList.remove('hidden');
     resultView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function showLeadFeedback(msg, isOk) {
+    if (!leadFeedbackEl) return;
+    leadFeedbackEl.textContent = msg;
+    leadFeedbackEl.classList.remove('hidden', 'is-ok', 'is-err');
+    leadFeedbackEl.classList.add(isOk ? 'is-ok' : 'is-err');
+  }
+
+  if (leadForm) {
+    leadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (leadSubmittedForCurrentRun) {
+        showLeadFeedback('Заявка по этому результату уже сохранена. Преподаватель скоро свяжется с вами.', true);
+        return;
+      }
+
+      const contact = (leadContactEl ? leadContactEl.value : '').trim();
+      if (contact.length < 3) {
+        showLeadFeedback('Укажите Telegram (@username) или номер телефона для связи.', false);
+        if (leadContactEl) leadContactEl.focus();
+        return;
+      }
+
+      const payload = Object.assign({}, lastResultPayload || {}, {
+        studentName: (leadNameEl ? leadNameEl.value : '').trim(),
+        contact: contact,
+        studentGrade: (leadGradeEl ? leadGradeEl.value : '').trim(),
+        preferredTime: (leadTimeEl ? leadTimeEl.value : '').trim(),
+        comment: (leadCommentEl ? leadCommentEl.value : '').trim(),
+        website: (leadHpEl ? leadHpEl.value : '').trim()
+      });
+
+      if (leadSubmitBtn) {
+        leadSubmitBtn.disabled = true;
+        const span = leadSubmitBtn.querySelector('span');
+        if (span) span.textContent = 'Отправка...';
+      }
+
+      try {
+        const res = await fetch('/api/diagnostic/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Не удалось сохранить заявку. Попробуйте ещё раз.');
+        }
+
+        leadSubmittedForCurrentRun = true;
+        if (leadSubmitBtn) {
+          const span = leadSubmitBtn.querySelector('span');
+          if (span) span.textContent = 'Заявка сохранена ✓';
+        }
+        const leadRef = data.leadId ? ' №' + data.leadId : '';
+        showLeadFeedback(
+          'Заявка' + leadRef + ' сохранена! Преподаватель уже видит ваш разбор и свяжется с вами.',
+          true
+        );
+      } catch (err) {
+        if (leadSubmitBtn) {
+          leadSubmitBtn.disabled = false;
+          const span = leadSubmitBtn.querySelector('span');
+          if (span) span.textContent = 'Сохранить заявку на разбор';
+        }
+        showLeadFeedback(err && err.message ? err.message : 'Ошибка сети. Попробуйте позже или напишите в Telegram.', false);
+      }
+    });
   }
 
   prevBtn.addEventListener('click', () => {
