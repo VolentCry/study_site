@@ -1,1050 +1,1631 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Конструктор Атома</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+  <title>Строение атома изнутри — НЕШкола</title>
+  <meta name="description" content="Интерактивный 3D-конструктор атомов: собирай ядро из протонов и нейтронов, настраивай электроны и переключайся между моделью Бора и квантовым облаком Шрёдингера." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23B993D6%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../../css/main_index_style.css?v=8" />
+  <style>
+    /* ─── WORKBENCH LAYOUT ─── */
+    .sim-page {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 0.75rem clamp(1rem, 2.5vw, 2.5rem) 1rem;
+      height: calc(100vh - 74px);
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      overflow: hidden;
+    }
 
-        :root {
-            --bg: #030810;
-            --panel: #070f1e;
-            --border: #1a3a5c;
-            --accent: #00d4ff;
-            --accent2: #7b2fff;
-            --proton: #ff4e4e;
-            --neutron: #4e9eff;
-            --electron: #00ffcc;
-            --text: #c8e0f4;
-            --dim: #4a6a8a;
-            --glow: rgba(0,212,255,0.15);
-        }
+    /* ─── TOP WORKBENCH BAR ─── */
+    .sim-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
 
-        * { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box; 
-        }
+    .sim-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
 
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Rajdhani', sans-serif;
-            height: 100vh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
+    .sim-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--f-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.25s var(--ease-out), border-color 0.25s var(--ease-out), transform 0.25s var(--ease-out), background-color 0.25s;
+    }
 
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 20px;
-            border-bottom: 1px solid var(--border);
-            background: var(--panel);
-            flex-shrink: 0;
-            z-index: 10;
-        }
+    .sim-back-link svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transition: transform 0.25s var(--ease-out);
+    }
 
-        .logo {
-            font-family: 'Orbitron', monospace;
-            font-size: 18px;
-            font-weight: 900;
-            color: var(--accent);
-            letter-spacing: 2px;
-            text-shadow: 0 0 20px var(--accent);
-        }
+    .sim-back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
 
-        .logo span { color: var(--accent2); }
+    .sim-back-link:hover svg {
+      transform: translateX(-3px);
+    }
 
-        .view-toggle {
-            display: flex;
-            gap: 4px;
-            background: rgba(0,0,0,0.4);
-            padding: 4px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
+    .sim-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
 
-        .view-btn {
-            padding: 6px 18px;
-            border: none;
-            border-radius: 5px;
-            background: transparent;
-            color: var(--dim);
-            font-family: 'Rajdhani', sans-serif;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            letter-spacing: 0.5px;
-        }
+    .sim-eyebrow {
+      font-family: var(--f-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
 
-        .view-btn.active {
-            background: linear-gradient(135deg, var(--accent2), var(--accent));
-            color: #fff;
-            box-shadow: 0 0 15px rgba(0,212,255,0.4);
-        }
+    .sim-heading {
+      font-family: var(--f-display);
+      font-size: clamp(1.05rem, 1.8vw, 1.38rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
 
-        /* MAIN LAYOUT */
-        .main {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
+    /* Model mode segmented switch */
+    .mode-switch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
 
-        /* SIDEBAR */
-        .sidebar {
-            width: 230px;
-            flex-shrink: 0;
-            background: var(--panel);
-            border-right: 1px solid var(--border);
-            padding: 14px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+    .mode-switch-label {
+      font-family: var(--f-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
 
-        .sidebar::-webkit-scrollbar { width: 4px; }
-        .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .view-toggle {
+      display: inline-flex;
+      gap: 0.3rem;
+      padding: 0.25rem;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
 
-        .section-label {
-            font-family: 'Space Mono', monospace;
-            font-size: 9px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: var(--dim);
-            margin-bottom: 4px;
-        }
+    .view-btn {
+      appearance: none;
+      padding: 0.42rem 0.95rem;
+      border: 1px solid transparent;
+      border-radius: var(--r-pill);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--f-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), box-shadow 0.2s;
+      white-space: nowrap;
+    }
 
-        .control-group {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        }
+    .view-btn:hover {
+      color: var(--ink);
+    }
 
-        .control-label {
-        font-size: 12px;
-        color: var(--text);
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        }
+    .view-btn.active {
+      background: linear-gradient(135deg, #B993D6 0%, #8CA6DB 100%);
+      border-color: #B993D6;
+      color: #0f172a;
+      font-weight: 700;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
 
-        .control-label .symbol {
-        font-family: 'Space Mono', monospace;
-        font-size: 10px;
-        color: var(--accent);
-        background: rgba(0,212,255,0.1);
-        padding: 1px 5px;
-        border-radius: 3px;
-        }
+    /* ─── MAIN WORKBENCH GRID ─── */
+    .main {
+      display: grid;
+      grid-template-columns: 356px 1fr;
+      gap: 1.15rem;
+      flex: 1;
+      min-height: 0;
+    }
 
-        .styled-select {
+    /* ─── SIDEBAR ─── */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 0.95rem 1.15rem;
+      overflow-y: auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
+    }
+
+    [data-theme="light"] .sidebar {
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--line-active);
+      border-radius: 999px;
+    }
+
+    .section-label {
+      font-family: var(--f-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--line);
+      flex-shrink: 0;
+    }
+
+    /* ─── ELEMENT INFO CARD ─── */
+    .element-card {
+      background: linear-gradient(135deg, rgba(185, 147, 214, 0.11) 0%, rgba(16, 21, 34, 0.75) 55%, rgba(140, 166, 219, 0.09) 100%);
+      border: 1px solid rgba(185, 147, 214, 0.3);
+      border-radius: var(--r);
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    [data-theme="light"] .element-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f5f1fc 55%, #eef3fc 100%);
+      border-color: rgba(115, 83, 186, 0.25);
+    }
+
+    .element-card-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .element-symbol {
+      font-family: var(--f-display);
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1;
+      min-width: 52px;
+      height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(185, 147, 214, 0.22), rgba(140, 166, 219, 0.22));
+      border: 1px solid rgba(185, 147, 214, 0.4);
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    [data-theme="light"] .element-symbol {
+      color: #5b3e96;
+      background: linear-gradient(135deg, rgba(185, 147, 214, 0.2), rgba(140, 166, 219, 0.2));
+      border-color: rgba(115, 83, 186, 0.35);
+    }
+
+    .element-meta {
+      min-width: 0;
+    }
+
+    .element-name {
+      font-family: var(--f-display);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .element-number {
+      font-family: var(--f-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-top: 0.25rem;
+    }
+
+    /* ─── CONTROLS ─── */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .styled-select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line-active);
+      color: var(--ink);
+      padding: 0.55rem 0.8rem;
+      border-radius: 12px;
+      font-family: var(--f-body);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s var(--ease-out), background-color 0.2s;
+    }
+
+    [data-theme="light"] .styled-select {
+      background: #f8fafc;
+    }
+
+    .styled-select option {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .styled-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Particle steppers */
+    .particle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .control-label {
+      font-family: var(--f-body);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .control-label .symbol {
+      font-family: var(--f-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: var(--r-pill);
+      border: 1px solid transparent;
+    }
+
+    .sym-proton {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.3) !important;
+    }
+
+    [data-theme="light"] .sym-proton {
+      color: #e11d48;
+    }
+
+    .sym-neutron {
+      background: rgba(59, 130, 246, 0.14);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.3) !important;
+    }
+
+    [data-theme="light"] .sym-neutron {
+      color: #2563eb;
+    }
+
+    .sym-electron {
+      background: rgba(44, 230, 214, 0.14);
+      color: var(--accent-cyan);
+      border-color: rgba(44, 230, 214, 0.32) !important;
+    }
+
+    [data-theme="light"] .sym-electron {
+      background: rgba(2, 132, 199, 0.12);
+      border-color: rgba(2, 132, 199, 0.28) !important;
+    }
+
+    .num-input-row {
+      display: flex;
+      gap: 0.3rem;
+      align-items: center;
+      width: 122px;
+      flex-shrink: 0;
+    }
+
+    .num-btn {
+      width: 28px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line-active);
+      color: var(--ink);
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--f-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+      line-height: 1;
+    }
+
+    [data-theme="light"] .num-btn {
+      background: #f8fafc;
+    }
+
+    .num-btn:hover {
+      background: rgba(185, 147, 214, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .num-btn:active {
+      transform: scale(0.95);
+    }
+
+    .styled-input {
+      width: 100%;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line-active);
+      color: var(--ink);
+      padding: 0.34rem 0.45rem;
+      border-radius: 8px;
+      font-family: var(--f-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    [data-theme="light"] .styled-input {
+      background: #f8fafc;
+    }
+
+    .styled-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Quantum numbers compact 3-column grid */
+    .qn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+    }
+
+    .qn-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.45rem 0.5rem;
+    }
+
+    [data-theme="light"] .qn-cell {
+      background: #f8fafc;
+    }
+
+    .qn-cell-label {
+      font-family: var(--f-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .qn-cell-label span {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: var(--f-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted-bright);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 0.3rem 0.5rem;
+    }
+
+    [data-theme="light"] .legend-item {
+      background: #f8fafc;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-proton {
+      background: #f43f5e;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.55);
+    }
+
+    .dot-neutron {
+      background: #3b82f6;
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.55);
+    }
+
+    .dot-electron {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan-glow);
+    }
+
+    /* ─── CANVAS STAGE CARD ─── */
+    .canvas-area {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      min-height: 0;
+      height: 100%;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+      user-select: none;
+    }
+
+    [data-theme="light"] .canvas-area {
+      background: #ffffff;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(185, 147, 214, 0.14), transparent 62%),
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    [data-theme="light"] .grid-bg {
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(185, 147, 214, 0.12), transparent 62%),
+        linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+    }
+
+    #c {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #c:active {
+      cursor: grabbing;
+    }
+
+    .model-badge {
+      position: absolute;
+      top: 1.15rem;
+      left: 1.25rem;
+      z-index: 3;
+      background: var(--surface-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(44, 230, 214, 0.35);
+      border-radius: var(--r-pill);
+      padding: 0.35rem 0.85rem;
+      font-family: var(--f-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--accent-cyan);
+      pointer-events: none;
+    }
+
+    [data-theme="light"] .model-badge {
+      border-color: rgba(2, 132, 199, 0.3);
+    }
+
+    .info-overlay {
+      position: absolute;
+      top: 1.15rem;
+      right: 1.25rem;
+      z-index: 3;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 0.75rem 1rem;
+      font-family: var(--f-mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.75;
+      min-width: 196px;
+      pointer-events: none;
+    }
+
+    .info-overlay .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .info-overlay .val {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .canvas-overlay {
+      position: absolute;
+      bottom: 1.15rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hint-tag {
+      background: var(--surface-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--f-mono);
+      font-size: 0.7rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      .main {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .sim-page {
+        padding: 0.85rem 1rem 6rem;
+        height: auto;
+        min-height: auto;
+        overflow: visible;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: auto;
+      }
+
+      .canvas-area {
+        order: -1;
+        height: clamp(380px, 54vh, 480px);
+        min-height: 360px;
+      }
+
+      .sidebar {
+        overflow-y: visible;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .mode-switch-wrap {
         width: 100%;
-        background: rgba(0,0,0,0.5);
-        border: 1px solid var(--border);
-        color: var(--text);
-        padding: 7px 10px;
-        border-radius: 6px;
-        font-family: 'Rajdhani', sans-serif;
-        font-size: 13px;
-        cursor: pointer;
-        outline: none;
-        transition: border-color 0.2s;
-        }
+      }
 
-        .styled-select:focus { border-color: var(--accent); }
-
-        .styled-input {
+      .view-toggle {
         width: 100%;
-        background: rgba(0,0,0,0.5);
-        border: 1px solid var(--border);
-        color: var(--text);
-        padding: 6px 10px;
-        border-radius: 6px;
-        font-family: 'Space Mono', monospace;
-        font-size: 13px;
-        outline: none;
-        text-align: center;
-        transition: border-color 0.2s, box-shadow 0.2s;
-        }
+      }
 
-        .styled-input:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 8px rgba(0,212,255,0.2);
-        }
-
-        .divider {
-        height: 1px;
-        background: var(--border);
-        opacity: 0.5;
-        }
-
-        /* Element Info Card */
-        .element-card {
-        background: rgba(0,212,255,0.05);
-        border: 1px solid rgba(0,212,255,0.2);
-        border-radius: 8px;
-        padding: 10px;
-        text-align: center;
-        }
-
-        .element-symbol {
-        font-family: 'Orbitron', monospace;
-        font-size: 32px;
-        font-weight: 900;
-        color: var(--accent);
-        text-shadow: 0 0 20px var(--accent);
-        line-height: 1;
-        }
-
-        .element-name {
-        font-size: 12px;
-        color: var(--dim);
-        margin-top: 2px;
-        letter-spacing: 1px;
-        }
-
-        .element-number {
-        font-family: 'Space Mono', monospace;
-        font-size: 10px;
-        color: var(--accent2);
-        margin-top: 4px;
-        }
-
-        /* Legend */
-        .legend {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        }
-
-        .legend-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 11px;
-        color: var(--dim);
-        }
-
-        .legend-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        flex-shrink: 0;
-        }
-
-        /* CANVAS AREA */
-        .canvas-area {
+      .view-btn {
         flex: 1;
-        position: relative;
-        overflow: hidden;
-        background: radial-gradient(ellipse at center, #0a1628 0%, #030810 70%);
-        }
+        padding: 0.42rem 0.5rem;
+        font-size: 0.76rem;
+        text-align: center;
+      }
 
-        canvas { display: block; width: 100% !important; height: 100% !important; }
+      .model-badge {
+        top: 0.8rem;
+        left: 0.8rem;
+        font-size: 0.65rem;
+        padding: 0.28rem 0.65rem;
+      }
 
-        .canvas-overlay {
-        position: absolute;
-        bottom: 16px;
-        right: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        align-items: flex-end;
-        }
+      .info-overlay {
+        top: 0.8rem;
+        right: 0.8rem;
+        min-width: 158px;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.68rem;
+      }
 
-        .hint-tag {
-        background: rgba(7,15,30,0.85);
-        border: 1px solid var(--border);
-        color: var(--dim);
-        font-family: 'Space Mono', monospace;
-        font-size: 9px;
-        padding: 4px 8px;
-        border-radius: 4px;
-        letter-spacing: 0.5px;
-        }
+      .canvas-overlay {
+        display: none;
+      }
+    }
 
-        .info-overlay {
-        position: absolute;
-        top: 14px;
-        right: 14px;
-        background: rgba(7,15,30,0.85);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 10px 14px;
-        font-family: 'Space Mono', monospace;
-        font-size: 10px;
-        color: var(--dim);
-        line-height: 1.8;
-        min-width: 160px;
-        }
+    @media (prefers-reduced-motion: reduce) {
+      .sim-back-link,
+      .view-btn,
+      .num-btn {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Перейти к содержанию</a>
 
-        .info-overlay .row { display: flex; justify-content: space-between; gap: 14px; }
-        .info-overlay .val { color: var(--accent); }
+  <div class="ambient-grid" aria-hidden="true"></div>
 
-        .model-badge {
-        position: absolute;
-        top: 14px;
-        left: 14px;
-        background: linear-gradient(135deg, rgba(123,47,255,0.3), rgba(0,212,255,0.2));
-        border: 1px solid rgba(0,212,255,0.3);
-        border-radius: 6px;
-        padding: 5px 12px;
-        font-family: 'Orbitron', monospace;
-        font-size: 9px;
-        letter-spacing: 2px;
-        color: var(--accent);
-        }
-
-        /* Input row with +/- */
-        .num-input-row {
-        display: flex;
-        gap: 4px;
-        align-items: center;
-        }
-
-        .num-btn {
-        width: 26px;
-        height: 26px;
-        background: rgba(0,212,255,0.08);
-        border: 1px solid var(--border);
-        color: var(--accent);
-        border-radius: 5px;
-        cursor: pointer;
-        font-size: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        transition: background 0.2s;
-        line-height: 1;
-        }
-
-        .num-btn:hover { background: rgba(0,212,255,0.18); }
-
-        .grid-bg {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background-image:
-            linear-gradient(rgba(26,58,92,0.12) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(26,58,92,0.12) 1px, transparent 1px);
-        background-size: 40px 40px;
-        }
-    </style>
-  </head>
-  <body>
-  <a href="../../index.html#lab" onclick="if (history.length > 1) { history.back(); return false; }" style="position:fixed;bottom:18px;left:18px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(11,13,18,0.86);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.18);color:#f4f6fa;font-family:system-ui,-apple-system,sans-serif;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.4);">← Назад</a>
-
-    <header>
-        <div class="logo">АТОМ<span>LAB</span></div>
-        <div style="display:flex; align-items:center; gap:10px">
-            <span style="font-size:12px; color:var(--dim); font-family:'Space Mono',monospace; letter-spacing:1px">РЕЖИМ:</span>
-            <div class="view-toggle">
-            <button class="view-btn active" id="btnBohr" onclick="setModel('bohr')">Модель Бора</button>
-            <button class="view-btn" id="btnSchro" onclick="setModel('schrodinger')">Модель Шрёдингера</button>
-            </div>
+  <!-- SITE NAVIGATION HEADER (Identical to index.html) -->
+  <header class="site-header" role="banner">
+    <div class="shell header-inner">
+      <a href="../../index.html" class="brand">
+        <div class="brand-beacon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5" fill="rgba(255,255,255,0.2)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/>
+          </svg>
         </div>
-    </header>
+        <span>НЕШКОЛА</span>
+        <span class="brand-status">
+          <span class="status-dot"></span>
+          LIVE
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-links">
+          <li class="nav-item"><a href="../../index.html#subjects">Дисциплины</a></li>
+          <li class="nav-item"><a href="../../index.html#lab" aria-current="page">Лаборатория</a></li>
+          <li class="nav-item"><a href="../../diagnostic.html">Диагностика</a></li>
+          <li class="nav-item"><a href="../../about.html">О нас</a></li>
+          <li class="nav-item"><a href="../../bank_tasks.html">Банк задач</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Переключить тему" aria-label="Переключить тему">🌙</button>
+        <a href="../../profile.html" class="profile-cta unified-auth-btn" id="header-profile-link" title="Войти в профиль">
+          <span class="profile-cta-inner">
+            <svg class="profile-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span class="profile-cta-text">Войти</span>
+          </span>
+          <span class="xp-badge" id="header-xp-badge">XP +0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- FLOATING DOCK FOR MOBILE VISITORS -->
+  <nav class="mobile-nav-dock" aria-label="Мобильная навигация">
+    <a href="../../index.html#subjects" class="mobile-dock-item">
+      <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.2"/>
+      </svg>
+      <span>Дисциплины</span>
+    </a>
+    <a href="../../index.html#lab" class="mobile-dock-item">
+      <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 2v6L4.5 17.5A3 3 0 0 0 7.1 22h9.8a3 3 0 0 0 2.6-4.5L14 8V2"/>
+        <line x1="8" y1="2" x2="16" y2="2"/>
+        <line x1="6.8" y1="14" x2="17.2" y2="14"/>
+      </svg>
+      <span>Лаборатория</span>
+    </a>
+    <a href="../../bank_tasks.html" class="mobile-dock-item">
+      <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <circle cx="12" cy="12" r="6"/>
+        <circle cx="12" cy="12" r="2" fill="currentColor"/>
+      </svg>
+      <span>Банк</span>
+    </a>
+    <a href="../../profile.html" class="mobile-dock-item">
+      <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>Профиль</span>
+    </a>
+  </nav>
+
+  <!-- MAIN WORKBENCH -->
+  <main id="main" class="sim-page">
+    <div class="sim-topbar">
+      <div class="sim-topbar-left">
+        <a href="../../index.html#lab" class="sim-back-link" onclick="if (history.length > 1) { history.back(); return false; }">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 5l-7 7 7 7"/>
+          </svg>
+          <span>Назад</span>
+        </a>
+        <div class="sim-title-group">
+          <span class="sim-eyebrow">Физика частиц // Конструктор</span>
+          <h1 class="sim-heading">Строение атома изнутри</h1>
+        </div>
+      </div>
+
+      <div class="mode-switch-wrap">
+        <span class="mode-switch-label">Модель:</span>
+        <div class="view-toggle" role="group" aria-label="Выбор модели атома">
+          <button type="button" class="view-btn active" id="btnBohr" onclick="setModel('bohr')">Модель Бора</button>
+          <button type="button" class="view-btn" id="btnSchro" onclick="setModel('schrodinger')">Модель Шрёдингера</button>
+        </div>
+      </div>
+    </div>
 
     <div class="main">
-        <div class="sidebar">
-
+      <aside class="sidebar" aria-label="Параметры атома">
         <div class="element-card" id="elementCard">
+          <div class="element-card-left">
             <div class="element-symbol" id="elSymbol">H</div>
-            <div class="element-name" id="elName">Водород</div>
-            <div class="element-number" id="elNum">Z = 1 · A = 1</div>
+            <div class="element-meta">
+              <div class="element-name" id="elName">Водород</div>
+              <div class="element-number" id="elNum">Z = 1 · A = 1</div>
+            </div>
+          </div>
         </div>
 
         <div class="control-group">
-            <div class="section-label">Тип атома</div>
-            <select class="styled-select" id="atomSelect" onchange="onElementSelect()"></select>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="control-group">
-            <div class="section-label">Квантовые числа</div>
-            <div class="control-label">Главное <span class="symbol">n</span></div>
-            <input class="styled-input" id="qn" type="number" min="1" max="7" value="1" onchange="onQuantumChange()">
-
-            <div class="control-label" style="margin-top:6px">Орбитальное <span class="symbol">l</span></div>
-            <input class="styled-input" id="ql" type="number" min="0" max="6" value="0" onchange="onQuantumChange()">
-
-            <div class="control-label" style="margin-top:6px">Магнитное <span class="symbol">m</span></div>
-            <input class="styled-input" id="qm" type="number" min="-6" max="6" value="0" onchange="onQuantumChange()">
+          <label class="section-label" for="atomSelect">01 // Химический элемент</label>
+          <select class="styled-select" id="atomSelect" onchange="onElementSelect()"></select>
         </div>
 
         <div class="divider"></div>
 
         <div class="control-group">
-            <div class="section-label">Состав ядра</div>
+          <div class="section-label">02 // Состав ядра и оболочек</div>
 
-            <div class="control-label">Протоны <span class="symbol" style="background:rgba(255,78,78,0.15);color:#ff4e4e">p⁺</span></div>
+          <div class="particle-row">
+            <label class="control-label" for="protons">Протоны <span class="symbol sym-proton">p⁺</span></label>
             <div class="num-input-row">
-            <button class="num-btn" onclick="adj('protons',-1)">−</button>
-            <input class="styled-input" id="protons" type="number" min="1" max="118" value="1" onchange="onNucleusChange()">
-            <button class="num-btn" onclick="adj('protons',1)">+</button>
+              <button type="button" class="num-btn" aria-label="Уменьшить число протонов" onclick="adj('protons',-1)">−</button>
+              <input class="styled-input" id="protons" type="number" min="1" max="118" value="1" onchange="onNucleusChange()" />
+              <button type="button" class="num-btn" aria-label="Увеличить число протонов" onclick="adj('protons',1)">+</button>
             </div>
+          </div>
 
-            <div class="control-label" style="margin-top:6px">Нейтроны <span class="symbol" style="background:rgba(78,158,255,0.15);color:#4e9eff">n⁰</span></div>
+          <div class="particle-row">
+            <label class="control-label" for="neutrons">Нейтроны <span class="symbol sym-neutron">n⁰</span></label>
             <div class="num-input-row">
-            <button class="num-btn" onclick="adj('neutrons',-1)">−</button>
-            <input class="styled-input" id="neutrons" type="number" min="0" max="177" value="0" onchange="onNucleusChange()">
-            <button class="num-btn" onclick="adj('neutrons',1)">+</button>
+              <button type="button" class="num-btn" aria-label="Уменьшить число нейтронов" onclick="adj('neutrons',-1)">−</button>
+              <input class="styled-input" id="neutrons" type="number" min="0" max="177" value="0" onchange="onNucleusChange()" />
+              <button type="button" class="num-btn" aria-label="Увеличить число нейтронов" onclick="adj('neutrons',1)">+</button>
             </div>
+          </div>
 
-            <div class="control-label" style="margin-top:6px">Электроны <span class="symbol" style="background:rgba(0,255,204,0.1);color:#00ffcc">e⁻</span></div>
+          <div class="particle-row">
+            <label class="control-label" for="electrons">Электроны <span class="symbol sym-electron">e⁻</span></label>
             <div class="num-input-row">
-            <button class="num-btn" onclick="adj('electrons',-1)">−</button>
-            <input class="styled-input" id="electrons" type="number" min="0" max="118" value="1" onchange="onNucleusChange()">
-            <button class="num-btn" onclick="adj('electrons',1)">+</button>
+              <button type="button" class="num-btn" aria-label="Уменьшить число электронов" onclick="adj('electrons',-1)">−</button>
+              <input class="styled-input" id="electrons" type="number" min="0" max="118" value="1" onchange="onNucleusChange()" />
+              <button type="button" class="num-btn" aria-label="Увеличить число электронов" onclick="adj('electrons',1)">+</button>
             </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="control-group">
+          <div class="section-label">03 // Квантовые числа</div>
+          <div class="qn-grid">
+            <label class="qn-cell" for="qn">
+              <span class="qn-cell-label">Главн. <span>n</span></span>
+              <input class="styled-input" id="qn" type="number" min="1" max="7" value="1" onchange="onQuantumChange()" />
+            </label>
+            <label class="qn-cell" for="ql">
+              <span class="qn-cell-label">Орбит. <span>l</span></span>
+              <input class="styled-input" id="ql" type="number" min="0" max="6" value="0" onchange="onQuantumChange()" />
+            </label>
+            <label class="qn-cell" for="qm">
+              <span class="qn-cell-label">Магн. <span>m</span></span>
+              <input class="styled-input" id="qm" type="number" min="-6" max="6" value="0" onchange="onQuantumChange()" />
+            </label>
+          </div>
         </div>
 
         <div class="divider"></div>
 
         <div class="legend">
-            <div class="section-label">Легенда</div>
-            <div class="legend-item"><div class="legend-dot" style="background:#ff4e4e;box-shadow:0 0 6px #ff4e4e"></div>Протон</div>
-            <div class="legend-item"><div class="legend-dot" style="background:#4e9eff;box-shadow:0 0 6px #4e9eff"></div>Нейтрон</div>
-            <div class="legend-item"><div class="legend-dot" style="background:#00ffcc;box-shadow:0 0 6px #00ffcc"></div>Электрон</div>
+          <div class="section-label">04 // Легенда</div>
+          <div class="legend-row">
+            <div class="legend-item"><span class="legend-dot dot-proton"></span>Протон</div>
+            <div class="legend-item"><span class="legend-dot dot-neutron"></span>Нейтрон</div>
+            <div class="legend-item"><span class="legend-dot dot-electron"></span>Электрон</div>
+          </div>
         </div>
+      </aside>
 
-        </div>
-
-        <div class="canvas-area">
-        <div class="grid-bg"></div>
+      <section class="canvas-area" aria-label="3D модель атома">
+        <div class="grid-bg" aria-hidden="true"></div>
         <canvas id="c"></canvas>
         <div class="model-badge" id="modelBadge">МОДЕЛЬ БОРА</div>
         <div class="info-overlay" id="infoOverlay">
-            <div class="row"><span>Протонов</span><span class="val" id="iP">1</span></div>
-            <div class="row"><span>Нейтронов</span><span class="val" id="iN">0</span></div>
-            <div class="row"><span>Электронов</span><span class="val" id="iE">1</span></div>
-            <div class="row"><span>Масса (а.е.м.)</span><span class="val" id="iA">1</span></div>
-            <div class="row"><span>Заряд ядра</span><span class="val" id="iZ">+1</span></div>
+          <div class="row"><span>Протонов</span><span class="val" id="iP">1</span></div>
+          <div class="row"><span>Нейтронов</span><span class="val" id="iN">0</span></div>
+          <div class="row"><span>Электронов</span><span class="val" id="iE">1</span></div>
+          <div class="row"><span>Масса (а.е.м.)</span><span class="val" id="iA">1</span></div>
+          <div class="row"><span>Заряд ядра</span><span class="val" id="iZ">+1</span></div>
         </div>
         <div class="canvas-overlay">
-            <div class="hint-tag">ЛКМ — вращение</div>
-            <div class="hint-tag">SCROLL — масштаб</div>
+          <div class="hint-tag">ЛКМ — вращение · Колёсико — масштаб</div>
         </div>
-        </div>
+      </section>
     </div>
+  </main>
 
-    <script>
+  <script src="../../js/auth_sync.js?v=1.3"></script>
+  <script>
+    // ============================================================
+    // THEME & HEADER SYNC (Matched to index.html)
+    // ============================================================
+    const themeBtn = document.getElementById('theme-toggle-btn');
+
+    function getCurrentTheme() {
+      if (window.StudyTheme && typeof window.StudyTheme.get === 'function') {
+        return window.StudyTheme.get();
+      }
+      try {
+        return document.documentElement.dataset.theme || localStorage.getItem('profileTheme') || localStorage.getItem('site_theme') || 'light';
+      } catch (e) {
+        return 'light';
+      }
+    }
+
+    function syncThemeButtonUI(theme) {
+      const th = theme === 'light' ? 'light' : 'dark';
+      if (themeBtn) {
+        themeBtn.textContent = th === 'light' ? '🌙' : '☀️';
+        const label = th === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему';
+        themeBtn.setAttribute('title', label);
+        themeBtn.setAttribute('aria-label', label);
+      }
+    }
+
+    function applyThemeFallback(th) {
+      const theme = th === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.dataset.theme = theme;
+      try {
+        localStorage.setItem('profileTheme', theme);
+        localStorage.setItem('site_theme', theme);
+      } catch (e) {}
+      syncThemeButtonUI(theme);
+      window.dispatchEvent(new CustomEvent('study-theme-changed', { detail: theme }));
+    }
+
+    syncThemeButtonUI(getCurrentTheme());
+
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        if (window.StudyTheme && typeof window.StudyTheme.toggle === 'function') {
+          const next = window.StudyTheme.toggle(true);
+          syncThemeButtonUI(next);
+        } else {
+          const next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+          applyThemeFallback(next);
+        }
+      });
+    }
+
+    function updateHeaderXP() {
+      try {
+        const storedXP = localStorage.getItem('user_xp') || '0';
+        const headerBadge = document.getElementById('header-xp-badge');
+        if (headerBadge) headerBadge.textContent = 'XP +' + storedXP;
+      } catch (e) {}
+    }
+    updateHeaderXP();
+    window.addEventListener('study-cloud-synced', updateHeaderXP);
+
     // ============================================================
     // ELEMENT DATA
     // ============================================================
     const ELEMENTS = [
-        {z:1,   sym:'H',  name:'Водород',      neutrons:0,   shells:[1]},
-        {z:2,   sym:'He', name:'Гелий',        neutrons:2,   shells:[2]},
-        {z:3,   sym:'Li', name:'Литий',        neutrons:4,   shells:[2,1]},
-        {z:4,   sym:'Be', name:'Бериллий',     neutrons:5,   shells:[2,2]},
-        {z:5,   sym:'B',  name:'Бор',          neutrons:6,   shells:[2,3]},
-        {z:6,   sym:'C',  name:'Углерод',      neutrons:6,   shells:[2,4]},
-        {z:7,   sym:'N',  name:'Азот',         neutrons:7,   shells:[2,5]},
-        {z:8,   sym:'O',  name:'Кислород',     neutrons:8,   shells:[2,6]},
-        {z:9,   sym:'F',  name:'Фтор',         neutrons:10,  shells:[2,7]},
-        {z:10,  sym:'Ne', name:'Неон',         neutrons:10,  shells:[2,8]},
-        {z:11,  sym:'Na', name:'Натрий',       neutrons:12,  shells:[2,8,1]},
-        {z:12,  sym:'Mg', name:'Магний',       neutrons:12,  shells:[2,8,2]},
-        {z:13,  sym:'Al', name:'Алюминий',     neutrons:14,  shells:[2,8,3]},
-        {z:14,  sym:'Si', name:'Кремний',      neutrons:14,  shells:[2,8,4]},
-        {z:15,  sym:'P',  name:'Фосфор',       neutrons:16,  shells:[2,8,5]},
-        {z:16,  sym:'S',  name:'Сера',         neutrons:16,  shells:[2,8,6]},
-        {z:17,  sym:'Cl', name:'Хлор',         neutrons:18,  shells:[2,8,7]},
-        {z:18,  sym:'Ar', name:'Аргон',        neutrons:22,  shells:[2,8,8]},
-        {z:19,  sym:'K',  name:'Калий',        neutrons:20,  shells:[2,8,8,1]},
-        {z:20,  sym:'Ca', name:'Кальций',      neutrons:20,  shells:[2,8,8,2]},
-        {z:21,  sym:'Sc', name:'Скандий',      neutrons:24,  shells:[2,8,9,2]},
-        {z:22,  sym:'Ti', name:'Титан',        neutrons:26,  shells:[2,8,10,2]},
-        {z:23,  sym:'V',  name:'Ванадий',      neutrons:28,  shells:[2,8,11,2]},
-        {z:24,  sym:'Cr', name:'Хром',         neutrons:28,  shells:[2,8,13,1]},
-        {z:25,  sym:'Mn', name:'Марганец',     neutrons:30,  shells:[2,8,13,2]},
-        {z:26,  sym:'Fe', name:'Железо',       neutrons:30,  shells:[2,8,14,2]},
-        {z:27,  sym:'Co', name:'Кобальт',      neutrons:32,  shells:[2,8,15,2]},
-        {z:28,  sym:'Ni', name:'Никель',       neutrons:30,  shells:[2,8,16,2]},
-        {z:29,  sym:'Cu', name:'Медь',         neutrons:34,  shells:[2,8,18,1]},
-        {z:30,  sym:'Zn', name:'Цинк',         neutrons:35,  shells:[2,8,18,2]},
-        {z:31,  sym:'Ga', name:'Галлий',       neutrons:39,  shells:[2,8,18,3]},
-        {z:32,  sym:'Ge', name:'Германий',     neutrons:41,  shells:[2,8,18,4]},
-        {z:33,  sym:'As', name:'Мышьяк',       neutrons:42,  shells:[2,8,18,5]},
-        {z:34,  sym:'Se', name:'Селен',        neutrons:45,  shells:[2,8,18,6]},
-        {z:35,  sym:'Br', name:'Бром',         neutrons:45,  shells:[2,8,18,7]},
-        {z:36,  sym:'Kr', name:'Криптон',      neutrons:48,  shells:[2,8,18,8]},
-        {z:37,  sym:'Rb', name:'Рубидий',      neutrons:48,  shells:[2,8,18,8,1]},
-        {z:38,  sym:'Sr', name:'Стронций',     neutrons:50,  shells:[2,8,18,8,2]},
-        {z:39,  sym:'Y',  name:'Иттрий',       neutrons:50,  shells:[2,8,18,9,2]},
-        {z:40,  sym:'Zr', name:'Цирконий',     neutrons:51,  shells:[2,8,18,10,2]},
-        {z:41,  sym:'Nb', name:'Ниобий',       neutrons:52,  shells:[2,8,18,12,1]},
-        {z:42,  sym:'Mo', name:'Молибден',     neutrons:54,  shells:[2,8,18,13,1]},
-        {z:43,  sym:'Tc', name:'Технеций',     neutrons:55,  shells:[2,8,18,13,2]},
-        {z:44,  sym:'Ru', name:'Рутений',      neutrons:57,  shells:[2,8,18,15,1]},
-        {z:45,  sym:'Rh', name:'Родий',        neutrons:58,  shells:[2,8,18,16,1]},
-        {z:46,  sym:'Pd', name:'Палладий',     neutrons:60,  shells:[2,8,18,18]},
-        {z:47,  sym:'Ag', name:'Серебро',      neutrons:61,  shells:[2,8,18,18,1]},
-        {z:48,  sym:'Cd', name:'Кадмий',       neutrons:66,  shells:[2,8,18,18,2]},
-        {z:49,  sym:'In', name:'Индий',        neutrons:66,  shells:[2,8,18,18,3]},
-        {z:50,  sym:'Sn', name:'Олово',        neutrons:69,  shells:[2,8,18,18,4]},
-        {z:51,  sym:'Sb', name:'Сурьма',       neutrons:71,  shells:[2,8,18,18,5]},
-        {z:52,  sym:'Te', name:'Теллур',       neutrons:76,  shells:[2,8,18,18,6]},
-        {z:53,  sym:'I',  name:'Йод',          neutrons:74,  shells:[2,8,18,18,7]},
-        {z:54,  sym:'Xe', name:'Ксенон',       neutrons:77,  shells:[2,8,18,18,8]},
-        {z:55,  sym:'Cs', name:'Цезий',        neutrons:78,  shells:[2,8,18,18,8,1]},
-        {z:56,  sym:'Ba', name:'Барий',        neutrons:81,  shells:[2,8,18,18,8,2]},
-        {z:57,  sym:'La', name:'Лантан',       neutrons:82,  shells:[2,8,18,18,9,2]},
-        {z:58,  sym:'Ce', name:'Церий',        neutrons:82,  shells:[2,8,18,19,9,2]},
-        {z:59,  sym:'Pr', name:'Празеодим',    neutrons:82,  shells:[2,8,18,21,8,2]},
-        {z:60,  sym:'Nd', name:'Неодим',       neutrons:84,  shells:[2,8,18,22,8,2]},
-        {z:61,  sym:'Pm', name:'Прометий',     neutrons:84,  shells:[2,8,18,23,8,2]},
-        {z:62,  sym:'Sm', name:'Самарий',      neutrons:88,  shells:[2,8,18,24,8,2]},
-        {z:63,  sym:'Eu', name:'Европий',      neutrons:89,  shells:[2,8,18,25,8,2]},
-        {z:64,  sym:'Gd', name:'Гадолиний',    neutrons:93,  shells:[2,8,18,25,9,2]},
-        {z:65,  sym:'Tb', name:'Тербий',       neutrons:94,  shells:[2,8,18,27,8,2]},
-        {z:66,  sym:'Dy', name:'Диспрозий',    neutrons:97,  shells:[2,8,18,28,8,2]},
-        {z:67,  sym:'Ho', name:'Гольмий',      neutrons:98,  shells:[2,8,18,29,8,2]},
-        {z:68,  sym:'Er', name:'Эрбий',        neutrons:99,  shells:[2,8,18,30,8,2]},
-        {z:69,  sym:'Tm', name:'Тулий',        neutrons:100, shells:[2,8,18,31,8,2]},
-        {z:70,  sym:'Yb', name:'Иттербий',     neutrons:103, shells:[2,8,18,32,8,2]},
-        {z:71,  sym:'Lu', name:'Лютеций',      neutrons:104, shells:[2,8,18,32,9,2]},
-        {z:72,  sym:'Hf', name:'Гафний',       neutrons:106, shells:[2,8,18,32,10,2]},
-        {z:73,  sym:'Ta', name:'Тантал',       neutrons:108, shells:[2,8,18,32,11,2]},
-        {z:74,  sym:'W',  name:'Вольфрам',     neutrons:110, shells:[2,8,18,32,12,2]},
-        {z:75,  sym:'Re', name:'Рений',        neutrons:111, shells:[2,8,18,32,13,2]},
-        {z:76,  sym:'Os', name:'Осмий',        neutrons:114, shells:[2,8,18,32,14,2]},
-        {z:77,  sym:'Ir', name:'Иридий',       neutrons:115, shells:[2,8,18,32,15,2]},
-        {z:78,  sym:'Pt', name:'Платина',      neutrons:117, shells:[2,8,18,32,17,1]},
-        {z:79,  sym:'Au', name:'Золото',       neutrons:118, shells:[2,8,18,32,18,1]},
-        {z:80,  sym:'Hg', name:'Ртуть',        neutrons:121, shells:[2,8,18,32,18,2]},
-        {z:81,  sym:'Tl', name:'Таллий',       neutrons:123, shells:[2,8,18,32,18,3]},
-        {z:82,  sym:'Pb', name:'Свинец',       neutrons:125, shells:[2,8,18,32,18,4]},
-        {z:83,  sym:'Bi', name:'Висмут',       neutrons:126, shells:[2,8,18,32,18,5]},
-        {z:84,  sym:'Po', name:'Полоний',      neutrons:125, shells:[2,8,18,32,18,6]},
-        {z:85,  sym:'At', name:'Астат',        neutrons:125, shells:[2,8,18,32,18,7]},
-        {z:86,  sym:'Rn', name:'Радон',        neutrons:136, shells:[2,8,18,32,18,8]},
-        {z:87,  sym:'Fr', name:'Франций',      neutrons:136, shells:[2,8,18,32,18,8,1]},
-        {z:88,  sym:'Ra', name:'Радий',        neutrons:138, shells:[2,8,18,32,18,8,2]},
-        {z:89,  sym:'Ac', name:'Актиний',      neutrons:138, shells:[2,8,18,32,18,9,2]},
-        {z:90,  sym:'Th', name:'Торий',        neutrons:142, shells:[2,8,18,32,18,10,2]},
-        {z:91,  sym:'Pa', name:'Протактиний',  neutrons:140, shells:[2,8,18,32,20,9,2]},
-        {z:92,  sym:'U',  name:'Уран',         neutrons:146, shells:[2,8,18,32,21,9,2]},
-        {z:93,  sym:'Np', name:'Нептуний',     neutrons:144, shells:[2,8,18,32,22,9,2]},
-        {z:94,  sym:'Pu', name:'Плутоний',     neutrons:150, shells:[2,8,18,32,24,8,2]},
-        {z:95,  sym:'Am', name:'Америций',     neutrons:148, shells:[2,8,18,32,25,8,2]},
-        {z:96,  sym:'Cm', name:'Кюрий',        neutrons:151, shells:[2,8,18,32,25,9,2]},
-        {z:97,  sym:'Bk', name:'Берклий',      neutrons:150, shells:[2,8,18,32,27,8,2]},
-        {z:98,  sym:'Cf', name:'Калифорний',   neutrons:153, shells:[2,8,18,32,28,8,2]},
-        {z:99,  sym:'Es', name:'Эйнштейний',   neutrons:153, shells:[2,8,18,32,29,8,2]},
-        {z:100, sym:'Fm', name:'Фермий',       neutrons:157, shells:[2,8,18,32,30,8,2]},
-        {z:101, sym:'Md', name:'Менделевий',   neutrons:157, shells:[2,8,18,32,31,8,2]},
-        {z:102, sym:'No', name:'Нобелий',      neutrons:157, shells:[2,8,18,32,32,8,2]},
-        {z:103, sym:'Lr', name:'Лоуренсий',    neutrons:159, shells:[2,8,18,32,32,8,3]},
-        {z:104, sym:'Rf', name:'Резерфордий',  neutrons:163, shells:[2,8,18,32,32,10,2]},
-        {z:105, sym:'Db', name:'Дубний',       neutrons:163, shells:[2,8,18,32,32,11,2]},
-        {z:106, sym:'Sg', name:'Сиборгий',     neutrons:165, shells:[2,8,18,32,32,12,2]},
-        {z:107, sym:'Bh', name:'Борий',        neutrons:163, shells:[2,8,18,32,32,13,2]},
-        {z:108, sym:'Hs', name:'Хассий',       neutrons:161, shells:[2,8,18,32,32,14,2]},
-        {z:109, sym:'Mt', name:'Мейтнерий',    neutrons:169, shells:[2,8,18,32,32,15,2]},
-        {z:110, sym:'Ds', name:'Дармштадтий',  neutrons:171, shells:[2,8,18,32,32,17,1]},
-        {z:111, sym:'Rg', name:'Рентгений',    neutrons:171, shells:[2,8,18,32,32,18,1]},
-        {z:112, sym:'Cn', name:'Коперниций',   neutrons:173, shells:[2,8,18,32,32,18,2]},
-        {z:113, sym:'Nh', name:'Нихоний',      neutrons:173, shells:[2,8,18,32,32,18,3]},
-        {z:114, sym:'Fl', name:'Флеровий',     neutrons:175, shells:[2,8,18,32,32,18,4]},
-        {z:115, sym:'Mc', name:'Московий',     neutrons:174, shells:[2,8,18,32,32,18,5]},
-        {z:116, sym:'Lv', name:'Ливерморий',   neutrons:177, shells:[2,8,18,32,32,18,6]},
-        {z:117, sym:'Ts', name:'Теннессин',    neutrons:177, shells:[2,8,18,32,32,18,7]},
-        {z:118, sym:'Og', name:'Оганесон',     neutrons:176, shells:[2,8,18,32,32,18,8]}
+      {z:1,   sym:'H',  name:'Водород',      neutrons:0,   shells:[1]},
+      {z:2,   sym:'He', name:'Гелий',        neutrons:2,   shells:[2]},
+      {z:3,   sym:'Li', name:'Литий',        neutrons:4,   shells:[2,1]},
+      {z:4,   sym:'Be', name:'Бериллий',     neutrons:5,   shells:[2,2]},
+      {z:5,   sym:'B',  name:'Бор',          neutrons:6,   shells:[2,3]},
+      {z:6,   sym:'C',  name:'Углерод',      neutrons:6,   shells:[2,4]},
+      {z:7,   sym:'N',  name:'Азот',         neutrons:7,   shells:[2,5]},
+      {z:8,   sym:'O',  name:'Кислород',     neutrons:8,   shells:[2,6]},
+      {z:9,   sym:'F',  name:'Фтор',         neutrons:10,  shells:[2,7]},
+      {z:10,  sym:'Ne', name:'Неон',         neutrons:10,  shells:[2,8]},
+      {z:11,  sym:'Na', name:'Натрий',       neutrons:12,  shells:[2,8,1]},
+      {z:12,  sym:'Mg', name:'Магний',       neutrons:12,  shells:[2,8,2]},
+      {z:13,  sym:'Al', name:'Алюминий',     neutrons:14,  shells:[2,8,3]},
+      {z:14,  sym:'Si', name:'Кремний',      neutrons:14,  shells:[2,8,4]},
+      {z:15,  sym:'P',  name:'Фосфор',       neutrons:16,  shells:[2,8,5]},
+      {z:16,  sym:'S',  name:'Сера',         neutrons:16,  shells:[2,8,6]},
+      {z:17,  sym:'Cl', name:'Хлор',         neutrons:18,  shells:[2,8,7]},
+      {z:18,  sym:'Ar', name:'Аргон',        neutrons:22,  shells:[2,8,8]},
+      {z:19,  sym:'K',  name:'Калий',        neutrons:20,  shells:[2,8,8,1]},
+      {z:20,  sym:'Ca', name:'Кальций',      neutrons:20,  shells:[2,8,8,2]},
+      {z:21,  sym:'Sc', name:'Скандий',      neutrons:24,  shells:[2,8,9,2]},
+      {z:22,  sym:'Ti', name:'Титан',        neutrons:26,  shells:[2,8,10,2]},
+      {z:23,  sym:'V',  name:'Ванадий',      neutrons:28,  shells:[2,8,11,2]},
+      {z:24,  sym:'Cr', name:'Хром',         neutrons:28,  shells:[2,8,13,1]},
+      {z:25,  sym:'Mn', name:'Марганец',     neutrons:30,  shells:[2,8,13,2]},
+      {z:26,  sym:'Fe', name:'Железо',       neutrons:30,  shells:[2,8,14,2]},
+      {z:27,  sym:'Co', name:'Кобальт',      neutrons:32,  shells:[2,8,15,2]},
+      {z:28,  sym:'Ni', name:'Никель',       neutrons:30,  shells:[2,8,16,2]},
+      {z:29,  sym:'Cu', name:'Медь',         neutrons:34,  shells:[2,8,18,1]},
+      {z:30,  sym:'Zn', name:'Цинк',         neutrons:35,  shells:[2,8,18,2]},
+      {z:31,  sym:'Ga', name:'Галлий',       neutrons:39,  shells:[2,8,18,3]},
+      {z:32,  sym:'Ge', name:'Германий',     neutrons:41,  shells:[2,8,18,4]},
+      {z:33,  sym:'As', name:'Мышьяк',       neutrons:42,  shells:[2,8,18,5]},
+      {z:34,  sym:'Se', name:'Селен',        neutrons:45,  shells:[2,8,18,6]},
+      {z:35,  sym:'Br', name:'Бром',         neutrons:45,  shells:[2,8,18,7]},
+      {z:36,  sym:'Kr', name:'Криптон',      neutrons:48,  shells:[2,8,18,8]},
+      {z:37,  sym:'Rb', name:'Рубидий',      neutrons:48,  shells:[2,8,18,8,1]},
+      {z:38,  sym:'Sr', name:'Стронций',     neutrons:50,  shells:[2,8,18,8,2]},
+      {z:39,  sym:'Y',  name:'Иттрий',       neutrons:50,  shells:[2,8,18,9,2]},
+      {z:40,  sym:'Zr', name:'Цирконий',     neutrons:51,  shells:[2,8,18,10,2]},
+      {z:41,  sym:'Nb', name:'Ниобий',       neutrons:52,  shells:[2,8,18,12,1]},
+      {z:42,  sym:'Mo', name:'Молибден',     neutrons:54,  shells:[2,8,18,13,1]},
+      {z:43,  sym:'Tc', name:'Технеций',     neutrons:55,  shells:[2,8,18,13,2]},
+      {z:44,  sym:'Ru', name:'Рутений',      neutrons:57,  shells:[2,8,18,15,1]},
+      {z:45,  sym:'Rh', name:'Родий',        neutrons:58,  shells:[2,8,18,16,1]},
+      {z:46,  sym:'Pd', name:'Палладий',     neutrons:60,  shells:[2,8,18,18]},
+      {z:47,  sym:'Ag', name:'Серебро',      neutrons:61,  shells:[2,8,18,18,1]},
+      {z:48,  sym:'Cd', name:'Кадмий',       neutrons:66,  shells:[2,8,18,18,2]},
+      {z:49,  sym:'In', name:'Индий',        neutrons:66,  shells:[2,8,18,18,3]},
+      {z:50,  sym:'Sn', name:'Олово',        neutrons:69,  shells:[2,8,18,18,4]},
+      {z:51,  sym:'Sb', name:'Сурьма',       neutrons:71,  shells:[2,8,18,18,5]},
+      {z:52,  sym:'Te', name:'Теллур',       neutrons:76,  shells:[2,8,18,18,6]},
+      {z:53,  sym:'I',  name:'Йод',          neutrons:74,  shells:[2,8,18,18,7]},
+      {z:54,  sym:'Xe', name:'Ксенон',       neutrons:77,  shells:[2,8,18,18,8]},
+      {z:55,  sym:'Cs', name:'Цезий',        neutrons:78,  shells:[2,8,18,18,8,1]},
+      {z:56,  sym:'Ba', name:'Барий',        neutrons:81,  shells:[2,8,18,18,8,2]},
+      {z:57,  sym:'La', name:'Лантан',       neutrons:82,  shells:[2,8,18,18,9,2]},
+      {z:58,  sym:'Ce', name:'Церий',        neutrons:82,  shells:[2,8,18,19,9,2]},
+      {z:59,  sym:'Pr', name:'Празеодим',    neutrons:82,  shells:[2,8,18,21,8,2]},
+      {z:60,  sym:'Nd', name:'Неодим',       neutrons:84,  shells:[2,8,18,22,8,2]},
+      {z:61,  sym:'Pm', name:'Прометий',     neutrons:84,  shells:[2,8,18,23,8,2]},
+      {z:62,  sym:'Sm', name:'Самарий',      neutrons:88,  shells:[2,8,18,24,8,2]},
+      {z:63,  sym:'Eu', name:'Европий',      neutrons:89,  shells:[2,8,18,25,8,2]},
+      {z:64,  sym:'Gd', name:'Гадолиний',    neutrons:93,  shells:[2,8,18,25,9,2]},
+      {z:65,  sym:'Tb', name:'Тербий',       neutrons:94,  shells:[2,8,18,27,8,2]},
+      {z:66,  sym:'Dy', name:'Диспрозий',    neutrons:97,  shells:[2,8,18,28,8,2]},
+      {z:67,  sym:'Ho', name:'Гольмий',      neutrons:98,  shells:[2,8,18,29,8,2]},
+      {z:68,  sym:'Er', name:'Эрбий',        neutrons:99,  shells:[2,8,18,30,8,2]},
+      {z:69,  sym:'Tm', name:'Тулий',        neutrons:100, shells:[2,8,18,31,8,2]},
+      {z:70,  sym:'Yb', name:'Иттербий',     neutrons:103, shells:[2,8,18,32,8,2]},
+      {z:71,  sym:'Lu', name:'Лютеций',      neutrons:104, shells:[2,8,18,32,9,2]},
+      {z:72,  sym:'Hf', name:'Гафний',       neutrons:106, shells:[2,8,18,32,10,2]},
+      {z:73,  sym:'Ta', name:'Тантал',       neutrons:108, shells:[2,8,18,32,11,2]},
+      {z:74,  sym:'W',  name:'Вольфрам',     neutrons:110, shells:[2,8,18,32,12,2]},
+      {z:75,  sym:'Re', name:'Рений',        neutrons:111, shells:[2,8,18,32,13,2]},
+      {z:76,  sym:'Os', name:'Осмий',        neutrons:114, shells:[2,8,18,32,14,2]},
+      {z:77,  sym:'Ir', name:'Иридий',       neutrons:115, shells:[2,8,18,32,15,2]},
+      {z:78,  sym:'Pt', name:'Платина',      neutrons:117, shells:[2,8,18,32,17,1]},
+      {z:79,  sym:'Au', name:'Золото',       neutrons:118, shells:[2,8,18,32,18,1]},
+      {z:80,  sym:'Hg', name:'Ртуть',        neutrons:121, shells:[2,8,18,32,18,2]},
+      {z:81,  sym:'Tl', name:'Таллий',       neutrons:123, shells:[2,8,18,32,18,3]},
+      {z:82,  sym:'Pb', name:'Свинец',       neutrons:125, shells:[2,8,18,32,18,4]},
+      {z:83,  sym:'Bi', name:'Висмут',       neutrons:126, shells:[2,8,18,32,18,5]},
+      {z:84,  sym:'Po', name:'Полоний',      neutrons:125, shells:[2,8,18,32,18,6]},
+      {z:85,  sym:'At', name:'Астат',        neutrons:125, shells:[2,8,18,32,18,7]},
+      {z:86,  sym:'Rn', name:'Радон',        neutrons:136, shells:[2,8,18,32,18,8]},
+      {z:87,  sym:'Fr', name:'Франций',      neutrons:136, shells:[2,8,18,32,18,8,1]},
+      {z:88,  sym:'Ra', name:'Радий',        neutrons:138, shells:[2,8,18,32,18,8,2]},
+      {z:89,  sym:'Ac', name:'Актиний',      neutrons:138, shells:[2,8,18,32,18,9,2]},
+      {z:90,  sym:'Th', name:'Торий',        neutrons:142, shells:[2,8,18,32,18,10,2]},
+      {z:91,  sym:'Pa', name:'Протактиний',  neutrons:140, shells:[2,8,18,32,20,9,2]},
+      {z:92,  sym:'U',  name:'Уран',         neutrons:146, shells:[2,8,18,32,21,9,2]},
+      {z:93,  sym:'Np', name:'Нептуний',     neutrons:144, shells:[2,8,18,32,22,9,2]},
+      {z:94,  sym:'Pu', name:'Плутоний',     neutrons:150, shells:[2,8,18,32,24,8,2]},
+      {z:95,  sym:'Am', name:'Америций',     neutrons:148, shells:[2,8,18,32,25,8,2]},
+      {z:96,  sym:'Cm', name:'Кюрий',        neutrons:151, shells:[2,8,18,32,25,9,2]},
+      {z:97,  sym:'Bk', name:'Берклий',      neutrons:150, shells:[2,8,18,32,27,8,2]},
+      {z:98,  sym:'Cf', name:'Калифорний',   neutrons:153, shells:[2,8,18,32,28,8,2]},
+      {z:99,  sym:'Es', name:'Эйнштейний',   neutrons:153, shells:[2,8,18,32,29,8,2]},
+      {z:100, sym:'Fm', name:'Фермий',       neutrons:157, shells:[2,8,18,32,30,8,2]},
+      {z:101, sym:'Md', name:'Менделевий',   neutrons:157, shells:[2,8,18,32,31,8,2]},
+      {z:102, sym:'No', name:'Нобелий',      neutrons:157, shells:[2,8,18,32,32,8,2]},
+      {z:103, sym:'Lr', name:'Лоуренсий',    neutrons:159, shells:[2,8,18,32,32,8,3]},
+      {z:104, sym:'Rf', name:'Резерфордий',  neutrons:163, shells:[2,8,18,32,32,10,2]},
+      {z:105, sym:'Db', name:'Дубний',       neutrons:163, shells:[2,8,18,32,32,11,2]},
+      {z:106, sym:'Sg', name:'Сиборгий',     neutrons:165, shells:[2,8,18,32,32,12,2]},
+      {z:107, sym:'Bh', name:'Борий',        neutrons:163, shells:[2,8,18,32,32,13,2]},
+      {z:108, sym:'Hs', name:'Хассий',       neutrons:161, shells:[2,8,18,32,32,14,2]},
+      {z:109, sym:'Mt', name:'Мейтнерий',    neutrons:169, shells:[2,8,18,32,32,15,2]},
+      {z:110, sym:'Ds', name:'Дармштадтий',  neutrons:171, shells:[2,8,18,32,32,17,1]},
+      {z:111, sym:'Rg', name:'Рентгений',    neutrons:171, shells:[2,8,18,32,32,18,1]},
+      {z:112, sym:'Cn', name:'Коперниций',   neutrons:173, shells:[2,8,18,32,32,18,2]},
+      {z:113, sym:'Nh', name:'Нихоний',      neutrons:173, shells:[2,8,18,32,32,18,3]},
+      {z:114, sym:'Fl', name:'Флеровий',     neutrons:175, shells:[2,8,18,32,32,18,4]},
+      {z:115, sym:'Mc', name:'Московий',     neutrons:174, shells:[2,8,18,32,32,18,5]},
+      {z:116, sym:'Lv', name:'Ливерморий',   neutrons:177, shells:[2,8,18,32,32,18,6]},
+      {z:117, sym:'Ts', name:'Теннессин',    neutrons:177, shells:[2,8,18,32,32,18,7]},
+      {z:118, sym:'Og', name:'Оганесон',     neutrons:176, shells:[2,8,18,32,32,18,8]}
     ];
 
-    // Fill select
     const sel = document.getElementById('atomSelect');
-    ELEMENTS.forEach((el,i) => {
-        const opt = document.createElement('option');
-        opt.value = i;
-        opt.textContent = `${el.sym} — ${el.name} (Z=${el.z})`;
-        sel.appendChild(opt);
+    ELEMENTS.forEach((el, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `${el.sym} — ${el.name} (Z=${el.z})`;
+      sel.appendChild(opt);
     });
 
     // ============================================================
     // STATE
     // ============================================================
     let state = {
-        protons: 1, neutrons: 0, electrons: 1,
-        model: 'bohr', // 'bohr' | 'schrodinger'
-        elementIndex: 0
+      protons: 1,
+      neutrons: 0,
+      electrons: 1,
+      model: 'bohr',
+      elementIndex: 0
     };
 
     function getElectronShells(electrons) {
-        // Distribute electrons into shells (simplified)
-        const maxPerShell = [2,8,18,32,32,18,8];
-        let shells = [];
-        let rem = electrons;
-        for (let i=0; i<maxPerShell.length && rem>0; i++) {
-        let n = Math.min(maxPerShell[i], rem);
+      const maxPerShell = [2, 8, 18, 32, 32, 18, 8];
+      const shells = [];
+      let rem = electrons;
+      for (let i = 0; i < maxPerShell.length && rem > 0; i++) {
+        const n = Math.min(maxPerShell[i], rem);
         shells.push(n);
         rem -= n;
-        }
-        return shells;
+      }
+      return shells;
     }
 
     // ============================================================
     // UI HANDLERS
     // ============================================================
     function updateQuantumNumbers(z) {
-  // Derive principal quantum number n from electron count (outermost shell)
-  const shells = getElectronShells(z);
-  const n = shells.length; // outermost shell index = n
-  // l: s=0, p=1, d=2, f=3 based on last shell electron count
-  const lastShellCount = shells[shells.length - 1] || 0;
-  let l = 0;
-  if (lastShellCount <= 2) l = 0;        // s orbital
-  else if (lastShellCount <= 8) l = 1;   // p orbital
-  else if (lastShellCount <= 18) l = 2;  // d orbital
-  else l = 3;                             // f orbital
-  // m: range -l..+l, default 0
-  const m = 0;
-  document.getElementById('qn').value = Math.max(1, Math.min(7, n));
-  document.getElementById('ql').value = l;
-  document.getElementById('qm').value = m;
-}
+      const shells = getElectronShells(z);
+      const n = shells.length;
+      const lastShellCount = shells[shells.length - 1] || 0;
+      let l = 0;
+      if (lastShellCount <= 2) l = 0;
+      else if (lastShellCount <= 8) l = 1;
+      else if (lastShellCount <= 18) l = 2;
+      else l = 3;
+      const m = 0;
+      document.getElementById('qn').value = Math.max(1, Math.min(7, n));
+      document.getElementById('ql').value = l;
+      document.getElementById('qm').value = m;
+    }
+
     function onElementSelect() {
-        const idx = parseInt(sel.value);
-        const el = ELEMENTS[idx];
-        state.elementIndex = idx;
-        state.protons = el.z;
-        state.neutrons = el.neutrons;
-        state.electrons = el.z;
-        syncInputs();
-        updateQuantumNumbers(el.z);
-        updateCard();
-        updateInfo();
-        scheduleRender();
+      const idx = parseInt(sel.value, 10);
+      const el = ELEMENTS[idx];
+      state.elementIndex = idx;
+      state.protons = el.z;
+      state.neutrons = el.neutrons;
+      state.electrons = el.z;
+      syncInputs();
+      updateQuantumNumbers(el.z);
+      updateCard();
+      updateInfo();
+      scheduleRender();
     }
 
     function onQuantumChange() {
-        let n = parseInt(document.getElementById('qn').value) || 1;
-        n = Math.max(1, Math.min(7, n));
-        let l = parseInt(document.getElementById('ql').value) || 0;
-        l = Math.max(0, Math.min(n-1, l));
-        let m = parseInt(document.getElementById('qm').value) || 0;
-        m = Math.max(-l, Math.min(l, m));
-        document.getElementById('qn').value = n;
-        document.getElementById('ql').value = l;
-        document.getElementById('qm').value = m;
-        // n determines electron shell highlight — just re-render
-        scheduleRender();
+      let n = parseInt(document.getElementById('qn').value, 10) || 1;
+      n = Math.max(1, Math.min(7, n));
+      let l = parseInt(document.getElementById('ql').value, 10) || 0;
+      l = Math.max(0, Math.min(n - 1, l));
+      let m = parseInt(document.getElementById('qm').value, 10) || 0;
+      m = Math.max(-l, Math.min(l, m));
+      document.getElementById('qn').value = n;
+      document.getElementById('ql').value = l;
+      document.getElementById('qm').value = m;
+      scheduleRender();
     }
 
     function onNucleusChange() {
-        state.protons   = Math.max(1,   Math.min(118, parseInt(document.getElementById('protons').value)||1));
-        state.neutrons  = Math.max(0,   Math.min(177, parseInt(document.getElementById('neutrons').value)||0));
-        state.electrons = Math.max(0,   Math.min(118, parseInt(document.getElementById('electrons').value)||0));
-        document.getElementById('protons').value   = state.protons;
-        document.getElementById('neutrons').value  = state.neutrons;
-        document.getElementById('electrons').value = state.electrons;
-        // Find matching element
-        const match = ELEMENTS.findIndex(e => e.z === state.protons);
-        if (match >= 0) {
+      state.protons = Math.max(1, Math.min(118, parseInt(document.getElementById('protons').value, 10) || 1));
+      state.neutrons = Math.max(0, Math.min(177, parseInt(document.getElementById('neutrons').value, 10) || 0));
+      state.electrons = Math.max(0, Math.min(118, parseInt(document.getElementById('electrons').value, 10) || 0));
+      document.getElementById('protons').value = state.protons;
+      document.getElementById('neutrons').value = state.neutrons;
+      document.getElementById('electrons').value = state.electrons;
+      const match = ELEMENTS.findIndex(e => e.z === state.protons);
+      if (match >= 0) {
         state.elementIndex = match;
         sel.value = match;
         updateQuantumNumbers(state.protons);
-        }
-        updateCard();
-        updateInfo();
-        scheduleRender();
+      }
+      updateCard();
+      updateInfo();
+      scheduleRender();
     }
 
     function adj(field, delta) {
-        const inp = document.getElementById(field);
-        inp.value = parseInt(inp.value||0) + delta;
-        onNucleusChange();
+      const inp = document.getElementById(field);
+      inp.value = (parseInt(inp.value || 0, 10)) + delta;
+      onNucleusChange();
     }
 
     function setModel(m) {
-        state.model = m;
-        document.getElementById('btnBohr').classList.toggle('active', m==='bohr');
-        document.getElementById('btnSchro').classList.toggle('active', m==='schrodinger');
-        document.getElementById('modelBadge').textContent = m==='bohr' ? 'МОДЕЛЬ БОРА' : 'МОДЕЛЬ ШРЁДИНГЕРА';
-        scheduleRender();
+      state.model = m;
+      document.getElementById('btnBohr').classList.toggle('active', m === 'bohr');
+      document.getElementById('btnSchro').classList.toggle('active', m === 'schrodinger');
+      document.getElementById('modelBadge').textContent = m === 'bohr' ? 'МОДЕЛЬ БОРА' : 'МОДЕЛЬ ШРЁДИНГЕРА';
+      scheduleRender();
     }
 
     function syncInputs() {
-        document.getElementById('protons').value   = state.protons;
-        document.getElementById('neutrons').value  = state.neutrons;
-        document.getElementById('electrons').value = state.electrons;
+      document.getElementById('protons').value = state.protons;
+      document.getElementById('neutrons').value = state.neutrons;
+      document.getElementById('electrons').value = state.electrons;
     }
 
     function updateCard() {
-        const el = ELEMENTS[state.elementIndex] || {sym:'?', name:'Пользов.', z: state.protons};
-        document.getElementById('elSymbol').textContent = el.sym;
-        document.getElementById('elName').textContent   = el.name;
-        document.getElementById('elNum').textContent    = `Z = ${state.protons} · A = ${state.protons + state.neutrons}`;
+      const el = ELEMENTS[state.elementIndex] || { sym: '?', name: 'Пользов.', z: state.protons };
+      document.getElementById('elSymbol').textContent = el.sym;
+      document.getElementById('elName').textContent = el.name;
+      document.getElementById('elNum').textContent = `Z = ${state.protons} · A = ${state.protons + state.neutrons}`;
     }
 
     function updateInfo() {
-        document.getElementById('iP').textContent = state.protons;
-        document.getElementById('iN').textContent = state.neutrons;
-        document.getElementById('iE').textContent = state.electrons;
-        document.getElementById('iA').textContent = state.protons + state.neutrons;
-        document.getElementById('iZ').textContent = `+${state.protons}`;
+      document.getElementById('iP').textContent = state.protons;
+      document.getElementById('iN').textContent = state.neutrons;
+      document.getElementById('iE').textContent = state.electrons;
+      document.getElementById('iA').textContent = state.protons + state.neutrons;
+      document.getElementById('iZ').textContent = `+${state.protons}`;
     }
 
     // ============================================================
-    // CANVAS 2D RENDERER
+    // CANVAS 2D RENDERER (Light & Dark Theme Aware)
     // ============================================================
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
-    let W, H, CX, CY;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, CX = 0, CY = 0, dpr = 1;
 
-    // Camera
-    let camRot = {x: 0.4, y: 0};
+    let camRot = { x: 0.4, y: 0 };
     let zoom = 1.0;
-    let dragging = false, lastMouse = {x:0, y:0};
-
-    // Electron animation
+    let dragging = false, lastMouse = { x: 0, y: 0 };
     let elAngles = [];
-    let raf;
     let lastTime = 0;
+    let animFrame = null;
 
     function resize() {
-        const area = canvas.parentElement;
-        W = canvas.width  = area.clientWidth;
-        H = canvas.height = area.clientHeight;
-        CX = W/2; CY = H/2;
+      const area = canvas.parentElement;
+      if (!area) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = area.clientWidth;
+      H = area.clientHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      CX = W / 2;
+      CY = H / 2;
     }
 
-    window.addEventListener('resize', () => { resize(); scheduleRender(); });
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        resize();
+        scheduleRender();
+      });
+      ro.observe(canvas.parentElement);
+    }
+    window.addEventListener('resize', () => { resize(); scheduleRender(); }, { passive: true });
     resize();
 
-    // Mouse
-    canvas.addEventListener('mousedown', e => { dragging=true; lastMouse={x:e.clientX,y:e.clientY}; });
-    window.addEventListener('mouseup', () => dragging=false);
-    window.addEventListener('mousemove', e => {
-        if (!dragging) return;
-        const dx = e.clientX - lastMouse.x;
-        const dy = e.clientY - lastMouse.y;
-        camRot.y += dx * 0.008;
-        camRot.x += dy * 0.008;
-        camRot.x = Math.max(-Math.PI/2, Math.min(Math.PI/2, camRot.x));
-        lastMouse = {x:e.clientX, y:e.clientY};
-        scheduleRender();
-    });
-    canvas.addEventListener('wheel', e => {
-        zoom *= e.deltaY > 0 ? 0.92 : 1.08;
-        zoom = Math.max(0.2, Math.min(4, zoom));
-        scheduleRender();
+    window.addEventListener('study-theme-changed', (e) => {
+      syncThemeButtonUI((e && e.detail) || getCurrentTheme());
+      scheduleRender();
     });
 
-    // Touch support
-    canvas.addEventListener('touchstart', e => {
-        dragging=true;
-        lastMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};
-    });
-    canvas.addEventListener('touchend', () => dragging=false);
-    canvas.addEventListener('touchmove', e => {
-        e.preventDefault();
-        const dx = e.touches[0].clientX - lastMouse.x;
-        const dy = e.touches[0].clientY - lastMouse.y;
-        camRot.y += dx * 0.008;
-        camRot.x += dy * 0.008;
-        camRot.x = Math.max(-Math.PI/2, Math.min(Math.PI/2, camRot.x));
-        lastMouse = {x:e.touches[0].clientX,y:e.touches[0].clientY};
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'profileTheme' || e.key === 'site_theme') {
+        const th = getCurrentTheme();
+        document.documentElement.setAttribute('data-theme', th);
+        document.documentElement.dataset.theme = th;
+        syncThemeButtonUI(th);
         scheduleRender();
-    }, {passive:false});
+      }
+      if (e.key === 'user_xp') updateHeaderXP();
+    });
+
+    // Mouse
+    canvas.addEventListener('mousedown', e => {
+      dragging = true;
+      lastMouse = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastMouse.x;
+      const dy = e.clientY - lastMouse.y;
+      camRot.y += dx * 0.008;
+      camRot.x += dy * 0.008;
+      camRot.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, camRot.x));
+      lastMouse = { x: e.clientX, y: e.clientY };
+      scheduleRender();
+    });
+    canvas.addEventListener('wheel', e => {
+      zoom *= e.deltaY > 0 ? 0.92 : 1.08;
+      zoom = Math.max(0.2, Math.min(4, zoom));
+      e.preventDefault();
+      scheduleRender();
+    }, { passive: false });
+
+    // Touch
+    canvas.addEventListener('touchstart', e => {
+      dragging = true;
+      lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    window.addEventListener('touchend', () => { dragging = false; });
+    canvas.addEventListener('touchmove', e => {
+      if (!dragging) return;
+      e.preventDefault();
+      const dx = e.touches[0].clientX - lastMouse.x;
+      const dy = e.touches[0].clientY - lastMouse.y;
+      camRot.y += dx * 0.008;
+      camRot.x += dy * 0.008;
+      camRot.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, camRot.x));
+      lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      scheduleRender();
+    }, { passive: false });
 
     // ============================================================
     // 3D PROJECTION
     // ============================================================
     function project3D(x3, y3, z3) {
-        // Rotate Y
-        const cosY = Math.cos(camRot.y), sinY = Math.sin(camRot.y);
-        let rx = x3*cosY - z3*sinY;
-        let ry = y3;
-        let rz = x3*sinY + z3*cosY;
-        // Rotate X
-        const cosX = Math.cos(camRot.x), sinX = Math.sin(camRot.x);
-        let fx = rx;
-        let fy = ry*cosX - rz*sinX;
-        let fz = ry*sinX + rz*cosX;
-        // Perspective
-        const fov = 500 * zoom;
-        const dz = fov + fz;
-        const px = fx * fov/dz + CX;
-        const py = -fy * fov/dz + CY;
-        return {x:px, y:py, z:fz, scale: fov/dz};
+      const cosY = Math.cos(camRot.y), sinY = Math.sin(camRot.y);
+      const rx = x3 * cosY - z3 * sinY;
+      const ry = y3;
+      const rz = x3 * sinY + z3 * cosY;
+
+      const cosX = Math.cos(camRot.x), sinX = Math.sin(camRot.x);
+      const fx = rx;
+      const fy = ry * cosX - rz * sinX;
+      const fz = ry * sinX + rz * cosX;
+
+      const fov = 500 * zoom;
+      const dz = Math.max(80, fov + fz);
+      const px = fx * fov / dz + CX;
+      const py = -fy * fov / dz + CY;
+      return { x: px, y: py, z: fz, scale: fov / dz };
     }
 
-   // ============================================================
+    // ============================================================
     // NUCLEUS POSITIONS
     // ============================================================
     function getNucleusPositions(nP, nN) {
-        const total = nP + nN;
-        const positions = [];
-        if (total === 0) return positions;
+      const total = nP + nN;
+      const positions = [];
+      if (total === 0) return positions;
 
-        // Nucleon diameter = 2 units; pack sphere has radius ~nucleonR * cbrt(total)
-        // We want nucleons to visually touch each other like the reference image
-        const nucleonR = 9; // visual radius of each nucleon unit
-        const packR = nucleonR * 1.05 * Math.cbrt(total * 0.74); // close-packing factor
+      const nucleonR = 9;
+      const packR = nucleonR * 1.05 * Math.cbrt(total * 0.74);
 
-        // Shuffle protons and neutrons so they interleave (not all protons on one side)
-        const types = [];
-        for (let i=0; i<total; i++) types.push(i % 2 === 0 && i/2 < nP ? 'proton' : (i/2 < nN ? 'neutron' : (i<nP ? 'proton' : 'neutron')));
-        // Simple interleave: alternate p/n
-        const order = [];
-        let pc=0, nc=0;
-        for (let i=0; i<total; i++) {
-            if (pc < nP && (nc >= nN || i%2===0)) { order.push('proton'); pc++; }
-            else { order.push('neutron'); nc++; }
-        }
+      const order = [];
+      let pc = 0, nc = 0;
+      for (let i = 0; i < total; i++) {
+        if (pc < nP && (nc >= nN || i % 2 === 0)) { order.push('proton'); pc++; }
+        else { order.push('neutron'); nc++; }
+      }
 
-        // Fibonacci sphere packing — distributes points evenly on sphere surface layers
-        const golden = Math.PI * (3 - Math.sqrt(5));
-        for (let i=0; i<total; i++) {
-            const y = 1 - (i / Math.max(total-1, 1)) * 2;
-            const radius = Math.sqrt(Math.max(0, 1 - y*y));
-            const theta = golden * i;
-            positions.push({
-            x: radius * Math.cos(theta) * packR,
-            y: y * packR,
-            z: radius * Math.sin(theta) * packR,
-            type: order[i]
-            });
-        }
-        return positions;
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < total; i++) {
+        const y = 1 - (i / Math.max(total - 1, 1)) * 2;
+        const radius = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = golden * i;
+        positions.push({
+          x: radius * Math.cos(theta) * packR,
+          y: y * packR,
+          z: radius * Math.sin(theta) * packR,
+          type: order[i]
+        });
+      }
+      return positions;
     }
 
     // ============================================================
     // MAIN DRAW
     // ============================================================
-    let animFrame = null;
     function scheduleRender() {
-        if (animFrame) return;
-        animFrame = requestAnimationFrame(renderLoop);
+      if (animFrame) return;
+      animFrame = requestAnimationFrame(renderLoop);
     }
 
     function renderLoop(ts) {
-        animFrame = null;
-        const dt = Math.min((ts - lastTime)/1000, 0.05);
-        lastTime = ts;
-        drawScene(ts, dt);
-        // Always animate
+      animFrame = null;
+      const dt = Math.min((ts - lastTime) / 1000, 0.05);
+      lastTime = ts;
+      drawScene(ts, dt);
+      if (!reducedMotion) {
         animFrame = requestAnimationFrame(renderLoop);
+      }
     }
 
     function drawScene(ts, dt) {
-        ctx.clearRect(0, 0, W, H);
+      if (!W || !H) return;
+      const isLight = getCurrentTheme() === 'light';
+      ctx.clearRect(0, 0, W, H);
 
-        const nP = state.protons;
-        const nN = state.neutrons;
-        const nE = state.electrons;
-        const shells = getElectronShells(nE);
-        const scaleFactor = Math.max(0.5, Math.min(2.0, 50 / Math.max(nP+nN, 1)**0.5));
-        const baseScale = zoom * scaleFactor * (Math.min(W,H)/600);
+      const nP = state.protons;
+      const nN = state.neutrons;
+      const nE = state.electrons;
+      const shells = getElectronShells(nE);
+      const scaleFactor = Math.max(0.5, Math.min(2.0, 50 / Math.max(nP + nN, 1) ** 0.5));
+      const baseScale = zoom * scaleFactor * (Math.min(W, H) / 600);
 
-        if (state.model === 'bohr') {
-        drawBohrModel(ts, nP, nN, nE, shells, baseScale);
-        } else {
-        drawSchrodingerModel(ts, nP, nN, nE, shells, baseScale);
-        }
+      if (state.model === 'bohr') {
+        drawBohrModel(ts, nP, nN, nE, shells, baseScale, isLight);
+      } else {
+        drawSchrodingerModel(ts, nP, nN, nE, shells, baseScale, isLight);
+      }
     }
 
-    function drawBohrModel(ts, nP, nN, nE, shells, sc) {
-        const nucleons = getNucleusPositions(nP, nN);
-        // nucleonR in world units = 9, scale to screen
-        const nucScreenR = Math.max(4, 9 * sc * 0.15);
+    function drawBohrModel(ts, nP, nN, nE, shells, sc, isLight) {
+      const nucleons = getNucleusPositions(nP, nN);
+      const nucScreenR = Math.max(4, 9 * sc * 0.15);
 
+      while (elAngles.length < nE) elAngles.push(Math.random() * Math.PI * 2);
 
-        // Ensure electron angles array
-        const totalE = nE;
-        while (elAngles.length < totalE) elAngles.push(Math.random()*Math.PI*2);
+      const shellRadii = shells.map((_, i) => (55 + i * 45) * sc);
+      const shellTilts = shells.map((_, i) => i * 0.6);
+      const shellTiltsX = shells.map((_, i) => i * 0.3 + 0.2);
 
-        // Shell radii
-        const shellRadii = shells.map((_, i) => (55 + i*45) * sc);
-        const shellTilts = shells.map((_, i) => (i * 0.6));
-        const shellTiltsX = shells.map((_, i) => (i * 0.3 + 0.2));
-
-        // Update electron angles
-        let eIdx = 0;
-        for (let si=0; si<shells.length; si++) {
-        const speed = 0.5 / (si+1);
-        for (let ei=0; ei<shells[si]; ei++, eIdx++) {
+      let eIdx = 0;
+      if (!reducedMotion) {
+        for (let si = 0; si < shells.length; si++) {
+          const speed = 0.5 / (si + 1);
+          for (let ei = 0; ei < shells[si]; ei++, eIdx++) {
             elAngles[eIdx] = (elAngles[eIdx] || 0) + speed * 0.016;
+          }
         }
-        }
+      }
 
-        // Collect all objects for depth sorting
-        let objects = [];
+      const objects = [];
 
-        // Nucleons
-        for (const n of nucleons) {
-        const p = project3D(n.x*sc*0.15, n.y*sc*0.15, n.z*sc*0.15);
+      for (const n of nucleons) {
+        const p = project3D(n.x * sc * 0.15, n.y * sc * 0.15, n.z * sc * 0.15);
         const r = Math.max(4, nucScreenR * p.scale);
-        objects.push({type:'nucleon', p, r, ntype: n.type});
-        }
+        objects.push({ type: 'nucleon', p, r, ntype: n.type });
+      }
 
-        // Orbit rings + electrons
-        eIdx = 0;
-        for (let si=0; si<shells.length; si++) {
+      eIdx = 0;
+      for (let si = 0; si < shells.length; si++) {
         const R = shellRadii[si];
         const tilt = shellTilts[si];
         const tiltX = shellTiltsX[si];
-        for (let ei=0; ei<shells[si]; ei++, eIdx++) {
-            const angle = elAngles[eIdx];
-            // 3D orbit: tilt around Y and X
-            const ex3 = R * Math.cos(angle);
-            const ey3 = R * Math.sin(angle) * Math.sin(tiltX) + R * Math.cos(angle) * Math.sin(tilt) * 0.1;
-            const ez3 = R * Math.sin(angle) * Math.cos(tiltX);
-            const p = project3D(ex3, ey3, ez3);
-            objects.push({type:'electron', p, r: Math.max(3, 5*sc*p.scale*0.8), si, ei, angle, R, tilt, tiltX});
+        for (let ei = 0; ei < shells[si]; ei++, eIdx++) {
+          const angle = elAngles[eIdx];
+          const ex3 = R * Math.cos(angle);
+          const ey3 = R * Math.sin(angle) * Math.sin(tiltX) + R * Math.cos(angle) * Math.sin(tilt) * 0.1;
+          const ez3 = R * Math.sin(angle) * Math.cos(tiltX);
+          const p = project3D(ex3, ey3, ez3);
+          objects.push({ type: 'electron', p, r: Math.max(3.5, 5.2 * sc * p.scale * 0.8), si, ei });
         }
-        objects.push({type:'orbit', si, R, tilt, tiltX});
-        }
+      }
 
-        // Sort by depth
-        objects.sort((a,b) => {
+      objects.sort((a, b) => {
         const za = a.p ? a.p.z : 0;
         const zb = b.p ? b.p.z : 0;
-        return za - zb;
-        });
+        return zb - za;
+      });
 
-        // Draw orbits first (as ellipses)
-        for (let si=0; si<shells.length; si++) {
-        drawOrbit3D(shellRadii[si], shellTilts[si], shellTiltsX[si], si, shells.length);
-        }
+      for (let si = 0; si < shells.length; si++) {
+        drawOrbit3D(shellRadii[si], shellTilts[si], shellTiltsX[si], si, isLight);
+      }
 
-        // Draw nucleons + electrons sorted by depth
-        for (const obj of objects) {
+      for (const obj of objects) {
         if (obj.type === 'nucleon') {
-            drawNucleon(obj.p, obj.r, obj.ntype);
+          drawNucleon(obj.p, obj.r, obj.ntype, isLight);
         } else if (obj.type === 'electron') {
-            drawElectron(obj.p, obj.r);
+          drawElectron(obj.p, obj.r, isLight);
         }
-        }
+      }
     }
 
-    function drawOrbit3D(R, tiltY, tiltX, si, total) {
-        // Draw orbit as parametric ellipse
-        const steps = 120;
-        ctx.beginPath();
-        let first = true;
-        for (let i=0; i<=steps; i++) {
-        const angle = (i/steps)*Math.PI*2;
+    function drawOrbit3D(R, tiltY, tiltX, si, isLight) {
+      const steps = 120;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const angle = (i / steps) * Math.PI * 2;
         const ex3 = R * Math.cos(angle);
         const ey3 = R * Math.sin(angle) * Math.sin(tiltX) + R * Math.cos(angle) * Math.sin(tiltY) * 0.1;
         const ez3 = R * Math.sin(angle) * Math.cos(tiltX);
         const p = project3D(ex3, ey3, ez3);
-        if (first) { ctx.moveTo(p.x, p.y); first=false; }
+        if (i === 0) ctx.moveTo(p.x, p.y);
         else ctx.lineTo(p.x, p.y);
-        }
-        ctx.strokeStyle = `rgba(0,212,255,${0.12 + si*0.03})`;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 6]);
-        ctx.stroke();
-        ctx.setLineDash([]);
+      }
+      ctx.strokeStyle = isLight
+        ? `rgba(115, 83, 186, ${0.28 + si * 0.04})`
+        : `rgba(185, 147, 214, ${0.24 + si * 0.04})`;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
-    function drawNucleon(p, r, type) {
-        if (!p) return;
-        const [c1, c2] = type==='proton'
-        ? ['#ff8080','#cc2020']
-        : ['#80c0ff','#2060cc'];
-        const grad = ctx.createRadialGradient(p.x-r*0.3, p.y-r*0.3, r*0.05, p.x, p.y, r);
-        grad.addColorStop(0, c1);
-        grad.addColorStop(1, c2);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI*2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.strokeStyle = type==='proton' ? 'rgba(255,160,160,0.6)' : 'rgba(160,200,255,0.6)';
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
-        // Glow
-        ctx.shadowColor = type==='proton' ? '#ff4e4e' : '#4e9eff';
-        ctx.shadowBlur = 8;
-        ctx.fill();
-        ctx.shadowBlur = 0;
+    function drawNucleon(p, r, type, isLight) {
+      if (!p) return;
+      const [c1, c2] = type === 'proton'
+        ? ['#ff8596', '#e11d48']
+        : ['#80bfff', '#2563eb'];
+      const grad = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.05, p.x, p.y, r);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(1, c2);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.shadowColor = type === 'proton' ? 'rgba(244, 63, 94, 0.6)' : 'rgba(59, 130, 246, 0.6)';
+      ctx.shadowBlur = isLight ? 4 : 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = type === 'proton'
+        ? (isLight ? 'rgba(159, 18, 57, 0.35)' : 'rgba(255, 180, 190, 0.55)')
+        : (isLight ? 'rgba(30, 64, 175, 0.35)' : 'rgba(180, 215, 255, 0.55)');
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
     }
 
-    function drawElectron(p, r) {
-        if (!p) return;
-        const grad = ctx.createRadialGradient(p.x-r*0.3, p.y-r*0.3, r*0.05, p.x, p.y, r);
-        grad.addColorStop(0, '#afffee');
-        grad.addColorStop(1, '#00b890');
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI*2);
-        ctx.fillStyle = grad;
-        ctx.shadowColor = '#00ffcc';
-        ctx.shadowBlur = 12;
-        ctx.fill();
-        ctx.shadowBlur = 0;
+    function drawElectron(p, r, isLight) {
+      if (!p) return;
+      const grad = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.05, p.x, p.y, r);
+      if (isLight) {
+        grad.addColorStop(0, '#7dd3fc');
+        grad.addColorStop(1, '#0284c7');
+      } else {
+        grad.addColorStop(0, '#b5fff6');
+        grad.addColorStop(1, '#2ce6d6');
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.shadowColor = isLight ? 'rgba(2, 132, 199, 0.45)' : 'rgba(44, 230, 214, 0.75)';
+      ctx.shadowBlur = isLight ? 7 : 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      if (isLight) {
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
     }
 
     // ============================================================
     // SCHRÖDINGER MODEL
     // ============================================================
-    function drawSchrodingerModel(ts, nP, nN, nE, shells, sc) {
-        const nucleons = getNucleusPositions(nP, nN);
+    function drawSchrodingerModel(ts, nP, nN, nE, shells, sc, isLight) {
+      const nucleons = getNucleusPositions(nP, nN);
 
-        // Draw electron clouds as concentric gaussian blobs
-        for (let si=0; si<shells.length; si++) {
-        const R = (55 + si*45) * sc;
-        const opacity = 0.06 + 0.04 * (shells[si]/8);
-        const cloudR = R * 0.8;
+      for (let si = 0; si < shells.length; si++) {
+        const R = (55 + si * 45) * sc;
+        const opacity = (isLight ? 0.09 : 0.07) + 0.04 * (shells[si] / 8);
 
-        // Multiple cloud rings
-        for (let ring=3; ring>=0; ring--) {
-            const rr = R * (0.4 + ring*0.18);
-            const grad = ctx.createRadialGradient(CX, CY, rr*0.5, CX, CY, rr);
-            const col = si%2===0 ? `0,255,204` : `0,160,255`;
-            grad.addColorStop(0, `rgba(${col},0)`);
-            grad.addColorStop(0.5, `rgba(${col},${opacity * (1-ring*0.2)})`);
-            grad.addColorStop(1, `rgba(${col},0)`);
-            ctx.beginPath();
-            ctx.arc(CX, CY, rr, 0, Math.PI*2);
-            ctx.fillStyle = grad;
-            ctx.fill();
+        for (let ring = 3; ring >= 0; ring--) {
+          const rr = R * (0.4 + ring * 0.18);
+          const grad = ctx.createRadialGradient(CX, CY, rr * 0.45, CX, CY, rr);
+          const col = isLight
+            ? (si % 2 === 0 ? '2,132,199' : '115,83,186')
+            : (si % 2 === 0 ? '44,230,214' : '185,147,214');
+          grad.addColorStop(0, `rgba(${col},0)`);
+          grad.addColorStop(0.5, `rgba(${col},${opacity * (1 - ring * 0.2)})`);
+          grad.addColorStop(1, `rgba(${col},0)`);
+          ctx.beginPath();
+          ctx.arc(CX, CY, rr, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
         }
 
-        // Dotted probability cloud
-        const count = shells[si] * 120;
-        for (let j=0; j<count; j++) {
-            const theta = Math.random() * Math.PI * 2;
-            const phi   = Math.random() * Math.PI;
-            const r_rand = R * (0.7 + Math.random()*0.6);
-            const x3 = r_rand * Math.sin(phi) * Math.cos(theta);
-            const y3 = r_rand * Math.cos(phi);
-            const z3 = r_rand * Math.sin(phi) * Math.sin(theta);
-            const prob = Math.exp(-Math.abs(r_rand-R)*0.04) * 0.4;
-            if (Math.random() > prob) continue;
-            const p = project3D(x3, y3, z3);
-            const col2 = si%2===0 ? '0,255,204' : '100,180,255';
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 1.2*p.scale, 0, Math.PI*2);
-            ctx.fillStyle = `rgba(${col2},${0.3 + Math.random()*0.4})`;
-            ctx.fill();
+        const count = shells[si] * 140;
+        for (let j = 0; j < count; j++) {
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.random() * Math.PI;
+          const r_rand = R * (0.7 + Math.random() * 0.6);
+          const x3 = r_rand * Math.sin(phi) * Math.cos(theta);
+          const y3 = r_rand * Math.cos(phi);
+          const z3 = r_rand * Math.sin(phi) * Math.sin(theta);
+          const prob = Math.exp(-Math.abs(r_rand - R) * 0.04) * 0.45;
+          if (Math.random() > prob) continue;
+          const p = project3D(x3, y3, z3);
+          const col2 = isLight
+            ? (si % 2 === 0 ? '2,132,199' : '115,83,186')
+            : (si % 2 === 0 ? '44,230,214' : '185,147,214');
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(1.1, 1.35 * p.scale), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${col2},${(isLight ? 0.36 : 0.32) + Math.random() * 0.42})`;
+          ctx.fill();
         }
-        }
+      }
 
-        // Draw nucleus
-        const nucScreenR2 = Math.max(4, 9 * sc * 0.15);
-        for (const n of nucleons) {
-        const p = project3D(n.x*sc*0.15, n.y*sc*0.15, n.z*sc*0.15);
-        const r = Math.max(4, nucScreenR2 * p.scale);
-        drawNucleon(p, r, n.type);
-        }
+      const nucScreenR2 = Math.max(4, 9 * sc * 0.15);
+      const nucProj = nucleons.map(n => ({
+        p: project3D(n.x * sc * 0.15, n.y * sc * 0.15, n.z * sc * 0.15),
+        type: n.type
+      })).sort((a, b) => b.p.z - a.p.z);
+
+      for (const item of nucProj) {
+        const r = Math.max(4, nucScreenR2 * item.p.scale);
+        drawNucleon(item.p, r, item.type, isLight);
+      }
     }
-
 
     updateCard();
     updateInfo();
     scheduleRender();
-    </script>
-  </body>
+  </script>
+</body>
 </html>
