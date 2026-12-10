@@ -508,6 +508,21 @@ def init_db() -> None:
                 CREATE INDEX IF NOT EXISTS idx_recurring_schedules_teacher ON student_recurring_schedules(teacher_id);
             ''')
 
+            # 13. Таблица глобальных настроек сайта (доступно только администраторам на изменение)
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS site_settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    updated_by INTEGER,
+                    FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+                );
+            ''')
+            conn.execute('''
+                INSERT OR IGNORE INTO site_settings (key, value, updated_at)
+                VALUES ('new_year_decor', '1', ?);
+            ''', (now_utc_iso(),))
+
             # Auto-heal: recalculate user_xp and total_solved for records with metrics
             try:
                 cur_heal = conn.cursor()
@@ -5523,3 +5538,49 @@ def get_parent_dashboard_data(
         'homeworks': homeworks_list,
         'methodicalPlans': plans_list
     }
+
+
+def _parse_bool_setting(raw_val: Optional[str], default: bool = True) -> bool:
+    """Преобразует строковое значение настройки в bool."""
+    if raw_val is None:
+        return default
+    return str(raw_val).strip().lower() not in ('0', 'false', 'off', 'no', '')
+
+
+def get_site_settings() -> Dict[str, Any]:
+    """Возвращает глобальные настройки оформления сайта."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT key, value, updated_at FROM site_settings WHERE key IN ('new_year_decor')"
+        )
+        rows = {row['key']: row for row in cursor.fetchall()}
+        ny_row = rows.get('new_year_decor')
+        return {
+            'newYearDecor': _parse_bool_setting(ny_row['value'] if ny_row else '1', default=True),
+            'updatedAt': ny_row['updated_at'] if ny_row else None
+        }
+    finally:
+        conn.close()
+
+
+def set_new_year_decor_enabled(enabled: bool, updated_by: Optional[int] = None) -> Dict[str, Any]:
+    """Включает или отключает новогодний декор на главной странице."""
+    now = now_utc_iso()
+    val_str = '1' if enabled else '0'
+    conn = get_db_connection()
+    try:
+        with conn:
+            conn.execute('''
+                INSERT INTO site_settings (key, value, updated_at, updated_by)
+                VALUES ('new_year_decor', ?, ?, ?)
+                ON CONFLICT(key) DO UPDATE SET
+                    value = excluded.value,
+                    updated_at = excluded.updated_at,
+                    updated_by = excluded.updated_by
+            ''', (val_str, now, updated_by))
+    finally:
+        conn.close()
+    return get_site_settings()
+

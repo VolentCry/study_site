@@ -81,7 +81,7 @@
             }
 
             currentTeacher = data.teacher;
-            showDashboard(data.stats);
+            showDashboard(data.stats, data.siteSettings);
             loadClasses();
             refreshGradingTabBadge();
 
@@ -123,7 +123,95 @@
         }
     }
 
-    function showDashboard(stats) {
+    let adminDecorInitialized = false;
+
+    function applyAdminDecorToggleUI(enabled) {
+        const toggle = document.getElementById('admin-ny-decor-toggle');
+        const statusEl = document.getElementById('admin-ny-decor-status');
+        const isOn = Boolean(enabled);
+        if (toggle) {
+            toggle.checked = isOn;
+        }
+        if (statusEl) {
+            statusEl.textContent = isOn ? 'Включено' : 'Выключено';
+            statusEl.classList.toggle('is-on', isOn);
+            statusEl.classList.toggle('is-off', !isOn);
+        }
+    }
+
+    async function initAdminSiteSettingsUI(siteSettings) {
+        const isAdmin = Boolean(currentTeacher && currentTeacher.role === 'admin');
+        const rolePill = document.getElementById('teacher-role-pill');
+        const card = document.getElementById('admin-site-settings-card');
+        if (rolePill) rolePill.classList.toggle('hidden', !isAdmin);
+        if (card) card.classList.toggle('hidden', !isAdmin);
+
+        if (!isAdmin) return;
+
+        if (siteSettings && typeof siteSettings.newYearDecor === 'boolean') {
+            applyAdminDecorToggleUI(siteSettings.newYearDecor);
+        } else {
+            try {
+                const res = await fetch('/api/site-settings', { cache: 'no-store' });
+                const d = await res.json();
+                if (d && d.success && d.settings) {
+                    applyAdminDecorToggleUI(d.settings.newYearDecor !== false);
+                }
+            } catch (e) {}
+        }
+
+        if (adminDecorInitialized) return;
+        adminDecorInitialized = true;
+
+        const toggle = document.getElementById('admin-ny-decor-toggle');
+        const tumblerLabel = toggle ? toggle.closest('.admin-tumbler') : null;
+        if (!toggle) return;
+
+        toggle.addEventListener('change', async () => {
+            if (!currentTeacher || currentTeacher.role !== 'admin') {
+                toggle.checked = !toggle.checked;
+                return;
+            }
+            const nextEnabled = Boolean(toggle.checked);
+            const prevEnabled = !nextEnabled;
+            toggle.disabled = true;
+            if (tumblerLabel) tumblerLabel.classList.add('is-saving');
+            applyAdminDecorToggleUI(nextEnabled);
+
+            try {
+                const res = await fetch('/api/admin/site-settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ newYearDecor: nextEnabled })
+                });
+                const data = await safeParseJsonResponse(res);
+                if (!res.ok || !data.success) {
+                    throw new Error((data && data.error) || 'Не удалось обновить настройку');
+                }
+                const savedVal = Boolean(data.settings && data.settings.newYearDecor);
+                applyAdminDecorToggleUI(savedVal);
+                try {
+                    localStorage.setItem(
+                        'neshkola_site_settings_sync',
+                        JSON.stringify({ newYearDecor: savedVal, ts: Date.now() })
+                    );
+                } catch (e) {}
+                showToast(
+                    savedVal
+                        ? 'Новогодний декор на главной включён'
+                        : 'Новогодний декор на главной выключен'
+                );
+            } catch (err) {
+                applyAdminDecorToggleUI(prevEnabled);
+                alert('Ошибка: ' + (err && err.message ? err.message : 'Не удалось сохранить настройку'));
+            } finally {
+                toggle.disabled = false;
+                if (tumblerLabel) tumblerLabel.classList.remove('is-saving');
+            }
+        });
+    }
+
+    function showDashboard(stats, siteSettings) {
         document.getElementById('gate-guest').classList.add('hidden');
         document.getElementById('gate-student').classList.add('hidden');
         document.getElementById('teacher-dashboard').classList.remove('hidden');
@@ -139,6 +227,8 @@
             document.getElementById('hud-total-users').textContent = stats.totalPlatformUsers || 0;
             document.getElementById('hud-tasks-solved').textContent = stats.totalTasksSolved || 0;
         }
+
+        initAdminSiteSettingsUI(siteSettings);
     }
 
     // --- Gate 1 Action ---

@@ -137,6 +137,17 @@ def check_teacher_auth():
     return user, None
 
 
+def check_admin_auth():
+    """Проверяет авторизацию администратора. Возвращает (admin_user, None) или (None, (json_response, status_code))."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return None, (jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401)
+    user = db.get_user_by_id(user_id)
+    if not user or user.get('role') != 'admin':
+        return None, (jsonify({'success': False, 'error': 'Доступ разрешён только администратору.'}), 403)
+    return user, None
+
+
 def check_parent_auth():
     """Проверяет авторизацию родителя. Возвращает (parent_user, None) или (None, (json_response, status_code))."""
     user_id = session.get('user_id')
@@ -380,6 +391,38 @@ def api_teacher_become():
     })
 
 
+@app.route('/api/site-settings', methods=['GET'])
+def api_get_site_settings():
+    """Публичные настройки оформления сайта (включён ли новогодний декор)."""
+    settings = db.get_site_settings()
+    resp = jsonify({
+        'success': True,
+        'settings': {
+            'newYearDecor': bool(settings.get('newYearDecor', True))
+        }
+    })
+    resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return resp
+
+
+@app.route('/api/admin/site-settings', methods=['POST', 'PUT'])
+def api_update_site_settings():
+    """Обновление глобальных настроек оформления сайта (только для администратора)."""
+    admin, err = check_admin_auth()
+    if err:
+        return err
+
+    payload = request.get_json(silent=True) or {}
+    if 'newYearDecor' not in payload or not isinstance(payload.get('newYearDecor'), bool):
+        return jsonify({'success': False, 'error': 'Поле newYearDecor должно быть логическим значением.'}), 400
+
+    settings = db.set_new_year_decor_enabled(payload['newYearDecor'], updated_by=admin['id'])
+    return jsonify({
+        'success': True,
+        'settings': settings
+    })
+
+
 @app.route('/api/teacher/dashboard', methods=['GET'])
 def api_teacher_dashboard():
     """Сводные показатели аналитики для кабинета учителя."""
@@ -388,7 +431,7 @@ def api_teacher_dashboard():
         return err
 
     stats = db.get_teacher_dashboard_stats(teacher['id'])
-    return jsonify({
+    resp_data = {
         'success': True,
         'stats': stats,
         'teacher': {
@@ -397,7 +440,10 @@ def api_teacher_dashboard():
             'displayName': teacher['display_name'],
             'role': teacher.get('role', 'teacher')
         }
-    })
+    }
+    if teacher.get('role') == 'admin':
+        resp_data['siteSettings'] = db.get_site_settings()
+    return jsonify(resp_data)
 
 
 @app.route('/api/teacher/classes', methods=['GET'])

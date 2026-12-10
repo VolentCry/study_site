@@ -3049,3 +3049,131 @@ sup sup {
     line-height: 1.45;
     color: var(--ink);
 }
+
+/* --- ADMIN-ONLY SITE SETTINGS CARD --- */
+.admin-settings-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding: 1.15rem 1.4rem;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.08) 0%, var(--surface-card) 60%, rgba(16, 185, 129, 0.06) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: var(--r);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+[data-theme="light"] .admin-settings-card {
+    background: linear-gradient(135deg, #fffbeb 0%, #ffffff 55%, #ecfdf5 100%);
+    border-color: rgba(217, 119, 6, 0.32);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+.admin-settings-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    max-width: 680px;
+}
+.admin-settings-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+.admin-settings-title {
+    font-family: var(--f-display);
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+}
+.admin-settings-desc {
+    font-size: 0.86rem;
+    color: var(--muted);
+    line-height: 1.5;
+}
+.admin-settings-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+}
+.admin-decor-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: var(--r-pill);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+.admin-decor-status.is-on {
+    background: rgba(16, 185, 129, 0.16);
+    color: var(--accent-emerald);
+    border: 1px solid rgba(16, 185, 129, 0.38);
+}
+.admin-decor-status.is-off {
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--muted);
+    border: 1px solid var(--line-active);
+}
+.admin-tumbler {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 28px;
+    margin: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.admin-tumbler.is-saving {
+    opacity: 0.6;
+    cursor: wait;
+}
+.admin-tumbler input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+.admin-tumbler-track {
+    position: absolute;
+    inset: 0;
+    background: rgba(148, 163, 184, 0.24);
+    border: 1.5px solid var(--line-active);
+    border-radius: 999px;
+    transition: background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+}
+.admin-tumbler-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+.admin-tumbler input:checked + .admin-tumbler-track {
+    background: rgba(16, 185, 129, 0.28);
+    border-color: var(--accent-emerald);
+}
+.admin-tumbler input:checked + .admin-tumbler-track .admin-tumbler-thumb {
+    transform: translateX(24px);
+}
+.admin-tumbler input:focus-visible + .admin-tumbler-track {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 3px;
+}
+[data-theme="light"] .admin-tumbler-track {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+}
+[data-theme="light"] .admin-tumbler input:checked + .admin-tumbler-track {
+    background: rgba(5, 150, 105, 0.22);
+    border-color: var(--accent-emerald);
+}

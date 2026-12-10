@@ -1,0 +1,271 @@
+/* ==========================================================================
+   НЕШКОЛА — Новогоднее оформление главной страницы
+   (падающий снег, сугробы на карточках, гирлянды)
+   Активируется только при html[data-ny-decor="on"]
+   ========================================================================== */
+
+:root {
+  --ny-wire: rgba(148, 163, 184, 0.42);
+  --ny-socket: #1e293b;
+  --ny-snow-shadow: rgba(125, 211, 252, 0.45);
+  --ny-snow-rim: rgba(186, 230, 253, 0.55);
+}
+
+html[data-theme="light"] {
+  --ny-wire: rgba(51, 65, 85, 0.45);
+  --ny-socket: #334155;
+  --ny-snow-shadow: rgba(56, 189, 248, 0.35);
+  --ny-snow-rim: rgba(96, 165, 250, 0.38);
+}
+
+/* Shared hidden SVG defs */
+.ny-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#ny-snow-grad stop.ny-stop-top {
+  stop-color: #ffffff;
+  stop-opacity: 0.98;
+}
+#ny-snow-grad stop.ny-stop-mid {
+  stop-color: #e8f4ff;
+  stop-opacity: 0.96;
+}
+#ny-snow-grad stop.ny-stop-bot {
+  stop-color: #cfe7ff;
+  stop-opacity: 0.94;
+}
+
+html[data-theme="light"] #ny-snow-grad stop.ny-stop-top {
+  stop-color: #ffffff;
+  stop-opacity: 1;
+}
+html[data-theme="light"] #ny-snow-grad stop.ny-stop-mid {
+  stop-color: #e6f2ff;
+  stop-opacity: 0.98;
+}
+html[data-theme="light"] #ny-snow-grad stop.ny-stop-bot {
+  stop-color: #cde3fd;
+  stop-opacity: 0.95;
+}
+
+/* --- 1. ПАДАЮЩИЙ СНЕГ --- */
+.ny-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 480;
+  opacity: 0;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-ny-decor="on"] .ny-snow-canvas.is-visible {
+  opacity: 1;
+}
+
+/* --- 2. ГИРЛЯНДЫ --- */
+.ny-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 26px;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-ny-decor="on"] .ny-garland.is-visible {
+  opacity: 1;
+}
+
+.ny-garland-header {
+  top: 100%;
+  z-index: 495;
+}
+
+.ny-garland-vault {
+  top: 0;
+  z-index: 3;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.ny-garland-footer {
+  top: 0;
+  z-index: 3;
+}
+
+.ny-garland svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ny-garland-wire {
+  fill: none;
+  stroke: var(--ny-wire);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.ny-bulb-socket {
+  fill: var(--ny-socket);
+}
+
+.ny-bulb-glass {
+  transform-box: fill-box;
+  transform-origin: 50% 15%;
+  animation: nyBulbTwinkle 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ny-bulb-glass[data-phase="1"] {
+  animation-delay: -0.95s;
+}
+.ny-bulb-glass[data-phase="2"] {
+  animation-delay: -1.9s;
+}
+.ny-bulb-glass[data-phase="3"] {
+  animation-delay: -2.85s;
+}
+
+.ny-bulb-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nyHaloPulse 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ny-bulb-halo[data-phase="1"] {
+  animation-delay: -0.95s;
+}
+.ny-bulb-halo[data-phase="2"] {
+  animation-delay: -1.9s;
+}
+.ny-bulb-halo[data-phase="3"] {
+  animation-delay: -2.85s;
+}
+
+html[data-theme="light"] .ny-bulb-halo {
+  opacity: 0.28;
+}
+
+@keyframes nyBulbTwinkle {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes nyHaloPulse {
+  0%, 100% {
+    opacity: 0.16;
+    transform: scale(0.85);
+  }
+  45% {
+    opacity: 0.44;
+    transform: scale(1.18);
+  }
+}
+
+/* --- 3. СУГРОБЫ НА КАРТОЧКАХ --- */
+html[data-ny-decor="on"] .sim-card,
+html[data-ny-decor="on"] .compare-card,
+html[data-ny-decor="on"] .diagnostic-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.ny-snowdrift {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 24px;
+  pointer-events: none;
+  z-index: 4;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-ny-decor="on"] .ny-snowdrift.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ny-snowdrift--sim {
+  height: 20px;
+}
+
+.card-math-hero .ny-snowdrift {
+  height: 28px;
+}
+
+.ny-snowdrift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ny-snowdrift-ice {
+  fill: var(--ny-snow-shadow);
+}
+
+.ny-snowdrift-main {
+  fill: url(#ny-snow-grad);
+  filter: drop-shadow(0 2px 4px var(--ny-snow-rim));
+}
+
+.ny-snowdrift-sheen {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.25;
+}
+
+.ny-snowdrift-sparkle {
+  fill: #ffffff;
+  opacity: 0.88;
+}
+
+html[data-theme="light"] .ny-snowdrift-sparkle {
+  fill: #bae6fd;
+  opacity: 0.95;
+}
+
+/* --- RESPONSIVE & ACCESSIBILITY --- */
+@media (max-width: 768px) {
+  .ny-garland {
+    height: 20px;
+  }
+  .ny-snowdrift {
+    height: 18px;
+  }
+  .ny-snowdrift--sim {
+    height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-bulb-glass,
+  .ny-bulb-halo {
+    animation: none !important;
+  }
+  .ny-snow-canvas,
+  .ny-garland,
+  .ny-snowdrift {
+    transition: opacity 0.2s ease;
+  }
+}

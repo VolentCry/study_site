@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="assets/fonts/fonts.css">
     <link rel="stylesheet" href="assets/katex/katex.min.css">
     <link rel="stylesheet" href="css/methodical_plan.css">
-    <link rel="stylesheet" href="css/teacher_page_style.css?v=3">
+    <link rel="stylesheet" href="css/teacher_page_style.css?v=4">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2310b981%22/><path d=%22M16 6L4 12l12 6 12-6-12-6zM4 18l12 6 1２-6%２２ stroke=%２２%２3ffffff%２２ stroke-width=%２２２%２２ stroke-linecap=%２２round%２２ stroke-linejoin=%２２round%２２/></svg>" />
 </head>
 
@@ -81,7 +81,10 @@
             <section class="dashboard-hero">
                 <div class="hero-title-row">
                     <div>
-                        <h1 class="page-title">Кабинет преподавателя</h1>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <h1 class="page-title">Кабинет преподавателя</h1>
+                            <span id="teacher-role-pill" class="badge badge-admin hidden">👑 Администратор</span>
+                        </div>
                         <p class="page-subtitle" id="teacher-greeting">Добро пожаловать в центр управления обучением</p>
                     </div>
                     <button type="button" class="btn btn-emerald" id="open-create-class-modal-btn">
@@ -118,6 +121,31 @@
                             <span class="metric-label">Всего решено заданий</span>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- ADMIN-ONLY SITE DECOR SETTINGS -->
+            <section id="admin-site-settings-card" class="admin-settings-card hidden" aria-label="Настройки оформления сайта для администратора">
+                <div class="admin-settings-info">
+                    <div class="admin-settings-head">
+                        <span class="badge badge-admin">👑 Администратор</span>
+                        <h2 class="admin-settings-title">Новогоднее оформление главной страницы</h2>
+                    </div>
+                    <p class="admin-settings-desc">
+                        Падающий снег, сугробы на карточках и гирлянды на главной странице. Изменение сразу применяется для всех посетителей.
+                    </p>
+                </div>
+                <div class="admin-settings-controls">
+                    <span id="admin-ny-decor-status" class="admin-decor-status is-on">Включено</span>
+                    <label class="admin-tumbler" for="admin-ny-decor-toggle" title="Включить или отключить новогодний декор на главной странице">
+                        <input type="checkbox" id="admin-ny-decor-toggle" aria-label="Новогодний декор на главной странице" checked>
+                        <span class="admin-tumbler-track">
+                            <span class="admin-tumbler-thumb"></span>
+                        </span>
+                    </label>
+                    <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                        Открыть главную ↗
+                    </a>
                 </div>
             </section>
 
@@ -1787,6 +1815,6 @@
     <script src="assets/katex/katex.min.js"></script>
     <script src="js/math_render.js"></script>
 
-    <script src="js/teacher_page_logic.js?v=3"></script>
+    <script src="js/teacher_page_logic.js?v=4"></script>
 </body>
 </html>
