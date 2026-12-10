@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+    <title>Бесплатная экспресс-диагностика — НЕШкола</title>
+    <meta name="description" content="Пройдите бесплатную экспресс-диагностику за 5 минут по математике, информатике ОГЭ или физике без регистрации и получите план подготовки." />
+    <link rel="canonical" href="https://neshkola.ru/diagnostic.html" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff7728%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="assets/katex/katex.min.css" />
+    <link rel="stylesheet" href="css/main_index_style.css?v=6" />
+    <link rel="stylesheet" href="css/diagnostic.css?v=2" />
+  </head>
+
+  <body>
+    <a href="#main" class="skip-link">Перейти к содержанию</a>
+
+    <div class="ambient-grid" aria-hidden="true"></div>
+
+    <!-- SITE NAVIGATION HEADER -->
+    <header class="site-header" role="banner">
+      <div class="shell header-inner">
+        <a href="index.html" class="brand">
+          <div class="brand-beacon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" fill="rgba(255,255,255,0.2)"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/>
+            </svg>
+          </div>
+          <span>НЕШКОЛА</span>
+          <span class="brand-status">
+            <span class="status-dot"></span>
+            LIVE
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Основная навигация">
+          <ul class="nav-links">
+            <li class="nav-item"><a href="index.html#subjects">Дисциплины</a></li>
+            <li class="nav-item"><a href="index.html#lab">Лаборатория</a></li>
+            <li class="nav-item"><a href="diagnostic.html" aria-current="page">Диагностика</a></li>
+            <li class="nav-item"><a href="about.html">О нас</a></li>
+            <li class="nav-item"><a href="bank_tasks.html">Банк задач</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Переключить тему" aria-label="Переключить тему">🌙</button>
+          <a href="profile.html" class="profile-cta unified-auth-btn" id="header-profile-link" title="Войти в профиль">
+            <span class="profile-cta-inner">
+              <svg class="profile-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span class="profile-cta-text">Войти</span>
+            </span>
+            <span class="xp-badge" id="header-xp-badge">XP +0</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- FLOATING DOCK FOR MOBILE VISITORS -->
+    <nav class="mobile-nav-dock" aria-label="Мобильная навигация">
+      <a href="index.html#subjects" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.2"/>
+        </svg>
+        <span>Дисциплины</span>
+      </a>
+      <a href="diagnostic.html" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>Диагностика</span>
+      </a>
+      <a href="bank_tasks.html" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="6"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+        <span>Банк</span>
+      </a>
+      <a href="profile.html" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Профиль</span>
+      </a>
+    </nav>
+
+    <main id="main">
+      <section class="page-intro-section" aria-labelledby="diag-title">
+        <div class="shell">
+          <a href="index.html" class="back-link">← Вернуться на главную</a>
+          <div class="section-eyebrow">Бесплатно • Без регистрации и личных данных</div>
+          <h1 id="diag-title" class="page-intro-title">Экспресс-диагностика за 5 минут</h1>
+          <p class="section-desc">
+            Выберите направление и решите 6 коротких задач. Сразу увидите карту сильных и слабых тем, а результат можно одним кликом отправить преподавателю в Telegram для бесплатного разбора и пробного урока.
+          </p>
+        </div>
+      </section>
+
+      <section class="section-wrap" style="padding-top: 0.5rem;" aria-label="Выбор трека и прохождение теста">
+        <div class="shell">
+          <!-- Track selector -->
+          <div class="diag-track-grid" id="diag-track-grid" role="group" aria-label="Выберите направление диагностики"></div>
+
+          <!-- Quiz workspace -->
+          <div class="diag-workspace" id="diag-quiz-view">
+            <div class="diag-progress-head">
+              <span id="diag-track-label">Математика (ОГЭ 9 класс)</span>
+              <span id="diag-progress-text">Задача 1 из 6</span>
+            </div>
+            <div class="diag-progress-bar" aria-hidden="true">
+              <div class="diag-progress-fill" id="diag-progress-fill"></div>
+            </div>
+
+            <div class="diag-topic-chip" id="diag-topic-chip">Тема</div>
+            <div class="diag-question-text" id="diag-question-text">Загрузка задачи...</div>
+
+            <div class="diag-answer-row">
+              <input
+                type="text"
+                id="diag-answer-input"
+                class="diag-input"
+                placeholder="Введите ваш ответ (можно пропустить)"
+                autocomplete="off"
+                inputmode="decimal"
+              />
+            </div>
+            <p class="diag-hint" id="diag-hint"></p>
+
+            <div class="diag-nav-row">
+              <button type="button" id="diag-prev-btn" class="btn btn-secondary">← Назад</button>
+              <button type="button" id="diag-next-btn" class="btn btn-primary">Следующая задача →</button>
+            </div>
+          </div>
+
+          <!-- Result workspace -->
+          <div class="diag-workspace hidden" id="diag-result-view" aria-live="polite">
+            <div class="diag-result-summary">
+              <div>
+                <div class="diag-score-box">
+                  <span class="diag-score-num" id="diag-score-num">0 / 6</span>
+                  <span class="diag-score-label">верных ответов</span>
+                </div>
+                <p id="diag-score-summary" style="margin-top: 0.5rem; color: var(--muted);"></p>
+              </div>
+              <button type="button" id="diag-restart-btn" class="btn btn-secondary">Пройти ещё раз</button>
+            </div>
+
+            <div class="diag-breakdown-list" id="diag-breakdown-list"></div>
+
+            <div class="diag-tg-box">
+              <h3>Записаться на бесплатный разбор и пробный урок</h3>
+              <p>
+                Сайт не собирает телефон, почту и имя. Нажмите кнопку ниже — откроется Telegram с готовым текстом ваших результатов, чтобы преподаватель сразу увидел пробелы и предложил план занятий.
+              </p>
+              <div class="diag-cta-row">
+                <a id="diag-tg-send-btn" href="https://t.me/teaking66" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                  <span>Отправить в Telegram (@teaking66)</span>
+                  <span class="btn-arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Direct parent CTA -->
+          <div class="diag-direct-banner">
+            <div>
+              <h3>Вы родитель и хотите сразу записать ребёнка?</h3>
+              <p>Тест можно пропустить — напишите напрямую в Telegram, согласуем удобное время для бесплатного вводного занятия.</p>
+            </div>
+            <a
+              href="https://t.me/teaking66?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%20%D1%80%D0%B5%D0%B1%D1%91%D0%BD%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D0%B1%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D1%83%D1%8E%20%D0%B4%D0%B8%D0%B0%D0%B3%D0%BD%D0%BE%D1%81%D1%82%D0%B8%D0%BA%D1%83%20%D0%B8%20%D0%BF%D1%80%D0%BE%D0%B1%D0%BD%D1%8B%D0%B9%20%D1%83%D1%80%D0%BE%D0%BA.%20%D0%9A%D0%BB%D0%B0%D1%81%D1%81%20%D0%B8%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BC%D0%B5%D1%82%3A%20"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              Записаться без теста (@teaking66)
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer" role="contentinfo">
+      <div class="shell">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <h2>НЕШКОЛА</h2>
+            <p>
+              Интерактивная образовательная платформа.
+              Математика, информатика и физика в осязаемом и понятном формате.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h3>Дисциплины</h3>
+            <ul>
+              <li><a href="pages/maths/math_4.html">Математика 4-8 класс</a></li>
+              <li><a href="pages/maths/math_9.html">Математика 9 класс (ОГЭ)</a></li>
+              <li><a href="pages/informatics.html">Информатика (ОГЭ)</a></li>
+              <li><a href="pages/physics.html">Физика</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Платформа</h3>
+            <ul>
+              <li><a href="diagnostic.html">Бесплатная диагностика</a></li>
+              <li><a href="about.html">О нас и подходе</a></li>
+              <li><a href="bank_tasks.html">Банк задач</a></li>
+              <li><a href="profile.html">Ваш профиль</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>
+            © 2026 НЕШкола. Сделано для ума и открытий.
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <a href="teacher.html" class="footer-teacher-btn" title="Панель преподавателя: классы и статистика">
+              Для учителей
+            </a>
+            <button class="back-to-top" id="btn-back-to-top" aria-label="Вернуться наверх">
+              ↑ Наверх
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/auth_sync.js?v=1.3"></script>
+    <script src="js/main_index_logic.js?v=2"></script>
+    <script src="assets/katex/katex.min.js"></script>
+    <script src="assets/katex/contrib/auto-render.min.js"></script>
+    <script src="js/diagnostic.js?v=3"></script>
+  </body>
+</html>

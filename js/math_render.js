@@ -23,6 +23,81 @@
     };
 
     /**
+     * Находит закрывающий </span>, соответствующий открывающему тегу, начиная с openTagEnd
+     */
+    function findMatchingSpanClose(str, openTagEnd) {
+        const tagRegex = /<\/?span\b[^>]*>/gi;
+        tagRegex.lastIndex = openTagEnd;
+        let depth = 1;
+        let m;
+        while ((m = tagRegex.exec(str)) !== null) {
+            if (m[0].charCodeAt(1) === 47) { // '</'
+                depth--;
+                if (depth === 0) {
+                    return { closeStart: m.index, closeEnd: tagRegex.lastIndex };
+                }
+            } else {
+                depth++;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Рекурсивно преобразует <span class="fraction ..."><span class="num">...</span><span class="den">...</span></span> в \frac{...}{...}
+     */
+    function replaceFractionSpans(str) {
+        if (!str || !/fraction/i.test(str)) return str;
+        const fracOpenRegex = /<span\b[^>]*\bclass=["']([^"']*\bfraction\b[^"']*)["'][^>]*>/gi;
+        let result = '';
+        let lastIndex = 0;
+        let match;
+
+        while ((match = fracOpenRegex.exec(str)) !== null) {
+            const fracStart = match.index;
+            const fracOpenEnd = fracOpenRegex.lastIndex;
+            const fracBounds = findMatchingSpanClose(str, fracOpenEnd);
+            if (!fracBounds) break;
+
+            const classList = match[1] || '';
+            const inner = str.slice(fracOpenEnd, fracBounds.closeStart);
+
+            const numMatch = /<span\b[^>]*\bclass=["'][^"']*\bnum\b[^"']*["'][^>]*>/i.exec(inner);
+            if (!numMatch) {
+                fracOpenRegex.lastIndex = fracOpenEnd;
+                continue;
+            }
+            const numBounds = findMatchingSpanClose(inner, numMatch.index + numMatch[0].length);
+            if (!numBounds) {
+                fracOpenRegex.lastIndex = fracOpenEnd;
+                continue;
+            }
+
+            const afterNum = inner.slice(numBounds.closeEnd);
+            const denMatch = /<span\b[^>]*\bclass=["'][^"']*\bden\b[^"']*["'][^>]*>/i.exec(afterNum);
+            if (!denMatch) {
+                fracOpenRegex.lastIndex = fracOpenEnd;
+                continue;
+            }
+            const denBounds = findMatchingSpanClose(afterNum, denMatch.index + denMatch[0].length);
+            if (!denBounds) {
+                fracOpenRegex.lastIndex = fracOpenEnd;
+                continue;
+            }
+
+            const numContent = replaceFractionSpans(inner.slice(numMatch.index + numMatch[0].length, numBounds.closeStart));
+            const denContent = replaceFractionSpans(afterNum.slice(denMatch.index + denMatch[0].length, denBounds.closeStart));
+            const cmd = /\bmultistory\b/i.test(classList) ? '\\dfrac' : '\\frac';
+
+            result += str.slice(lastIndex, fracStart) + `${cmd}{${numContent}}{${denContent}}`;
+            lastIndex = fracBounds.closeEnd;
+            fracOpenRegex.lastIndex = fracBounds.closeEnd;
+        }
+
+        return result + str.slice(lastIndex);
+    }
+
+    /**
      * Конвертирует legacy HTML разметку формул сайта в валидный TeX для KaTeX
      */
     function htmlToTeX(html) {
@@ -32,12 +107,8 @@
         // Remove wrapping math-expr tags
         s = s.replace(/<div class=["']math-expr["'][^>]*>(.*?)<\/div>/gis, '$1');
 
-        // Repeatedly convert nested fractions
-        let prev = '';
-        while (prev !== s) {
-            prev = s;
-            s = s.replace(/<span class=["']fraction["'][^>]*>\s*<span class=["']num["'][^>]*>(.*?)<\/span>\s*<span class=["']den["'][^>]*>(.*?)<\/span>\s*<\/span>/gi, '\\frac{$1}{$2}');
-        }
+        // Convert nested and multistory fractions with balanced span matching
+        s = replaceFractionSpans(s);
 
         // Radicals generated with rad-wrap / rad-sym / rad-body
         s = s.replace(/<span class=["']rad-wrap["'][^>]*>\s*<span class=["']rad-sym["'][^>]*>.*?<\/span>\s*<span class=["']rad-body["'][^>]*>(.*?)<\/span>\s*<\/span>/gi, '\\sqrt{$1}');
@@ -543,7 +614,7 @@
             const tex = plainFormulaToTeX(rawStr);
             if (tex) return renderTeX(tex, displayMode);
         }
-        if (rawStr.includes('class="fraction"') || rawStr.includes('class="rad-wrap"') || rawStr.includes('class="rad-sym"') || rawStr.includes('<sup>') || rawStr.includes('<sub>') || rawStr.includes('√') || rawStr.includes('·') || rawStr.includes('=') || /&\s*(?:le|ge|ne|radic|middot|minus|infin|cup|isin);/i.test(rawStr)) {
+        if (/class=["'][^"']*\b(?:fraction|rad-wrap|rad-sym)\b/i.test(rawStr) || rawStr.includes('<sup>') || rawStr.includes('<sub>') || rawStr.includes('√') || rawStr.includes('·') || rawStr.includes('=') || /&\s*(?:le|ge|ne|radic|middot|minus|infin|cup|isin);/i.test(rawStr)) {
             const tex = htmlToTeX(rawStr);
             return renderTeX(tex, displayMode);
         }

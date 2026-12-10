@@ -1,0 +1,490 @@
+(function () {
+  'use strict';
+
+  const TELEGRAM_USERNAME = 'teaking66';
+
+  const TRACKS = {
+    math_oge: {
+      id: 'math_oge',
+      badge: '9 класс • ОГЭ',
+      title: 'Математика ОГЭ',
+      shortTitle: 'Математика (ОГЭ 9 класс)',
+      meta: '6 задач по ключевым заданиям первой части: №6, №7, №8, №9, №12 и №15.',
+      questions: [
+        {
+          topic: 'Дроби и вычисления (ОГЭ №6)',
+          prompt: 'Найдите значение выражения: \\(\\dfrac{3}{5} + 0{,}45\\)',
+          hint: 'Ответ запишите в виде десятичной дроби.',
+          answers: ['1.05', '1,05'],
+          trainerUrl: 'math_moduls/oge_task_6_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №6'
+        },
+        {
+          topic: 'Числовая прямая и корни (ОГЭ №7)',
+          prompt: 'Какое целое число заключено между числами \\(\\sqrt{19}\\) и \\(\\sqrt{30}\\)?',
+          hint: 'Введите одно целое число.',
+          answers: ['5'],
+          trainerUrl: 'math_moduls/oge_task_7_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №7'
+        },
+        {
+          topic: 'Свойства степеней (ОГЭ №8)',
+          prompt: 'Найдите значение выражения: \\(\\dfrac{2^7 \\cdot 2^5}{2^9}\\)',
+          hint: 'Введите число.',
+          answers: ['8'],
+          trainerUrl: 'math_moduls/oge_task_8_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №8'
+        },
+        {
+          topic: 'Линейные уравнения (ОГЭ №9)',
+          prompt: 'Решите уравнение: \\(4(x - 2) = 2x + 6\\)',
+          hint: 'В ответ запишите корень уравнения.',
+          answers: ['7'],
+          trainerUrl: 'math_moduls/oge_task_9_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №9'
+        },
+        {
+          topic: 'Проценты и расчёты (ОГЭ №12 / №14)',
+          prompt: 'Товар стоил 1200 рублей. На распродаже цену снизили на 15%. Сколько рублей стал стоить товар?',
+          hint: 'Введите число без единиц измерения.',
+          answers: ['1020'],
+          trainerUrl: 'math_moduls/oge_task_12_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №12'
+        },
+        {
+          topic: 'Геометрия: углы треугольника (ОГЭ №15)',
+          prompt: 'В треугольнике \\(ABC\\) два угла равны \\(38^\\circ\\) и \\(74^\\circ\\). Найдите третий угол (в градусах).',
+          hint: 'Введите число без знака градусов.',
+          answers: ['68'],
+          trainerUrl: 'math_moduls/oge_task_15_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №15'
+        }
+      ]
+    },
+
+    math_base: {
+      id: 'math_base',
+      badge: '5–8 класс • База',
+      title: 'Математика 5–8 класс',
+      shortTitle: 'Математика (5–8 класс)',
+      meta: '6 задач: дроби, проценты, линейные уравнения, степени и базовая геометрия.',
+      questions: [
+        {
+          topic: 'Обыкновенные дроби',
+          prompt: 'Вычислите: \\(\\dfrac{2}{3} + \\dfrac{5}{6}\\). Ответ запишите в виде десятичной дроби.',
+          hint: 'Например: 1,5',
+          answers: ['1.5', '1,5', '3/2'],
+          trainerUrl: 'math_moduls/common_fraction_trainer.html',
+          trainerLabel: 'Тренажёр обыкновенных дробей'
+        },
+        {
+          topic: 'Десятичные дроби',
+          prompt: 'Найдите значение выражения: \\(0{,}48 : 0{,}6 + 1{,}2\\)',
+          hint: 'Введите число.',
+          answers: ['2', '2.0', '2,0'],
+          trainerUrl: 'math_moduls/decimal_fraction_trainer.html',
+          trainerLabel: 'Тренажёр десятичных дробей'
+        },
+        {
+          topic: 'Проценты',
+          prompt: 'В классе 25 учеников, из них 12 — девочки. Сколько процентов класса составляют девочки?',
+          hint: 'Введите число без знака %.',
+          answers: ['48'],
+          trainerUrl: 'math_moduls/oge_task_6_trainer.html',
+          trainerLabel: 'Тренажёр вычислений'
+        },
+        {
+          topic: 'Линейные уравнения',
+          prompt: 'Решите уравнение: \\(5x - 7 = 2x + 8\\)',
+          hint: 'Введите значение x.',
+          answers: ['5'],
+          trainerUrl: 'math_moduls/equations_trainer_easy.html',
+          trainerLabel: 'Тренажёр уравнений'
+        },
+        {
+          topic: 'Степени',
+          prompt: 'Вычислите: \\((3^4)^2 : 3^6\\)',
+          hint: 'Введите число.',
+          answers: ['9'],
+          trainerUrl: 'math_moduls/powers_trainer.html',
+          trainerLabel: 'Тренажёр степеней'
+        },
+        {
+          topic: 'Наглядная геометрия',
+          prompt: 'Периметр прямоугольника равен 26 см, а одна из его сторон — 8 см. Найдите площадь прямоугольника (в \\(\\text{см}^2\\)).',
+          hint: 'Введите число.',
+          answers: ['40'],
+          trainerUrl: 'math_moduls/visual_geometry_5_trainer.html',
+          trainerLabel: 'Тренажёр геометрии'
+        }
+      ]
+    },
+
+    inf_oge: {
+      id: 'inf_oge',
+      badge: '9 класс • ОГЭ',
+      title: 'Информатика ОГЭ',
+      shortTitle: 'Информатика (ОГЭ 9 класс)',
+      meta: '6 задач по базовым номерам ОГЭ: №1, №3, №4, №5, №6 и №10.',
+      questions: [
+        {
+          topic: 'Кодирование информации (ОГЭ №1)',
+          prompt: 'В кодировке КОИ-8 каждый символ кодируется 8 битами. Ученик удалил из текста слово, а также ставшие лишними запятую и пробел (2 символа). Размер текста уменьшился на 9 байт. Из скольких букв состояло удалённое слово?',
+          hint: 'Введите целое число.',
+          answers: ['7'],
+          trainerUrl: 'inf_moduls/inf_oge_task_1_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №1'
+        },
+        {
+          topic: 'Логические выражения (ОГЭ №3)',
+          prompt: 'Найдите наименьшее целое число <code>x</code>, для которого истинно высказывание: <code>НЕ (x &lt; 6) И (x чётное)</code>.',
+          hint: 'Введите одно целое число.',
+          answers: ['6'],
+          trainerUrl: 'inf_moduls/inf_oge_task_3_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №3'
+        },
+        {
+          topic: 'Кратчайший путь в графе (ОГЭ №4)',
+          prompt: 'Между пунктами A, B, C, D проложены дороги длиной: A–B: 3, B–D: 6, A–C: 4, C–D: 3, B–C: 1. Найдите длину кратчайшего пути из A в D.',
+          hint: 'Введите число.',
+          answers: ['7'],
+          trainerUrl: 'inf_moduls/inf_oge_task_4_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №4'
+        },
+        {
+          topic: 'Анализ алгоритма (ОГЭ №5)',
+          prompt: 'У исполнителя две команды: 1) прибавь 3; 2) умножь на <code>b</code> (b ≥ 2). Программа <code>1211</code> переводит число 2 в число 26. Найдите <code>b</code>.',
+          hint: 'Введите целое число.',
+          answers: ['4'],
+          trainerUrl: 'inf_moduls/inf_oge_task_5_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №5'
+        },
+        {
+          topic: 'Программа с условием (ОГЭ №6)',
+          prompt: 'Программа выводит <code>YES</code>, если <code>(s &gt; 5) ИЛИ (t &gt; 5)</code>, иначе <code>NO</code>. Проведено 4 запуска с парами <code>(s, t)</code>: <code>(6, 2)</code>, <code>(4, 5)</code>, <code>(5, 6)</code>, <code>(1, 1)</code>. Сколько раз вывелось <code>YES</code>?',
+          hint: 'Введите количество запусков.',
+          answers: ['2'],
+          trainerUrl: 'inf_moduls/inf_oge_task_6_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №6'
+        },
+        {
+          topic: 'Системы счисления (ОГЭ №10)',
+          prompt: 'Переведите двоичное число \\(10110_2\\) в десятичную систему счисления.',
+          hint: 'Введите десятичное число.',
+          answers: ['22'],
+          trainerUrl: 'inf_moduls/inf_oge_task_10_trainer.html',
+          trainerLabel: 'Тренажёр ОГЭ №10'
+        }
+      ]
+    },
+
+    physics: {
+      id: 'physics',
+      badge: '7–9 класс',
+      title: 'Физика',
+      shortTitle: 'Физика (7–9 класс)',
+      meta: '6 базовых задач: движение, плотность, давление, мощность, теплота и закон Ома.',
+      questions: [
+        {
+          topic: 'Механическое движение',
+          prompt: 'Велосипедист ехал 20 минут со скоростью 18 км/ч. Какое расстояние (в километрах) он проехал?',
+          hint: 'Введите число без единиц измерения.',
+          answers: ['6'],
+          trainerUrl: 'pages/physics/tasks/index.html',
+          trainerLabel: 'Задачник по физике'
+        },
+        {
+          topic: 'Плотность вещества',
+          prompt: 'Масса стального бруска объёмом \\(50\\text{ см}^3\\) равна 390 г. Чему равна плотность стали в \\(\\text{г/см}^3\\)?',
+          hint: 'Введите десятичную дробь (например: 7,8).',
+          answers: ['7.8', '7,8'],
+          trainerUrl: 'pages/physics/tasks/index.html',
+          trainerLabel: 'Задачник по физике'
+        },
+        {
+          topic: 'Сила и давление',
+          prompt: 'На площадь \\(2\\text{ м}^2\\) действует сила 600 Н перпендикулярно поверхности. Найдите давление (в Па).',
+          hint: 'Введите число.',
+          answers: ['300'],
+          trainerUrl: 'pages/physics/tasks/index.html',
+          trainerLabel: 'Задачник по физике'
+        },
+        {
+          topic: 'Работа и мощность',
+          prompt: 'Двигатель за 5 секунд совершил работу 1500 Дж. Чему равна его мощность (в Вт)?',
+          hint: 'Введите число.',
+          answers: ['300'],
+          trainerUrl: 'pages/physics/tasks/index.html',
+          trainerLabel: 'Задачник по физике'
+        },
+        {
+          topic: 'Тепловые явления',
+          prompt: 'Какое количество теплоты (в кДж) нужно для нагревания 2 кг воды на \\(10^\\circ\\text{C}\\)? Удельная теплоёмкость воды \\(c = 4200\\text{ Дж/(кг}\\cdot{}^\\circ\\text{C)}\\).',
+          hint: 'Обратите внимание: ответ в кДж.',
+          answers: ['84'],
+          trainerUrl: 'pages/physics/tasks/index.html',
+          trainerLabel: 'Задачник по физике'
+        },
+        {
+          topic: 'Электричество: закон Ома',
+          prompt: 'Сила тока в резисторе сопротивлением 12 Ом равна 0,5 А. Найдите напряжение на резисторе (в В).',
+          hint: 'Введите число.',
+          answers: ['6'],
+          trainerUrl: 'pages/physics/tasks/index.html',
+          trainerLabel: 'Задачник по физике'
+        }
+      ]
+    }
+  };
+
+  let activeTrackId = 'math_oge';
+  let currentIndex = 0;
+  let userAnswers = [];
+
+  const trackGrid = document.getElementById('diag-track-grid');
+  const quizView = document.getElementById('diag-quiz-view');
+  const resultView = document.getElementById('diag-result-view');
+
+  if (!trackGrid || !quizView || !resultView) return;
+
+  const progressText = document.getElementById('diag-progress-text');
+  const trackLabelEl = document.getElementById('diag-track-label');
+  const progressFill = document.getElementById('diag-progress-fill');
+  const topicChip = document.getElementById('diag-topic-chip');
+  const questionText = document.getElementById('diag-question-text');
+  const hintEl = document.getElementById('diag-hint');
+  const inputEl = document.getElementById('diag-answer-input');
+  const prevBtn = document.getElementById('diag-prev-btn');
+  const nextBtn = document.getElementById('diag-next-btn');
+
+  const scoreNumEl = document.getElementById('diag-score-num');
+  const scoreSummaryEl = document.getElementById('diag-score-summary');
+  const breakdownListEl = document.getElementById('diag-breakdown-list');
+  const tgSendBtn = document.getElementById('diag-tg-send-btn');
+  const restartBtn = document.getElementById('diag-restart-btn');
+
+  function normalizeAnswer(raw) {
+    return String(raw || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/,/g, '.');
+  }
+
+  function isCorrect(userRaw, acceptedList) {
+    const normUser = normalizeAnswer(userRaw);
+    if (!normUser) return false;
+
+    const userNum = Number(normUser);
+    const hasUserNum = normUser !== '' && Number.isFinite(userNum);
+
+    return acceptedList.some((acc) => {
+      const normAcc = normalizeAnswer(acc);
+      if (normUser === normAcc) return true;
+      const accNum = Number(normAcc);
+      if (hasUserNum && Number.isFinite(accNum)) {
+        return Math.abs(userNum - accNum) < 1e-9;
+      }
+      return false;
+    });
+  }
+
+  function renderTrackCards() {
+    trackGrid.innerHTML = '';
+    Object.values(TRACKS).forEach((track) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'diag-track-card' + (track.id === activeTrackId ? ' is-selected' : '');
+      btn.dataset.track = track.id;
+      btn.innerHTML =
+        '<span class="diag-track-badge">' + track.badge + '</span>' +
+        '<span class="diag-track-title">' + track.title + '</span>' +
+        '<span class="diag-track-meta">' + track.meta + '</span>';
+      btn.addEventListener('click', () => startTrack(track.id));
+      trackGrid.appendChild(btn);
+    });
+  }
+
+  function startTrack(trackId) {
+    if (!TRACKS[trackId]) trackId = 'math_oge';
+    activeTrackId = trackId;
+    currentIndex = 0;
+    userAnswers = new Array(TRACKS[trackId].questions.length).fill('');
+
+    // Update URL query gently without reload
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('track', trackId);
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
+
+    renderTrackCards();
+    resultView.classList.add('hidden');
+    quizView.classList.remove('hidden');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const track = TRACKS[activeTrackId];
+    const total = track.questions.length;
+    const q = track.questions[currentIndex];
+
+    trackLabelEl.textContent = track.shortTitle;
+    progressText.textContent = 'Задача ' + (currentIndex + 1) + ' из ' + total;
+    progressFill.style.width = Math.round(((currentIndex + 1) / total) * 100) + '%';
+
+    topicChip.textContent = q.topic;
+    questionText.innerHTML = q.prompt;
+    if (typeof window.renderMathInElement === 'function') {
+      window.renderMathInElement(questionText, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+    hintEl.textContent = q.hint;
+
+    inputEl.value = userAnswers[currentIndex] || '';
+    inputEl.focus({ preventScroll: true });
+
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.textContent = currentIndex === total - 1 ? 'Завершить и посмотреть результат →' : 'Следующая задача →';
+  }
+
+  function saveCurrentInput() {
+    userAnswers[currentIndex] = inputEl.value;
+  }
+
+  function showResults() {
+    const track = TRACKS[activeTrackId];
+    const total = track.questions.length;
+
+    let correctCount = 0;
+    const strengths = [];
+    const gaps = [];
+
+    breakdownListEl.innerHTML = '';
+
+    track.questions.forEach((q, idx) => {
+      const given = (userAnswers[idx] || '').trim();
+      const ok = isCorrect(given, q.answers);
+      if (ok) {
+        correctCount += 1;
+        strengths.push(q.topic);
+      } else {
+        gaps.push(q.topic);
+      }
+
+      const item = document.createElement('div');
+      item.className = 'diag-breakdown-item ' + (ok ? 'is-ok' : 'is-gap');
+
+      const mainDiv = document.createElement('div');
+      mainDiv.className = 'diag-item-main';
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'diag-item-title';
+      titleEl.textContent = (idx + 1) + '. ' + q.topic;
+
+      const subEl = document.createElement('div');
+      subEl.className = 'diag-item-sub';
+      subEl.textContent = ok
+        ? 'Ваш ответ: ' + given + ' — верно'
+        : (given ? 'Ваш ответ: ' + given + ' (верный: ' + q.answers[0] + ')' : 'Без ответа (верный: ' + q.answers[0] + ')');
+
+      mainDiv.appendChild(titleEl);
+      mainDiv.appendChild(subEl);
+
+      const rightDiv = document.createElement('div');
+      rightDiv.style.display = 'flex';
+      rightDiv.style.alignItems = 'center';
+      rightDiv.style.gap = '0.75rem';
+      rightDiv.style.flexWrap = 'wrap';
+
+      const pill = document.createElement('span');
+      pill.className = 'diag-status-pill ' + (ok ? 'is-ok' : 'is-gap');
+      pill.textContent = ok ? 'Уверенно' : 'Пробел';
+      rightDiv.appendChild(pill);
+
+      if (!ok && q.trainerUrl) {
+        const link = document.createElement('a');
+        link.href = q.trainerUrl;
+        link.className = 'diag-trainer-link';
+        link.textContent = q.trainerLabel + ' →';
+        rightDiv.appendChild(link);
+      }
+
+      item.appendChild(mainDiv);
+      item.appendChild(rightDiv);
+      breakdownListEl.appendChild(item);
+    });
+
+    scoreNumEl.textContent = correctCount + ' / ' + total;
+    if (correctCount === total) {
+      scoreSummaryEl.textContent = 'Отличная база! Можно переходить к более сложным прототипам и второй части.';
+    } else if (correctCount >= Math.ceil(total * 0.6)) {
+      scoreSummaryEl.textContent = 'Хороший фундамент, но есть 1–3 темы, где теряются баллы. Их легко закрыть за несколько занятий.';
+    } else {
+      scoreSummaryEl.textContent = 'Отличная отправная точка: теперь точно понятно, с каких базовых тем начать, чтобы быстро увидеть рост.';
+    }
+
+    const messageLines = [
+      'Привет! Прошёл(а) экспресс-диагностику на сайте НЕШкола.',
+      'Направление: ' + track.shortTitle,
+      'Результат: ' + correctCount + ' из ' + total,
+      'Уверенно: ' + (strengths.length ? strengths.join(', ') : 'пока нужна базовая опора'),
+      'Есть пробелы: ' + (gaps.length ? gaps.join(', ') : 'ошибок нет, хочу двигаться дальше'),
+      'Хочу записаться на бесплатный разбор ошибок и пробный урок.'
+    ];
+    const messageText = messageLines.join('\n');
+
+    tgSendBtn.href = 'https://t.me/' + TELEGRAM_USERNAME + '?text=' + encodeURIComponent(messageText);
+
+    quizView.classList.add('hidden');
+    resultView.classList.remove('hidden');
+    resultView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      saveCurrentInput();
+      currentIndex -= 1;
+      renderQuestion();
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    saveCurrentInput();
+    const total = TRACKS[activeTrackId].questions.length;
+    if (currentIndex < total - 1) {
+      currentIndex += 1;
+      renderQuestion();
+    } else {
+      showResults();
+    }
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      nextBtn.click();
+    }
+  });
+
+  restartBtn.addEventListener('click', () => {
+    startTrack(activeTrackId);
+  });
+
+  // Read initial track from URL (?track=...)
+  let initialTrack = 'math_oge';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramTrack = params.get('track');
+    if (paramTrack && TRACKS[paramTrack]) {
+      initialTrack = paramTrack;
+    }
+  } catch (e) {}
+
+  startTrack(initialTrack);
+})();

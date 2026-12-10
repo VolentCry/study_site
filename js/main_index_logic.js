@@ -130,7 +130,7 @@ class CelestialBody {
     this.speed = (Math.random() * 0.0008 + 0.0004) * (Math.random() > 0.5 ? 1 : -1);
     this.yOffset = (Math.random() - 0.5) * 120;
     this.baseSize = Math.random() * 1.8 + 0.8;
-    this.color = Math.random() > 0.65 ? '#ff7728' : '#2ce6d6';
+    this.color = Math.random() > 0.65 ? '#B993D6' : '#8CA6DB';
     this.alpha = Math.random() * 0.6 + 0.25;
     this.x = 0;
     this.y = 0;
@@ -178,13 +178,13 @@ class CelestialBody {
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.baseSize * this.scale, 0, Math.PI * 2);
     if (isLight) {
-        ctx.fillStyle = this.color === '#ff7728'
-        ? `rgba(234, 88, 12, ${Math.min(0.85, this.alpha * this.scale * 1.15)})`
-        : `rgba(2, 132, 199, ${Math.min(0.85, this.alpha * this.scale * 1.15)})`;
+        ctx.fillStyle = this.color === '#B993D6'
+        ? `rgba(115, 83, 186, ${Math.min(0.85, this.alpha * this.scale * 1.15)})`
+        : `rgba(74, 111, 184, ${Math.min(0.85, this.alpha * this.scale * 1.15)})`;
     } else {
-        ctx.fillStyle = this.color === '#ff7728'
-        ? `rgba(255, 119, 40, ${this.alpha * this.scale})`
-        : `rgba(44, 230, 214, ${this.alpha * this.scale})`;
+        ctx.fillStyle = this.color === '#B993D6'
+        ? `rgba(185, 147, 214, ${this.alpha * this.scale})`
+        : `rgba(140, 166, 219, ${this.alpha * this.scale})`;
     }
     ctx.fill();
     }
@@ -230,8 +230,8 @@ function renderScene() {
 
     // Central Radiant Core (Solar Well)
     const coreGrad = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 90);
-    coreGrad.addColorStop(0, isLight ? 'rgba(234, 88, 12, 0.16)' : 'rgba(255, 119, 40, 0.2)');
-    coreGrad.addColorStop(0.5, isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(44, 230, 214, 0.06)');
+    coreGrad.addColorStop(0, isLight ? 'rgba(185, 147, 214, 0.22)' : 'rgba(185, 147, 214, 0.22)');
+    coreGrad.addColorStop(0.5, isLight ? 'rgba(140, 166, 219, 0.12)' : 'rgba(140, 166, 219, 0.1)');
     coreGrad.addColorStop(1, 'transparent');
     ctx.fillStyle = coreGrad;
     ctx.beginPath();
@@ -245,16 +245,16 @@ function renderScene() {
 
     const orbits = isLight
     ? [
-        { r: 120, color: 'rgba(15, 23, 42, 0.08)', node: '#0284c7', speed: 0.8 },
-        { r: 230, color: 'rgba(234, 88, 12, 0.24)', node: '#ea580c', speed: 0.5 },
-        { r: 360, color: 'rgba(2, 132, 199, 0.14)', node: '#0284c7', speed: 0.35 },
-        { r: 500, color: 'rgba(15, 23, 42, 0.06)', node: '#f97316', speed: 0.2 }
+        { r: 120, color: 'rgba(15, 23, 42, 0.08)', node: '#4a6fb8', speed: 0.8 },
+        { r: 230, color: 'rgba(115, 83, 186, 0.24)', node: '#7353BA', speed: 0.5 },
+        { r: 360, color: 'rgba(140, 166, 219, 0.22)', node: '#8CA6DB', speed: 0.35 },
+        { r: 500, color: 'rgba(15, 23, 42, 0.06)', node: '#B993D6', speed: 0.2 }
     ]
     : [
-        { r: 120, color: 'rgba(255, 255, 255, 0.04)', node: '#2ce6d6', speed: 0.8 },
-        { r: 230, color: 'rgba(255, 119, 40, 0.18)', node: '#ff7728', speed: 0.5 },
-        { r: 360, color: 'rgba(44, 230, 214, 0.08)', node: '#2ce6d6', speed: 0.35 },
-        { r: 500, color: 'rgba(255, 255, 255, 0.03)', node: '#ffaa75', speed: 0.2 }
+        { r: 120, color: 'rgba(255, 255, 255, 0.04)', node: '#8CA6DB', speed: 0.8 },
+        { r: 230, color: 'rgba(185, 147, 214, 0.22)', node: '#B993D6', speed: 0.5 },
+        { r: 360, color: 'rgba(140, 166, 219, 0.12)', node: '#8CA6DB', speed: 0.35 },
+        { r: 500, color: 'rgba(255, 255, 255, 0.03)', node: '#d6bcf0', speed: 0.2 }
     ];
 
     orbits.forEach((orb, i) => {
@@ -293,8 +293,8 @@ function renderScene() {
         ctx.moveTo(particles[i].x, particles[i].y);
         ctx.lineTo(particles[j].x, particles[j].y);
         ctx.strokeStyle = isLight
-            ? `rgba(234, 88, 12, ${0.16 * (1 - dist / 75)})`
-            : `rgba(255, 119, 40, ${0.1 * (1 - dist / 75)})`;
+            ? `rgba(115, 83, 186, ${0.16 * (1 - dist / 75)})`
+            : `rgba(185, 147, 214, ${0.12 * (1 - dist / 75)})`;
         ctx.stroke();
         }
     }
@@ -333,4 +333,42 @@ const observer = new IntersectionObserver((entries) => {
 
 observer.observe(canvas);
 renderScene();
+})();
+
+// --- 5. HOMEPAGE DIAGNOSTIC TRACK PILLS ---
+(function() {
+  const pillsWrap = document.getElementById('home-diag-pills');
+  const startTestLink = document.getElementById('home-diag-test-link');
+  const tgLink = document.getElementById('home-diag-tg-link');
+  if (!pillsWrap || !startTestLink || !tgLink) return;
+
+  const TRACK_LABELS = {
+    math_oge: 'Математика ОГЭ (9 класс)',
+    math_base: 'Математика (5–8 класс)',
+    inf_oge: 'Информатика ОГЭ (9 класс)',
+    physics: 'Физика (7–9 класс)'
+  };
+
+  function updateLinks(trackId) {
+    const safeTrack = TRACK_LABELS[trackId] ? trackId : 'math_oge';
+    const label = TRACK_LABELS[safeTrack];
+    startTestLink.href = 'diagnostic.html?track=' + encodeURIComponent(safeTrack);
+    const tgText =
+      'Здравствуйте! Хочу записаться на бесплатную диагностику и пробный урок.\nНаправление: ' + label;
+    tgLink.href = 'https://t.me/teaking66?text=' + encodeURIComponent(tgText);
+  }
+
+  pillsWrap.addEventListener('click', function(e) {
+    const pill = e.target.closest('.track-pill');
+    if (!pill) return;
+    pillsWrap.querySelectorAll('.track-pill').forEach((btn) => {
+      btn.classList.remove('is-active');
+      btn.setAttribute('aria-pressed', 'false');
+    });
+    pill.classList.add('is-active');
+    pill.setAttribute('aria-pressed', 'true');
+    updateLinks(pill.dataset.track);
+  });
+
+  updateLinks('math_oge');
 })();
