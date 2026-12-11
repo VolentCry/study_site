@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ChemGenius · Химия</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts/gf_6cf7705706.css" />
 <style>
   :root {
     --teal: #00b8a9;
@@ -523,6 +523,8 @@
     .section { padding: 40px 20px; }
   }
 </style>
+  <meta name="description" content="Химия в НЕШколе: реакции, строение атома, таблица Менделеева и интерактивные эксперименты." />
+  <link rel="canonical" href="https://neshkola.ru/pages/chemistry.html" />
 </head>
 <body>
 
@@ -546,6 +548,7 @@
   </div>
 </nav>
 
+<main id="main">
 <!-- HERO -->
 <div class="hero">
   <div class="hero-particles" id="particles"></div>
@@ -827,9 +830,10 @@
     </div>
   </div>
 </div>
+</main>
 
 <!-- ELEMENT MODAL -->
-<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+<div class="modal-overlay" id="modal-overlay">
   <div class="modal">
     <button class="modal-close" onclick="closeModal()">✕</button>
     <div class="modal-elem-symbol" id="modal-symbol"></div>
@@ -1045,5 +1049,6 @@ function checkReaction() {
 }
 </script>
 <script src="../js/auth_sync.js"></script>
+<script>document.getElementById('modal-overlay')?.addEventListener('click', closeModal);</script>
 </body>
 </html>

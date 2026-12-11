@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f2eb">
     <title>Роадмап подготовки к ОГЭ по математике · 9 класс</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../assets/fonts/gf_4353fdc74e.css" />
     <link rel="stylesheet" href="../../assets/katex/katex.min.css">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -604,6 +603,8 @@
     </style>
   <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
   <link rel="stylesheet" href="../../css/math_theme_support.css" />
+  <meta name="description" content="Интерактивный роадмап подготовки к ОГЭ по математике: задания 1–25 ФИПИ, формулы, алгоритмы и спойлеры." />
+  <link rel="canonical" href="https://neshkola.ru/pages/maths/oge_roadmap.html" />
 </head>
 <body>
 
@@ -1037,7 +1038,7 @@
                 card.id = `sp-${taskId}-${idx}`;
 
                 card.innerHTML = `
-                    <div class="spoiler-header" onclick="toggleIndividualSpoiler(this)">
+                    <div class="spoiler-header">
                         <div class="spoiler-title-wrap">
                             <span class="spoiler-badge-type">${sp.badge || 'Формула'}</span>
                             <span class="spoiler-title">${sp.title}</span>
@@ -1054,6 +1055,8 @@
                         </div>
                     </div>
                 `;
+                const hdr = card.querySelector('.spoiler-header');
+                if (hdr) hdr.addEventListener('click', () => toggleIndividualSpoiler(hdr));
 
                 container.appendChild(card);
             });

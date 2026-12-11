@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Периодическая таблица элементов</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Unbounded:wght@300;400;600;700&display=swap');
+  @import url('../../assets/fonts/gf_e1c78db01e.css');
 
   :root {
     --bg: #0a0a0f;
@@ -617,13 +617,15 @@
     z-index: 5;
   }
 </style>
+  <meta name="description" content="Интерактивная таблица Менделеева: свойства элементов, электронные оболочки и фильтры." />
+  <link rel="canonical" href="https://neshkola.ru/pages/chemistry/interactive_periodic_table.html" />
 </head>
 <body>
 <a href="../../index.html#lab" onclick="if (history.length > 1) { history.back(); return false; }" style="position:fixed;bottom:18px;left:18px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(11,13,18,0.86);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.18);color:#f4f6fa;font-family:system-ui,-apple-system,sans-serif;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.4);">← Назад</a>
 
 <!-- HEADER -->
 <div class="header">
-  <div class="logo">ЭЛЕМЕНТЫ</div>
+  <h1 class="logo" style="margin:0;font-size:inherit;">ЭЛЕМЕНТЫ</h1>
   <div class="search-box">
     <span class="search-icon">⌕</span>
     <input type="text" id="searchInput" placeholder="Поиск элемента, символа, Z...">
@@ -658,6 +660,7 @@
 </div>
 
 <!-- TABLE VIEW -->
+<main id="main">
 <div class="table-container" id="tableView">
   <div class="periodic-table" id="periodicTable"></div>
 </div>
@@ -671,9 +674,10 @@
 <div id="propertiesView" style="display:none; padding:20px 24px;">
   <div id="propertiesChart"></div>
 </div>
+</main>
 
 <!-- DETAIL PANEL -->
-<div class="overlay" id="overlay" onclick="closePanel()"></div>
+<div class="overlay" id="overlay"></div>
 <div class="detail-panel" id="detailPanel">
   <div class="panel-header">
     <div class="panel-element-big" id="panelBigElement">
@@ -1473,5 +1477,6 @@ buildTable();
 window.elements = elements;
 window.openPanel = openPanel;
 </script>
+<script>document.getElementById('overlay')?.addEventListener('click', closePanel);</script>
 </body>
 </html>
