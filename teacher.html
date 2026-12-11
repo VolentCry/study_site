@@ -9,30 +9,46 @@
     <meta name="description" content="Админ-панель преподавателя: управление классами, мониторинг всех пользователей и детальный журнал выполнения заданий.">
     <meta name="robots" content="noindex, nofollow">
 
+    <link rel="preload" as="style" href="assets/fonts/fonts.css">
+    <link rel="preload" as="style" href="css/teacher_page_style.css?v=5">
     <link rel="stylesheet" href="assets/fonts/fonts.css">
-    <link rel="stylesheet" href="assets/katex/katex.min.css">
+    <link rel="stylesheet" href="assets/katex/katex.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="assets/katex/katex.min.css"></noscript>
     <link rel="stylesheet" href="css/methodical_plan.css">
-    <link rel="stylesheet" href="css/teacher_page_style.css?v=4">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2310b981%22/><path d=%22M16 6L4 12l12 6 12-6-12-6zM4 18l12 6 1２-6%２２ stroke=%２２%２3ffffff%２２ stroke-width=%２２２%２２ stroke-linecap=%２２round%２２ stroke-linejoin=%２２round%２２/></svg>" />
+    <link rel="stylesheet" href="css/teacher_page_style.css?v=5">
+    <link rel="canonical" href="https://neshkola.ru/teacher.html">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23B993D6%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
 </head>
 
 <body>
+    <a href="#main" class="skip-link">Перейти к содержанию</a>
+    <div class="ambient-grid" aria-hidden="true"></div>
 
     <!-- SITE HEADER -->
     <header class="site-header" role="banner">
         <div class="shell header-inner">
             <a href="index.html" class="brand">
                 <div class="brand-beacon" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5" fill="rgba(255,255,255,0.2)"/>
+                        <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/>
                     </svg>
                 </div>
-                <span>НЕШкола</span>
+                <span>НЕШКОЛА</span>
                 <span class="brand-badge">Учительская</span>
             </a>
 
+            <nav class="site-nav" aria-label="Основная навигация">
+                <ul class="nav-links">
+                    <li><a href="index.html#subjects">Дисциплины</a></li>
+                    <li><a href="index.html#lab">Лаборатория</a></li>
+                    <li><a href="diagnostic.html">Диагностика</a></li>
+                    <li><a href="bank_tasks.html">Банк задач</a></li>
+                </ul>
+            </nav>
+
             <div class="header-actions">
-                <button type="button" class="theme-btn" id="theme-toggle-btn" title="Переключить тему">🌓</button>
+                <button type="button" class="theme-btn" id="theme-toggle-btn" title="Переключить тему" aria-label="Переключить тему">🌓</button>
                 <a class="nav-btn" href="profile.html">👤 Мой профиль</a>
                 <a class="nav-btn" href="index.html">← Лобби</a>
             </div>
@@ -40,12 +56,12 @@
     </header>
 
     <!-- MAIN APP CONTENT -->
-    <main class="shell">
+    <main id="main" class="shell">
 
         <!-- GATE 1: GUEST USER (NOT LOGGED IN) -->
         <section id="gate-guest" class="gate-card hidden">
             <div class="gate-icon">🔐</div>
-            <h1 class="gate-title">Вход для преподавателей</h1>
+            <h2 class="gate-title">Вход для преподавателей</h2>
             <p class="gate-desc">
                 Админ-панель доступна только авторизованным учителям платформы. Войдите в свой аккаунт или зарегистрируйтесь.
             </p>
@@ -57,7 +73,7 @@
         <!-- GATE 2: LOGGED IN BUT NOT TEACHER (STUDENT / PARENT) -->
         <section id="gate-student" class="gate-card hidden">
             <div class="gate-icon" id="gate-role-icon">🎓</div>
-            <h1 class="gate-title" id="gate-role-title">Активация статуса учителя</h1>
+            <h2 class="gate-title" id="gate-role-title">Активация статуса учителя</h2>
             <p class="gate-desc" id="gate-role-desc">
                 Ваш текущий аккаунт зарегистрирован со статусом <strong id="gate-current-role-label">Ученик</strong>. Если вы преподаватель, введите секретный код доступа школы для активации панели управления:
             </p>
@@ -934,7 +950,7 @@
                                 </div>
                                 <div id="bank-topic-preview-meta" style="margin-top: 0.65rem; font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                                     <span id="bank-topic-stats-text">Выберите тему для просмотра</span>
-                                    <a id="link-full-bank-tasks" href="bank_tasks.html" target="_blank" style="color: var(--accent-cyan); text-decoration: underline; font-weight: 600;">Весь Банк задач ↗</a>
+                                    <a id="link-full-bank-tasks" href="bank_tasks.html" target="_blank" rel="noopener noreferrer" style="color: var(--accent-cyan); text-decoration: underline; font-weight: 600;">Весь Банк задач ↗</a>
                                 </div>
                             </div>
 
@@ -1763,7 +1779,7 @@
                     <p style="font-size: 0.85rem; color: var(--muted);" id="review-hw-title"></p>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <a id="btn-review-modal-open-fullscreen" href="#" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;" title="Открыть на весь экран в новом окне">
+                    <a id="btn-review-modal-open-fullscreen" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;" title="Открыть на весь экран в новом окне">
                         ↗️ В новом окне
                     </a>
                     <button type="button" class="modal-close" data-close-modal="modal-review-submission">✕</button>
@@ -1840,62 +1856,45 @@
         </div>
     </dialog>
 
-    <!-- SCRIPTS -->
-        <!-- Trainer Engines for Homework Constructor -->
-    <script src="js/oge_task_6_trainer.js"></script>
-    <script src="js/oge_task_7_trainer.js"></script>
-    <script src="js/oge_task_8_trainer.js"></script>
-    <script src="js/oge_task_9_trainer.js"></script>
-    <script src="js/oge_task_10_trainer.js"></script>
-    <script src="js/oge_task_11_trainer.js"></script>
-    <script src="js/oge_task_12_trainer.js"></script>
-    <script src="js/oge_task_13_trainer.js"></script>
-    <script src="js/oge_task_14_trainer.js"></script>
-    <script src="js/oge_task_15_trainer.js"></script>
-    <script src="js/oge_task_16_trainer.js"></script>
-    <script src="js/oge_task_17_trainer.js"></script>
-    <script src="js/oge_task_18_trainer.js"></script>
-    <script src="js/oge_task_19_trainer.js"></script>
-    <script src="js/oge_task_20_trainer.js"></script>
-    <script src="js/oge_task_21_trainer.js"></script>
-    <script src="js/oge_task_22_trainer.js"></script>
-    <script src="js/oge_task_23_trainer.js"></script>
-    <script src="js/inf_oge_task_1_trainer.js"></script>
-    <script src="js/inf_oge_task_2_trainer.js"></script>
-    <script src="js/inf_oge_task_3_trainer.js"></script>
-    <script src="js/inf_oge_task_4_trainer.js"></script>
-    <script src="js/inf_oge_task_5_trainer.js"></script>
-    <script src="js/inf_oge_task_6_trainer.js"></script>
-    <script src="js/inf_oge_task_7_trainer.js"></script>
-    <script src="js/inf_oge_task_8_trainer.js"></script>
-    <script src="js/inf_oge_task_9_trainer.js"></script>
-    <script src="js/inf_oge_task_10_trainer.js"></script>
-    <script src="js/powers_trainer.js"></script>
-    <script src="js/powers_compare_trainer.js"></script>
-    <script src="js/fractions_compare_trainer.js"></script>
-    <script src="js/complex_fractions_trainer.js"></script>
-    <script src="js/complex_fractions_powers_trainer.js"></script>
-    <script src="js/divisibility_trainer.js"></script>
-    <script src="js/extract_whole_advanced_trainer.js"></script>
-    <script src="js/units_conversion_trainer.js"></script>
-    <script src="js/units_conversion_1_4_trainer.js"></script>
-    <script src="js/visual_geometry_5_trainer.js"></script>
-    <script src="js/monomials_trainer.js"></script>
-    <script src="js/polynomials_trainer.js"></script>
-    <script src="js/linear_function_trainer.js"></script>
-    <script src="js/triangle_lines_trainer.js"></script>
-    <script src="js/auth_sync.js?v=1.1"></script>
-    <script src="js/methodical_plan.js"></script>
-    <!-- Bank of Tasks & Physics Tests -->
-    <script src="js/physics_tests_8.js"></script>
-    <script src="js/bank_tasks_data.js"></script>
-    <script src="js/bank_tasks_runner.js"></script>
+    <!-- FOOTER -->
+    <footer class="site-footer" role="contentinfo">
+        <div class="shell">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <h2>НЕШКОЛА</h2>
+                    <p>Интерактивная образовательная платформа. Математика, информатика и физика в осязаемом и понятном формате.</p>
+                </div>
+                <div class="footer-col">
+                    <h3>Дисциплины</h3>
+                    <ul>
+                        <li><a href="pages/maths/math_4.html">Математика 4-8 класс</a></li>
+                        <li><a href="pages/maths/math_9.html">Математика 9 класс (ОГЭ)</a></li>
+                        <li><a href="pages/informatics.html">Информатика (ОГЭ)</a></li>
+                        <li><a href="pages/physics.html">Физика</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Платформа</h3>
+                    <ul>
+                        <li><a href="diagnostic.html">Бесплатная диагностика</a></li>
+                        <li><a href="about.html">О нас и подходе</a></li>
+                        <li><a href="bank_tasks.html">Банк задач</a></li>
+                        <li><a href="profile.html">Ваш профиль</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div>© 2026 НЕШкола. Сделано для ума и открытий.</div>
+                <div>Панель преподавателя</div>
+            </div>
+        </div>
+    </footer>
 
-
-    <!-- KaTeX & Math Render Engine -->
-    <script src="assets/katex/katex.min.js"></script>
-    <script src="js/math_render.js"></script>
-
-    <script src="js/teacher_page_logic.js?v=6"></script>
+    <!-- SCRIPTS (Core only; trainer/bank engines lazy-loaded on demand) -->
+    <script src="js/auth_sync.js?v=1.1" defer></script>
+    <script src="js/methodical_plan.js" defer></script>
+    <script src="assets/katex/katex.min.js" defer></script>
+    <script src="js/math_render.js" defer></script>
+    <script src="js/teacher_page_logic.js?v=8" defer></script>
 </body>
 </html>

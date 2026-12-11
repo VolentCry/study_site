@@ -1028,7 +1028,7 @@
         "title": "Задача 11",
         "text": "<p class=\"task-text\">Найди значение доли или процента</p>",
         "answer": "3/8",
-        "image": "assets/images/shares_and_percentages-shares-easy_tasks-task1.png"
+        "image": "assets/images/shares_and_percentages-shares-easy_tasks-task1.webp"
       },
       {
         "id": "math-share-12",
@@ -1870,7 +1870,7 @@
         "title": "Задача 1",
         "text": "<p class=\"task-text\">\r\n            Сократи дробь так, чтоб её нельзя было больше сократить: \r\n        </p>\r\n        <p style=\"font-size: 50px;\">\r\n            <span class=\"fraction\">\r\n                <span class=\"numerator\">42</span>\r\n                <span class=\"denominator\">98</span>\r\n            </span>\r\n        </p>",
         "answer": "3/7",
-        "image": "assets/images/minecraft_pizza_image.png"
+        "image": "assets/images/minecraft_pizza_image.webp"
       },
       {
         "id": "math-reduct-2",
@@ -1878,7 +1878,7 @@
         "title": "Задача 2",
         "text": "<p class=\"task-text\">\r\n            Сократи дробь так, чтоб её нельзя было больше сократить: \r\n        </p>\r\n        <p style=\"font-size: 50px;\">\r\n            <span class=\"fraction\">\r\n                <span class=\"numerator\">45</span>\r\n                <span class=\"denominator\">120</span>\r\n            </span>\r\n        </p>",
         "answer": "3/8",
-        "image": "assets/images/minecraft_lemone_pie.png"
+        "image": "assets/images/minecraft_lemone_pie.webp"
       },
       {
         "id": "math-reduct-3",
@@ -1886,7 +1886,7 @@
         "title": "Задача 3",
         "text": "<p class=\"task-text\">\r\n            Сократи дробь так, чтоб её нельзя было больше сократить: \r\n        </p>\r\n        <p style=\"font-size: 50px;\">\r\n            <span class=\"fraction\">\r\n                <span class=\"numerator\">75</span>\r\n                <span class=\"denominator\">125</span>\r\n            </span>\r\n        </p>",
         "answer": "3/5",
-        "image": "assets/images/minecraft_chocolate_pie.png"
+        "image": "assets/images/minecraft_chocolate_pie.webp"
       },
       {
         "id": "math-reduct-4",
@@ -1894,7 +1894,7 @@
         "title": "Задача 4",
         "text": "<p class=\"task-text\">\r\n            Сократи дробь так, чтоб её нельзя было больше сократить: \r\n        </p>\r\n        <p style=\"font-size: 50px;\">\r\n            <span class=\"fraction\">\r\n                <span class=\"numerator\">54</span>\r\n                <span class=\"denominator\">144</span>\r\n            </span>\r\n        </p>",
         "answer": "3/8",
-        "image": "assets/images/minecraft_basket_of_pies.png"
+        "image": "assets/images/minecraft_basket_of_pies.webp"
       },
       {
         "id": "math-reduct-5",
@@ -1902,7 +1902,7 @@
         "title": "Задача 5",
         "text": "<p class=\"task-text\">\r\n            Сократи дробь так, чтоб её нельзя было больше сократить: \r\n        </p>\r\n        <p style=\"font-size: 50px;\">\r\n            <span class=\"fraction\">\r\n                <span class=\"numerator\">48</span>\r\n                <span class=\"denominator\">72</span>\r\n            </span>\r\n        </p>",
         "answer": "2/3",
-        "image": "assets/images/minecraft_basket_of_apples.png"
+        "image": "assets/images/minecraft_basket_of_apples.webp"
       },
       {
         "id": "math-reduct-6",
@@ -1910,7 +1910,7 @@
         "title": "Задача 6",
         "text": "<p class=\"task-text\">\r\n            Сократи дробь так, чтоб её нельзя было больше сократить: \r\n        </p>\r\n        <p style=\"font-size: 50px;\">\r\n            <span class=\"fraction\">\r\n                <span class=\"numerator\">57</span>\r\n                <span class=\"denominator\">95</span>\r\n            </span>\r\n        </p>",
         "answer": "3/5",
-        "image": "assets/images/minecraft_apple_pie.png"
+        "image": "assets/images/minecraft_apple_pie.webp"
       },
       {
         "id": "math-reduct-7",

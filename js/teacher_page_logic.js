@@ -61,6 +61,28 @@
 
     async function init() {
         try {
+            // Сначала проверяем сессию через /api/auth/me (200 OK), чтобы не генерировать 401 в гостевом режиме
+            let meUser = (window.AuthSync && typeof window.AuthSync.getUser === 'function')
+                ? window.AuthSync.getUser()
+                : null;
+            if (!meUser) {
+                const meRes = await fetch('/api/auth/me', { cache: 'no-store' });
+                if (meRes.ok) {
+                    const meData = await meRes.json();
+                    if (meData && meData.loggedIn && meData.user) {
+                        meUser = meData.user;
+                    }
+                }
+            }
+            if (!meUser) {
+                showGate('guest');
+                return;
+            }
+            if (meUser.role !== 'teacher' && meUser.role !== 'admin') {
+                showGate('student', meUser.role || 'student');
+                return;
+            }
+
             const res = await fetch('/api/teacher/dashboard', { cache: 'no-store' });
             if (res.status === 401) {
                 // Not logged in
@@ -231,6 +253,13 @@
         }
 
         initAdminSiteSettingsUI(siteSettings);
+
+        // Тихая фоновая подгрузка генераторов Д/З после первичного рендера кабинета
+        if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(() => ensureConstructorAssetsLoaded(), { timeout: 2500 });
+        } else {
+            setTimeout(() => ensureConstructorAssetsLoaded(), 1200);
+        }
     }
 
     // --- Gate 1 Action ---
@@ -4238,7 +4267,94 @@
         }
     }
 
+    let constructorAssetsPromise = null;
+
+    function loadScriptOnce(src) {
+        return new Promise((resolve) => {
+            const existing = document.querySelector(`script[data-lazy-src="${src}"]`);
+            if (existing) {
+                if (existing.dataset.loaded === '1') {
+                    resolve();
+                } else {
+                    existing.addEventListener('load', () => resolve(), { once: true });
+                    existing.addEventListener('error', () => resolve(), { once: true });
+                }
+                return;
+            }
+            const s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            s.dataset.lazySrc = src;
+            s.addEventListener('load', () => {
+                s.dataset.loaded = '1';
+                resolve();
+            }, { once: true });
+            s.addEventListener('error', () => resolve(), { once: true });
+            document.body.appendChild(s);
+        });
+    }
+
+    function ensureConstructorAssetsLoaded() {
+        if (constructorAssetsPromise) return constructorAssetsPromise;
+
+        const trainerScripts = [
+            'js/oge_task_6_trainer.js',
+            'js/oge_task_7_trainer.js',
+            'js/oge_task_8_trainer.js',
+            'js/oge_task_9_trainer.js',
+            'js/oge_task_10_trainer.js',
+            'js/oge_task_11_trainer.js',
+            'js/oge_task_12_trainer.js',
+            'js/oge_task_13_trainer.js',
+            'js/oge_task_14_trainer.js',
+            'js/oge_task_15_trainer.js',
+            'js/oge_task_16_trainer.js',
+            'js/oge_task_17_trainer.js',
+            'js/oge_task_18_trainer.js',
+            'js/oge_task_19_trainer.js',
+            'js/oge_task_20_trainer.js',
+            'js/oge_task_21_trainer.js',
+            'js/oge_task_22_trainer.js',
+            'js/oge_task_23_trainer.js',
+            'js/inf_oge_task_1_trainer.js',
+            'js/inf_oge_task_2_trainer.js',
+            'js/inf_oge_task_3_trainer.js',
+            'js/inf_oge_task_4_trainer.js',
+            'js/inf_oge_task_5_trainer.js',
+            'js/inf_oge_task_6_trainer.js',
+            'js/inf_oge_task_7_trainer.js',
+            'js/inf_oge_task_8_trainer.js',
+            'js/inf_oge_task_9_trainer.js',
+            'js/inf_oge_task_10_trainer.js',
+            'js/powers_trainer.js',
+            'js/powers_compare_trainer.js',
+            'js/fractions_compare_trainer.js',
+            'js/complex_fractions_trainer.js',
+            'js/complex_fractions_powers_trainer.js',
+            'js/divisibility_trainer.js',
+            'js/extract_whole_advanced_trainer.js',
+            'js/units_conversion_trainer.js',
+            'js/units_conversion_1_4_trainer.js',
+            'js/visual_geometry_5_trainer.js',
+            'js/monomials_trainer.js',
+            'js/polynomials_trainer.js',
+            'js/linear_function_trainer.js',
+            'js/triangle_lines_trainer.js'
+        ];
+
+        const bankChain = loadScriptOnce('js/physics_tests_8.js')
+            .then(() => loadScriptOnce('js/bank_tasks_data.js'))
+            .then(() => loadScriptOnce('js/bank_tasks_runner.js'));
+
+        constructorAssetsPromise = Promise.all([
+            ...trainerScripts.map(loadScriptOnce),
+            bankChain
+        ]);
+        return constructorAssetsPromise;
+    }
+
     async function loadConstructor() {
+        await ensureConstructorAssetsLoaded();
         if (!editingHomeworkId) {
             loadDraftFromStorage();
         }
@@ -5263,7 +5379,8 @@
     }
 
     if (btnAddBankRandom) {
-        btnAddBankRandom.addEventListener('click', () => {
+        btnAddBankRandom.addEventListener('click', async () => {
+            await ensureConstructorAssetsLoaded();
             const tid = bankTopicSelect ? bankTopicSelect.value : '';
             if (!tid) {
                 alert('Пожалуйста, выберите тему из Банка задач.');
@@ -5304,7 +5421,8 @@
     let pickerSelectedTaskIds = new Set();
     let pickerStudentHistory = null;
 
-    function openBankPickerModal(topicId) {
+    async function openBankPickerModal(topicId) {
+        await ensureConstructorAssetsLoaded();
         if (!modalBankTasksPicker || !window.BankTasksData) return;
         const defaultTid = topicId || (bankTopicSelect ? bankTopicSelect.value : '') || (window.BankTasksData.topics[0] ? window.BankTasksData.topics[0].id : '');
         populateBankTopicSelect(modalBankTopicSelect, defaultTid);

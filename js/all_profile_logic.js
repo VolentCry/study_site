@@ -394,7 +394,11 @@ document.addEventListener('DOMContentLoaded', () => {
         buttons.forEach(btn => {
             if (btn) {
                 btn.classList.remove('active');
-                btn.setAttribute('aria-selected', 'false');
+                if (btn.getAttribute('role') === 'tab') {
+                    btn.setAttribute('aria-selected', 'false');
+                } else {
+                    btn.removeAttribute('aria-current');
+                }
             }
         });
         contents.forEach(content => {
@@ -406,7 +410,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const isSecondary = (tabName === 'ranks' || tabName === 'achievements' || tabName === 'upgrade');
         if (tabBtnDropdownTrigger) {
             tabBtnDropdownTrigger.classList.toggle('active', isSecondary);
-            tabBtnDropdownTrigger.setAttribute('aria-selected', isSecondary ? 'true' : 'false');
         }
 
         if (tabName === 'overview') {
@@ -424,7 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (tabName === 'ranks') {
             if (tabBtnRanks) {
                 tabBtnRanks.classList.add('active');
-                tabBtnRanks.setAttribute('aria-selected', 'true');
+                tabBtnRanks.setAttribute('aria-current', 'page');
             }
             if (dropdownLabel) dropdownLabel.innerHTML = '<span class="d-none-mobile">Серии и звания</span><span class="d-only-mobile">Звания</span>';
             if (dropdownIcon) dropdownIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3z"/></svg>';
@@ -441,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (tabName === 'achievements') {
             if (tabBtnAchievements) {
                 tabBtnAchievements.classList.add('active');
-                tabBtnAchievements.setAttribute('aria-selected', 'true');
+                tabBtnAchievements.setAttribute('aria-current', 'page');
             }
             if (dropdownLabel) dropdownLabel.textContent = 'Медали';
             if (dropdownIcon) dropdownIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H8v4h8v-4h-1c-.55 0-1-.45-1-1v-2.34"/><path d="M18 4H6v7a6 6 0 0 0 12 0V4z"/></svg>';
@@ -457,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (tabName === 'upgrade') {
             if (tabBtnUpgrade) {
                 tabBtnUpgrade.classList.add('active');
-                tabBtnUpgrade.setAttribute('aria-selected', 'true');
+                tabBtnUpgrade.setAttribute('aria-current', 'page');
             }
             if (dropdownLabel) dropdownLabel.textContent = 'Прокачка';
             if (dropdownIcon) dropdownIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
@@ -614,11 +617,50 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${year}-${month}-${day}`;
     }
 
-    function isTeacherUser() {
-        if (window.AuthSync && typeof window.AuthSync.getUser === 'function') {
-            const u = window.AuthSync.getUser();
-            if (u && (u.role === 'teacher' || u.role === 'admin')) return true;
+    let resolvedAuthUser = null;
+    let authChecked = false;
+    let authCheckInFlight = null;
+
+    async function ensureProfileAuthUser(forceRefresh = false) {
+        if (!forceRefresh && window.AuthSync && typeof window.AuthSync.getUser === 'function') {
+            const cached = window.AuthSync.getUser();
+            if (cached) {
+                resolvedAuthUser = cached;
+                authChecked = true;
+                return cached;
+            }
         }
+        if (!forceRefresh && window.__neshkolaProfileAuthChecked) {
+            resolvedAuthUser = window.__neshkolaProfileAuthUser || null;
+            authChecked = true;
+            return resolvedAuthUser;
+        }
+        if (!forceRefresh && authChecked) {
+            return resolvedAuthUser;
+        }
+        if (authCheckInFlight) {
+            return authCheckInFlight;
+        }
+        authCheckInFlight = (async () => {
+            try {
+                const res = await fetch('/api/auth/me', { cache: 'no-store' });
+                const data = await res.json();
+                resolvedAuthUser = (data && data.loggedIn && data.user) ? data.user : null;
+            } catch (e) {
+                resolvedAuthUser = null;
+            }
+            authChecked = true;
+            authCheckInFlight = null;
+            return resolvedAuthUser;
+        })();
+        return authCheckInFlight;
+    }
+
+    function isTeacherUser() {
+        const u = (window.AuthSync && typeof window.AuthSync.getUser === 'function')
+            ? (window.AuthSync.getUser() || resolvedAuthUser)
+            : resolvedAuthUser;
+        if (u && (u.role === 'teacher' || u.role === 'admin')) return true;
         if (monthScheduleData && (monthScheduleData.role === 'teacher' || monthScheduleData.role === 'admin')) {
             return true;
         }
@@ -629,9 +671,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!selectedDateStr) {
             selectedDateStr = toDateKey(new Date());
         }
-        const isTeacher = isTeacherUser();
         const fbCard = document.getElementById('latest-teacher-feedback-card');
         const billingCard = document.getElementById('student-billing-card');
+
+        const authUser = await ensureProfileAuthUser();
+        if (!authUser) {
+            studentBillingData = null;
+            if (fbCard) fbCard.style.display = 'none';
+            if (billingCard) billingCard.style.display = 'none';
+            renderGuestScheduleState();
+            renderGuestHomeworksState();
+            return;
+        }
+
+        const isTeacher = isTeacherUser();
         if (isTeacher) {
             if (fbCard) fbCard.style.display = 'none';
             if (billingCard) billingCard.style.display = 'none';
@@ -664,6 +717,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.addEventListener('study-cloud-synced', () => {
+        authChecked = false;
         if (typeof checkAndApplyRoleView === 'function') {
             checkAndApplyRoleView().then(() => {
                 if (!isParentUser() && tabContentStudy && !tabContentStudy.classList.contains('hidden')) {
@@ -727,6 +781,12 @@ document.addEventListener('DOMContentLoaded', () => {
             calMonthTitle.textContent = `${monthNames[month - 1]} ${year}`;
         }
 
+        const authUser = await ensureProfileAuthUser();
+        if (!authUser) {
+            renderGuestScheduleState();
+            return;
+        }
+
         try {
             const tzOff = new Date().getTimezoneOffset();
             const res = await fetch(`/api/schedule/month?year=${year}&month=${month}&tzOffset=${encodeURIComponent(tzOff)}`, { cache: 'no-store' });
@@ -753,7 +813,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function fetchStudentBilling() {
-        if (isTeacherUser()) {
+        const authUser = await ensureProfileAuthUser();
+        if (!authUser || isTeacherUser()) {
             studentBillingData = null;
             const card = document.getElementById('student-billing-card');
             if (card) card.style.display = 'none';
@@ -846,6 +907,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function fetchStudentHomeworks() {
+        const authUser = await ensureProfileAuthUser();
+        if (!authUser) {
+            renderGuestHomeworksState();
+            return;
+        }
         try {
             const res = await fetch('/api/student/homeworks', { cache: 'no-store' });
             if (res.status === 401) {
@@ -1578,6 +1644,8 @@ async function checkAndApplyRoleView() {
             }
         } catch(e) {}
     }
+    window.__neshkolaProfileAuthUser = u || null;
+    window.__neshkolaProfileAuthChecked = true;
 
     const tabsNav = document.querySelector('.profile-tabs-nav');
     const heroSection = document.querySelector('.profile-hero');
@@ -2547,7 +2615,9 @@ updateProfileIdentity(getStoredUserName());
 
 // Update identity when user logs in or auth state syncs
 window.addEventListener('study-auth-changed', (e) => {
-    const u = e.detail;
+    const u = e.detail || null;
+    window.__neshkolaProfileAuthUser = u;
+    window.__neshkolaProfileAuthChecked = true;
     if (u) {
         const name = u.displayName || u.username;
         updateProfileIdentity(name);

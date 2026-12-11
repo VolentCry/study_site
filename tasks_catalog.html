@@ -248,7 +248,7 @@
 
   <script src="js/physics_tests_8.js"></script>
   <script src="js/bank_tasks_data.js"></script>
-  <script src="js/bank_tasks_runner.js"></script>
+  <script src="js/bank_tasks_runner.js?v=3"></script>
   <script>
     const difficultyLabels = { easy: 'Лёгкий', medium: 'Средний', hard: 'Сложный' };
     const subjectLabels = { math: 'Математика', informatics: 'Информатика', english: 'Английский', physics: 'Физика' };
@@ -290,43 +290,17 @@
           && (!appliedFilters.type || (appliedFilters.type === 'test' ? task.isTest : !task.isTest));
       });
 
-      taskGrid.innerHTML = visibleTasks.map(task => {
-        const taskCount = task.tasks ? task.tasks.length : 0;
-        const sLabel = subjectLabels[task.subject] || task.subjectLabel || 'Задания';
-        const dLabel = difficultyLabels[task.level] || 'Средний';
-        const isTest = Boolean(task.isTest);
-
-        return `
-          <article class="task-card" data-card-topic-id="${task.id}">
-            <div class="card-meta">
-              <div class="card-meta-left">
-                <span class="subject-label">${sLabel}</span>
-                <span class="difficulty" data-level="${task.level}">${dLabel}</span>
-              </div>
-              ${isTest ? '<span class="test-badge-pill">🧪 Тестирование</span>' : ''}
-            </div>
-            <h3>${task.title}</h3>
-            <p>${task.description || ''}</p>
-            <div class="card-bottom">
-              <span class="class-label">${task.class === '10-11' ? '10–11' : task.class} класс • ${taskCount} ${taskCount === 1 ? 'задание' : (taskCount < 5 ? 'задания' : 'заданий')}</span>
-              <div class="card-actions">
-                <button type="button" class="task-link btn-open-topic" data-topic-id="${task.id}" aria-label="Открыть ${task.title}">
-                  ${isTest ? 'Пройти тест (15)' : 'Открыть задания'} <span aria-hidden="true">▶</span>
-                </button>
-                ${task.testUrl ? `<a class="task-link task-secondary-link" href="${task.testUrl}" title="Пройти тестирование с таймером в режиме экзамена">На время ↗</a>` : ''}
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
+      if (window.BankTasksRunner && typeof window.BankTasksRunner.renderTopicGridCards === 'function') {
+        window.BankTasksRunner.renderTopicGridCards(taskGrid, visibleTasks, {
+          headingTag: 'h3',
+          difficultyLabels,
+          subjectLabels
+        });
+      }
 
       resultsCount.textContent = `Найдено: ${visibleTasks.length}`;
       emptyState.hidden = visibleTasks.length !== 0;
       taskGrid.hidden = visibleTasks.length === 0;
-
-      if (window.BankTasksRunner) {
-        window.BankTasksRunner.updateTopicCardBadges();
-      }
     }
 
     taskGrid.addEventListener('click', (e) => {

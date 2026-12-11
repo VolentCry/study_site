@@ -1919,12 +1919,74 @@
     });
   }
 
+  function renderTopicGridCards(container, visibleTasks, options) {
+    if (!container) return;
+    const opts = options || {};
+    const headingTag = opts.headingTag === 'h3' ? 'h3' : 'h4';
+    const difficultyLabels = opts.difficultyLabels || { easy: 'Лёгкий', medium: 'Средний', hard: 'Сложный' };
+    const subjectLabels = opts.subjectLabels || { math: 'Математика', informatics: 'Информатика', english: 'Английский', physics: 'Физика' };
+
+    container.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+
+    (visibleTasks || []).forEach(task => {
+      const taskCount = task.tasks ? task.tasks.length : 0;
+      const sLabel = subjectLabels[task.subject] || task.subjectLabel || 'Задания';
+      const dLabel = difficultyLabels[task.level] || 'Средний';
+      const isTest = Boolean(task.isTest);
+      const classText = task.class === '10-11' ? '10–11' : task.class;
+      const countLabel = taskCount === 1 ? 'задание' : (taskCount < 5 ? 'задания' : 'заданий');
+
+      const article = document.createElement('article');
+      article.className = 'task-card';
+      article.dataset.cardTopicId = task.id;
+      article.innerHTML = `
+        <div class="card-meta">
+          <div class="card-meta-left">
+            <span class="subject-label">${escapeHtml(sLabel)}</span>
+            <span class="difficulty" data-level="${escapeHtml(task.level)}">${escapeHtml(dLabel)}</span>
+          </div>
+          ${isTest ? '<span class="test-badge-pill">🧪 Тестирование</span>' : ''}
+        </div>
+        <${headingTag}>${escapeHtml(task.title)}</${headingTag}>
+        <p>${escapeHtml(task.description || '')}</p>
+        <div class="card-bottom">
+          <span class="class-label">${escapeHtml(classText)} класс • ${taskCount} ${countLabel}</span>
+          <div class="card-actions">
+            <button type="button" class="task-link btn-open-topic" data-topic-id="${escapeHtml(task.id)}">
+              ${isTest ? 'Пройти тест (15)' : 'Открыть задания'} <span aria-hidden="true">▶</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      const rawTestUrl = typeof task.testUrl === 'string' ? task.testUrl.trim() : '';
+      if (rawTestUrl && !/^(javascript|data|vbscript):/i.test(rawTestUrl)) {
+        const actionsEl = article.querySelector('.card-actions');
+        if (actionsEl) {
+          const link = document.createElement('a');
+          link.className = 'task-link task-secondary-link';
+          link.setAttribute('href', rawTestUrl);
+          link.title = 'Пройти тестирование с таймером в режиме экзамена';
+          link.textContent = 'На время ↗';
+          actionsEl.appendChild(link);
+        }
+      }
+
+      fragment.appendChild(article);
+    });
+
+    container.appendChild(fragment);
+    updateTopicCardBadges();
+  }
+
   // Экспорт раннера
   window.BankTasksRunner = {
     openTopicModal: openTopicModal,
     getSolvedSet: getSolvedSet,
     markTaskSolved: markTaskSolved,
     updateTopicCardBadges: updateTopicCardBadges,
+    renderTopicGridCards: renderTopicGridCards,
     initTaskModal: initTaskModal,
     convertBankTaskToHomeworkTask: convertBankTaskToHomeworkTask,
     getStudentContext: function () { return studentContext; },

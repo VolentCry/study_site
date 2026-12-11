@@ -23,6 +23,7 @@ import db
 mimetypes.add_type('text/javascript', '.js')
 mimetypes.add_type('text/css', '.css')
 mimetypes.add_type('image/svg+xml', '.svg')
+mimetypes.add_type('image/webp', '.webp')
 mimetypes.add_type('application/json', '.json')
 mimetypes.add_type('font/woff2', '.woff2')
 mimetypes.add_type('font/woff', '.woff')
@@ -1852,6 +1853,13 @@ def serve_file(subpath: str):
         if not is_public_file(target):
             abort(404)
         return send_from_directory(BASE_DIR, subpath)
+
+    # 1б. Прозрачный фоллбэк: если запрошен .png/.jpg, а на диске оптимизированная .webp версия
+    if target.suffix.lower() in ('.png', '.jpg', '.jpeg'):
+        webp_target = target.with_suffix('.webp')
+        if is_public_file(webp_target) and webp_target.is_file():
+            rel_webp = str(webp_target.relative_to(BASE_DIR)).replace('\\', '/')
+            return send_from_directory(BASE_DIR, rel_webp)
 
     # 2. Поиск с добавлением .html (ЧПУ /clean-urls)
     html_target = target.with_suffix('.html')

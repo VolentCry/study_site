@@ -177,6 +177,10 @@
         /* ROADMAP MAP CONTAINER */
         .roadmap-container {
             max-width: 1200px; margin: 0 auto; width: 100%; padding: 10px 5vw 80px; flex: 1;
+            min-height: 900px;
+        }
+        .points-grid {
+            min-height: 220px;
         }
 
         /* SECTION HEADERS */
@@ -568,11 +572,13 @@
             font-size: 12px;
             display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
         }
-        .page-footer a { color: #f4d5d4; text-decoration: none; }
+        .page-footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+        .page-footer a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 6px; color: #f4d5d4; text-decoration: none; }
         .page-footer a:hover { text-decoration: underline; }
 
         @media (max-width: 768px) {
-            .site-nav { padding: 0 14px; min-height: 56px; gap: 8px; }
+            .site-nav { padding: 8px 14px; min-height: 56px; gap: 8px; flex-wrap: wrap; }
+            .nav-actions { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
             .roadmap-hero { padding: 32px 14px 20px; }
             .controls-wrap, .roadmap-container { padding-left: 14px; padding-right: 14px; }
             .trail-view .points-grid::before { left: 24px; }
@@ -623,9 +629,6 @@
             </a>
             <a href="../../profile.html" class="back-link">
                 <span>👤 Профиль</span>
-            </a>
-            <a href="../../index.html" class="back-link" style="border-color:var(--indigo); color:var(--indigo);">
-                <span>В лобби</span>
             </a>
         </div>
     </nav>
@@ -817,9 +820,9 @@
     <!-- PAGE FOOTER -->
     <footer class="page-footer">
         <span>Математика · 9 класс · Подготовка к ОГЭ по материалам ФИПИ</span>
-        <div>
-            <a href="math_9.html">В раздел 9 класса</a> &ensp;·&ensp;
-            <a href="math_4.html">4 класс</a> &ensp;·&ensp;
+        <div class="page-footer-links">
+            <a href="math_9.html">В раздел 9 класса</a>
+            <a href="math_4.html">4 класс</a>
             <a href="../../index.html">На главную</a>
         </div>
     </footer>
