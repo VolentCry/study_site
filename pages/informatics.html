@@ -1,273 +1,807 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Информатика · Подготовка к ОГЭ (Часть 1: №1–10) — НЕШкола</title>
-  <meta name="description" content="Интерактивный хаб подготовки к ОГЭ по информатике: 10 автогенерируемых тренажёров Части 1 по спецификации ФИПИ и каталогу Решу ОГЭ, шпаргалки и спринт на время." />
-  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
-  <script>
-    (function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();
-  </script>
-  <link rel="stylesheet" href="../css/inf_oge_style.css" />
-  <link rel="canonical" href="https://neshkola.ru/pages/informatics.html" />
-</head>
-<body>
-  <nav class="site-nav" aria-label="Навигация раздела Информатика">
-    <a class="brand" href="../index.html">
-      <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
-      <span class="brand-text">
-        <span class="brand-name">НЕШкола</span>
-        <span class="brand-sub">Информатика · ОГЭ 9 класс</span>
-      </span>
-    </a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
+    <title>Информатика · Подготовка к ОГЭ (Часть 1: №1–10) — НЕШкола</title>
+    <meta name="description" content="Интерактивный хаб подготовки к ОГЭ по информатике: 10 автогенерируемых тренажёров Части 1 по спецификации ФИПИ и каталогу Решу ОГЭ, шпаргалки и спринт на время." />
+    <link rel="canonical" href="https://neshkola.ru/pages/informatics.html" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><defs><linearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%2232%22 y2=%2232%22 gradientUnits=%22userSpaceOnUse%22><stop stop-color=%22%238ee8c5%22/><stop offset=%221%22 stop-color=%22%231e433a%22/></linearGradient></defs><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22url(%23g)%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
+    <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="../css/main_index_style.css?v=8" />
+    <style>
+      /* --- INFORMATICS PALETTE (#8ee8c5 & #1e433a) OVER OBSERVATORY DESIGN SYSTEM --- */
+      :root {
+        --accent: #8ee8c5;
+        --accent-2: #1e433a;
+        --accent-glow: rgba(142, 232, 197, 0.28);
+        --accent-cyan: #8ee8c5;
+        --accent-cyan-glow: rgba(142, 232, 197, 0.22);
+        --inf-grad: linear-gradient(135deg, #8ee8c5 0%, #1e433a 100%);
+        --inf-grad-dark-btn: linear-gradient(135deg, #1e433a 0%, #2b6254 100%);
+      }
 
-    <div class="nav-actions">
-      <a class="nav-btn" href="../index.html">← В лобби</a>
-      <button type="button" class="nav-btn theme-toggle-btn" id="theme-toggle-btn" aria-label="Переключить тему" title="Переключить тему">☀️</button>
-      <a class="nav-btn" href="../profile.html">Мой профиль</a>
-    </div>
-  </nav>
+      [data-theme="light"] {
+        --accent: #1e433a;
+        --accent-2: #2b6254;
+        --accent-glow: rgba(30, 67, 58, 0.16);
+        --accent-cyan: #1e433a;
+        --accent-cyan-glow: rgba(30, 67, 58, 0.16);
+      }
 
-  <main class="hub-shell">
-    <!-- HERO -->
-    <section class="hub-hero" aria-labelledby="hub-title">
-      <div class="hub-hero-copy">
-        <!-- <div class="hub-kicker">9 класс</div> -->
-        <h1 class="hub-title" id="hub-title">Информатика: Подготовка к ОГЭ (Часть 1 · №1–10)</h1>
-        <p class="hub-lead">
-             
-        </p>
-        <!-- <p class="hub-lead">
-          Десять интерактивных тренажёров с бесконечной генерацией прототипов Части 1: от двоичного кодирования и кругов Эйлера до алгоритмов, графов и систем счисления. Наглядные SVG-схемы, пошаговые разборы и проверка в формате бланка.
-        </p> -->
-        <div class="hub-hero-actions">
-          <a class="btn-primary-inf" href="#oge-trainers">Перейти к тренажёрам (№1–10) ↓</a>
-          <a class="btn-secondary-inf" href="#cheatsheets">Шпаргалки и формулы</a>
+      .brand-beacon {
+        background: var(--inf-grad);
+        box-shadow: 0 0 22px rgba(142, 232, 197, 0.35);
+      }
+      .brand-beacon::after {
+        border-color: rgba(142, 232, 197, 0.55);
+      }
+      .brand:hover .brand-beacon {
+        box-shadow: 0 0 26px rgba(142, 232, 197, 0.55);
+      }
+
+      .brand-status {
+        background: rgba(30, 67, 58, 0.35);
+        border-color: rgba(142, 232, 197, 0.4);
+        color: #8ee8c5;
+      }
+      .status-dot {
+        background: #8ee8c5;
+        box-shadow: 0 0 8px #8ee8c5;
+      }
+
+      [data-theme="light"] .brand-status {
+        background: rgba(30, 67, 58, 0.1);
+        border-color: rgba(30, 67, 58, 0.28);
+        color: #1e433a;
+      }
+      [data-theme="light"] .status-dot {
+        background: #1e433a;
+        box-shadow: none;
+      }
+
+      .hero-section {
+        background:
+          radial-gradient(ellipse 68% 60% at 14% 22%, rgba(142, 232, 197, 0.14), transparent 70%),
+          radial-gradient(ellipse 62% 58% at 86% 74%, rgba(30, 67, 58, 0.42), transparent 70%);
+      }
+      [data-theme="light"] .hero-section {
+        background:
+          radial-gradient(ellipse 68% 60% at 14% 22%, rgba(142, 232, 197, 0.22), transparent 70%),
+          radial-gradient(ellipse 62% 58% at 86% 74%, rgba(30, 67, 58, 0.12), transparent 70%);
+      }
+
+      .hero-badge {
+        border-color: rgba(142, 232, 197, 0.35);
+        background: linear-gradient(135deg, rgba(30, 67, 58, 0.65), rgba(30, 67, 58, 0.35));
+        color: #e6fff6;
+      }
+      [data-theme="light"] .hero-badge {
+        border-color: rgba(30, 67, 58, 0.28);
+        background: linear-gradient(135deg, rgba(142, 232, 197, 0.32), rgba(30, 67, 58, 0.1));
+        color: #1e433a;
+      }
+
+      .hero-title .title-gradient {
+        background: var(--inf-grad);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      [data-theme="light"] .hero-title .title-gradient {
+        background: linear-gradient(135deg, #1e433a 0%, #347a68 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .btn-primary {
+        background: var(--inf-grad-dark-btn);
+        color: #ffffff;
+        border: 1px solid rgba(142, 232, 197, 0.35);
+        box-shadow: 0 8px 26px rgba(30, 67, 58, 0.36);
+      }
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #255348 0%, #347a68 100%);
+        box-shadow: 0 12px 32px rgba(142, 232, 197, 0.24);
+      }
+
+      .ambient-grid {
+        background-image:
+          linear-gradient(to right, rgba(31, 64, 55, 0.08) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(73, 50, 64, 0.08) 1px, transparent 1px);
+      }
+
+      .inf-section {
+        padding: clamp(2.5rem, 5vw, 4.25rem) 0;
+      }
+
+      .section-head-flex {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+      }
+
+      .section-note {
+        font-family: var(--f-mono);
+        font-size: 0.78rem;
+        color: var(--muted-bright);
+      }
+
+      /* 10 OGE TRAINERS GRID */
+      .oge-tasks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .oge-task-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.15rem;
+        padding: 1.45rem;
+        border-radius: var(--r-lg);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        overflow: hidden;
+        transition: transform 0.25s var(--ease-out), border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), background-color 0.25s;
+      }
+
+      .oge-task-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--inf-grad);
+        opacity: 0.85;
+      }
+
+      .oge-task-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(31, 64, 55, 0.16), transparent 65%);
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+
+      .oge-task-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent);
+        background: var(--surface-hover);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.24);
+      }
+      .oge-task-card:hover::after { opacity: 1; }
+
+      [data-theme="light"] .oge-task-card {
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      }
+      [data-theme="light"] .oge-task-card:hover {
+        box-shadow: 0 14px 30px rgba(31, 64, 55, 0.12);
+      }
+
+      .oge-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .oge-num-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.28rem 0.72rem;
+        border-radius: var(--r-pill);
+        background: var(--inf-grad);
+        color: #ffffff;
+        font-family: var(--f-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .oge-score-badge {
+        font-family: var(--f-mono);
+        font-size: 0.72rem;
+        color: var(--muted-bright);
+        padding: 0.22rem 0.6rem;
+        border-radius: var(--r-pill);
+        border: 1px solid var(--line);
+      }
+
+      .oge-card-title {
+        font-family: var(--f-display);
+        font-size: 1.08rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+      }
+
+      .oge-card-desc {
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .oge-card-progress {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.55rem 0.75rem;
+        border-radius: var(--r-sm);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--line);
+        font-family: var(--f-mono);
+        font-size: 0.74rem;
+      }
+      [data-theme="light"] .oge-card-progress {
+        background: rgba(15, 23, 42, 0.03);
+      }
+
+      .oge-card-rank { color: var(--accent-cyan); font-weight: 600; }
+      .oge-card-streak { color: var(--muted-bright); }
+
+      .oge-card-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .btn-train {
+        flex: 1;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.55rem 1rem;
+        border-radius: var(--r-pill);
+        background: var(--inf-grad);
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.2s;
+      }
+      .btn-train:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(31, 64, 55, 0.35);
+        filter: brightness(1.1);
+      }
+
+      .btn-timed {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.55rem 0.85rem;
+        border-radius: var(--r-pill);
+        border: 1px solid var(--line-active);
+        background: transparent;
+        color: var(--ink);
+        font-family: var(--f-mono);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.2s var(--ease-out), border-color 0.2s, background 0.2s;
+        white-space: nowrap;
+      }
+      .btn-timed:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent-2);
+        background: rgba(73, 50, 64, 0.22);
+      }
+      [data-theme="light"] .btn-timed:hover {
+        background: rgba(73, 50, 64, 0.08);
+      }
+
+      /* CHEATSHEETS ACCORDION */
+      .cheatsheet-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1rem;
+      }
+
+      .cheat-details {
+        border-radius: var(--r-md);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .cheat-details[open] {
+        border-color: var(--accent);
+        box-shadow: 0 10px 26px rgba(31, 64, 55, 0.14);
+      }
+      .cheat-details summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 1.05rem 1.25rem;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-family: var(--f-display);
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: var(--ink);
+        transition: color 0.2s, background 0.2s;
+      }
+      .cheat-details summary:hover {
+        color: var(--accent-cyan);
+        background: rgba(255, 255, 255, 0.03);
+      }
+      [data-theme="light"] .cheat-details summary:hover {
+        background: rgba(31, 64, 55, 0.04);
+      }
+      .cheat-details summary::after {
+        content: "+";
+        font-family: var(--f-mono);
+        font-size: 1.15rem;
+        color: var(--accent-cyan);
+        flex-shrink: 0;
+      }
+      .cheat-details[open] summary::after {
+        content: "−";
+      }
+      .cheat-details summary::-webkit-details-marker { display: none; }
+
+      .cheat-body {
+        padding: 0 1.25rem 1.2rem;
+        border-top: 1px solid var(--line);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: var(--muted-bright);
+      }
+      .cheat-body p { margin-top: 0.75rem; }
+      .cheat-code {
+        display: block;
+        margin-top: 0.75rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: var(--r-sm);
+        background: rgba(11, 13, 18, 0.72);
+        border: 1px solid rgba(31, 64, 55, 0.45);
+        color: #a7f3d0;
+        font-family: var(--f-mono);
+        font-size: 0.8rem;
+        line-height: 1.55;
+        white-space: pre-wrap;
+      }
+      [data-theme="light"] .cheat-code {
+        background: #f1f5f9;
+        border-color: rgba(31, 64, 55, 0.25);
+        color: #1f4037;
+      }
+
+      /* EXTRAS GRID */
+      .extras-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.25rem;
+      }
+      .extra-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: 1.5rem;
+        border-radius: var(--r-lg);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        transition: transform 0.25s var(--ease-out), border-color 0.25s;
+      }
+      .extra-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent-2);
+      }
+      .extra-card.dashed {
+        border-style: dashed;
+      }
+    </style>
+  </head>
+
+  <body>
+    <a href="#main" class="skip-link">Перейти к содержанию</a>
+
+    <div class="ambient-grid" aria-hidden="true"></div>
+
+    <!-- SITE NAVIGATION HEADER (UNIFIED WITH INDEX) -->
+    <header class="site-header" role="banner">
+      <div class="shell header-inner">
+        <a href="../index.html" class="brand">
+          <div class="brand-beacon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" fill="rgba(255,255,255,0.2)"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/>
+            </svg>
+          </div>
+          <span>НЕШКОЛА</span>
+          <span class="brand-status">
+            <span class="status-dot"></span>
+            ОГЭ 9
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Навигация раздела Информатика">
+          <ul class="nav-links">
+            <li class="nav-item"><a href="#oge-trainers">Тренажёры №1–10</a></li>
+            <li class="nav-item"><a href="#cheatsheets">Шпаргалки</a></li>
+            <li class="nav-item"><a href="#extras">Спецкурсы</a></li>
+            <li class="nav-item"><a href="../bank_tasks.html">Банк задач</a></li>
+            <li class="nav-item"><a href="../index.html">На главную</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Переключить тему" aria-label="Переключить тему">🌙</button>
+          <a href="../profile.html" class="profile-cta unified-auth-btn" id="header-profile-link" title="Войти в профиль">
+            <span class="profile-cta-inner">
+              <svg class="profile-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span class="profile-cta-text">Войти</span>
+            </span>
+            <span class="xp-badge" id="header-xp-badge">XP +0</span>
+          </a>
         </div>
       </div>
+    </header>
 
-      <aside class="hub-stats-panel" aria-label="Твой прогресс по ОГЭ Информатика">
-        <div class="hub-stat-cell">
-          <div class="hub-stat-val" id="hub-stat-active">0 / 10</div>
-          <div class="hub-stat-lbl">Освоено заданий ОГЭ</div>
-        </div>
-        <div class="hub-stat-cell">
-          <div class="hub-stat-val" id="hub-stat-solved">0</div>
-          <div class="hub-stat-lbl">Решено задач</div>
-        </div>
-        <div class="hub-stat-cell">
-          <div class="hub-stat-val" id="hub-stat-streak">0 🔥</div>
-          <div class="hub-stat-lbl">Лучшая серия</div>
-        </div>
-        <div class="hub-stat-cell">
-          <div class="hub-stat-val">10 баллов</div>
-          <div class="hub-stat-lbl">Вес Части 1 (№1–10)</div>
-        </div>
-      </aside>
-    </section>
+    <!-- FLOATING DOCK FOR MOBILE VISITORS -->
+    <nav class="mobile-nav-dock" aria-label="Мобильная навигация">
+      <a href="#oge-trainers" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>№1–10</span>
+      </a>
+      <a href="#cheatsheets" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>Формулы</span>
+      </a>
+      <a href="../bank_tasks.html" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+        <span>Банк</span>
+      </a>
+      <a href="../profile.html" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Профиль</span>
+      </a>
+    </nav>
 
-    <!-- 10 TRAINERS GRID -->
-    <section id="oge-trainers" aria-labelledby="trainers-heading">
-      <div class="section-head">
-        <div>
-          <div class="section-eyebrow">01 // Тренажёры по кодификатору</div>
-          <h2 class="section-title" id="trainers-heading">Задания ОГЭ №1–10</h2>
+    <main id="main">
+      <!-- HERO SECTION -->
+      <section class="hero-section" aria-labelledby="hub-title">
+        <div class="canvas-container" aria-hidden="true">
+          <canvas id="cosmic-stage" data-palette="informatics" width="1200" height="700"></canvas>
         </div>
-        <span class="section-note">Кнопка «⚡ 10 мин» запускает режим спринта на время с личным рекордом</span>
-      </div>
 
-      <div class="oge-tasks-grid" id="oge-cards-grid"></div>
-    </section>
+        <div class="shell">
+          <div class="hero-content">
+            <div class="hero-badge">
+              <span>✦</span> Информатика · ОГЭ 9 класс · Часть 1
+            </div>
 
-    <!-- CHEAT SHEETS -->
-    <section id="cheatsheets" aria-labelledby="cheats-heading">
-      <div class="section-head">
-        <div>
-          <div class="section-eyebrow">02 // База теории</div>
-          <h2 class="section-title" id="cheats-heading">Шпаргалки и ключевые формулы к Части 1</h2>
+            <h1 id="hub-title" class="hero-title">
+              Информатика <br />
+              <span class="title-gradient">ОГЭ №1–10</span>
+            </h1>
+
+            <p class="hero-lead">
+              Десять интерактивных тренажёров с генерацией прототипов Части 1 по спецификации ФИПИ: кодирование, алгебра логики, графы, алгоритмы и системы счисления с разбором каждого шага.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#oge-trainers" class="btn btn-primary">
+                <span>Перейти к тренажёрам (№1–10) ↓</span>
+              </a>
+              <a href="#cheatsheets" class="btn btn-secondary">
+                <span>Шпаргалки и формулы</span>
+              </a>
+            </div>
+
+            <div class="hero-metrics" aria-label="Твой прогресс по ОГЭ Информатика">
+              <div>
+                <div class="metric-value" id="hub-stat-active">0 / 10</div>
+                <div class="metric-label">Освоено заданий ОГЭ</div>
+              </div>
+              <div>
+                <div class="metric-value" id="hub-stat-solved">0</div>
+                <div class="metric-label">Решено задач</div>
+              </div>
+              <div>
+                <div class="metric-value" id="hub-stat-streak">0 🔥</div>
+                <div class="metric-label">Лучшая серия</div>
+              </div>
+              <div>
+                <div class="metric-value">10</div>
+                <div class="metric-label">Баллов в Части 1</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <span class="section-note">Кликните по блоку, чтобы открыть памятку</span>
-      </div>
+      </section>
 
-      <div class="cheatsheet-grid">
-        <details class="cheat-details">
-          <summary>№1 · Единицы измерения и кодировки</summary>
-          <div class="cheat-body">
-            <p>1 байт = 8 бит; 1 Кбайт = 1024 байт; 1 Мбайт = 1024 Кбайт.</p>
-            <code class="cheat-code">КОИ-8 / Windows-1251 = 8 бит (1 байт)
+      <!-- 10 TRAINERS GRID -->
+      <section class="inf-section" id="oge-trainers" aria-labelledby="trainers-heading">
+        <div class="shell">
+          <div class="section-head-flex">
+            <div>
+              <div class="section-eyebrow">01 // Тренажёры по кодификатору</div>
+              <h2 class="section-title" id="trainers-heading">Задания ОГЭ №1–10</h2>
+            </div>
+            <span class="section-note">Кнопка «⚡ 10 мин» запускает режим спринта на время с личным рекордом</span>
+          </div>
+
+          <div class="oge-tasks-grid" id="oge-cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- CHEAT SHEETS -->
+      <section class="inf-section" id="cheatsheets" aria-labelledby="cheats-heading">
+        <div class="shell">
+          <div class="section-head-flex">
+            <div>
+              <div class="section-eyebrow">02 // База теории</div>
+              <h2 class="section-title" id="cheats-heading">Шпаргалки и ключевые формулы к Части 1</h2>
+            </div>
+            <span class="section-note">Кликните по блоку, чтобы открыть памятку</span>
+          </div>
+
+          <div class="cheatsheet-grid">
+            <details class="cheat-details">
+              <summary>№1 · Единицы измерения и кодировки</summary>
+              <div class="cheat-body">
+                <p>1 байт = 8 бит; 1 Кбайт = 1024 байт; 1 Мбайт = 1024 Кбайт.</p>
+                <code class="cheat-code">КОИ-8 / Windows-1251 = 8 бит (1 байт)
 Unicode UTF-16 = 16 бит (2 байта)
 UTF-32 = 32 бита (4 байта)
 I = K · i</code>
-            <p>При удалении слова из списка через запятую дополнительно исчезают <strong>2 символа</strong>: запятая и пробел.</p>
-          </div>
-        </details>
+                <p>При удалении слова из списка через запятую дополнительно исчезают <strong>2 символа</strong>: запятая и пробел.</p>
+              </div>
+            </details>
 
-        <details class="cheat-details">
-          <summary>№2 · Условие Фано и декодирование</summary>
-          <div class="cheat-body">
-            <p>Прямое условие Фано: никакое кодовое слово не является <strong>началом</strong> другого кодового слова.</p>
-            <p>Если таблица не удовлетворяет условию Фано, пробуйте декодировать цепочку <strong>справа налево</strong> или перебирайте ветви, отбрасывая тупики.</p>
-          </div>
-        </details>
+            <details class="cheat-details">
+              <summary>№2 · Условие Фано и декодирование</summary>
+              <div class="cheat-body">
+                <p>Прямое условие Фано: никакое кодовое слово не является <strong>началом</strong> другого кодового слова.</p>
+                <p>Если таблица не удовлетворяет условию Фано, пробуйте декодировать цепочку <strong>справа налево</strong> или перебирайте ветви, отбрасывая тупики.</p>
+              </div>
+            </details>
 
-        <details class="cheat-details">
-          <summary>№3 · Алгебра логики (НЕ, И, ИЛИ)</summary>
-          <div class="cheat-body">
-            <p>Приоритет операций: <strong>1) НЕ</strong> → <strong>2) И</strong> → <strong>3) ИЛИ</strong>.</p>
-            <code class="cheat-code">НЕ (x &lt; A)  ⇔  x ≥ A
+            <details class="cheat-details">
+              <summary>№3 · Алгебра логики (НЕ, И, ИЛИ)</summary>
+              <div class="cheat-body">
+                <p>Приоритет операций: <strong>1) НЕ</strong> → <strong>2) И</strong> → <strong>3) ИЛИ</strong>.</p>
+                <code class="cheat-code">НЕ (x &lt; A)  ⇔  x ≥ A
 НЕ (x ≤ A)  ⇔  x &gt; A
 НЕ (A И B)  ⇔  (НЕ A) ИЛИ (НЕ B)
 НЕ (A ИЛИ B) ⇔ (НЕ A) И (НЕ B)</code>
-          </div>
-        </details>
+              </div>
+            </details>
 
-        <details class="cheat-details">
-          <summary>№4 и №9 · Графы и подсчёт путей</summary>
-          <div class="cheat-body">
-            <p><strong>В №4</strong> (таблица смежности): ищите кратчайший путь не напрямую, а через промежуточные пункты; если есть обязательный пункт C, сложите min(A→C) + min(C→F).</p>
-            <p><strong>В №9</strong> (ориентированный граф): N(A) = 1; далее для каждой вершины суммируйте значения всех входящих стрелок.</p>
-          </div>
-        </details>
+            <details class="cheat-details">
+              <summary>№4 и №9 · Графы и подсчёт путей</summary>
+              <div class="cheat-body">
+                <p><strong>В №4</strong> (таблица смежности): ищите кратчайший путь не напрямую, а через промежуточные пункты; если есть обязательный пункт C, сложите min(A→C) + min(C→F).</p>
+                <p><strong>В №9</strong> (ориентированный граф): N(A) = 1; далее для каждой вершины суммируйте значения всех входящих стрелок.</p>
+              </div>
+            </details>
 
-        <details class="cheat-details">
-          <summary>№7 · Структура URL и IPv4</summary>
-          <div class="cheat-body">
-            <code class="cheat-code">протокол://сервер/каталог/файл.расширение
+            <details class="cheat-details">
+              <summary>№7 · Структура URL и IPv4</summary>
+              <div class="cheat-body">
+                <code class="cheat-code">протокол://сервер/каталог/файл.расширение
 Пример: https://school.ru/info/oge.pdf</code>
-            <p>IPv4-адрес состоит из <strong>4 чисел от 0 до 255</strong>, разделённых точками (без ведущих нулей вроде 05).</p>
-          </div>
-        </details>
+                <p>IPv4-адрес состоит из <strong>4 чисел от 0 до 255</strong>, разделённых точками (без ведущих нулей вроде 05).</p>
+              </div>
+            </details>
 
-        <details class="cheat-details">
-          <summary>№8 и №10 · Круги Эйлера и системы счисления</summary>
-          <div class="cheat-body">
-            <code class="cheat-code">N(A | B) = N(A) + N(B) − N(A &amp; B)
+            <details class="cheat-details">
+              <summary>№8 и №10 · Круги Эйлера и системы счисления</summary>
+              <div class="cheat-body">
+                <code class="cheat-code">N(A | B) = N(A) + N(B) − N(A &amp; B)
 2⁰=1, 2¹=2, 2²=4, 2³=8, 2⁴=16,
 2⁵=32, 2⁶=64, 2⁷=128, 2⁸=256</code>
-            <p>В 16-ричной системе: A=10, B=11, C=12, D=13, E=14, F=15.</p>
+                <p>В 16-ричной системе: A=10, B=11, C=12, D=13, E=14, F=15.</p>
+              </div>
+            </details>
           </div>
-        </details>
-      </div>
-    </section>
-
-    <!-- EXTRAS: PART 2 & LLM ANATOMY -->
-    <section aria-labelledby="extras-heading">
-      <div class="section-head">
-        <div>
-          <div class="section-eyebrow">03 // Дополнительно</div>
-          <h2 class="section-title" id="extras-heading">Практическая часть и спецкурсы</h2>
         </div>
-      </div>
+      </section>
 
-      <div class="extras-grid">
-        <article class="extra-card dashed">
-          <div>
-            <div class="oge-card-top">
-              <span class="oge-num-badge">Часть 2 · №11–16</span>
-              <span class="oge-score-badge">В планах</span>
+      <!-- EXTRAS: PART 2 & LLM ANATOMY -->
+      <section class="inf-section" id="extras" aria-labelledby="extras-heading">
+        <div class="shell">
+          <div class="section-head-flex">
+            <div>
+              <div class="section-eyebrow">03 // Дополнительно</div>
+              <h2 class="section-title" id="extras-heading">Практическая часть и спецкурсы</h2>
             </div>
-            <h3 class="oge-card-title">Практические задания на компьютере</h3>
-            <p class="oge-card-desc">
-              Поиск в файлах (№11–12), презентация/документ (№13), электронные таблицы (№14), исполнитель Робот (№15) и программирование на Python (№16) — появятся на следующем этапе развития раздела.
-            </p>
           </div>
-          <div>
-            <span class="section-note">Сейчас основной фокус — отработка 100% Части 1 на максимум (10/10 баллов).</span>
-          </div>
-        </article>
 
-        <article class="extra-card">
-          <div>
-            <div class="oge-card-top">
-              <span class="oge-num-badge">Спецкурс · ИИ</span>
-              <span class="oge-score-badge">Интерактив</span>
-            </div>
-            <h3 class="oge-card-title">Анатомия LLM: Нейроны, Модели, Токены</h3>
-            <p class="oge-card-desc">
-              Популярное интерактивное исследование о том, как устроены современные большие языковые модели, механизмы внимания и токенизация текста.
-            </p>
-          </div>
-          <div>
-            <a class="btn-secondary-inf" href="informatics/llm_anatomy.html">Открыть спецкурс →</a>
-          </div>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <script src="../js/trainer_rank_tracker.js"></script>
-  <script src="../js/auth_sync.js"></script>
-  <script src="../js/inf_oge_trainer_shell.js"></script>
-  <script>
-    (function () {
-      if (window.InfOgeShell) {
-        window.InfOgeShell.initThemeToggleOnly();
-      }
-
-      const TASKS = [
-        { num: 1, id: 'inf_oge_task_1', title: 'Количественные параметры объектов', desc: 'Удаление/добавление слов в кодировках КОИ-8, Windows-1251, UTF-16, UTF-32; расчёт объёма текста.', url: '../inf_moduls/inf_oge_task_1_trainer.html' },
-        { num: 2, id: 'inf_oge_task_2', title: 'Кодирование и декодирование', desc: 'Расшифровка двоичных и символьных сообщений, условие Фано, поиск единственной расшифровки.', url: '../inf_moduls/inf_oge_task_2_trainer.html' },
-        { num: 3, id: 'inf_oge_task_3', title: 'Значение логического выражения', desc: 'Высказывания с НЕ, И, ИЛИ: поиск наименьшего, наибольшего или количества целых чисел.', url: '../inf_moduls/inf_oge_task_3_trainer.html' },
-        { num: 4, id: 'inf_oge_task_4', title: 'Формальные описания и таблицы дорог', desc: 'Анализ весовой матрицы смежности графа и поиск длины кратчайшего пути между пунктами.', url: '../inf_moduls/inf_oge_task_4_trainer.html' },
-        { num: 5, id: 'inf_oge_task_5', title: 'Простой линейный алгоритм исполнителя', desc: 'Поиск неизвестного параметра b по программе и составление кратчайшего алгоритма.', url: '../inf_moduls/inf_oge_task_5_trainer.html' },
-        { num: 6, id: 'inf_oge_task_6', title: 'Программа с условным оператором', desc: 'Трассировка циклов запусков YES/NO и подбор параметра A (Python, АлгЯз, Pascal).', url: '../inf_moduls/inf_oge_task_6_trainer.html' },
-        { num: 7, id: 'inf_oge_task_7', title: 'Информационно-коммуникационные технологии', desc: 'Сборка URL-адресов по протоколу/серверу/файлу и восстановление IPv4-адреса из фрагментов.', url: '../inf_moduls/inf_oge_task_7_trainer.html' },
-        { num: 8, id: 'inf_oge_task_8', title: 'Поисковые запросы и круги Эйлера', desc: 'Задачи на пересечение (&) и объединение (|) для двух и трёх множеств с диаграммами.', url: '../inf_moduls/inf_oge_task_8_trainer.html' },
-        { num: 9, id: 'inf_oge_task_9', title: 'Подсчёт путей в схеме (графе)', desc: 'Ориентированные ациклические графы: все пути, проходящие через город или в обход города.', url: '../inf_moduls/inf_oge_task_9_trainer.html' },
-        { num: 10, id: 'inf_oge_task_10', title: 'Системы счисления', desc: 'Перевод и сравнение чисел в 2, 8, 10 и 16-ричной системах, подсчёт битов и интервалов.', url: '../inf_moduls/inf_oge_task_10_trainer.html' }
-      ];
-
-      const records = window.TrainerTracker ? window.TrainerTracker.getTrainerRecords() : {};
-      let activeCount = 0;
-      let totalSolved = 0;
-      let bestStreak = 0;
-
-      const grid = document.getElementById('oge-cards-grid');
-      if (grid) {
-        grid.innerHTML = TASKS.map((t) => {
-          const rec = records[t.id] || { maxStreak: 0, totalSolved: 0, maxRank: 'Не начат' };
-          if ((rec.totalSolved || 0) > 0) activeCount++;
-          totalSolved += (rec.totalSolved || 0);
-          if ((rec.maxStreak || 0) > bestStreak) bestStreak = rec.maxStreak || 0;
-
-          return `
-            <article class="oge-task-card">
+          <div class="extras-grid">
+            <article class="extra-card dashed">
               <div>
                 <div class="oge-card-top">
-                  <span class="oge-num-badge">ОГЭ №${t.num}</span>
-                  <span class="oge-score-badge">1 балл · Часть 1</span>
+                  <span class="oge-num-badge">Часть 2 · №11–16</span>
+                  <span class="oge-score-badge">В планах</span>
                 </div>
-                <h3 class="oge-card-title">${t.title}</h3>
-                <p class="oge-card-desc">${t.desc}</p>
+                <h3 class="oge-card-title">Практические задания на компьютере</h3>
+                <p class="oge-card-desc">
+                  Поиск в файлах (№11–12), презентация/документ (№13), электронные таблицы (№14), исполнитель Робот (№15) и программирование на Python (№16) появятся на следующем этапе развития раздела.
+                </p>
               </div>
-              <div style="display:flex; flex-direction:column; gap:10px;">
-                <div class="oge-card-progress">
-                  <span class="oge-card-rank">${rec.maxRank && rec.maxRank !== 'Не начат' ? rec.maxRank : 'Ещё не начат'}</span>
-                  <span class="oge-card-streak">🔥 ${rec.maxStreak || 0} · ✅ ${rec.totalSolved || 0}</span>
-                </div>
-                <div class="oge-card-actions">
-                  <a class="btn-train" href="${t.url}">Тренировать →</a>
-                  <a class="btn-timed" href="${t.url}?mode=timed" title="Сыграть 10 минут на рекорд">⚡ 10 мин</a>
-                </div>
+              <div>
+                <span class="section-note">Сейчас основной фокус: отработка 100% Части 1 на максимум (10/10 баллов).</span>
               </div>
             </article>
-          `;
-        }).join('');
-      }
 
-      const activeEl = document.getElementById('hub-stat-active');
-      const solvedEl = document.getElementById('hub-stat-solved');
-      const streakEl = document.getElementById('hub-stat-streak');
-      const xpEl = document.getElementById('hub-xp-badge');
+            <article class="extra-card">
+              <div>
+                <div class="oge-card-top">
+                  <span class="oge-num-badge">Спецкурс · ИИ</span>
+                  <span class="oge-score-badge">Интерактив</span>
+                </div>
+                <h3 class="oge-card-title">Анатомия LLM: Нейроны, Модели, Токены</h3>
+                <p class="oge-card-desc">
+                  Популярное интерактивное исследование о том, как устроены современные большие языковые модели, механизмы внимания и токенизация текста.
+                </p>
+              </div>
+              <div>
+                <a class="btn btn-secondary" href="informatics/llm_anatomy.html">Открыть спецкурс →</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
 
-      if (activeEl) activeEl.textContent = `${activeCount} / 10`;
-      if (solvedEl) solvedEl.textContent = String(totalSolved);
-      if (streakEl) streakEl.textContent = `${bestStreak} 🔥`;
-      try {
-        if (xpEl) xpEl.textContent = 'XP +' + (localStorage.getItem('user_xp') || '0');
-      } catch (e) {}
-    })();
-  </script>
-</body>
+    <!-- FOOTER (UNIFIED WITH INDEX) -->
+    <footer class="site-footer" role="contentinfo">
+      <div class="shell">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <h2>НЕШКОЛА</h2>
+            <p>
+              Интерактивная образовательная платформа. Математика, информатика и физика в осязаемом и понятном формате.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h3>Дисциплины</h3>
+            <ul>
+              <li><a href="maths/math_4.html">Математика 4-8 класс</a></li>
+              <li><a href="maths/math_9.html">Математика 9 класс (ОГЭ)</a></li>
+              <li><a href="informatics.html">Информатика (ОГЭ)</a></li>
+              <li><a href="physics.html">Физика</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Платформа</h3>
+            <ul>
+              <li><a href="../diagnostic.html">Бесплатная диагностика</a></li>
+              <li><a href="../about.html">О нас и подходе</a></li>
+              <li><a href="maths/oge_marathon_line.html">Марафон для подготовки ОГЭ</a></li>
+              <li><a href="../bank_tasks.html">Банк задач</a></li>
+              <li><a href="../profile.html">Ваш профиль</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>
+            © 2026 НЕШкола. Раздел информатики.
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <a href="../teacher.html" class="footer-teacher-btn" title="Панель преподавателя: классы и статистика">
+              Для учителей
+            </a>
+            <button class="back-to-top" id="btn-back-to-top" aria-label="Вернуться наверх">
+              ↑ Наверх
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="../js/trainer_rank_tracker.js" defer></script>
+    <script src="../js/auth_sync.js?v=1.3" defer></script>
+    <script src="../js/main_index_logic.js?v=3" defer></script>
+    <script defer>
+      document.addEventListener('DOMContentLoaded', function () {
+        const TASKS = [
+          { num: 1, id: 'inf_oge_task_1', title: 'Количественные параметры объектов', desc: 'Удаление/добавление слов в кодировках КОИ-8, Windows-1251, UTF-16, UTF-32; расчёт объёма текста.', url: '../inf_moduls/inf_oge_task_1_trainer.html' },
+          { num: 2, id: 'inf_oge_task_2', title: 'Кодирование и декодирование', desc: 'Расшифровка двоичных и символьных сообщений, условие Фано, поиск единственной расшифровки.', url: '../inf_moduls/inf_oge_task_2_trainer.html' },
+          { num: 3, id: 'inf_oge_task_3', title: 'Значение логического выражения', desc: 'Высказывания с НЕ, И, ИЛИ: поиск наименьшего, наибольшего или количества целых чисел.', url: '../inf_moduls/inf_oge_task_3_trainer.html' },
+          { num: 4, id: 'inf_oge_task_4', title: 'Формальные описания и таблицы дорог', desc: 'Анализ весовой матрицы смежности графа и поиск длины кратчайшего пути между пунктами.', url: '../inf_moduls/inf_oge_task_4_trainer.html' },
+          { num: 5, id: 'inf_oge_task_5', title: 'Простой линейный алгоритм исполнителя', desc: 'Поиск неизвестного параметра b по программе и составление кратчайшего алгоритма.', url: '../inf_moduls/inf_oge_task_5_trainer.html' },
+          { num: 6, id: 'inf_oge_task_6', title: 'Программа с условным оператором', desc: 'Трассировка циклов запусков YES/NO и подбор параметра A (Python, АлгЯз, Pascal).', url: '../inf_moduls/inf_oge_task_6_trainer.html' },
+          { num: 7, id: 'inf_oge_task_7', title: 'Информационно-коммуникационные технологии', desc: 'Сборка URL-адресов по протоколу/серверу/файлу и восстановление IPv4-адреса из фрагментов.', url: '../inf_moduls/inf_oge_task_7_trainer.html' },
+          { num: 8, id: 'inf_oge_task_8', title: 'Поисковые запросы и круги Эйлера', desc: 'Задачи на пересечение (&) и объединение (|) для двух и трёх множеств с диаграммами.', url: '../inf_moduls/inf_oge_task_8_trainer.html' },
+          { num: 9, id: 'inf_oge_task_9', title: 'Подсчёт путей в схеме (графе)', desc: 'Ориентированные ациклические графы: все пути, проходящие через город или в обход города.', url: '../inf_moduls/inf_oge_task_9_trainer.html' },
+          { num: 10, id: 'inf_oge_task_10', title: 'Системы счисления', desc: 'Перевод и сравнение чисел в 2, 8, 10 и 16-ричной системах, подсчёт битов и интервалов.', url: '../inf_moduls/inf_oge_task_10_trainer.html' }
+        ];
+
+        const records = window.TrainerTracker ? window.TrainerTracker.getTrainerRecords() : {};
+        let activeCount = 0;
+        let totalSolved = 0;
+        let bestStreak = 0;
+
+        const grid = document.getElementById('oge-cards-grid');
+        if (grid) {
+          grid.innerHTML = TASKS.map((t) => {
+            const rec = records[t.id] || { maxStreak: 0, totalSolved: 0, maxRank: 'Не начат' };
+            if ((rec.totalSolved || 0) > 0) activeCount++;
+            totalSolved += (rec.totalSolved || 0);
+            if ((rec.maxStreak || 0) > bestStreak) bestStreak = rec.maxStreak || 0;
+
+            return `
+              <article class="oge-task-card">
+                <div>
+                  <div class="oge-card-top">
+                    <span class="oge-num-badge">ОГЭ №${t.num}</span>
+                    <span class="oge-score-badge">1 балл · Часть 1</span>
+                  </div>
+                  <h3 class="oge-card-title">${t.title}</h3>
+                  <p class="oge-card-desc">${t.desc}</p>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <div class="oge-card-progress">
+                    <span class="oge-card-rank">${rec.maxRank && rec.maxRank !== 'Не начат' ? rec.maxRank : 'Ещё не начат'}</span>
+                    <span class="oge-card-streak">🔥 ${rec.maxStreak || 0} · ✅ ${rec.totalSolved || 0}</span>
+                  </div>
+                  <div class="oge-card-actions">
+                    <a class="btn-train" href="${t.url}">Тренировать →</a>
+                    <a class="btn-timed" href="${t.url}?mode=timed" title="Сыграть 10 минут на рекорд">⚡ 10 мин</a>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+          grid.querySelectorAll('.oge-task-card').forEach((card) => {
+            card.addEventListener('pointermove', (e) => {
+              const r = card.getBoundingClientRect();
+              card.style.setProperty('--mouse-x', (e.clientX - r.left) + 'px');
+              card.style.setProperty('--mouse-y', (e.clientY - r.top) + 'px');
+            });
+          });
+        }
+
+        const activeEl = document.getElementById('hub-stat-active');
+        const solvedEl = document.getElementById('hub-stat-solved');
+        const streakEl = document.getElementById('hub-stat-streak');
+        if (activeEl) activeEl.textContent = `${activeCount} / 10`;
+        if (solvedEl) solvedEl.textContent = String(totalSolved);
+        if (streakEl) streakEl.textContent = `${bestStreak} 🔥`;
+      });
+    </script>
+  </body>
 </html>

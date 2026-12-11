@@ -108,26 +108,48 @@ let animationId = null;
 let isVisible = true;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const ORBIT_PALETTES = {
-    light: [
-        { r: 120, color: 'rgba(15, 23, 42, 0.08)', node: '#4a6fb8', speed: 0.8 },
-        { r: 230, color: 'rgba(115, 83, 186, 0.24)', node: '#7353BA', speed: 0.5 },
-        { r: 360, color: 'rgba(140, 166, 219, 0.22)', node: '#8CA6DB', speed: 0.35 },
-        { r: 500, color: 'rgba(15, 23, 42, 0.06)', node: '#B993D6', speed: 0.2 }
-    ],
-    dark: [
-        { r: 120, color: 'rgba(255, 255, 255, 0.04)', node: '#8CA6DB', speed: 0.8 },
-        { r: 230, color: 'rgba(185, 147, 214, 0.22)', node: '#B993D6', speed: 0.5 },
-        { r: 360, color: 'rgba(140, 166, 219, 0.12)', node: '#8CA6DB', speed: 0.35 },
-        { r: 500, color: 'rgba(255, 255, 255, 0.03)', node: '#d6bcf0', speed: 0.2 }
-    ]
-};
+const isInfPalette = canvas.dataset.palette === 'informatics';
+const ORBIT_PALETTES = isInfPalette
+    ? {
+        light: [
+            { r: 120, color: 'rgba(30, 67, 58, 0.16)', node: '#1e433a', speed: 0.8 },
+            { r: 230, color: 'rgba(43, 98, 84, 0.22)', node: '#2b6254', speed: 0.5 },
+            { r: 360, color: 'rgba(30, 67, 58, 0.14)', node: '#3d8a76', speed: 0.35 },
+            { r: 500, color: 'rgba(30, 67, 58, 0.08)', node: '#1e433a', speed: 0.2 }
+        ],
+        dark: [
+            { r: 120, color: 'rgba(142, 232, 197, 0.16)', node: '#8ee8c5', speed: 0.8 },
+            { r: 230, color: 'rgba(30, 67, 58, 0.45)', node: '#4da68f', speed: 0.5 },
+            { r: 360, color: 'rgba(142, 232, 197, 0.12)', node: '#8ee8c5', speed: 0.35 },
+            { r: 500, color: 'rgba(30, 67, 58, 0.28)', node: '#1e433a', speed: 0.2 }
+        ]
+    }
+    : {
+        light: [
+            { r: 120, color: 'rgba(15, 23, 42, 0.08)', node: '#4a6fb8', speed: 0.8 },
+            { r: 230, color: 'rgba(115, 83, 186, 0.24)', node: '#7353BA', speed: 0.5 },
+            { r: 360, color: 'rgba(140, 166, 219, 0.22)', node: '#8CA6DB', speed: 0.35 },
+            { r: 500, color: 'rgba(15, 23, 42, 0.06)', node: '#B993D6', speed: 0.2 }
+        ],
+        dark: [
+            { r: 120, color: 'rgba(255, 255, 255, 0.04)', node: '#8CA6DB', speed: 0.8 },
+            { r: 230, color: 'rgba(185, 147, 214, 0.22)', node: '#B993D6', speed: 0.5 },
+            { r: 360, color: 'rgba(140, 166, 219, 0.12)', node: '#8CA6DB', speed: 0.35 },
+            { r: 500, color: 'rgba(255, 255, 255, 0.03)', node: '#d6bcf0', speed: 0.2 }
+        ]
+    };
 
 // Reusable radial gradient centered at (0, 0)
-const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 90);
-coreGrad.addColorStop(0, 'rgba(185, 147, 214, 0.22)');
-coreGrad.addColorStop(0.5, 'rgba(140, 166, 219, 0.11)');
-coreGrad.addColorStop(1, 'transparent');
+const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 95);
+if (isInfPalette) {
+    coreGrad.addColorStop(0, 'rgba(31, 64, 55, 0.30)');
+    coreGrad.addColorStop(0.55, 'rgba(73, 50, 64, 0.22)');
+    coreGrad.addColorStop(1, 'transparent');
+} else {
+    coreGrad.addColorStop(0, 'rgba(185, 147, 214, 0.22)');
+    coreGrad.addColorStop(0.5, 'rgba(140, 166, 219, 0.11)');
+    coreGrad.addColorStop(1, 'transparent');
+}
 
 function updateCanvasRect() {
     canvasRect = canvas.getBoundingClientRect();
@@ -204,9 +226,9 @@ class CelestialBody {
         ctx.globalAlpha = isLight
             ? Math.min(0.85, this.alpha * this.scale * 1.15)
             : this.alpha * this.scale;
-        ctx.fillStyle = isLight
-            ? (this.isPrimary ? '#7353BA' : '#4a6fb8')
-            : (this.isPrimary ? '#B993D6' : '#8CA6DB');
+        ctx.fillStyle = isInfPalette
+            ? (isLight ? (this.isPrimary ? '#1e433a' : '#2b6254') : (this.isPrimary ? '#8ee8c5' : '#3d8a76'))
+            : (isLight ? (this.isPrimary ? '#7353BA' : '#4a6fb8') : (this.isPrimary ? '#B993D6' : '#8CA6DB'));
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.baseSize * this.scale, 0, Math.PI * 2);
         ctx.fill();
@@ -294,7 +316,9 @@ function renderScene() {
 
     // Batch neighbouring particle energy vectors into 2 draw calls (no Math.sqrt)
     ctx.lineWidth = 0.5;
-    ctx.strokeStyle = isLight ? 'rgba(115, 83, 186, 0.14)' : 'rgba(185, 147, 214, 0.11)';
+    ctx.strokeStyle = isInfPalette
+        ? (isLight ? 'rgba(30, 67, 58, 0.16)' : 'rgba(142, 232, 197, 0.16)')
+        : (isLight ? 'rgba(115, 83, 186, 0.14)' : 'rgba(185, 147, 214, 0.11)');
     ctx.beginPath();
     const nearPath = [];
     for (let i = 0; i < particles.length; i++) {
@@ -315,7 +339,9 @@ function renderScene() {
     ctx.stroke();
 
     if (nearPath.length) {
-        ctx.strokeStyle = isLight ? 'rgba(115, 83, 186, 0.22)' : 'rgba(185, 147, 214, 0.18)';
+        ctx.strokeStyle = isInfPalette
+            ? (isLight ? 'rgba(30, 67, 58, 0.24)' : 'rgba(142, 232, 197, 0.24)')
+            : (isLight ? 'rgba(115, 83, 186, 0.22)' : 'rgba(185, 147, 214, 0.18)');
         ctx.beginPath();
         for (let k = 0; k < nearPath.length; k += 4) {
             ctx.moveTo(nearPath[k], nearPath[k + 1]);

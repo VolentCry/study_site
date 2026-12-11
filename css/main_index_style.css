@@ -140,6 +140,12 @@ font-family: var(--f-display);
 font-size: 1.125rem;
 font-weight: 800;
 letter-spacing: -0.02em;
+transition: transform 0.22s var(--ease-out), color 0.22s var(--ease-out);
+}
+
+.brand:hover {
+transform: translateY(-1px);
+color: var(--accent);
 }
 
 .brand-beacon {
@@ -153,6 +159,12 @@ justify-content: center;
 box-shadow: 0 0 20px rgba(185, 147, 214, 0.35);
 position: relative;
 color: #ffffff;
+transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
+}
+
+.brand:hover .brand-beacon {
+transform: rotate(-12deg) scale(1.08);
+box-shadow: 0 0 26px rgba(185, 147, 214, 0.6);
 }
 
 .brand-beacon svg {
@@ -1369,8 +1381,11 @@ transition: all 0.2s;
 }
 
 .back-to-top:hover {
-border-color: var(--ink);
+border-color: var(--accent);
 color: var(--ink);
+background: rgba(185, 147, 214, 0.14);
+transform: translateY(-2px);
+box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
 }
 
 .footer-teacher-btn {
@@ -1726,4 +1741,55 @@ background: rgba(15, 23, 42, 0.05);
 .ticker-track { animation: none; }
 .brand-beacon::after { animation: none; }
 .subject-card, .btn, .sim-card, .sim-img { transition: none !important; }
+}
+
+/* --- OBSERVATORY PAGE TRANSITIONS --- */
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+@keyframes neshkola-vt-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+    filter: blur(4px);
+  }
+}
+
+@keyframes neshkola-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(1.01);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+::view-transition-old(root) {
+  animation: neshkola-vt-out 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: neshkola-vt-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

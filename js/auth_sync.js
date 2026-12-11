@@ -2116,10 +2116,41 @@
         applyServerState
     };
 
+    // Universal Observatory page transitions
+    function initPageTransitions() {
+        try {
+            if (!document.getElementById('neshkola-vt-style')) {
+                const st = document.createElement('style');
+                st.id = 'neshkola-vt-style';
+                st.textContent = '@view-transition{navigation:auto;}@keyframes neshkola-vt-out{from{opacity:1;transform:translateY(0) scale(1);filter:blur(0);}to{opacity:0;transform:translateY(-10px) scale(0.985);filter:blur(4px);}}@keyframes neshkola-vt-in{from{opacity:0;transform:translateY(14px) scale(1.01);filter:blur(4px);}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0);}}::view-transition-old(root){animation:neshkola-vt-out 0.26s cubic-bezier(0.22,1,0.36,1) both;}::view-transition-new(root){animation:neshkola-vt-in 0.36s cubic-bezier(0.22,1,0.36,1) both;}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;}}';
+                (document.head || document.documentElement).appendChild(st);
+            }
+            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced || 'onpagereveal' in window) return;
+
+            document.addEventListener('click', (e) => {
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+                if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+                const href = link.getAttribute('href');
+                if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+                let dest;
+                try { dest = new URL(link.href, location.href); } catch { return; }
+                if (dest.origin !== location.origin || (dest.pathname === location.pathname && dest.search === location.search)) return;
+                e.preventDefault();
+                document.body.style.transition = 'opacity 0.18s ease, transform 0.18s ease';
+                document.body.style.opacity = '0';
+                document.body.style.transform = 'translateY(-6px)';
+                setTimeout(() => { location.href = dest.href; }, 160);
+            });
+        } catch (err) {}
+    }
+
     // Auto-init on DOMContentLoaded or immediately if ready
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', () => { init(); initPageTransitions(); });
     } else {
         init();
+        initPageTransitions();
     }
 })();

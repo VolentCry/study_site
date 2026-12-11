@@ -7814,3 +7814,38 @@ dialog::backdrop {
         justify-content: flex-start;
     }
 }
+
+/* --- OBSERVATORY PAGE TRANSITIONS --- */
+@view-transition {
+    navigation: auto;
+}
+
+.site-header {
+    view-transition-name: site-header;
+}
+
+@keyframes neshkola-vt-out {
+    from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    to { opacity: 0; transform: translateY(-10px) scale(0.985); filter: blur(4px); }
+}
+
+@keyframes neshkola-vt-in {
+    from { opacity: 0; transform: translateY(14px) scale(1.01); filter: blur(4px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+::view-transition-old(root) {
+    animation: neshkola-vt-out 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: neshkola-vt-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
