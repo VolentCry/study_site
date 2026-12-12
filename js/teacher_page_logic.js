@@ -3279,6 +3279,7 @@
 
     let currentScheduleLessons = [];
     let scheduleFilterEventsInitialized = false;
+    let showAllScheduleLessons = false;
 
     async function loadSchedule() {
         if (!lessonsTimelineContainer) return;
@@ -3320,6 +3321,7 @@
         const paymentSelect = document.getElementById('schedule-filter-payment');
         const resetBtn = document.getElementById('btn-reset-schedule-filters');
         const refreshBtn = document.getElementById('btn-refresh-schedule');
+        const toggleAllBtn = document.getElementById('btn-toggle-all-schedule-lessons');
 
         if (searchInput) searchInput.addEventListener('input', applyScheduleFiltersAndRender);
         if (studentSelect) studentSelect.addEventListener('change', applyScheduleFiltersAndRender);
@@ -3371,6 +3373,13 @@
                 loadSchedule();
             });
         }
+
+        if (toggleAllBtn) {
+            toggleAllBtn.addEventListener('click', () => {
+                showAllScheduleLessons = !showAllScheduleLessons;
+                applyScheduleFiltersAndRender();
+            });
+        }
     }
 
     function syncSchedulePills() {
@@ -3403,6 +3412,7 @@
         if (studentSelect) studentSelect.value = '';
         if (statusSelect) statusSelect.value = '';
         if (paymentSelect) paymentSelect.value = '';
+        showAllScheduleLessons = false;
 
         syncSchedulePills();
         applyScheduleFiltersAndRender();
@@ -3463,7 +3473,53 @@
             return parsed.dateIso >= minDateIso && parsed.dateIso <= maxDateIso;
         });
 
-        let filtered = [...windowLessons];
+        const baseLessons = showAllScheduleLessons ? currentScheduleLessons : windowLessons;
+        let filtered = [...baseLessons];
+
+        // Подсчёт скрытых занятий (вне окна ±15 дней) с учётом выбранного ученика/формата
+        const matchesStudentFilter = (l) => {
+            if (studentFilter === 'group') return !l.student_id;
+            if (studentFilter === 'individual') return Boolean(l.student_id);
+            if (studentFilter) return String(l.student_id) === String(studentFilter);
+            return true;
+        };
+        const totalForStudent = currentScheduleLessons.filter(matchesStudentFilter).length;
+        const visibleInWindowForStudent = windowLessons.filter(matchesStudentFilter).length;
+        const hiddenOutsideWindow = Math.max(0, totalForStudent - visibleInWindowForStudent);
+
+        const toggleAllBtn = document.getElementById('btn-toggle-all-schedule-lessons');
+        const toggleAllText = document.getElementById('btn-toggle-all-schedule-text');
+        const toggleAllIcon = document.getElementById('btn-toggle-all-schedule-icon');
+        const hiddenHintEl = document.getElementById('schedule-hidden-hint');
+
+        if (toggleAllBtn) {
+            toggleAllBtn.classList.toggle('active', showAllScheduleLessons);
+            toggleAllBtn.setAttribute('aria-pressed', showAllScheduleLessons ? 'true' : 'false');
+        }
+        if (toggleAllIcon) {
+            toggleAllIcon.textContent = showAllScheduleLessons ? '✓' : '📅';
+        }
+        if (toggleAllText) {
+            const isSpecificStudent = Boolean(studentFilter && studentFilter !== 'group' && studentFilter !== 'individual');
+            if (showAllScheduleLessons) {
+                toggleAllText.textContent = isSpecificStudent
+                    ? 'Показаны все занятия ученика · Скрыть старые/дальние'
+                    : 'Показаны все занятия · Вернуть окно ±15 дней';
+            } else {
+                toggleAllText.textContent = isSpecificStudent
+                    ? 'Отобразить все занятия ученика (даже скрытые)'
+                    : 'Отобразить все занятия (даже скрытые)';
+            }
+        }
+        if (hiddenHintEl) {
+            if (showAllScheduleLessons) {
+                hiddenHintEl.textContent = `Показаны все даты (всего: ${totalForStudent})`;
+            } else if (hiddenOutsideWindow > 0) {
+                hiddenHintEl.textContent = `Скрыто за пределами ±15 дней: ${hiddenOutsideWindow}`;
+            } else {
+                hiddenHintEl.textContent = 'Все занятия за выбранный фильтр уже в окне ±15 дней';
+            }
+        }
 
         // 1. Фильтр по ученикам / формату
         if (studentFilter === 'group') {
@@ -3512,7 +3568,7 @@
         const countCurrentEl = document.getElementById('schedule-count-current');
         const countTotalEl = document.getElementById('schedule-count-total');
         if (countCurrentEl) countCurrentEl.textContent = filtered.length;
-        if (countTotalEl) countTotalEl.textContent = windowLessons.length;
+        if (countTotalEl) countTotalEl.textContent = baseLessons.length;
 
         renderLessonsTimeline(filtered);
     }
