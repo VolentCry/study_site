@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2eb" />
+  <title>Интерактивный конспект: Множества и диаграммы Эйлера–Венна · 5 класс · НЕШкола</title>
+
+  <link rel="stylesheet" href="../../assets/fonts/gf_0572261dc8.css" />
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
+  <link rel="stylesheet" href="../../css/math_theme_support.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f5f2eb;
+      --paper-light: #fbf9f4;
+      --paper-card: #ffffff;
+      --ink: #202a3a;
+      --muted: #697383;
+      --indigo: #263f61;
+      --indigo-soft: #e5e9ee;
+      --indigo-dark: #19273c;
+      --vermilion: #b7464e;
+      --vermilion-light: #fbf0f1;
+      --vermilion-border: rgba(183, 70, 78, 0.28);
+      --gold: #c8956c;
+      --gold-deep: #9a6539;
+      --gold-light: #fdf6ec;
+      --gold-border: rgba(200, 149, 108, 0.35);
+      --green: #2e7d32;
+      --green-light: #e8f5e9;
+      --green-border: rgba(46, 125, 50, 0.28);
+      --line: rgba(38, 63, 97, 0.16);
+      --shadow-sm: 0 2px 10px rgba(38, 63, 97, 0.06);
+      --shadow-md: 0 10px 28px rgba(38, 63, 97, 0.09);
+      --r-md: 14px;
+      --r-lg: 20px;
+      --stage-bg: #f8f6f0;
+      --set-a: #365f91;
+      --set-a-fill: rgba(54, 95, 145, 0.16);
+      --set-b: #b7464e;
+      --set-b-fill: rgba(183, 70, 78, 0.16);
+      --set-both: #7e57c2;
+      --set-both-fill: rgba(126, 87, 194, 0.28);
+      --set-union-fill: rgba(46, 125, 50, 0.18);
+    }
+    html[data-theme="dark"] {
+      --paper: #0c1018;
+      --paper-light: #131926;
+      --paper-card: #171f2e;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #60a5fa;
+      --indigo-soft: rgba(96, 165, 250, 0.15);
+      --indigo-dark: #e2e8f0;
+      --vermilion: #f87171;
+      --vermilion-light: rgba(248, 113, 113, 0.14);
+      --vermilion-border: rgba(248, 113, 113, 0.35);
+      --gold: #fbbf24;
+      --gold-deep: #fbbf24;
+      --gold-light: rgba(251, 191, 36, 0.12);
+      --gold-border: rgba(251, 191, 36, 0.32);
+      --green: #34d399;
+      --green-light: rgba(52, 211, 153, 0.14);
+      --green-border: rgba(52, 211, 153, 0.32);
+      --line: rgba(255, 255, 255, 0.12);
+      --stage-bg: #0f1522;
+      --set-a: #60a5fa;
+      --set-a-fill: rgba(96, 165, 250, 0.18);
+      --set-b: #f87171;
+      --set-b-fill: rgba(248, 113, 113, 0.18);
+      --set-both: #c084fc;
+      --set-both-fill: rgba(192, 132, 252, 0.30);
+      --set-union-fill: rgba(52, 211, 153, 0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(229, 181, 184, 0.15) 0%, transparent 35%),
+        radial-gradient(circle at 88% 85%, rgba(200, 149, 108, 0.14) 0%, transparent 40%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    .site-nav {
+      position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 8px 5vw;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: rgba(251, 249, 244, 0.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
+    }
+    html[data-theme="dark"] .site-nav { background: rgba(12, 16, 24, 0.92); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1px solid var(--vermilion); color: var(--vermilion);
+      font: 700 17px 'Lora', serif; background: var(--paper-light); border-radius: 6px;
+    }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { color: var(--indigo); font: 700 17px 'Lora', serif; line-height: 1.1; }
+    .brand-sub { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-btn,
+    .nav-actions .auth-header-btn {
+      height: 38px; min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); color: var(--indigo); font-size: 12.5px; font-weight: 700; line-height: 1;
+      border-radius: 8px; background: var(--paper-light); transition: all .18s ease;
+    }
+    .nav-btn:hover,
+    .nav-actions .auth-header-btn:hover {
+      border-color: var(--vermilion); color: var(--vermilion); background: var(--paper-card);
+      transform: translateY(-1px);
+    }
+    .theme-toggle-btn {
+      width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--paper-light); color: var(--indigo); display: grid; place-items: center;
+      transition: all .18s ease; flex-shrink: 0;
+    }
+    .theme-toggle-btn:hover, .theme-toggle-btn:focus-visible {
+      border-color: var(--vermilion); color: var(--vermilion); background: var(--paper-card);
+      transform: translateY(-1px);
+    }
+    html[data-theme="dark"] .nav-btn,
+    html[data-theme="dark"] .nav-actions .auth-header-btn {
+      background: var(--paper-card); border-color: var(--line); color: var(--ink);
+    }
+    html[data-theme="dark"] .nav-btn:hover,
+    html[data-theme="dark"] .nav-actions .auth-header-btn:hover {
+      background: #1e293b; border-color: var(--vermilion); color: var(--vermilion);
+    }
+    .theme-toggle-btn .icon-sun { display: none; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-moon { display: none; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-sun { display: block; }
+
+    .lesson-shell {
+      max-width: 980px; width: 100%; margin: 0 auto; padding: 34px 5vw 72px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .lesson-hero {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg);
+      padding: 32px; box-shadow: var(--shadow-md); position: relative; overflow: hidden;
+    }
+    .lesson-hero::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--indigo), var(--vermilion), var(--gold));
+    }
+    .eyebrow {
+      display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--vermilion); background: var(--vermilion-light);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+    }
+    .lesson-hero h1 { font: 700 clamp(26px, 4vw, 36px)/1.18 'Lora', serif; color: var(--indigo-dark); margin-bottom: 10px; }
+    .lesson-hero p { color: var(--muted); font-size: 15.5px; max-width: 74ch; }
+    .hero-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .toc-pill {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--paper-light); font-size: 12.5px; font-weight: 700; color: var(--indigo);
+      transition: all .16s ease;
+    }
+    .toc-pill:hover { border-color: var(--vermilion); color: var(--vermilion); background: var(--paper-card); }
+
+    .concept-card {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg);
+      padding: 28px 30px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 18px;
+      scroll-margin-top: 82px;
+    }
+    .concept-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--line); padding-bottom: 12px;
+    }
+    .concept-num { font-size: 12px; font-weight: 800; color: var(--vermilion); letter-spacing: 0.06em; text-transform: uppercase; }
+    .concept-head h2 { font: 700 clamp(20px, 2.8vw, 25px)/1.25 'Lora', serif; color: var(--indigo-dark); }
+    .intuition-box {
+      background: var(--gold-light); border-left: 4px solid var(--gold);
+      padding: 14px 18px; border-radius: 0 10px 10px 0; font-size: 14.5px;
+    }
+    .warn-box {
+      background: var(--vermilion-light); border-left: 4px solid var(--vermilion);
+      padding: 14px 18px; border-radius: 0 10px 10px 0; font-size: 14.5px;
+    }
+
+    .def-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;
+    }
+    .def-card {
+      background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .def-symbol {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 42px; height: 34px; padding: 0 10px; border-radius: 9px;
+      background: var(--indigo-soft); color: var(--indigo); font-family: 'JetBrains Mono', monospace;
+      font-size: 18px; font-weight: 700; width: fit-content;
+    }
+    .def-symbol.vermilion { background: var(--vermilion-light); color: var(--vermilion); }
+    .def-symbol.green { background: var(--green-light); color: var(--green); }
+    .def-card h3 { font-size: 15.5px; font-weight: 800; color: var(--indigo-dark); }
+    .def-card p { font-size: 13.8px; color: var(--muted); }
+    .mono-chip {
+      display: inline-block; padding: 3px 9px; border-radius: 7px;
+      background: var(--paper-card); border: 1px solid var(--line);
+      font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--indigo-dark);
+      width: fit-content;
+    }
+
+    .lab-box {
+      background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 20px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .toolbar-row {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .seg-group {
+      display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: 11px;
+    }
+    .seg-btn {
+      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      color: var(--muted); transition: all .16s ease;
+    }
+    .seg-btn:hover { color: var(--indigo-dark); }
+    .seg-btn.active { background: var(--indigo); color: #fff; box-shadow: 0 2px 8px rgba(38, 63, 97, 0.22); }
+    html[data-theme="dark"] .seg-btn.active { color: #0c1018; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .action-pill {
+      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--paper-card); font-size: 12.5px; font-weight: 700; color: var(--indigo);
+      transition: all .16s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .action-pill:hover { border-color: var(--indigo); }
+    .action-pill.active { background: var(--vermilion); border-color: var(--vermilion); color: #fff; }
+    html[data-theme="dark"] .action-pill.active { color: #0c1018; }
+
+    .num-chip-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .num-chip {
+      min-width: 40px; height: 38px; padding: 0 10px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--paper-card);
+      font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700;
+      color: var(--indigo-dark); transition: all .15s ease;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .num-chip:hover { border-color: var(--indigo); transform: translateY(-1px); }
+    .num-chip.active-a { background: var(--set-a); border-color: var(--set-a); color: #fff; }
+    .num-chip.active-b { background: var(--set-b); border-color: var(--set-b); color: #fff; }
+    .num-chip.active-both { background: var(--set-both); border-color: var(--set-both); color: #fff; }
+    .num-chip.active-ok { background: var(--green); border-color: var(--green); color: #fff; }
+    html[data-theme="dark"] .num-chip.active-a,
+    html[data-theme="dark"] .num-chip.active-b,
+    html[data-theme="dark"] .num-chip.active-both,
+    html[data-theme="dark"] .num-chip.active-ok { color: #0c1018; }
+
+    .verdict-banner {
+      padding: 14px 18px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--paper-card); display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
+    }
+    .verdict-banner.yes { background: var(--green-light); border-color: var(--green-border); }
+    .verdict-banner.no { background: var(--vermilion-light); border-color: var(--vermilion-border); }
+    .verdict-formula {
+      font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 800; color: var(--indigo-dark);
+    }
+    .verdict-banner.yes .verdict-formula { color: var(--green); }
+    .verdict-banner.no .verdict-formula { color: var(--vermilion); }
+    .verdict-text { font-size: 14px; color: var(--ink); flex: 1; min-width: 220px; }
+
+    .diagram-stage {
+      background: var(--stage-bg); border: 1px solid var(--line); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .venn-svg { width: 100%; height: auto; display: block; max-height: 310px; }
+
+    .readout-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+    }
+    .readout-item {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: 11px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .readout-label { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .readout-val { font-family: 'JetBrains Mono', monospace; font-size: 14.5px; font-weight: 700; color: var(--indigo-dark); word-break: break-word; }
+
+    .custom-table {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px;
+    }
+    .custom-el-card {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .custom-el-num { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 15px; color: var(--indigo-dark); }
+    .custom-el-btns { display: flex; gap: 4px; }
+    .mini-toggle {
+      padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line);
+      font-size: 11.5px; font-weight: 800; color: var(--muted); background: var(--paper-light);
+    }
+    .mini-toggle.on-a { background: var(--set-a); border-color: var(--set-a); color: #fff; }
+    .mini-toggle.on-b { background: var(--set-b); border-color: var(--set-b); color: #fff; }
+    html[data-theme="dark"] .mini-toggle.on-a,
+    html[data-theme="dark"] .mini-toggle.on-b { color: #0c1018; }
+
+    .stepper {
+      display: inline-flex; align-items: center; border: 1px solid var(--line);
+      border-radius: 9px; background: var(--paper-card); overflow: hidden;
+    }
+    .stepper button { width: 32px; height: 32px; font-size: 16px; font-weight: 800; color: var(--indigo); display: grid; place-items: center; }
+    .stepper button:hover { background: var(--indigo-soft); }
+    .stepper span { min-width: 38px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; color: var(--vermilion); }
+
+    .control-group { display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; color: var(--indigo-dark); }
+
+    .quiz-item {
+      border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px 20px;
+      background: var(--paper-light); display: flex; flex-direction: column; gap: 12px;
+    }
+    .quiz-q { font-weight: 700; font-size: 15.5px; color: var(--indigo-dark); }
+    .quiz-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .quiz-opt {
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--paper-card); font-size: 14px; font-weight: 700; color: var(--indigo);
+      transition: all .15s ease;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); background: var(--indigo-soft); }
+    .quiz-opt.correct { background: var(--green-light); border-color: var(--green); color: var(--green); }
+    .quiz-opt.wrong { background: var(--vermilion-light); border-color: var(--vermilion); color: var(--vermilion); }
+    .quiz-feedback { display: none; font-size: 13.5px; padding: 10px 14px; border-radius: 8px; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--green-light); color: var(--green); border: 1px solid var(--green-border); }
+    .quiz-feedback.err { background: var(--vermilion-light); color: var(--vermilion); border: 1px solid var(--vermilion-border); }
+
+    .practice-cta {
+      background: linear-gradient(135deg, var(--indigo-dark), var(--indigo)); color: #fff;
+      border-radius: var(--r-lg); padding: 28px 32px; display: flex; align-items: center;
+      justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    html[data-theme="dark"] .practice-cta {
+      background: linear-gradient(135deg, #1a2436, #263f61);
+      border: 1px solid var(--line);
+    }
+    .practice-cta h3 { font: 700 22px 'Lora', serif; margin-bottom: 6px; }
+    .practice-cta p { font-size: 14px; opacity: 0.9; max-width: 52ch; }
+    .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .cta-btn { padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: #fff; color: #19273c; }
+    .cta-btn.secondary { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.32); }
+
+    @media (max-width: 720px) {
+      .concept-card { padding: 22px 18px; }
+      .lesson-hero { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">数</span>
+      <span class="brand-text">
+        <span class="brand-name">НЕШкола</span>
+        <span class="brand-sub">5 класс · Конспект урока</span>
+      </span>
+    </a>
+    <div class="nav-actions">
+      <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Переключить светлую и тёмную тему" title="Переключить светлую и тёмную тему">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <a class="nav-btn" href="math_5.html">← Назад к 5 классу</a>
+      <a class="nav-btn" href="../../math_moduls/divisibility_trainer.html">Тренажёр делимости →</a>
+    </div>
+  </nav>
+
+  <main class="lesson-shell">
+    <header class="lesson-hero">
+      <span class="eyebrow">Логика и числа · 5 класс · Интерактивный конспект</span>
+      <h1>Множества и диаграммы Эйлера–Венна</h1>
+      <p>Учимся собирать числа и объекты в множества, разбираем знаки принадлежности ($\in, \notin$) и подмножества ($\subset, \not\subset$), исследуем пересечение ($\cap$) и объединение ($\cup$) на живых диаграммах Эйлера–Венна и отделяем множество делителей от множества кратных.</p>
+      <div class="hero-toc">
+        <a class="toc-pill" href="#sec-intro">1. Что такое множество</a>
+        <a class="toc-pill" href="#sec-member">2. Принадлежит ($\in, \notin$)</a>
+        <a class="toc-pill" href="#sec-subset">3. Подмножество ($\subset, \not\subset$)</a>
+        <a class="toc-pill" href="#sec-venn">4. Эйлера–Венна ($\cap, \cup$)</a>
+        <a class="toc-pill" href="#sec-divmult">5. Делители и кратные</a>
+        <a class="toc-pill" href="#sec-quiz">6. Самопроверка</a>
+      </div>
+    </header>
+
+    <!-- КОНЦЕПЦИЯ 01: ЧТО ТАКОЕ МНОЖЕСТВО -->
+    <section class="concept-card" id="sec-intro">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 01</span>
+          <h2>Что такое множество и из чего оно состоит</h2>
+        </div>
+      </div>
+
+      <div class="intuition-box">
+        <strong>Простыми словами:</strong> <strong>множество</strong> — это набор (коллекция) каких-нибудь объектов, собранных вместе по общему признаку. Объекты внутри этого набора называют <strong>элементами множества</strong>.
+      </div>
+
+      <div class="def-grid">
+        <article class="def-card">
+          <span class="def-symbol">{ }</span>
+          <h3>Запись множества</h3>
+          <p>Множества обозначают заглавными латинскими буквами ($A, B, M$), а его элементы перечисляют в фигурных скобках через точку с запятой или запятую.</p>
+          <span class="mono-chip">A = {2, 4, 6, 8}</span>
+        </article>
+
+        <article class="def-card">
+          <span class="def-symbol">∞</span>
+          <h3>Конечные и бесконечные</h3>
+          <p>Если элементы можно пересчитать — множество <strong>конечное</strong> (дни недели, делители числа $12$). Если элементов бесконечно много — ставят многоточие.</p>
+          <span class="mono-chip">ℕ = {1, 2, 3, 4, ...}</span>
+        </article>
+
+        <article class="def-card">
+          <span class="def-symbol vermilion">∅</span>
+          <h3>Пустое множество</h3>
+          <p>Множество, в котором <strong>нет ни одного элемента</strong>. Например, множество натуральных чисел меньше $1$ или множество треугольников с четырьмя углами.</p>
+          <span class="mono-chip">C = ∅</span>
+        </article>
+      </div>
+
+      <div class="warn-box">
+        <strong>Два важных правила записи:</strong><br>
+        1. <strong>Порядок не важен:</strong> $\{1, 3, 5\} = \{5, 1, 3\}$ — это одно и то же множество.<br>
+        2. <strong>Повторы убирают:</strong> каждый элемент в множестве пишут только один раз. Например, множество букв в слове «МАТЕМАТИКА» — это $\{М, А, Т, Е, И, К\}$, а не $10$ букв!
+      </div>
+    </section>
+
+    <!-- КОНЦЕПЦИЯ 02: ПРИНАДЛЕЖИТ / НЕ ПРИНАДЛЕЖИТ -->
+    <section class="concept-card" id="sec-member">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 02</span>
+          <h2>Принадлежит ($\in$) и не принадлежит ($\notin$)</h2>
+        </div>
+      </div>
+
+      <p>Чтобы кратко записать, входит ли конкретный элемент в множество, используют специальные знаки (читаются как «принадлежит» и «не принадлежит»):</p>
+
+      <div class="def-grid">
+        <article class="def-card">
+          <span class="def-symbol green">∈</span>
+          <h3>Элемент принадлежит множеству</h3>
+          <p>Запись $a \in A$ означает: «объект $a$ является элементом множества $A$» (живёт внутри него).</p>
+          <span class="mono-chip">6 ∈ {2, 4, 6, 8}</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol vermilion">∉</span>
+          <h3>Элемент не принадлежит множеству</h3>
+          <p>Запись $b \notin A$ означает: «объект $b$ не является элементом множества $A$» (его там нет).</p>
+          <span class="mono-chip">7 ∉ {2, 4, 6, 8}</span>
+        </article>
+      </div>
+
+      <div class="lab-box">
+        <div class="toolbar-row">
+          <strong style="font-size:14.5px; color:var(--indigo-dark);">Интерактивный инспектор принадлежности</strong>
+          <div class="seg-group" id="mem-set-group" role="tablist" aria-label="Выбор множества для проверки">
+            <button type="button" class="seg-btn active" data-mset="even">A: чётные до 20</button>
+            <button type="button" class="seg-btn" data-mset="squares">B: квадраты чисел</button>
+            <button type="button" class="seg-btn" data-mset="mult5">C: кратные 5</button>
+            <button type="button" class="seg-btn" data-mset="primes">P: простые до 20</button>
+          </div>
+        </div>
+
+        <div id="mem-set-desc" style="font-size:13.5px; color:var(--muted);"></div>
+
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--indigo); margin-bottom:8px;">Нажмите на любое число от 1 до 20, чтобы проверить $\in$ или $\notin$:</div>
+          <div class="num-chip-grid" id="mem-chips"></div>
+        </div>
+
+        <div class="verdict-banner yes" id="mem-verdict">
+          <span class="verdict-formula" id="mem-formula">6 ∈ A</span>
+          <span class="verdict-text" id="mem-explain">Число 6 входит в множество A.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- КОНЦЕПЦИЯ 03: ПОДМНОЖЕСТВО / НЕ ПОДМНОЖЕСТВО -->
+    <section class="concept-card" id="sec-subset">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 03</span>
+          <h2>Подмножество ($\subset$) и не подмножество ($\not\subset$)</h2>
+        </div>
+      </div>
+
+      <div class="intuition-box">
+        <strong>Идея «коробки в коробке»:</strong> множество $B$ называют <strong>подмножеством</strong> множества $A$ (пишут $B \subset A$), если <strong>каждый</strong> элемент из $B$ обязательно входит и в $A$. На рисунке круг $B$ целиком помещается внутри круга $A$.
+      </div>
+
+      <div class="def-grid">
+        <article class="def-card">
+          <span class="def-symbol green">⊂</span>
+          <h3>Является подмножеством ($B \subset A$)</h3>
+          <p>Все без исключения элементы множества $B$ содержатся в $A$. Также принято считать, что $\varnothing \subset A$ и $A \subset A$.</p>
+          <span class="mono-chip">{2, 4} ⊂ {1, 2, 3, 4, 5}</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol vermilion">⊄</span>
+          <h3>Не является подмножеством ($B \not\subset A$)</h3>
+          <p>Достаточно найти <strong>хотя бы один</strong> «лишний» элемент в $B$, которого нет в $A$ — и тогда $B$ уже не помещается внутрь $A$.</p>
+          <span class="mono-chip">{2, 7} ⊄ {1, 2, 3, 4, 5}</span>
+        </article>
+      </div>
+
+      <div class="warn-box">
+        <strong>Частая ловушка ($\in$ против $\subset$):</strong> знак $\in$ ставят между <em>элементом</em> и множеством ($3 \in \{1, 3, 5\}$), а знак $\subset$ — между <em>двумя множествами</em> ($\{3\} \subset \{1, 3, 5\}$). Нельзя писать $3 \subset \{1, 3, 5\}$ без фигурных скобок!
+      </div>
+
+      <div class="lab-box">
+        <div class="toolbar-row">
+          <div>
+            <strong style="font-size:14.5px; color:var(--indigo-dark);">Конструктор подмножества:</strong>
+            <span style="font-size:13.5px; color:var(--muted);">базовое множество $A = \{1, 2, 3, 4, 5, 6\}$</span>
+          </div>
+          <div class="pill-row">
+            <button type="button" class="action-pill" id="sub-preset-ok">Пример: {2, 4, 6} ⊂ A</button>
+            <button type="button" class="action-pill" id="sub-preset-no">Пример: {2, 4, 7} ⊄ A</button>
+            <button type="button" class="action-pill" id="sub-preset-empty">Пустое ∅ ⊂ A</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--indigo); margin-bottom:8px;">Соберите множество $B$ (нажимайте на числа):</div>
+          <div class="num-chip-grid" id="sub-chips"></div>
+        </div>
+
+        <div class="diagram-stage">
+          <svg id="sub-svg" class="venn-svg" viewBox="0 0 640 240" aria-label="Диаграмма подмножества"></svg>
+        </div>
+
+        <div class="verdict-banner yes" id="sub-verdict">
+          <span class="verdict-formula" id="sub-formula">B ⊂ A</span>
+          <span class="verdict-text" id="sub-explain"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- КОНЦЕПЦИЯ 04: ДИАГРАММЫ ЭЙЛЕРА-ВЕННА, ПЕРЕСЕЧЕНИЕ И ОБЪЕДИНЕНИЕ -->
+    <section class="concept-card" id="sec-venn">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 04</span>
+          <h2>Пересечение ($\cap$), объединение ($\cup$) и диаграммы Эйлера–Венна</h2>
+        </div>
+      </div>
+
+      <p>Чтобы видеть связи между множествами глазами, используют <strong>диаграммы Эйлера–Венна</strong> (круги Эйлера–Венна): каждое множество изображают замкнутым овалом или кругом, а его элементы записывают внутри.</p>
+
+      <div class="def-grid">
+        <article class="def-card">
+          <span class="def-symbol">∩</span>
+          <h3>Пересечение множеств ($A \cap B$)</h3>
+          <p>Множество общих элементов, которые принадлежат <strong>И</strong> $A$, <strong>И</strong> $B$ одновременно. На диаграмме — это центральная область перекрытия двух кругов.</p>
+          <span class="mono-chip">{1, 2, 3} ∩ {2, 3, 4} = {2, 3}</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol green">∪</span>
+          <h3>Объединение множеств ($A \cup B$)</h3>
+          <p>Все элементы, которые есть <strong>хотя бы в одном</strong> из множеств ($A$ <strong>ИЛИ</strong> $B$). Общие элементы в фигурных скобках пишут только <strong>один раз</strong>!</p>
+          <span class="mono-chip">{1, 2, 3} ∪ {2, 3, 4} = {1, 2, 3, 4}</span>
+        </article>
+      </div>
+
+      <div class="lab-box">
+        <div class="toolbar-row">
+          <div class="pill-row">
+            <span style="font-size:13px; font-weight:700; color:var(--muted);">Набор:</span>
+            <button type="button" class="action-pill active" data-vpreset="classic">Числа 1..7</button>
+            <button type="button" class="action-pill" data-vpreset="divisors">Делители 12 и 18</button>
+            <button type="button" class="action-pill" data-vpreset="disjoint">Не пересекаются</button>
+            <button type="button" class="action-pill" data-vpreset="subset">Подмножество</button>
+            <button type="button" class="action-pill" data-vpreset="custom">Свой набор</button>
+          </div>
+
+          <div class="seg-group" id="venn-op-group" role="tablist" aria-label="Операция над множествами">
+            <button type="button" class="seg-btn active" data-vop="all">Всё (A и B)</button>
+            <button type="button" class="seg-btn" data-vop="inter">Пересечение A ∩ B</button>
+            <button type="button" class="seg-btn" data-vop="union">Объединение A ∪ B</button>
+            <button type="button" class="seg-btn" data-vop="onlyA">Только в A</button>
+          </div>
+        </div>
+
+        <div id="venn-custom-panel" style="display:none; flex-direction:column; gap:8px;">
+          <div style="font-size:13px; font-weight:700; color:var(--indigo);">Отметьте, в какое множество входит каждое число от 1 до 10:</div>
+          <div class="custom-table" id="venn-custom-table"></div>
+        </div>
+
+        <div class="diagram-stage">
+          <svg id="venn-svg" class="venn-svg" viewBox="0 0 640 270" aria-label="Интерактивная диаграмма Эйлера-Венна"></svg>
+        </div>
+
+        <div class="readout-grid" id="venn-readout"></div>
+      </div>
+
+      <div class="intuition-box">
+        <strong>Формула подсчёта без двойного счёта:</strong> если сложить количество элементов в $A$ и в $B$, то общие элементы из $A \cap B$ посчитаются два раза. Поэтому общее число элементов в объединении равно:
+        <div class="tex-display" style="margin-top:8px;">$$|A \cup B| = |A| + |B| - |A \cap B|$$</div>
+      </div>
+    </section>
+
+    <!-- КОНЦЕПЦИЯ 05: МНОЖЕСТВО ДЕЛИТЕЛЕЙ И МНОЖЕСТВО КРАТНЫХ -->
+    <section class="concept-card" id="sec-divmult">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 05</span>
+          <h2>Множество делителей и множество кратных числа</h2>
+        </div>
+      </div>
+
+      <p>Школьники часто путают слова «делитель» и «кратное». Проще всего запомнить их именно как два совершенно разных по размеру множества:</p>
+
+      <div class="def-grid">
+        <article class="def-card">
+          <span class="def-symbol">D(n)</span>
+          <h3>Множество делителей числа $n$</h3>
+          <p>Все натуральные числа, <strong>на которые</strong> $n$ делится без остатка. Это множество <strong>всегда конечно</strong>: начинается с $1$ и заканчивается самим числом $n$.</p>
+          <span class="mono-chip">D(12) = {1, 2, 3, 4, 6, 12}</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol vermilion">K(n)</span>
+          <h3>Множество кратных числа $n$</h3>
+          <p>Все натуральные числа, которые <strong>сами делятся</strong> на $n$ без остатка ($n \cdot 1, n \cdot 2, n \cdot 3, \dots$). Это множество <strong>бесконечно</strong>: самое маленькое кратное — само число $n$.</p>
+          <span class="mono-chip">K(6) = {6, 12, 18, 24, ...}</span>
+        </article>
+      </div>
+
+      <div class="lab-box">
+        <div class="toolbar-row">
+          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+            <div class="control-group">
+              Первое число $a$:
+              <div class="stepper">
+                <button type="button" id="dm-a-dec">−</button>
+                <span id="dm-a-val">12</span>
+                <button type="button" id="dm-a-inc">+</button>
+              </div>
+            </div>
+            <div class="control-group">
+              Второе число $b$:
+              <div class="stepper">
+                <button type="button" id="dm-b-dec">−</button>
+                <span id="dm-b-val">18</span>
+                <button type="button" id="dm-b-inc">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="seg-group" id="dm-mode-group" role="tablist" aria-label="Делители или кратные">
+            <button type="button" class="seg-btn active" data-dmmode="divisors">Множество делителей D(n)</button>
+            <button type="button" class="seg-btn" data-dmmode="multiples">Множество кратных K(n)</button>
+          </div>
+        </div>
+
+        <div class="diagram-stage">
+          <svg id="dm-svg" class="venn-svg" viewBox="0 0 640 250" aria-label="Диаграмма делителей или кратных"></svg>
+        </div>
+
+        <div class="readout-grid" id="dm-readout"></div>
+      </div>
+
+      <div class="intuition-box">
+        <strong>Шпаргалка-отличие:</strong><br>
+        • <strong>Делители</strong> живут внутри числа: от $1$ до $n$ ($d \le n$). Их конечное количество.<br>
+        • <strong>Кратные</strong> шагают от $n$ вверх: $n, 2n, 3n, 4n, \dots$ ($k \ge n$). Их бесконечно много.<br>
+        • Пересечение $D(a) \cap D(b)$ даёт все <strong>общие делители</strong> (самый большой — НОД), а пересечение $K(a) \cap K(b)$ даёт все <strong>общие кратные</strong> (самое маленькое — НОК)!
+      </div>
+    </section>
+
+    <!-- САМОПРОВЕРКА -->
+    <section class="concept-card" id="sec-quiz">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Самопроверка</span>
+          <h2>Проверьте понимание в 5 вопросах</h2>
+        </div>
+      </div>
+
+      <div class="quiz-item" data-quiz="1">
+        <div class="quiz-q">1. Пусть $A = \{2, 5, 8, 11\}$. Какая запись математически верна?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="ok">$8 \in A$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong1">$8 \subset A$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$5 \notin A$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-1"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="2">
+        <div class="quiz-q">2. Даны множества $A = \{1, 2, 3, 4, 5\}$ и $B = \{2, 4, 6\}$. Верно ли, что $B \subset A$?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="wrong1">Да, $B \subset A$, ведь числа $2$ и $4$ есть в $A$</button>
+          <button type="button" class="quiz-opt" data-ans="ok">Нет, $B \not\subset A$, так как $6 \in B$, но $6 \notin A$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">Да, потому что в $B$ меньше элементов</button>
+        </div>
+        <div class="quiz-feedback" id="qf-2"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="3">
+        <div class="quiz-q">3. Даны $X = \{1, 3, 5, 7\}$ и $Y = \{3, 4, 5, 6\}$. Чему равно пересечение $X \cap Y$?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="ok">$\{3, 5\}$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong1">$\{1, 3, 4, 5, 6, 7\}$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$\{1, 7\}$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-3"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="4">
+        <div class="quiz-q">4. В кружок рисования ходят $7$ ребят, в кружок лепки — $5$ ребят, а $2$ человека посещают оба кружка. Сколько всего ребят ходят хотя бы на один кружок?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="wrong1">$12$ ребят</button>
+          <button type="button" class="quiz-opt" data-ans="ok">$10$ ребят</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$14$ ребят</button>
+        </div>
+        <div class="quiz-feedback" id="qf-4"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="5">
+        <div class="quiz-q">5. Какое утверждение о множестве делителей $D(8)$ и множестве кратных $K(8)$ верно?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="ok">$D(8) = \{1, 2, 4, 8\}$ конечно, а $K(8) = \{8, 16, 24, \dots\}$ бесконечно</button>
+          <button type="button" class="quiz-opt" data-ans="wrong1">Число $16$ принадлежит $D(8)$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">Число $2$ принадлежит $K(8)$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-5"></div>
+      </div>
+    </section>
+
+    <section class="practice-cta">
+      <div>
+        <h3>Продолжайте изучать теорию чисел в 5 классе</h3>
+        <p>Потренируйте признаки делимости или вернитесь к списку всех конспектов и тренажёров.</p>
+      </div>
+      <div class="cta-btns">
+        <a class="cta-btn" href="math_5.html">Все темы 5 класса →</a>
+        <a class="cta-btn secondary" href="math_5_divisibility_lesson.html">Конспект: Делимость</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/katex/katex.min.js"></script>
+  <script src="../../js/math_render.js"></script>
+  <script src="../../js/auth_sync.js"></script>
+  <script src="../../js/math_theme_toggle.js" defer></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------- KaTeX helpers ---------------- */
+      function tex(s) {
+        return (window.StudyMath && window.StudyMath.renderTeX) ? window.StudyMath.renderTeX(s, false) : s;
+      }
+      function renderAllInlineTex(root) {
+        const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null, false);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          if (n.parentElement && !n.parentElement.closest('.katex, script, style, code, svg') && n.nodeValue.includes('$')) {
+            nodes.push(n);
+          }
+        }
+        nodes.forEach((tn) => {
+          const val = tn.nodeValue;
+          if (/\$\$[\s\S]+?\$\$/.test(val)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = val
+              .replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => (window.StudyMath && window.StudyMath.renderTeX) ? window.StudyMath.renderTeX(m.trim(), true) : m)
+              .replace(/\$([^$\n]+?)\$/g, (_, m) => tex(m));
+            tn.parentNode.replaceChild(sp, tn);
+            return;
+          }
+          if (!/\$[^$\n]+\$/.test(val)) return;
+          const sp = document.createElement('span');
+          sp.innerHTML = val.replace(/\$([^$\n]+?)\$/g, (_, m) => tex(m));
+          tn.parentNode.replaceChild(sp, tn);
+        });
+      }
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function formatSet(arr, infinite) {
+        if (!arr.length) return '∅';
+        return '{' + arr.join(', ') + (infinite ? ', ...' : '') + '}';
+      }
+
+      /* ---------------- 1. Membership Lab ---------------- */
+      const memPresets = {
+        even: {
+          name: 'A',
+          desc: 'Множество $A = \\{2, 4, 6, 8, 10, 12, 14, 16, 18, 20\\}$ — чётные числа от $2$ до $20$.',
+          items: [2, 4, 6, 8, 10, 12, 14, 16, 18, 20],
+          reasonYes: (x) => `Число ${x} делится на 2 без остатка, значит оно входит в множество A.`,
+          reasonNo: (x) => `Число ${x} нечётное, поэтому оно не входит в множество A.`
+        },
+        squares: {
+          name: 'B',
+          desc: 'Множество $B = \\{1, 4, 9, 16\\}$ — квадраты натуральных чисел до $20$.',
+          items: [1, 4, 9, 16],
+          reasonYes: (x) => {
+            const r = Math.round(Math.sqrt(x));
+            return `Число ${x} = ${r}², поэтому оно является элементом множества B.`;
+          },
+          reasonNo: (x) => `Число ${x} не равно квадрату ни одного натурального числа, значит его нет в B.`
+        },
+        mult5: {
+          name: 'C',
+          desc: 'Множество $C = \\{5, 10, 15, 20\\}$ — числа до $20$, кратные $5$.',
+          items: [5, 10, 15, 20],
+          reasonYes: (x) => `Число ${x} делится на 5 без остатка, поэтому оно принадлежит C.`,
+          reasonNo: (x) => `Число ${x} не делится на 5 нацело, значит оно не принадлежит C.`
+        },
+        primes: {
+          name: 'P',
+          desc: 'Множество $P = \\{2, 3, 5, 7, 11, 13, 17, 19\\}$ — простые числа до $20$ (имеют ровно два делителя).',
+          items: [2, 3, 5, 7, 11, 13, 17, 19],
+          reasonYes: (x) => `У числа ${x} ровно два делителя (1 и ${x}), оно простое и входит в P.`,
+          reasonNo: (x) => x === 1
+            ? 'У единицы только один делитель (сама 1), поэтому 1 не является простым числом и не входит в P.'
+            : `Число ${x} составное (имеет больше двух делителей), поэтому его нет в множестве P.`
+        }
+      };
+
+      const memState = { key: 'even', selected: 6 };
+      const memChipsEl = document.getElementById('mem-chips');
+      const memDescEl = document.getElementById('mem-set-desc');
+      const memVerdictEl = document.getElementById('mem-verdict');
+      const memFormulaEl = document.getElementById('mem-formula');
+      const memExplainEl = document.getElementById('mem-explain');
+
+      function renderMembershipLab() {
+        const preset = memPresets[memState.key];
+        memDescEl.innerHTML = preset.desc.replace(/\$([^$\n]+?)\$/g, (_, m) => tex(m));
+        memChipsEl.innerHTML = '';
+        for (let i = 1; i <= 20; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-chip';
+          btn.textContent = String(i);
+          const inSet = preset.items.includes(i);
+          if (i === memState.selected) {
+            btn.classList.add(inSet ? 'active-ok' : 'active-b');
+          } else if (inSet) {
+            btn.style.borderColor = 'var(--indigo)';
+          }
+          btn.onclick = () => {
+            memState.selected = i;
+            renderMembershipLab();
+          };
+          memChipsEl.appendChild(btn);
+        }
+
+        const x = memState.selected;
+        const ok = preset.items.includes(x);
+        memVerdictEl.className = `verdict-banner ${ok ? 'yes' : 'no'}`;
+        memFormulaEl.textContent = `${x} ${ok ? '∈' : '∉'} ${preset.name}`;
+        memExplainEl.textContent = ok ? preset.reasonYes(x) : preset.reasonNo(x);
+      }
+
+      document.querySelectorAll('#mem-set-group .seg-btn').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('#mem-set-group .seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          memState.key = btn.dataset.mset;
+          renderMembershipLab();
+        };
+      });
+
+      /* ---------------- 2. Subset Lab ---------------- */
+      const baseA = [1, 2, 3, 4, 5, 6];
+      let subB = new Set([2, 4, 6]);
+
+      const subChipsEl = document.getElementById('sub-chips');
+      const subSvgEl = document.getElementById('sub-svg');
+      const subVerdictEl = document.getElementById('sub-verdict');
+      const subFormulaEl = document.getElementById('sub-formula');
+      const subExplainEl = document.getElementById('sub-explain');
+
+      function svgEl(tag, attrs, text) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs || {}).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        if (text !== undefined) el.textContent = text;
+        return el;
+      }
+
+      function renderSubsetLab() {
+        subChipsEl.innerHTML = '';
+        for (let i = 1; i <= 8; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-chip';
+          btn.textContent = String(i);
+          if (subB.has(i)) {
+            btn.classList.add(baseA.includes(i) ? 'active-ok' : 'active-b');
+          }
+          btn.onclick = () => {
+            if (subB.has(i)) subB.delete(i); else subB.add(i);
+            renderSubsetLab();
+          };
+          subChipsEl.appendChild(btn);
+        }
+
+        const arrB = Array.from(subB).sort((a, b) => a - b);
+        const outside = arrB.filter((x) => !baseA.includes(x));
+        const inside = arrB.filter((x) => baseA.includes(x));
+        const onlyA = baseA.filter((x) => !subB.has(x));
+        const isSubset = outside.length === 0;
+
+        subVerdictEl.className = `verdict-banner ${isSubset ? 'yes' : 'no'}`;
+        subFormulaEl.textContent = isSubset ? 'B ⊂ A' : 'B ⊄ A';
+        if (arrB.length === 0) {
+          subExplainEl.textContent = 'B = ∅. Пустое множество является подмножеством любого множества (∅ ⊂ A).';
+        } else if (isSubset) {
+          subExplainEl.textContent = `B = ${formatSet(arrB)} — каждый элемент множества B входит в A, поэтому B ⊂ A.`;
+        } else {
+          subExplainEl.textContent = `B = ${formatSet(arrB)}. Элемент${outside.length > 1 ? 'ы' : ''} ${outside.join(', ')} ∈ B, но ${outside.join(', ')} ∉ A — круг B «вылезает» за границы A!`;
+        }
+
+        // Draw SVG
+        const cA = cssVar('--set-a') || '#365f91';
+        const cAFill = cssVar('--set-a-fill') || 'rgba(54,95,145,0.16)';
+        const cOk = cssVar('--green') || '#2e7d32';
+        const cOkFill = cssVar('--green-light') || 'rgba(46,125,50,0.18)';
+        const cBad = cssVar('--vermilion') || '#b7464e';
+        const cBadFill = cssVar('--vermilion-light') || 'rgba(183,70,78,0.18)';
+        const cInk = cssVar('--ink') || '#202a3a';
+        const cMuted = cssVar('--muted') || '#697383';
+
+        subSvgEl.innerHTML = '';
+        // Outer circle A
+        subSvgEl.appendChild(svgEl('ellipse', {
+          cx: 255, cy: 125, rx: 195, ry: 98,
+          fill: cAFill, stroke: cA, 'stroke-width': 2.5
+        }));
+        subSvgEl.appendChild(svgEl('text', {
+          x: 92, y: 54, fill: cA, 'font-size': 16, 'font-weight': 800
+        }, 'A = {1..6}'));
+
+        // Circle B (inside A if subset, shifted right if outside)
+        const bCx = isSubset ? 285 : 415;
+        const bRx = isSubset ? 115 : 138;
+        const bRy = isSubset ? 66 : 74;
+        const bStroke = isSubset ? cOk : cBad;
+        const bFill = isSubset ? cOkFill : cBadFill;
+
+        subSvgEl.appendChild(svgEl('ellipse', {
+          cx: bCx, cy: 128, rx: bRx, ry: bRy,
+          fill: bFill, stroke: bStroke, 'stroke-width': 2.5,
+          'stroke-dasharray': isSubset ? 'none' : '6 4'
+        }));
+        subSvgEl.appendChild(svgEl('text', {
+          x: isSubset ? bCx : 498, y: isSubset ? 82 : 68,
+          'text-anchor': 'middle', fill: bStroke, 'font-size': 16, 'font-weight': 800
+        }, arrB.length ? `B = ${formatSet(arrB)}` : 'B = ∅'));
+
+        // Place elements of A \ B on the left inside A
+        onlyA.forEach((val, idx) => {
+          const cols = 2;
+          const px = 112 + (idx % cols) * 34;
+          const py = 96 + Math.floor(idx / cols) * 34;
+          subSvgEl.appendChild(svgEl('circle', { cx: px, cy: py, r: 13, fill: cA, opacity: 0.9 }));
+          subSvgEl.appendChild(svgEl('text', {
+            x: px, y: py + 5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 13, 'font-weight': 800
+          }, val));
+        });
+
+        // Place elements of B inside A
+        inside.forEach((val, idx) => {
+          const baseStartX = isSubset ? 225 : 322;
+          const px = baseStartX + (idx % 3) * 36;
+          const py = 112 + Math.floor(idx / 3) * 36;
+          subSvgEl.appendChild(svgEl('circle', { cx: px, cy: py, r: 13, fill: cOk }));
+          subSvgEl.appendChild(svgEl('text', {
+            x: px, y: py + 5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 13, 'font-weight': 800
+          }, val));
+        });
+
+        // Place elements of B outside A
+        outside.forEach((val, idx) => {
+          const px = 492 + idx * 36;
+          const py = 128;
+          subSvgEl.appendChild(svgEl('circle', { cx: px, cy: py, r: 14, fill: cBad }));
+          subSvgEl.appendChild(svgEl('text', {
+            x: px, y: py + 5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 13, 'font-weight': 800
+          }, val));
+          subSvgEl.appendChild(svgEl('text', {
+            x: px, y: py + 28, 'text-anchor': 'middle', fill: cBad, 'font-size': 11, 'font-weight': 700
+          }, '∉ A'));
+        });
+
+        if (arrB.length === 0) {
+          subSvgEl.appendChild(svgEl('text', {
+            x: bCx, y: 134, 'text-anchor': 'middle', fill: cMuted, 'font-size': 13, 'font-weight': 700
+          }, '(пусто)'));
+        }
+      }
+
+      document.getElementById('sub-preset-ok').onclick = () => { subB = new Set([2, 4, 6]); renderSubsetLab(); };
+      document.getElementById('sub-preset-no').onclick = () => { subB = new Set([2, 4, 7]); renderSubsetLab(); };
+      document.getElementById('sub-preset-empty').onclick = () => { subB = new Set(); renderSubsetLab(); };
+
+      /* ---------------- 3. Euler-Venn Lab ---------------- */
+      const vennPresets = {
+        classic: { labelA: 'A', labelB: 'B', A: [1, 2, 3, 4, 5], B: [4, 5, 6, 7] },
+        divisors: { labelA: 'D(12)', labelB: 'D(18)', A: [1, 2, 3, 4, 6, 12], B: [1, 2, 3, 6, 9, 18] },
+        disjoint: { labelA: 'Чётные', labelB: 'Нечётные', A: [2, 4, 6, 8], B: [1, 3, 5, 7] },
+        subset: { labelA: 'D(12)', labelB: 'D(4)', A: [1, 2, 3, 4, 6, 12], B: [1, 2, 4] }
+      };
+
+      const vennState = {
+        preset: 'classic',
+        op: 'all', // 'all' | 'inter' | 'union' | 'onlyA'
+        customA: new Set([1, 2, 3, 4, 5]),
+        customB: new Set([4, 5, 6, 7])
+      };
+
+      const vennSvgEl = document.getElementById('venn-svg');
+      const vennReadoutEl = document.getElementById('venn-readout');
+      const vennCustomPanel = document.getElementById('venn-custom-panel');
+      const vennCustomTable = document.getElementById('venn-custom-table');
+
+      function getCurrentVennSets() {
+        if (vennState.preset === 'custom') {
+          return {
+            labelA: 'A',
+            labelB: 'B',
+            A: Array.from(vennState.customA).sort((a, b) => a - b),
+            B: Array.from(vennState.customB).sort((a, b) => a - b)
+          };
+        }
+        return vennPresets[vennState.preset];
+      }
+
+      function renderVennCustomControls() {
+        vennCustomPanel.style.display = vennState.preset === 'custom' ? 'flex' : 'none';
+        if (vennState.preset !== 'custom') return;
+        vennCustomTable.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+          const card = document.createElement('div');
+          card.className = 'custom-el-card';
+          const num = document.createElement('span');
+          num.className = 'custom-el-num';
+          num.textContent = String(i);
+          const btns = document.createElement('div');
+          btns.className = 'custom-el-btns';
+
+          const btnA = document.createElement('button');
+          btnA.type = 'button';
+          btnA.className = 'mini-toggle' + (vennState.customA.has(i) ? ' on-a' : '');
+          btnA.textContent = 'A';
+          btnA.onclick = () => {
+            if (vennState.customA.has(i)) vennState.customA.delete(i); else vennState.customA.add(i);
+            renderVennLab();
+          };
+
+          const btnB = document.createElement('button');
+          btnB.type = 'button';
+          btnB.className = 'mini-toggle' + (vennState.customB.has(i) ? ' on-b' : '');
+          btnB.textContent = 'B';
+          btnB.onclick = () => {
+            if (vennState.customB.has(i)) vennState.customB.delete(i); else vennState.customB.add(i);
+            renderVennLab();
+          };
+
+          btns.appendChild(btnA);
+          btns.appendChild(btnB);
+          card.appendChild(num);
+          card.appendChild(btns);
+          vennCustomTable.appendChild(card);
+        }
+      }
+
+      function renderElementsInZone(svg, items, positions, fill, dimmed) {
+        const compact = items.length > 6;
+        const r = compact ? 12 : 14;
+        const fs = compact ? 11.5 : 13;
+        items.forEach((val, idx) => {
+          if (idx >= positions.length) return;
+          const pos = positions[idx];
+          const g = svgEl('g', { opacity: dimmed ? 0.25 : 1 });
+          g.appendChild(svgEl('circle', { cx: pos[0], cy: pos[1], r, fill }));
+          g.appendChild(svgEl('text', {
+            x: pos[0], y: pos[1] + 4.5, 'text-anchor': 'middle',
+            fill: '#fff', 'font-size': fs, 'font-weight': 800
+          }, val));
+          svg.appendChild(g);
+        });
+      }
+
+      function renderVennLab() {
+        renderVennCustomControls();
+        const data = getCurrentVennSets();
+        const setA = new Set(data.A);
+        const setB = new Set(data.B);
+
+        const onlyA = data.A.filter((x) => !setB.has(x));
+        const onlyB = data.B.filter((x) => !setA.has(x));
+        const both = data.A.filter((x) => setB.has(x));
+        const union = Array.from(new Set([...data.A, ...data.B])).sort((a, b) => a - b);
+
+        const cA = cssVar('--set-a') || '#365f91';
+        const cAFill = cssVar('--set-a-fill') || 'rgba(54,95,145,0.16)';
+        const cB = cssVar('--set-b') || '#b7464e';
+        const cBFill = cssVar('--set-b-fill') || 'rgba(183,70,78,0.16)';
+        const cBoth = cssVar('--set-both') || '#7e57c2';
+        const cBothFill = cssVar('--set-both-fill') || 'rgba(126,87,194,0.28)';
+        const cUnionFill = cssVar('--set-union-fill') || 'rgba(46,125,50,0.18)';
+        const cGreen = cssVar('--green') || '#2e7d32';
+        const cMuted = cssVar('--muted') || '#697383';
+
+        vennSvgEl.innerHTML = '';
+
+        const defs = svgEl('defs');
+        const clipA = svgEl('clipPath', { id: 'clip-venn-a' });
+        clipA.appendChild(svgEl('circle', { cx: 245, cy: 138, r: 102 }));
+        const clipB = svgEl('clipPath', { id: 'clip-venn-b' });
+        clipB.appendChild(svgEl('circle', { cx: 395, cy: 138, r: 102 }));
+        defs.appendChild(clipA);
+        defs.appendChild(clipB);
+        vennSvgEl.appendChild(defs);
+
+        const op = vennState.op;
+        const fillA = op === 'union' ? cUnionFill : (op === 'inter' ? 'transparent' : cAFill);
+        const fillB = op === 'union' ? cUnionFill : (op === 'inter' || op === 'onlyA' ? 'transparent' : cBFill);
+
+        // Circle A and B bases
+        vennSvgEl.appendChild(svgEl('circle', {
+          cx: 245, cy: 138, r: 102,
+          fill: fillA, stroke: op === 'union' ? cGreen : cA,
+          'stroke-width': op === 'onlyA' || op === 'union' ? 3 : 2.3,
+          opacity: op === 'inter' ? 0.45 : 1
+        }));
+
+        vennSvgEl.appendChild(svgEl('circle', {
+          cx: 395, cy: 138, r: 102,
+          fill: fillB, stroke: op === 'union' ? cGreen : cB,
+          'stroke-width': op === 'union' ? 3 : 2.3,
+          opacity: op === 'onlyA' ? 0.35 : (op === 'inter' ? 0.45 : 1)
+        }));
+
+        // Intersection lens highlight
+        if (op === 'inter' || op === 'all') {
+          const lensGroup = svgEl('g', { 'clip-path': 'url(#clip-venn-a)' });
+          lensGroup.appendChild(svgEl('circle', {
+            cx: 395, cy: 138, r: 102,
+            fill: op === 'inter' ? cBothFill : 'rgba(126, 87, 194, 0.14)'
+          }));
+          vennSvgEl.appendChild(lensGroup);
+        }
+
+        // Labels
+        vennSvgEl.appendChild(svgEl('text', {
+          x: 145, y: 32, 'text-anchor': 'middle', fill: cA, 'font-size': 16, 'font-weight': 800
+        }, data.labelA));
+        vennSvgEl.appendChild(svgEl('text', {
+          x: 495, y: 32, 'text-anchor': 'middle', fill: cB, 'font-size': 16, 'font-weight': 800
+        }, data.labelB));
+
+        let opCaption = 'Все элементы множеств A и B';
+        if (op === 'inter') opCaption = `${data.labelA} ∩ ${data.labelB} — только общие элементы`;
+        if (op === 'union') opCaption = `${data.labelA} ∪ ${data.labelB} — все элементы вместе без повторов`;
+        if (op === 'onlyA') opCaption = `Элементы, которые есть в ${data.labelA}, но не входят в ${data.labelB}`;
+        vennSvgEl.appendChild(svgEl('text', {
+          x: 320, y: 260, 'text-anchor': 'middle', fill: cMuted, 'font-size': 13, 'font-weight': 700
+        }, opCaption));
+
+        const posOnlyA = [[192, 92], [174, 134], [216, 134], [194, 176], [236, 198], [236, 74], [154, 108], [154, 162], [220, 102], [220, 166]];
+        const posBoth = [[320, 92], [302, 132], [338, 132], [320, 172], [320, 62], [320, 206], [296, 104], [344, 104], [296, 162], [344, 162]];
+        const posOnlyB = [[448, 92], [466, 134], [424, 134], [446, 176], [404, 198], [404, 74], [486, 108], [486, 162], [420, 102], [420, 166]];
+
+        renderElementsInZone(vennSvgEl, onlyA, posOnlyA, op === 'union' ? cGreen : cA, op === 'inter');
+        renderElementsInZone(vennSvgEl, both, posBoth, op === 'union' ? cGreen : cBoth, op === 'onlyA');
+        renderElementsInZone(vennSvgEl, onlyB, posOnlyB, op === 'union' ? cGreen : cB, op === 'inter' || op === 'onlyA');
+
+        if (!both.length && op === 'inter') {
+          vennSvgEl.appendChild(svgEl('text', {
+            x: 320, y: 144, 'text-anchor': 'middle', fill: cBoth, 'font-size': 18, 'font-weight': 800
+          }, '∅'));
+        }
+
+        vennReadoutEl.innerHTML = `
+          <div class="readout-item">
+            <span class="readout-label">Множество ${data.labelA}</span>
+            <span class="readout-val">${formatSet(data.A)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Множество ${data.labelB}</span>
+            <span class="readout-val">${formatSet(data.B)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Пересечение (${data.labelA} ∩ ${data.labelB})</span>
+            <span class="readout-val" style="color:var(--set-both);">${formatSet(both)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Объединение (${data.labelA} ∪ ${data.labelB})</span>
+            <span class="readout-val" style="color:var(--green);">${formatSet(union)}</span>
+          </div>
+        `;
+      }
+
+      document.querySelectorAll('[data-vpreset]').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('[data-vpreset]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          vennState.preset = btn.dataset.vpreset;
+          renderVennLab();
+        };
+      });
+      document.querySelectorAll('#venn-op-group .seg-btn').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('#venn-op-group .seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          vennState.op = btn.dataset.vop;
+          renderVennLab();
+        };
+      });
+
+      /* ---------------- 4. Divisors & Multiples Lab ---------------- */
+      const dmState = { a: 12, b: 18, mode: 'divisors' };
+      const dmAVal = document.getElementById('dm-a-val');
+      const dmBVal = document.getElementById('dm-b-val');
+      const dmSvgEl = document.getElementById('dm-svg');
+      const dmReadoutEl = document.getElementById('dm-readout');
+
+      function getDivisors(n) {
+        const res = [];
+        for (let i = 1; i <= n; i++) if (n % i === 0) res.push(i);
+        return res;
+      }
+      function getMultiples(n, count) {
+        const res = [];
+        for (let i = 1; i <= count; i++) res.push(n * i);
+        return res;
+      }
+      function gcd(x, y) { return y === 0 ? x : gcd(y, x % y); }
+      function lcm(x, y) { return (x * y) / gcd(x, y); }
+
+      function renderDivMultLab() {
+        dmAVal.textContent = String(dmState.a);
+        dmBVal.textContent = String(dmState.b);
+
+        const isDiv = dmState.mode === 'divisors';
+        let listA, listB, common, labelA, labelB, specialTitle, specialValue;
+
+        if (isDiv) {
+          listA = getDivisors(dmState.a);
+          listB = getDivisors(dmState.b);
+          const sB = new Set(listB);
+          common = listA.filter((x) => sB.has(x));
+          labelA = `D(${dmState.a})`;
+          labelB = `D(${dmState.b})`;
+          specialTitle = 'Наибольший общий делитель';
+          specialValue = String(gcd(dmState.a, dmState.b));
+        } else {
+          // Take multiples up to lcm * 2 (or at least 6 items) so intersection is always visible
+          const L = lcm(dmState.a, dmState.b);
+          const cap = Math.max(L * 2, dmState.a * 6, dmState.b * 6);
+          listA = [];
+          for (let v = dmState.a; v <= cap && listA.length < 10; v += dmState.a) listA.push(v);
+          listB = [];
+          for (let v = dmState.b; v <= cap && listB.length < 10; v += dmState.b) listB.push(v);
+          const sB = new Set(listB);
+          common = listA.filter((x) => sB.has(x));
+          if (!common.length) common = [L, L * 2];
+          labelA = `K(${dmState.a})`;
+          labelB = `K(${dmState.b})`;
+          specialTitle = 'Наименьшее общее кратное';
+          specialValue = String(L);
+        }
+
+        const sCommon = new Set(common);
+        const onlyA = listA.filter((x) => !sCommon.has(x)).slice(0, 9);
+        const onlyB = listB.filter((x) => !sCommon.has(x)).slice(0, 9);
+        const shownCommon = common.slice(0, 9);
+
+        const cA = cssVar('--set-a') || '#365f91';
+        const cAFill = cssVar('--set-a-fill') || 'rgba(54,95,145,0.16)';
+        const cB = cssVar('--set-b') || '#b7464e';
+        const cBFill = cssVar('--set-b-fill') || 'rgba(183,70,78,0.16)';
+        const cBoth = cssVar('--set-both') || '#7e57c2';
+        const cBothFill = cssVar('--set-both-fill') || 'rgba(126,87,194,0.22)';
+        const cMuted = cssVar('--muted') || '#697383';
+
+        dmSvgEl.innerHTML = '';
+        const defs = svgEl('defs');
+        const clipA = svgEl('clipPath', { id: 'clip-dm-a' });
+        clipA.appendChild(svgEl('circle', { cx: 245, cy: 128, r: 94 }));
+        defs.appendChild(clipA);
+        dmSvgEl.appendChild(defs);
+
+        dmSvgEl.appendChild(svgEl('circle', { cx: 245, cy: 128, r: 94, fill: cAFill, stroke: cA, 'stroke-width': 2.2 }));
+        dmSvgEl.appendChild(svgEl('circle', { cx: 395, cy: 128, r: 94, fill: cBFill, stroke: cB, 'stroke-width': 2.2 }));
+        const lens = svgEl('g', { 'clip-path': 'url(#clip-dm-a)' });
+        lens.appendChild(svgEl('circle', { cx: 395, cy: 128, r: 94, fill: cBothFill }));
+        dmSvgEl.appendChild(lens);
+
+        dmSvgEl.appendChild(svgEl('text', { x: 145, y: 28, 'text-anchor': 'middle', fill: cA, 'font-size': 15, 'font-weight': 800 }, labelA));
+        dmSvgEl.appendChild(svgEl('text', { x: 495, y: 28, 'text-anchor': 'middle', fill: cB, 'font-size': 15, 'font-weight': 800 }, labelB));
+        dmSvgEl.appendChild(svgEl('text', { x: 320, y: 242, 'text-anchor': 'middle', fill: cMuted, 'font-size': 12.5, 'font-weight': 700 },
+          isDiv ? `${labelA} ∩ ${labelB} — общие делители (конечное множество)` : `${labelA} ∩ ${labelB} — общие кратные (показаны первые элементы бесконечных множеств)`
+        ));
+
+        const posA = [[188, 90], [170, 128], [212, 128], [188, 166], [228, 186], [228, 70], [160, 100], [160, 156], [216, 158]];
+        const posC = [[320, 88], [302, 126], [338, 126], [320, 164], [320, 194], [298, 98], [342, 98], [298, 152], [342, 152]];
+        const posB = [[452, 90], [470, 128], [428, 128], [452, 166], [412, 186], [412, 70], [480, 100], [480, 156], [424, 158]];
+
+        renderElementsInZone(dmSvgEl, onlyA, posA, cA, false);
+        renderElementsInZone(dmSvgEl, shownCommon, posC, cBoth, false);
+        renderElementsInZone(dmSvgEl, onlyB, posB, cB, false);
+
+        dmReadoutEl.innerHTML = `
+          <div class="readout-item">
+            <span class="readout-label">${labelA}</span>
+            <span class="readout-val">${formatSet(isDiv ? listA : getMultiples(dmState.a, 5), !isDiv)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">${labelB}</span>
+            <span class="readout-val">${formatSet(isDiv ? listB : getMultiples(dmState.b, 5), !isDiv)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Пересечение ${labelA} ∩ ${labelB}</span>
+            <span class="readout-val" style="color:var(--set-both);">${formatSet(isDiv ? common : [lcm(dmState.a, dmState.b), lcm(dmState.a, dmState.b) * 2, lcm(dmState.a, dmState.b) * 3], !isDiv)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">${specialTitle}</span>
+            <span class="readout-val" style="color:var(--green);">${specialValue}</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('dm-a-dec').onclick = () => { dmState.a = Math.max(2, dmState.a - 1); renderDivMultLab(); };
+      document.getElementById('dm-a-inc').onclick = () => { dmState.a = Math.min(36, dmState.a + 1); renderDivMultLab(); };
+      document.getElementById('dm-b-dec').onclick = () => { dmState.b = Math.max(2, dmState.b - 1); renderDivMultLab(); };
+      document.getElementById('dm-b-inc').onclick = () => { dmState.b = Math.min(36, dmState.b + 1); renderDivMultLab(); };
+      document.querySelectorAll('#dm-mode-group .seg-btn').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('#dm-mode-group .seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          dmState.mode = btn.dataset.dmmode;
+          renderDivMultLab();
+        };
+      });
+
+      /* ---------------- 5. Quiz ---------------- */
+      const quizExplanations = {
+        1: {
+          ok: 'Верно! Число 8 — это элемент множества A, поэтому пишут 8 ∈ A.',
+          wrong1: 'Знак ⊂ ставится только между двумя множествами (например, {8} ⊂ A), а 8 без скобок — это элемент.',
+          wrong2: 'Неверно: число 5 входит в множество A = {2, 5, 8, 11}, значит 5 ∈ A.'
+        },
+        2: {
+          ok: 'Точно! Чтобы выполнялось B ⊂ A, ВСЕ элементы множества B должны быть в A. Но 6 ∉ A, поэтому B ⊄ A.',
+          wrong1: 'Одного или двух общих элементов недостаточно: в B есть лишнее число 6, которого нет в A.',
+          wrong2: 'Размер множества не делает его подмножеством — важно, чтобы каждый элемент B входил в A.'
+        },
+        3: {
+          ok: 'Правильно! Пересечение X ∩ Y содержит только те элементы, которые есть и в X, и в Y: это {3, 5}.',
+          wrong1: '{1, 3, 4, 5, 6, 7} — это объединение X ∪ Y, а нам нужно пересечение.',
+          wrong2: 'Числа 1 и 7 принадлежат только множеству X, их нет в Y.'
+        },
+        4: {
+          ok: 'Молодец! По диаграмме Эйлера–Венна: 7 + 5 − 2 = 10 ребят. Двоих мы вычитаем один раз, чтобы не посчитать дважды.',
+          wrong1: '7 + 5 = 12 — так двое ребят, которые ходят в оба кружка, посчитались два раза!',
+          wrong2: 'Вы прибавили двойку вместо того, чтобы вычесть лишний повторный подсчёт.'
+        },
+        5: {
+          ok: 'Верно! Делители числа 8 не превышают 8 — их всего четыре: {1, 2, 4, 8}. А кратных бесконечно много: 8, 16, 24, 32...',
+          wrong1: '16 не является делителем числа 8 (8 на 16 нацело не делится) — число 16 кратно 8, то есть 16 ∈ K(8).',
+          wrong2: '2 — это делитель числа 8 (2 ∈ D(8)), а не кратное, так как 2 на 8 без остатка не делится.'
+        }
+      };
+
+      document.querySelectorAll('.quiz-item').forEach((item) => {
+        const qId = item.dataset.quiz;
+        const fb = document.getElementById(`qf-${qId}`);
+        item.querySelectorAll('.quiz-opt').forEach((btn) => {
+          btn.onclick = () => {
+            item.querySelectorAll('.quiz-opt').forEach((b) => b.classList.remove('correct', 'wrong'));
+            const ans = btn.dataset.ans;
+            const isOk = ans === 'ok';
+            btn.classList.add(isOk ? 'correct' : 'wrong');
+            fb.textContent = quizExplanations[qId][ans];
+            fb.className = `quiz-feedback show ${isOk ? 'ok' : 'err'}`;
+          };
+        });
+      });
+
+      /* ---------------- Theme sync redraw for SVG ---------------- */
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          setTimeout(() => {
+            renderSubsetLab();
+            renderVennLab();
+            renderDivMultLab();
+          }, 20);
+        });
+      }
+
+      /* ---------------- Init ---------------- */
+      renderAllInlineTex(document.body);
+      renderMembershipLab();
+      renderSubsetLab();
+      renderVennLab();
+      renderDivMultLab();
+    })();
+  </script>
+</body>
+</html>

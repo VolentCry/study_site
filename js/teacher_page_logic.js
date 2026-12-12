@@ -482,7 +482,7 @@
                                 ${buildGradeOptionsHtml(s.schoolGrade)}
                             </select>
                         </td>
-                        <td><strong style="color:var(--accent-gold);">${s.userXP || 0} XP</strong></td>
+                        <td><strong style="color:var(--accent);">${s.userXP || 0} XP</strong></td>
                         <td><strong style="color:var(--accent-cyan);">${s.totalSolved || 0}</strong></td>
                         <td style="font-size:0.8rem; color:var(--muted);">${formatRelativeTime(s.lastLogin)}</td>
                         <td style="font-size:0.8rem; color:var(--muted);">${formatDate(s.joinedAt)}</td>
@@ -1089,7 +1089,7 @@
                         </div>
                     </td>
                     <td><span class="badge ${roleBadgeClass}">${roleLabel}</span></td>
-                    <td><strong style="color:var(--accent-gold);">${u.userXP || 0} XP</strong></td>
+                    <td><strong style="color:var(--accent);">${u.userXP || 0} XP</strong></td>
                     <td><strong style="color:var(--accent-cyan);">${u.totalSolved || 0}</strong></td>
                     <td style="font-size:0.8rem; color:var(--muted); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${classesNames}">
                         ${classesNames}

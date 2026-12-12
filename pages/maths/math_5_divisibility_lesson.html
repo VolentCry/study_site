@@ -8,6 +8,8 @@
   
   <link rel="stylesheet" href="../../assets/fonts/gf_5193dee6bf.css" />
   <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
+  <link rel="stylesheet" href="../../css/math_theme_support.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -33,8 +35,34 @@
     .brand-name { color: var(--indigo); font: 700 17px 'Lora', serif; line-height: 1.1; }
     .brand-sub { color: var(--muted); font-size: 11px; font-weight: 600; }
     .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .nav-btn { min-height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); color: var(--indigo); font-size: 12.5px; font-weight: 700; border-radius: 8px; background: var(--paper-light); }
-    .nav-btn:hover { border-color: var(--vermilion); color: var(--vermilion); background: #fff; }
+    .nav-btn,
+    .nav-actions .auth-header-btn {
+      height: 38px; min-height: 38px; padding: 0 14px;
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); color: var(--indigo);
+      font-size: 12.5px; font-weight: 700; line-height: 1;
+      border-radius: 8px; background: var(--paper-light);
+      transition: all .2s ease;
+    }
+    .nav-btn:hover,
+    .nav-actions .auth-header-btn:hover {
+      border-color: var(--vermilion); color: var(--vermilion); background: #fff;
+      transform: translateY(-1px);
+    }
+    .theme-toggle-btn {
+      width: 38px; height: 38px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--line); border-radius: 8px;
+      background: var(--paper-light); color: var(--indigo);
+      cursor: pointer; transition: border-color .2s, color .2s, background .2s, transform .2s;
+      flex-shrink: 0;
+    }
+    .theme-toggle-btn:hover, .theme-toggle-btn:focus-visible {
+      border-color: var(--vermilion); color: var(--vermilion); background: #fff; transform: translateY(-1px);
+    }
+    .theme-toggle-btn .icon-sun { display: none; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-moon { display: none; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-sun { display: block; }
     .lesson-shell { max-width: 920px; width: 100%; margin: 0 auto; padding: 36px 5vw 72px; display: flex; flex-direction: column; gap: 28px; }
     .lesson-hero { background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 32px; box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
     .lesson-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--indigo), var(--vermilion), var(--gold)); }
@@ -71,6 +99,50 @@
     .practice-cta p { font-size: 14px; opacity: 0.88; max-width: 52ch; }
     .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
     .cta-btn { padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: #fff; color: var(--indigo-dark); }
+
+    /* DARK THEME LESSON OVERRIDES */
+    html[data-theme="dark"] .nav-btn,
+    html[data-theme="dark"] .nav-actions .auth-header-btn {
+      background: var(--paper-card); border-color: var(--line); color: var(--ink);
+    }
+    html[data-theme="dark"] .nav-btn:hover,
+    html[data-theme="dark"] .nav-actions .auth-header-btn:hover {
+      background: #1e293b; border-color: var(--vermilion); color: var(--vermilion);
+    }
+    html[data-theme="dark"] .lesson-hero,
+    html[data-theme="dark"] .concept-card {
+      background: var(--paper-card); border-color: var(--line);
+    }
+    html[data-theme="dark"] .lab-box,
+    html[data-theme="dark"] .quiz-item {
+      background: var(--paper-light); border-color: var(--line);
+    }
+    html[data-theme="dark"] .div-pill,
+    html[data-theme="dark"] .quiz-opt {
+      background: var(--paper-card); border-color: var(--line); color: var(--ink);
+    }
+    html[data-theme="dark"] .div-pill.yes,
+    html[data-theme="dark"] .quiz-opt.correct,
+    html[data-theme="dark"] .quiz-feedback.ok {
+      background: var(--green-light); border-color: rgba(52, 211, 153, 0.35); color: var(--green);
+    }
+    html[data-theme="dark"] .div-pill.no,
+    html[data-theme="dark"] .quiz-opt.wrong,
+    html[data-theme="dark"] .quiz-feedback.err {
+      background: var(--vermilion-light); border-color: var(--vermilion-border); color: var(--vermilion);
+    }
+    html[data-theme="dark"] .quiz-opt:hover {
+      background: #1e293b; border-color: var(--indigo);
+    }
+    html[data-theme="dark"] .practice-cta {
+      background: linear-gradient(135deg, #171f2e, #1e293b); border: 1px solid var(--line);
+    }
+    html[data-theme="dark"] .cta-btn {
+      background: var(--paper-light); color: var(--ink); border: 1px solid var(--line);
+    }
+    html[data-theme="dark"] .cta-btn:hover {
+      border-color: var(--vermilion); color: var(--vermilion);
+    }
   </style>
 </head>
 <body>
@@ -83,6 +155,10 @@
       </span>
     </a>
     <div class="nav-actions">
+      <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Переключить светлую и тёмную тему" title="Переключить светлую и тёмную тему">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
       <a class="nav-btn" href="math_5.html">← Назад к 5 классу</a>
       <a class="nav-btn" href="../../math_moduls/divisibility_trainer.html">Тренажёр делимости →</a>
     </div>
@@ -263,5 +339,6 @@
       updateDiv();
     })();
   </script>
+  <script src="../../js/math_theme_toggle.js" defer></script>
 </body>
 </html>
