@@ -4336,6 +4336,7 @@
             'js/units_conversion_trainer.js',
             'js/units_conversion_1_4_trainer.js',
             'js/visual_geometry_5_trainer.js',
+            'js/sets_5_trainer.js',
             'js/monomials_trainer.js',
             'js/polynomials_trainer.js',
             'js/linear_function_trainer.js',
@@ -4874,6 +4875,10 @@
         } else if (type.startsWith('geo5_')) {
             if (window.VisualGeometry5Trainer) {
                 t = window.VisualGeometry5Trainer.generateTask(type, { numericOnly: true });
+            }
+        } else if (type.startsWith('sets5_')) {
+            if (window.Sets5Trainer) {
+                t = window.Sets5Trainer.generateTask(type);
             }
         }
         return t;

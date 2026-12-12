@@ -688,11 +688,27 @@
                 const isDivSelect = Boolean(
                     task.type === 'divisibility_select' && Array.isArray(task.selectNumbers) && task.selectNumbers.length > 0
                 );
+                const isSingleChoice = Boolean(
+                    task.forceChoice && Array.isArray(task.options) && task.options.length > 0
+                );
 
                 if (isTask20 && window.OgeTask20Trainer) {
                     answerUiHtml = `
                         <div class="answer-box task20-hw-answer-box" style="padding:14px; background:rgba(38,63,97,0.03); border:1px solid rgba(38,63,97,0.12); border-radius:14px; width:100%;">
                             <div id="task20-widget-container-${index}" style="width:100%;"></div>
+                        </div>
+                    `;
+                } else if (isSingleChoice) {
+                    const savedChoice = String(studentVal || '').trim();
+                    const choiceBtnsHtml = task.options.map((opt) => {
+                        const optVal = typeof opt === 'string' ? opt : (opt.text || '');
+                        const optLabel = typeof opt === 'string' ? escapeHtml(opt) : (opt.html || escapeHtml(opt.text || ''));
+                        const isSel = savedChoice !== '' && savedChoice === optVal;
+                        return `<button type="button" class="hw-choice-btn${isSel ? ' selected' : ''}" data-val="${escapeHtml(optVal)}" style="padding:10px 16px; border-radius:10px; border:2px solid ${isSel ? '#263f61' : 'rgba(38,63,97,0.22)'}; background:${isSel ? '#263f61' : 'rgba(38,63,97,0.04)'}; color:${isSel ? '#fff' : 'inherit'}; font-weight:700; font-size:15px; cursor:pointer; transition:all .15s; text-align:left;">${optLabel}</button>`;
+                    }).join('');
+                    answerUiHtml = `
+                        <div class="answer-box hw-choice-box" id="hw-choice-box-${index}" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; width:100%;">
+                            ${choiceBtnsHtml}
                         </div>
                     `;
                 } else if (isDivSelect) {
@@ -786,6 +802,24 @@
                             currentAnswers[index] = canonicalVal.trim();
                             triggerAutoSaveDraft();
                         }
+                    });
+                } else if (card.querySelector(`#hw-choice-box-${index}`)) {
+                    const box = card.querySelector(`#hw-choice-box-${index}`);
+                    box.querySelectorAll('.hw-choice-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            box.querySelectorAll('.hw-choice-btn').forEach(b => {
+                                b.classList.remove('selected');
+                                b.style.borderColor = 'rgba(38,63,97,0.22)';
+                                b.style.background = 'rgba(38,63,97,0.04)';
+                                b.style.color = 'inherit';
+                            });
+                            btn.classList.add('selected');
+                            btn.style.borderColor = '#263f61';
+                            btn.style.background = '#263f61';
+                            btn.style.color = '#fff';
+                            currentAnswers[index] = (btn.dataset.val || '').trim();
+                            triggerAutoSaveDraft();
+                        });
                     });
                 } else if (card.querySelector(`#div-select-box-${index}`)) {
                     const box = card.querySelector(`#div-select-box-${index}`);

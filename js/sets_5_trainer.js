@@ -145,11 +145,13 @@
   }
 
   function makeChoiceTask({ category, catName, prompt, questionText, svgHtml = '', options, correctIndex, hint, solutionSteps }) {
+    const questionHtml = svgHtml ? `${questionText}${svgHtml}` : questionText;
     return {
       category,
       catName,
       prompt,
       questionText,
+      questionHtml,
       svgHtml,
       options: options.map(o => typeof o === 'string' ? { text: o, html: o } : o),
       correctOptionIndex: correctIndex,
@@ -177,11 +179,13 @@
       html: unitSuffix ? `${v} <span class="opt-unit">${unitSuffix}</span>` : String(v)
     }));
 
+    const questionHtml = svgHtml ? `${questionText}${svgHtml}` : questionText;
     return {
       category,
       catName,
       prompt,
       questionText,
+      questionHtml,
       svgHtml,
       options,
       correctOptionIndex: correctIndex,
@@ -748,8 +752,9 @@
 
   function generateTask(category = 'all') {
     const keys = Object.keys(GENERATORS);
-    const targetCat = (category && category !== 'all' && GENERATORS[category])
-      ? category
+    const normalized = String(category || 'all').replace(/^sets5_/, '');
+    const targetCat = (normalized && normalized !== 'all' && GENERATORS[normalized])
+      ? normalized
       : pickRandom(keys);
     const fn = pickRandom(GENERATORS[targetCat]);
     return fn();
