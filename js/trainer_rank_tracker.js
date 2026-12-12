@@ -279,6 +279,26 @@
             ]
         },
         {
+            id: 'sets_5',
+            name: 'Множества и операции над ними (5 класс)',
+            shortName: 'Множества 5 класс',
+            subject: 'Математика',
+            category: 'Логика',
+            classNum: '5 класс',
+            url: '../math_moduls/sets_5_trainer.html',
+            profileUrl: 'math_moduls/sets_5_trainer.html',
+            icon: '∈',
+            description: 'Множества, подмножества (⊂, ⊄), принадлежность (∈, ∉), пересечение (∩), объединение (∪) и диаграммы Эйлера–Венна.',
+            rankTiers: [
+                { min: 30, title: 'Архимаг множеств 👑' },
+                { min: 20, title: 'Мастер Эйлера–Венна 🧙' },
+                { min: 14, title: 'Эксперт операций 💎' },
+                { min: 8,  title: 'Знаток множеств 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'complex_fractions',
             name: 'Сложные вычисления (Дроби)',
             shortName: 'Сложные дроби',
@@ -1109,6 +1129,7 @@
                 else if (path.includes('units_conversion_1_4')) trainerId = 'units_conversion_1_4';
                 else if (path.includes('units_conversion')) trainerId = 'units_conversion';
                 else if (path.includes('visual_geometry_5')) trainerId = 'visual_geometry_5';
+                else if (path.includes('sets_5')) trainerId = 'sets_5';
 
                 if (!trainerId) return;
 
