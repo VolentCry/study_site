@@ -647,19 +647,19 @@
 
 /* PRINT STYLES - Exact match to PDF layout */
 @media print {
-    body * {
-        visibility: hidden;
+    body.printing-methodical-plan > *:not(#modal-methodical-plan):not(#methodical-plan-modal) {
+        display: none !important;
     }
 
     #methodical-plan-modal,
-    #methodical-plan-modal * {
-        visibility: visible;
+    #methodical-plan-modal *,
+    #modal-methodical-plan,
+    #modal-methodical-plan * {
+        visibility: visible !important;
     }
 
     #methodical-plan-modal {
-        position: absolute;
-        left: 0;
-        top: 0;
+        position: static !important;
         width: 100% !important;
         max-width: 100% !important;
         height: auto !important;
@@ -676,7 +676,7 @@
     .mp-top-bar,
     .mp-footer,
     .mp-topic-actions,
-    button:not(.mp-check-btn) {
+    #methodical-plan-modal button:not(.mp-check-btn) {
         display: none !important;
     }
 

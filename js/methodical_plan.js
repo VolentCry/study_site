@@ -352,6 +352,41 @@
                 border-radius: 4px;
                 flex-shrink: 0;
             }
+            .plan-drag-handle {
+                cursor: grab;
+                color: var(--muted, #94a3b8);
+                font-size: 0.95rem;
+                line-height: 1;
+                padding: 4px 5px;
+                border-radius: 5px;
+                user-select: none;
+                flex-shrink: 0;
+                opacity: 0.55;
+                transition: opacity 0.15s, background 0.15s, color 0.15s;
+            }
+            .plan-drag-handle:hover {
+                opacity: 1;
+                background: rgba(255,255,255,0.08);
+                color: var(--ink, inherit);
+            }
+            .plan-drag-handle:active {
+                cursor: grabbing;
+            }
+            [data-theme="light"] .plan-drag-handle:hover {
+                background: rgba(15,23,42,0.08);
+            }
+            .topic-item-row.is-dragging,
+            .lesson-input-row.is-dragging {
+                opacity: 0.45;
+            }
+            .topic-item-row.drag-over-top,
+            .lesson-input-row.drag-over-top {
+                box-shadow: inset 0 2px 0 0 var(--accent, #6366f1);
+            }
+            .topic-item-row.drag-over-bottom,
+            .lesson-input-row.drag-over-bottom {
+                box-shadow: inset 0 -2px 0 0 var(--accent, #6366f1);
+            }
             [data-theme="light"] .lesson-missed-tag {
                 background: rgba(220, 38, 38, 0.12);
                 color: #dc2626;
@@ -493,6 +528,10 @@
                 }
                 body.printing-methodical-plan > *:not(#modal-methodical-plan) {
                     display: none !important;
+                }
+                #modal-methodical-plan,
+                #modal-methodical-plan * {
+                    visibility: visible !important;
                 }
                 body.printing-methodical-plan #modal-methodical-plan,
                 #modal-methodical-plan[open] {
@@ -1464,6 +1503,7 @@
                 <div id="topics-list-container">
                     ${(p.topics && p.topics.length) ? p.topics.map((t, idx) => `
                         <div class="topic-item-row ${t.isPart2 ? 'part2-highlight' : ''}" data-idx="${idx}">
+                            ${canEdit ? '<span class="plan-drag-handle no-print" title="Перетащите для изменения порядка">⋮⋮</span>' : ''}
                             <span class="topic-idx">${idx + 1}.</span>
                             ${canEdit ? `
                                 <input type="text" class="topic-title-input" value="${escapeHtml(t.title || '')}" placeholder="Название темы...">
@@ -1591,6 +1631,7 @@
 
                 rowsHtml += `
                     <div class="lesson-input-row" data-month="${month}" data-idx="${i}">
+                        ${canEdit ? '<span class="plan-drag-handle no-print" title="Перетащите урок для изменения порядка">⋮⋮</span>' : ''}
                         <span class="lesson-idx-badge">${i + 1}.</span>
                         ${canEdit ? `
                             <input type="text" class="lesson-title-input" value="${escapeHtml(item.title || '')}" placeholder="Тема урока ${i + 1}...">
@@ -1705,6 +1746,9 @@
                     }
                 });
             });
+
+            // Перетаскивание строчек уроков между собой (внутри месяца и между месяцами)
+            attachLessonDragHandlers(cont);
         }
     }
 
@@ -1721,6 +1765,7 @@
             row.className = 'topic-item-row';
             row.setAttribute('data-idx', newIdx);
             row.innerHTML = `
+                <span class="plan-drag-handle no-print" title="Перетащите для изменения порядка">⋮⋮</span>
                 <span class="topic-idx">${newIdx + 1}.</span>
                 <input type="text" class="topic-title-input" placeholder="Название новой темы...">
                 <input type="text" class="topic-hours-input" value="1 занятие" placeholder="Часы">
@@ -1750,8 +1795,210 @@
         });
     }
 
+    let draggedTopicRow = null;
+    let draggedLessonInfo = null;
+
+    function syncLessonTitlesFromDom() {
+        if (!currentPlan) return;
+        if (!currentPlan.monthlyLessons) currentPlan.monthlyLessons = {};
+        document.querySelectorAll('.month-block').forEach(mBlock => {
+            const month = mBlock.getAttribute('data-month');
+            if (!month) return;
+            if (!Array.isArray(currentPlan.monthlyLessons[month])) {
+                currentPlan.monthlyLessons[month] = [];
+            }
+            const lessonsList = currentPlan.monthlyLessons[month];
+            mBlock.querySelectorAll('.lesson-input-row').forEach((lRow, idx) => {
+                const inp = lRow.querySelector('.lesson-title-input');
+                if (inp) {
+                    while (lessonsList.length <= idx) {
+                        lessonsList.push({ num: lessonsList.length + 1, title: '', isConducted: false });
+                    }
+                    lessonsList[idx].title = inp.value.trim();
+                }
+            });
+        });
+    }
+
+    function moveLessonRow(fromMonth, fromIdx, toMonth, toIdx, insertAfter) {
+        if (!currentPlan) return;
+        syncLessonTitlesFromDom();
+        if (!currentPlan.monthlyCounts) currentPlan.monthlyCounts = {};
+        if (!currentPlan.monthlyLessons) currentPlan.monthlyLessons = {};
+
+        const fromCount = Math.max(0, parseInt(currentPlan.monthlyCounts[fromMonth], 10) || 0);
+        const toCount = Math.max(0, parseInt(currentPlan.monthlyCounts[toMonth], 10) || 0);
+
+        if (!Array.isArray(currentPlan.monthlyLessons[fromMonth])) currentPlan.monthlyLessons[fromMonth] = [];
+        if (!Array.isArray(currentPlan.monthlyLessons[toMonth])) currentPlan.monthlyLessons[toMonth] = [];
+
+        const fromList = currentPlan.monthlyLessons[fromMonth];
+        const toList = currentPlan.monthlyLessons[toMonth];
+
+        while (fromList.length < fromCount) {
+            fromList.push({ num: fromList.length + 1, title: '', isConducted: false });
+        }
+        while (toList.length < toCount) {
+            toList.push({ num: toList.length + 1, title: '', isConducted: false });
+        }
+
+        if (fromIdx < 0 || fromIdx >= fromList.length) return;
+
+        let targetIdx = insertAfter ? toIdx + 1 : toIdx;
+        if (fromMonth === toMonth) {
+            if (fromIdx < targetIdx) targetIdx -= 1;
+            if (fromIdx === targetIdx) return;
+            const [moved] = fromList.splice(fromIdx, 1);
+            fromList.splice(targetIdx, 0, moved);
+        } else {
+            const [moved] = fromList.splice(fromIdx, 1);
+            while (fromList.length < fromCount) {
+                fromList.push({ num: fromList.length + 1, title: '', isConducted: false });
+            }
+            toList.splice(targetIdx, 0, moved);
+            if (toList.length > toCount) {
+                const lastItem = toList[toList.length - 1];
+                if (!lastItem || !(lastItem.title || '').trim()) {
+                    toList.pop();
+                } else {
+                    currentPlan.monthlyCounts[toMonth] = toList.length;
+                    const countInp = document.querySelector(`.month-count-input[data-month="${toMonth}"]`);
+                    if (countInp) countInp.value = toList.length;
+                }
+            }
+        }
+
+        [fromList, toList].forEach(list => {
+            list.forEach((item, i) => {
+                if (item && typeof item === 'object') item.num = i + 1;
+            });
+        });
+
+        applyScheduleSyncToPlan(currentPlan);
+        updateKpiDisplay();
+        renderMonthlyScheduleBlocks(true);
+    }
+
+    function attachLessonDragHandlers(cont) {
+        const rows = cont.querySelectorAll('.lesson-input-row');
+        const clearDropIndicators = () => {
+            rows.forEach(r => r.classList.remove('drag-over-top', 'drag-over-bottom'));
+        };
+
+        rows.forEach(row => {
+            const handle = row.querySelector('.plan-drag-handle');
+            if (handle) {
+                handle.addEventListener('mousedown', () => { row.draggable = true; });
+                handle.addEventListener('mouseup', () => { row.draggable = false; });
+            }
+
+            row.addEventListener('dragstart', (e) => {
+                draggedLessonInfo = {
+                    month: row.getAttribute('data-month'),
+                    idx: parseInt(row.getAttribute('data-idx'), 10)
+                };
+                row.classList.add('is-dragging');
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', 'lesson');
+                }
+            });
+
+            row.addEventListener('dragend', () => {
+                row.draggable = false;
+                row.classList.remove('is-dragging');
+                clearDropIndicators();
+                draggedLessonInfo = null;
+            });
+
+            row.addEventListener('dragover', (e) => {
+                if (!draggedLessonInfo) return;
+                const targetMonth = row.getAttribute('data-month');
+                const targetIdx = parseInt(row.getAttribute('data-idx'), 10);
+                if (draggedLessonInfo.month === targetMonth && draggedLessonInfo.idx === targetIdx) return;
+
+                e.preventDefault();
+                clearDropIndicators();
+                const rect = row.getBoundingClientRect();
+                const insertAfter = e.clientY >= rect.top + rect.height / 2;
+                row.classList.add(insertAfter ? 'drag-over-bottom' : 'drag-over-top');
+            });
+
+            row.addEventListener('dragleave', () => {
+                row.classList.remove('drag-over-top', 'drag-over-bottom');
+            });
+
+            row.addEventListener('drop', (e) => {
+                if (!draggedLessonInfo) return;
+                e.preventDefault();
+                const targetMonth = row.getAttribute('data-month');
+                const targetIdx = parseInt(row.getAttribute('data-idx'), 10);
+                const rect = row.getBoundingClientRect();
+                const insertAfter = e.clientY >= rect.top + rect.height / 2;
+                const info = draggedLessonInfo;
+                draggedLessonInfo = null;
+                clearDropIndicators();
+                moveLessonRow(info.month, info.idx, targetMonth, targetIdx, insertAfter);
+            });
+        });
+    }
+
     // Слушатели строки темы
     function attachTopicRowListeners(row) {
+        const handle = row.querySelector('.plan-drag-handle');
+        if (handle) {
+            handle.addEventListener('mousedown', () => { row.draggable = true; });
+            handle.addEventListener('mouseup', () => { row.draggable = false; });
+        }
+
+        row.addEventListener('dragstart', (e) => {
+            draggedTopicRow = row;
+            row.classList.add('is-dragging');
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', 'topic');
+            }
+        });
+
+        row.addEventListener('dragend', () => {
+            row.draggable = false;
+            row.classList.remove('is-dragging');
+            document.querySelectorAll('#topics-list-container .topic-item-row').forEach(r => {
+                r.classList.remove('drag-over-top', 'drag-over-bottom');
+            });
+            draggedTopicRow = null;
+        });
+
+        row.addEventListener('dragover', (e) => {
+            if (!draggedTopicRow || draggedTopicRow === row) return;
+            e.preventDefault();
+            document.querySelectorAll('#topics-list-container .topic-item-row').forEach(r => {
+                r.classList.remove('drag-over-top', 'drag-over-bottom');
+            });
+            const rect = row.getBoundingClientRect();
+            const insertAfter = e.clientY >= rect.top + rect.height / 2;
+            row.classList.add(insertAfter ? 'drag-over-bottom' : 'drag-over-top');
+        });
+
+        row.addEventListener('dragleave', () => {
+            row.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+
+        row.addEventListener('drop', (e) => {
+            if (!draggedTopicRow || draggedTopicRow === row) return;
+            e.preventDefault();
+            const cont = document.getElementById('topics-list-container');
+            if (!cont) return;
+            const rect = row.getBoundingClientRect();
+            const insertAfter = e.clientY >= rect.top + rect.height / 2;
+            cont.insertBefore(draggedTopicRow, insertAfter ? row.nextSibling : row);
+            cont.querySelectorAll('.topic-item-row').forEach((r, idx) => {
+                r.setAttribute('data-idx', idx);
+                const idxSpan = r.querySelector('.topic-idx');
+                if (idxSpan) idxSpan.textContent = `${idx + 1}.`;
+            });
+        });
+
         const toggleBtn = row.querySelector('.topic-part-toggle');
         if (toggleBtn) {
             toggleBtn.addEventListener('click', () => {
