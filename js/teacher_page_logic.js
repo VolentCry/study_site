@@ -2256,22 +2256,13 @@
         }
     }
 
-    // Close modal utility
+    // Close modal utility (кнопки закрытия / «Отмена» — клик мимо карточки не закрывает окно)
     document.querySelectorAll('[data-close-modal]').forEach(b => {
         b.addEventListener('click', () => {
             const mid = b.getAttribute('data-close-modal');
             const m = document.getElementById(mid);
             if (m && m.open) m.close();
         });
-    });
-
-    // Close modals when clicking backdrop
-    [modalCreateClass, modalAddStudent, dossierModal, modalQuickEnroll, document.getElementById('modal-create-lesson'), document.getElementById('modal-recurring-schedule'), document.getElementById('modal-apply-schedule-template'), document.getElementById('modal-shift-schedule'), document.getElementById('modal-submissions-list'), document.getElementById('modal-review-submission')].forEach(m => {
-        if (m) {
-            m.addEventListener('click', (e) => {
-                if (e.target === m) m.close();
-            });
-        }
     });
 
 
@@ -3280,6 +3271,13 @@
     let currentScheduleLessons = [];
     let scheduleFilterEventsInitialized = false;
     let showAllScheduleLessons = false;
+
+    const btnBackToTop = document.getElementById('btn-back-to-top');
+    if (btnBackToTop) {
+        btnBackToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
 
     async function loadSchedule() {
         if (!lessonsTimelineContainer) return;
