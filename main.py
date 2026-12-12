@@ -1253,22 +1253,23 @@ def api_get_methodical_plans():
     if not user:
         return jsonify({'success': False, 'error': 'Пользователь не найден.'}), 404
 
+    tz_offset = parse_tz_offset()
     if user.get('role') in ('teacher', 'admin'):
         student_id = request.args.get('studentId') or request.args.get('student_id')
         sid = int(student_id) if student_id and str(student_id).isdigit() else None
-        plans = db.get_methodical_plans(teacher_id=user['id'], student_id=sid)
+        plans = db.get_methodical_plans(teacher_id=user['id'], student_id=sid, tz_offset_minutes=tz_offset)
     elif user.get('role') == 'parent':
         student_id = request.args.get('studentId') or request.args.get('student_id')
         sid = int(student_id) if student_id and str(student_id).isdigit() else None
         linked = db.get_linked_students_for_parent(user['id'])
         if sid and any(s['id'] == sid for s in linked):
-            plans = db.get_methodical_plans(student_id=sid)
+            plans = db.get_methodical_plans(student_id=sid, tz_offset_minutes=tz_offset)
         elif linked:
-            plans = db.get_methodical_plans(student_id=linked[0]['id'])
+            plans = db.get_methodical_plans(student_id=linked[0]['id'], tz_offset_minutes=tz_offset)
         else:
             plans = []
     else:
-        plans = db.get_methodical_plans(student_id=user['id'])
+        plans = db.get_methodical_plans(student_id=user['id'], tz_offset_minutes=tz_offset)
 
     return jsonify({'success': True, 'plans': plans})
 
@@ -1284,7 +1285,7 @@ def api_get_methodical_plan(plan_id: int):
     if not user:
         return jsonify({'success': False, 'error': 'Пользователь не найден.'}), 404
 
-    plan = db.get_methodical_plan_by_id(plan_id)
+    plan = db.get_methodical_plan_by_id(plan_id, tz_offset_minutes=parse_tz_offset())
     if not plan:
         return jsonify({'success': False, 'error': 'Методический план не найден.'}), 404
 
@@ -1318,7 +1319,7 @@ def api_create_methodical_plan():
         return jsonify({'success': False, 'error': 'Укажите имя ученика для плана.'}), 400
 
     plan_id = db.create_methodical_plan(teacher['id'], payload)
-    plan = db.get_methodical_plan_by_id(plan_id)
+    plan = db.get_methodical_plan_by_id(plan_id, tz_offset_minutes=parse_tz_offset())
     return jsonify({'success': True, 'id': plan_id, 'plan': plan})
 
 
@@ -1335,7 +1336,7 @@ def api_update_methodical_plan(plan_id: int):
     if not ok:
         return jsonify({'success': False, 'error': 'План не найден или нет прав на изменение.'}), 404
 
-    plan = db.get_methodical_plan_by_id(plan_id)
+    plan = db.get_methodical_plan_by_id(plan_id, tz_offset_minutes=parse_tz_offset())
     return jsonify({'success': True, 'plan': plan})
 
 
@@ -1372,7 +1373,7 @@ def api_attach_student_to_plan(plan_id: int):
     if not target_plan_id:
         return jsonify({'success': False, 'error': 'План не найден или нет прав на изменение.'}), 404
 
-    plan = db.get_methodical_plan_by_id(target_plan_id)
+    plan = db.get_methodical_plan_by_id(target_plan_id, tz_offset_minutes=parse_tz_offset())
     return jsonify({
         'success': True,
         'planId': target_plan_id,

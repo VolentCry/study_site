@@ -4514,7 +4514,8 @@ def get_teacher_recurring_schedules(teacher_id: int) -> List[Dict[str, Any]]:
 def get_available_topics_from_methodical_plan(
     teacher_id: int,
     student_id: int,
-    conn: Optional[sqlite3.Connection] = None
+    conn: Optional[sqlite3.Connection] = None,
+    tz_offset_minutes: Optional[int] = None
 ) -> List[str]:
     """
     Собирает список неиспользованных тем уроков из методического плана ученика.
@@ -4564,6 +4565,7 @@ def get_available_topics_from_methodical_plan(
             return []
 
         plan = format_methodical_plan_row(plan_row)
+        sync_methodical_plan_with_schedule(plan, cursor, tz_offset_minutes=tz_offset_minutes)
         monthly_lessons = plan.get('monthlyLessons') or {}
         monthly_counts = plan.get('monthlyCounts') or {}
 
@@ -4967,7 +4969,171 @@ def format_methodical_plan_row(r: Any) -> Dict[str, Any]:
     }
 
 
-def get_methodical_plans(teacher_id: Optional[int] = None, student_id: Optional[int] = None) -> List[Dict[str, Any]]:
+ACADEMIC_MONTH_TO_NUM = {
+    'Сентябрь': 9,
+    'Октябрь': 10,
+    'Ноябрь': 11,
+    'Декабрь': 12,
+    'Январь': 1,
+    'Февраль': 2,
+    'Март': 3,
+    'Апрель': 4,
+    'Май': 5,
+    'Июнь': 6,
+    'Июль': 7,
+    'Август': 8,
+}
+
+
+def _parse_academic_year_bounds(academic_year: Any, tz_offset_minutes: Optional[int] = None) -> Tuple[int, int]:
+    """Извлекает (start_year, end_year) из строки учебного года (например '2026-2027')."""
+    years = re.findall(r'\d{4}', str(academic_year or ''))
+    if len(years) >= 2:
+        return int(years[0]), int(years[1])
+    if len(years) == 1:
+        y = int(years[0])
+        return y, y + 1
+    now = now_app_local(tz_offset_minutes)
+    return (now.year, now.year + 1) if now.month >= 9 else (now.year - 1, now.year)
+
+
+def _get_student_passed_lessons_by_ym(
+    cursor: sqlite3.Cursor,
+    student_id: int,
+    tz_offset_minutes: Optional[int] = None
+) -> Dict[Tuple[int, int], int]:
+    """Возвращает словарь {(year, month): count} прошедших по расписанию уроков ученика."""
+    cursor.execute(
+        f"""
+        SELECT l.id, l.scheduled_at, l.is_completed
+        FROM lessons l
+        {STUDENT_LESSONS_JOIN_WHERE}
+        ORDER BY l.scheduled_at ASC
+        """,
+        (student_id, student_id)
+    )
+    app_tz = get_app_timezone(tz_offset_minutes)
+    counts_by_ym: Dict[Tuple[int, int], int] = {}
+    for r in cursor.fetchall():
+        if not is_lesson_passed(r['scheduled_at'], r['is_completed'], tz_offset_minutes=tz_offset_minutes):
+            continue
+        raw_str = str(r['scheduled_at'] or '').strip().replace(' ', 'T')
+        ym: Optional[Tuple[int, int]] = None
+        try:
+            if raw_str.endswith('Z'):
+                dt = datetime.fromisoformat(raw_str[:-1]).replace(tzinfo=timezone.utc).astimezone(app_tz)
+            else:
+                dt = datetime.fromisoformat(raw_str)
+                if dt.tzinfo is not None:
+                    dt = dt.astimezone(app_tz)
+            ym = (dt.year, dt.month)
+        except Exception:
+            m = re.match(r'^(\d{4})-(\d{2})', raw_str)
+            if m:
+                ym = (int(m.group(1)), int(m.group(2)))
+        if ym:
+            counts_by_ym[ym] = counts_by_ym.get(ym, 0) + 1
+    return counts_by_ym
+
+
+def sync_methodical_plan_with_schedule(
+    plan: Dict[str, Any],
+    cursor: sqlite3.Cursor,
+    tz_offset_minutes: Optional[int] = None,
+    passed_by_ym_cache: Optional[Dict[int, Dict[Tuple[int, int], int]]] = None
+) -> Dict[str, Any]:
+    """
+    Синхронизирует отметки проведения уроков (isConducted) в методическом плане ученика
+    с количеством фактически прошедших уроков в расписании по каждому месяцу.
+    """
+    student_id = plan.get('studentId')
+    if not student_id:
+        plan['scheduleSynced'] = False
+        plan['schedulePassedByMonth'] = {}
+        return plan
+
+    try:
+        sid = int(student_id)
+    except (ValueError, TypeError):
+        plan['scheduleSynced'] = False
+        plan['schedulePassedByMonth'] = {}
+        return plan
+
+    if passed_by_ym_cache is not None and sid in passed_by_ym_cache:
+        passed_by_ym = passed_by_ym_cache[sid]
+    else:
+        passed_by_ym = _get_student_passed_lessons_by_ym(cursor, sid, tz_offset_minutes=tz_offset_minutes)
+        if passed_by_ym_cache is not None:
+            passed_by_ym_cache[sid] = passed_by_ym
+
+    start_year, end_year = _parse_academic_year_bounds(plan.get('academicYear'), tz_offset_minutes=tz_offset_minutes)
+    schedule_passed_by_month: Dict[str, int] = {}
+    for m_name, m_num in ACADEMIC_MONTH_TO_NUM.items():
+        m_year = start_year if m_num >= 9 else end_year
+        schedule_passed_by_month[m_name] = passed_by_ym.get((m_year, m_num), 0)
+
+    monthly_counts = plan.get('monthlyCounts') or {}
+    monthly_lessons = plan.get('monthlyLessons') or {}
+
+    for m_name in ACADEMIC_MONTH_TO_NUM:
+        try:
+            planned_count = max(0, int(monthly_counts.get(m_name) or 0))
+        except (ValueError, TypeError):
+            planned_count = 0
+        passed_in_month = schedule_passed_by_month.get(m_name, 0)
+        checked_count = min(planned_count, passed_in_month)
+
+        m_list = monthly_lessons.get(m_name)
+        if not isinstance(m_list, list):
+            m_list = []
+
+        while len(m_list) < checked_count:
+            m_list.append({'num': len(m_list) + 1, 'title': '', 'isConducted': False})
+
+        for idx, item in enumerate(m_list):
+            if isinstance(item, dict):
+                item['isConducted'] = (idx < checked_count)
+
+        if m_list or planned_count > 0:
+            monthly_lessons[m_name] = m_list
+
+    total_planned = 0
+    for cnt in monthly_counts.values():
+        try:
+            total_planned += max(0, int(cnt or 0))
+        except (ValueError, TypeError):
+            pass
+
+    total_conducted = 0
+    for m_name, lessons_list in monthly_lessons.items():
+        if not isinstance(lessons_list, list):
+            continue
+        m_limit = None
+        if m_name in monthly_counts:
+            try:
+                m_limit = max(0, int(monthly_counts[m_name] or 0))
+            except (ValueError, TypeError):
+                m_limit = None
+        for idx, item in enumerate(lessons_list):
+            if m_limit is not None and idx >= m_limit:
+                break
+            if isinstance(item, dict) and item.get('isConducted'):
+                total_conducted += 1
+
+    plan['monthlyLessons'] = monthly_lessons
+    plan['totalPlanned'] = total_planned
+    plan['totalConducted'] = total_conducted
+    plan['conductedPercent'] = round((total_conducted / total_planned * 100), 1) if total_planned > 0 else 0.0
+    plan['scheduleSynced'] = True
+    plan['schedulePassedByMonth'] = schedule_passed_by_month
+    return plan
+
+
+def get_methodical_plans(
+    teacher_id: Optional[int] = None,
+    student_id: Optional[int] = None,
+    tz_offset_minutes: Optional[int] = None
+) -> List[Dict[str, Any]]:
     """Получение списка методических планов."""
     conn = get_db_connection()
     try:
@@ -4996,14 +5162,19 @@ def get_methodical_plans(teacher_id: Optional[int] = None, student_id: Optional[
         cursor.execute(query, tuple(params))
         rows = cursor.fetchall()
         plans = []
+        passed_cache: Dict[int, Dict[Tuple[int, int], int]] = {}
         for r in rows:
-            plans.append(format_methodical_plan_row(r))
+            plan = format_methodical_plan_row(r)
+            sync_methodical_plan_with_schedule(
+                plan, cursor, tz_offset_minutes=tz_offset_minutes, passed_by_ym_cache=passed_cache
+            )
+            plans.append(plan)
         return plans
     finally:
         conn.close()
 
 
-def get_methodical_plan_by_id(plan_id: int) -> Optional[Dict[str, Any]]:
+def get_methodical_plan_by_id(plan_id: int, tz_offset_minutes: Optional[int] = None) -> Optional[Dict[str, Any]]:
     """Получение методического плана по ID."""
     conn = get_db_connection()
     try:
@@ -5023,7 +5194,9 @@ def get_methodical_plan_by_id(plan_id: int) -> Optional[Dict[str, Any]]:
         row = cursor.fetchone()
         if not row:
             return None
-        return format_methodical_plan_row(row)
+        plan = format_methodical_plan_row(row)
+        sync_methodical_plan_with_schedule(plan, cursor, tz_offset_minutes=tz_offset_minutes)
+        return plan
     finally:
         conn.close()
 

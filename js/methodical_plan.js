@@ -482,42 +482,75 @@
 
             /* Print View Styles */
             @media print {
-                body * {
-                    visibility: hidden !important;
+                body.printing-methodical-plan,
+                html:has(body.printing-methodical-plan) {
+                    height: auto !important;
+                    min-height: 0 !important;
+                    overflow: visible !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    background: #ffffff !important;
                 }
-                #modal-methodical-plan,
-                #modal-methodical-plan * {
-                    visibility: visible !important;
+                body.printing-methodical-plan > *:not(#modal-methodical-plan) {
+                    display: none !important;
                 }
-                #modal-methodical-plan {
-                    position: absolute !important;
-                    left: 0 !important;
-                    top: 0 !important;
+                body.printing-methodical-plan #modal-methodical-plan,
+                #modal-methodical-plan[open] {
+                    display: block !important;
+                    position: static !important;
+                    inset: auto !important;
+                    left: auto !important;
+                    top: auto !important;
                     width: 100% !important;
                     max-width: 100% !important;
+                    height: auto !important;
+                    max-height: none !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    overflow: visible !important;
                     box-shadow: none !important;
                     border: none !important;
                     background: #ffffff !important;
                     color: #000000 !important;
-                    padding: 0 !important;
                 }
-                .plan-modal-header,
-                .plan-modal-footer,
-                .no-print {
+                #modal-methodical-plan::backdrop {
                     display: none !important;
                 }
-                .plan-modal-body {
-                    padding: 0 !important;
+                #modal-methodical-plan .plan-modal-wrap {
+                    display: block !important;
+                    height: auto !important;
+                    max-height: none !important;
                     overflow: visible !important;
                 }
-                .topic-item-row.part2-highlight {
+                #modal-methodical-plan .plan-modal-header,
+                #modal-methodical-plan .plan-modal-footer,
+                #modal-methodical-plan .plan-draft-banner,
+                #modal-methodical-plan .no-print {
+                    display: none !important;
+                }
+                #modal-methodical-plan .plan-modal-body {
+                    display: block !important;
+                    flex: none !important;
+                    height: auto !important;
+                    max-height: none !important;
+                    overflow: visible !important;
+                    padding: 0 !important;
+                }
+                #modal-methodical-plan .plan-hero-card,
+                #modal-methodical-plan .plan-kpi-banner,
+                #modal-methodical-plan .topic-item-row,
+                #modal-methodical-plan .month-block {
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+                #modal-methodical-plan .topic-item-row.part2-highlight {
                     background-color: #e9d5ff !important;
                     -webkit-print-color-adjust: exact;
                     print-color-adjust: exact;
                 }
-                .conducted-tracking-table,
-                .conducted-tracking-table th,
-                .conducted-tracking-table td {
+                #modal-methodical-plan .conducted-tracking-table,
+                #modal-methodical-plan .conducted-tracking-table th,
+                #modal-methodical-plan .conducted-tracking-table td {
                     border: 1px solid #000000 !important;
                     color: #000000 !important;
                 }
@@ -839,8 +872,32 @@
             if (e.target === dialog) dialog.close();
         });
 
-        // Слушатель печати
+        // Слушатель печати (выводим <dialog> из top-layer на время печати, чтобы браузер разбивал на все страницы)
+        let wasModalBeforePrint = false;
+        const preparePlanForPrint = () => {
+            if (!dialog.open) return;
+            document.body.classList.add('printing-methodical-plan');
+            if (dialog.matches(':modal')) {
+                wasModalBeforePrint = true;
+                dialog.close();
+                dialog.setAttribute('open', '');
+            }
+        };
+        const restorePlanAfterPrint = () => {
+            document.body.classList.remove('printing-methodical-plan');
+            if (wasModalBeforePrint) {
+                wasModalBeforePrint = false;
+                dialog.removeAttribute('open');
+                if (!dialog.open) {
+                    dialog.showModal();
+                }
+            }
+        };
+        window.addEventListener('beforeprint', preparePlanForPrint);
+        window.addEventListener('afterprint', restorePlanAfterPrint);
+
         document.getElementById('btn-plan-print')?.addEventListener('click', () => {
+            preparePlanForPrint();
             window.print();
         });
 
@@ -912,6 +969,54 @@
         }
     }
 
+    function withTzOffset(url) {
+        const sep = url.includes('?') ? '&' : '?';
+        return `${url}${sep}tzOffset=${encodeURIComponent(new Date().getTimezoneOffset())}`;
+    }
+
+    function applyScheduleSyncToPlan(plan) {
+        if (!plan || !plan.scheduleSynced || !plan.schedulePassedByMonth) return;
+        if (!plan.monthlyLessons) plan.monthlyLessons = {};
+        const mCounts = plan.monthlyCounts || {};
+        const passedMap = plan.schedulePassedByMonth || {};
+
+        ACADEMIC_MONTHS.forEach(month => {
+            const planned = Math.max(0, parseInt(mCounts[month], 10) || 0);
+            const passed = Math.max(0, parseInt(passedMap[month], 10) || 0);
+            const checkedCount = Math.min(planned, passed);
+
+            if (!Array.isArray(plan.monthlyLessons[month])) {
+                plan.monthlyLessons[month] = [];
+            }
+            const mList = plan.monthlyLessons[month];
+            while (mList.length < checkedCount) {
+                mList.push({ num: mList.length + 1, title: '', isConducted: false });
+            }
+            for (let i = 0; i < mList.length; i++) {
+                if (mList[i] && typeof mList[i] === 'object') {
+                    mList[i].isConducted = i < checkedCount;
+                }
+            }
+        });
+    }
+
+    function countConductedLessons(plan) {
+        if (!plan) return 0;
+        applyScheduleSyncToPlan(plan);
+        const mCounts = plan.monthlyCounts || {};
+        const mLessons = plan.monthlyLessons || {};
+        let totalConducted = 0;
+        Object.entries(mLessons).forEach(([month, list]) => {
+            if (!Array.isArray(list)) return;
+            const hasLimit = Object.prototype.hasOwnProperty.call(mCounts, month);
+            const limit = hasLimit ? Math.max(0, parseInt(mCounts[month], 10) || 0) : list.length;
+            for (let i = 0; i < list.length && i < limit; i++) {
+                if (list[i] && list[i].isConducted) totalConducted += 1;
+            }
+        });
+        return totalConducted;
+    }
+
     // Загрузка доступных планов
     async function loadPlansList(preselectStudentId = null, preselectStudentName = null) {
         currentActiveStudentId = preselectStudentId ? parseInt(preselectStudentId, 10) : null;
@@ -922,7 +1027,7 @@
             if (!isTeacherUser && preselectStudentId) {
                 url += `?studentId=${preselectStudentId}`;
             }
-            const res = await fetch(url, { cache: 'no-store' });
+            const res = await fetch(withTzOffset(url), { cache: 'no-store' });
             if (!res.ok) throw new Error('Ошибка загрузки планов');
             const data = await res.json();
             availablePlans = data.plans || [];
@@ -1047,7 +1152,7 @@
             const body = document.getElementById('plan-modal-body');
             if (body) body.innerHTML = '<div style="text-align:center; padding:3rem; color:var(--muted);">Загрузка плана...</div>';
 
-            const res = await fetch(`/api/methodical-plans/${planId}`, { cache: 'no-store' });
+            const res = await fetch(withTzOffset(`/api/methodical-plans/${planId}`), { cache: 'no-store' });
             if (!res.ok) throw new Error('Не удалось открыть план');
             const data = await res.json();
             if (data.success && data.plan) {
@@ -1073,13 +1178,13 @@
         try {
             let res;
             if (currentPlan.id) {
-                res = await fetch(`/api/methodical-plans/${currentPlan.id}`, {
+                res = await fetch(withTzOffset(`/api/methodical-plans/${currentPlan.id}`), {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(currentPlan)
                 });
             } else {
-                res = await fetch('/api/methodical-plans', {
+                res = await fetch(withTzOffset('/api/methodical-plans'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(currentPlan)
@@ -1210,15 +1315,7 @@
             totalPlanned += parseInt(v, 10) || 0;
         });
 
-        let totalConducted = 0;
-        const mLessons = currentPlan.monthlyLessons || {};
-        Object.values(mLessons).forEach(list => {
-            if (Array.isArray(list)) {
-                list.forEach(l => {
-                    if (l && l.isConducted) totalConducted += 1;
-                });
-            }
-        });
+        let totalConducted = countConductedLessons(currentPlan);
 
         const pct = totalPlanned > 0 ? Math.round((totalConducted / totalPlanned) * 1000) / 10 : 0;
 
@@ -1255,6 +1352,7 @@
         if (btnTmpl) btnTmpl.style.display = canEdit ? 'inline-block' : 'none';
 
         const p = currentPlan;
+        applyScheduleSyncToPlan(p);
         const targetStudentId = p.studentId || currentActiveStudentId;
         const targetStudentName = p.studentName || currentActiveStudentName || 'Ученик';
 
@@ -1272,10 +1370,7 @@
         let totalPlanned = 0;
         Object.values(p.monthlyCounts || {}).forEach(v => totalPlanned += (parseInt(v, 10) || 0));
 
-        let totalConducted = 0;
-        Object.values(p.monthlyLessons || {}).forEach(list => {
-            if (Array.isArray(list)) list.forEach(l => { if (l && l.isConducted) totalConducted += 1; });
-        });
+        let totalConducted = countConductedLessons(p);
         const pct = totalPlanned > 0 ? Math.round((totalConducted / totalPlanned) * 1000) / 10 : 0;
 
         body.innerHTML = `
@@ -1431,7 +1526,10 @@
                 <div class="plan-section-header">
                     <div>
                         <h3 class="plan-section-title">Расписание по месяцам</h3>
-                        <div style="font-size:0.8rem; color:var(--muted);">Темы каждого урока и отметки о проведении [x]</div>
+                        <div style="font-size:0.8rem; color:var(--muted);">
+                            Темы каждого урока и отметки о проведении [x]
+                            ${p.scheduleSynced ? '<span class="plan-tag-badge" style="background:rgba(16, 185, 129, 0.14); color:#10b981; margin-left:8px;">🔄 Синхронизировано с расписанием</span>' : ''}
+                        </div>
                     </div>
                 </div>
 
@@ -1511,10 +1609,13 @@
             for (let i = 0; i < count; i++) {
                 const item = lessonList[i] || { num: i + 1, title: '', isConducted: false };
                 const isChecked = !!item.isConducted;
+                const btnTitle = currentPlan.scheduleSynced
+                    ? (isChecked ? 'Проведено по расписанию (синхронизируется автоматически)' : 'Не проведено по расписанию (синхронизируется автоматически)')
+                    : (isChecked ? 'Проведено! Нажмите для отмены' : 'Отметить как проведённое');
                 tableHeaderCols += `<th>Урок ${i + 1}</th>`;
                 tableCheckCols += `
                     <td>
-                        <button type="button" class="lesson-checkbox-btn ${isChecked ? 'checked' : ''}" data-month="${month}" data-idx="${i}" title="${isChecked ? 'Проведено! Нажмите для отмены' : 'Отметить как проведённое'}">
+                        <button type="button" class="lesson-checkbox-btn ${isChecked ? 'checked' : ''}" data-month="${month}" data-idx="${i}" title="${btnTitle}">
                             ${isChecked ? '✓' : ''}
                         </button>
                     </td>
@@ -1555,6 +1656,10 @@
             btn.addEventListener('click', () => {
                 if (!isTeacherUser) {
                     alert('Отмечать проведённые уроки может только преподаватель.');
+                    return;
+                }
+                if (currentPlan && currentPlan.scheduleSynced) {
+                    showToast('Отметки проведения синхронизируются автоматически с расписанием занятий ученика');
                     return;
                 }
                 const month = btn.getAttribute('data-month');
@@ -1638,6 +1743,7 @@
                 const val = parseInt(inp.value, 10) || 0;
                 if (!currentPlan.monthlyCounts) currentPlan.monthlyCounts = {};
                 currentPlan.monthlyCounts[m] = val;
+                applyScheduleSyncToPlan(currentPlan);
                 updateKpiDisplay();
                 renderMonthlyScheduleBlocks(true);
             });
