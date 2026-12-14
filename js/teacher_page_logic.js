@@ -4394,7 +4394,8 @@
             'js/monomials_trainer.js',
             'js/polynomials_trainer.js',
             'js/linear_function_trainer.js',
-            'js/triangle_lines_trainer.js'
+            'js/triangle_lines_trainer.js',
+            'js/triangle_congruence_trainer.js'
         ];
 
         const bankChain = loadScriptOnce('js/physics_tests_8.js')
@@ -4933,6 +4934,10 @@
         } else if (type.startsWith('sets5_')) {
             if (window.Sets5Trainer) {
                 t = window.Sets5Trainer.generateTask(type);
+            }
+        } else if (type.startsWith('tc_')) {
+            if (window.TriangleCongruenceTrainer) {
+                t = window.TriangleCongruenceTrainer.generateTask(type);
             }
         }
         return t;

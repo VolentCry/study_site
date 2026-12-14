@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2eb" />
+  <title>Тренажёр «Признаки равенства треугольников» · 7 класс · НЕШкола</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
+  <link rel="stylesheet" href="../css/math_theme_support.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f5f2eb;
+      --paper-light: #fbf9f4;
+      --paper-card: #ffffff;
+      --ink: #202a3a;
+      --muted: #697383;
+      --indigo: #263f61;
+      --indigo-soft: #e5e9ee;
+      --indigo-dark: #19273c;
+      --vermilion: #b7464e;
+      --vermilion-light: #fbf0f1;
+      --vermilion-border: rgba(183,70,78,.25);
+      --emerald: #10b981;
+      --emerald-light: #ecfdf5;
+      --emerald-border: rgba(16,185,129,.3);
+      --gold: #c8956c;
+      --gold-light: #fdf6ec;
+      --line: rgba(38,63,97,.18);
+      --shadow-sm: 0 2px 8px rgba(38,63,97,.06);
+      --shadow-md: 0 8px 24px rgba(38,63,97,.09);
+      --shadow-lg: 0 16px 40px rgba(38,63,97,.14);
+      --r-md: 14px;
+      --r-lg: 20px;
+      --stage-bg: #f8f6f0;
+    }
+
+    [data-theme="dark"] {
+      --paper: #0b0f19;
+      --paper-light: #121826;
+      --paper-card: #182032;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #60a5fa;
+      --indigo-soft: rgba(96,165,250,0.14);
+      --indigo-dark: #f8fafc;
+      --vermilion: #f97316;
+      --vermilion-light: rgba(249,115,22,0.15);
+      --vermilion-border: rgba(249,115,22,0.35);
+      --emerald: #34d399;
+      --emerald-light: rgba(52,211,153,0.14);
+      --emerald-border: rgba(52,211,153,0.3);
+      --gold: #fbbf24;
+      --gold-light: rgba(251,191,36,0.12);
+      --line: rgba(255,255,255,0.12);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
+      --shadow-lg: 0 16px 40px rgba(0,0,0,0.5);
+      --stage-bg: #0f1522;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Onest', -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(229,181,184,.14) 0%, transparent 35%),
+        radial-gradient(circle at 88% 82%, rgba(200,149,108,.12) 0%, transparent 40%);
+    }
+
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* SITE NAV */
+    .site-nav {
+      position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 8px 5vw;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: rgba(251,249,244,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
+    }
+    [data-theme="dark"] .site-nav { background: rgba(11,15,25,.92); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1px solid var(--vermilion); color: var(--vermilion); font: 700 17px 'Unbounded', 'Onest', serif;
+      background: var(--paper-light); border-radius: 6px;
+    }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { color: var(--indigo); font: 700 17px 'Unbounded', 'Onest', serif; line-height: 1.1; }
+    .brand-sub { color: var(--muted); font-size: 11px; font-weight: 600; }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); color: var(--indigo); font-size: 12px; font-weight: 700;
+      text-decoration: none; border-radius: 6px; background: var(--paper-light);
+      transition: all .2s; white-space: nowrap;
+    }
+    .nav-btn:hover { border-color: var(--vermilion); color: var(--vermilion); background: var(--paper-card); }
+    .xp-counter {
+      font-size: 11px; font-weight: 800; background: var(--vermilion-light); color: var(--vermilion);
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--vermilion-border);
+    }
+
+    /* SHELL */
+    .trainer-shell {
+      max-width: 940px; margin: 0 auto; width: 100%; padding: 22px 5vw 56px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    /* HEADER */
+    .trainer-header { text-align: center; }
+    .trainer-kicker {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+      background: var(--vermilion-light); border: 1px solid var(--vermilion-border);
+      color: var(--vermilion); font-size: 11px; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; border-radius: 999px; margin-bottom: 8px;
+    }
+    .trainer-title {
+      font: 900 clamp(24px, 4.2vw, 36px)/1.18 'Unbounded', 'Onest', serif;
+      color: var(--indigo-dark); margin-bottom: 6px;
+    }
+    .trainer-desc {
+      max-width: 720px; margin: 0 auto; color: var(--muted); font-size: 14px; line-height: 1.5;
+    }
+
+    /* STATS */
+    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .stat-card {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 12px 14px; text-align: center; box-shadow: var(--shadow-sm);
+    }
+    .stat-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    .stat-value { font-size: 20px; font-weight: 800; color: var(--indigo); font-variant-numeric: tabular-nums; }
+    .stat-value.streak { color: var(--vermilion); }
+    .stat-rank-text { font-size: 13px; font-weight: 700; color: var(--gold); }
+
+    /* CATEGORIES */
+    .cat-selector { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .cat-pill {
+      white-space: nowrap; padding: 8px 15px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--paper-card);
+      font-size: 13px; font-weight: 600; color: var(--indigo); transition: all .2s;
+    }
+    .cat-pill:hover { border-color: var(--vermilion); color: var(--vermilion); }
+    .cat-pill.active {
+      background: var(--indigo); color: #fff; border-color: var(--indigo);
+      box-shadow: 0 3px 10px rgba(38,63,97,.22);
+    }
+    [data-theme="dark"] .cat-pill.active {
+      background: var(--vermilion); border-color: var(--vermilion); color: #fff;
+    }
+
+    /* CHEAT SHEET */
+    .cheat-card {
+      background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md);
+      overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    .cheat-header {
+      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; user-select: none; font-size: 13.5px; font-weight: 700; color: var(--indigo);
+    }
+    .cheat-header:hover { background: var(--indigo-soft); }
+    .cheat-body {
+      display: none; padding: 14px 18px 18px; border-top: 1px solid var(--line);
+      background: var(--paper-card);
+    }
+    .cheat-card.open .cheat-body { display: block; }
+    .cheat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+    }
+    .cheat-item {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--paper-light); font-size: 12.5px; line-height: 1.45;
+    }
+    .cheat-sym {
+      display: inline-block; font: 800 13px 'Unbounded', 'Onest', sans-serif;
+      color: var(--vermilion); margin-right: 6px;
+    }
+    .cheat-item strong { color: var(--indigo-dark); }
+
+    /* MAIN CARD */
+    .task-card {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg);
+      padding: 28px 26px; box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .task-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .task-topic-badge {
+      padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      background: var(--indigo-soft); color: var(--indigo);
+    }
+    .task-mode-toggle {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+      border-radius: 999px; border: 1px solid var(--line); background: var(--paper-light);
+      font-size: 12px; font-weight: 600; color: var(--muted); transition: all .2s;
+    }
+    .task-mode-toggle:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .task-prompt {
+      font-size: 13.5px; font-weight: 700; color: var(--muted); text-align: center;
+    }
+    .task-question-box {
+      font-size: clamp(16px, 2.2vw, 19px); line-height: 1.55; color: var(--indigo-dark);
+      text-align: center; background: var(--paper-light); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 18px 20px;
+    }
+    .task-question-box strong { color: var(--vermilion); font-weight: 800; }
+
+    /* OPTIONS GRID */
+    .options-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    }
+    .option-btn {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line);
+      background: var(--paper-light); color: var(--indigo-dark);
+      font-size: 14.5px; font-weight: 700; text-align: left;
+      transition: all .18s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--indigo); background: var(--paper-card);
+      transform: translateY(-1px); box-shadow: var(--shadow-sm);
+    }
+    .option-btn:disabled { cursor: default; }
+    .opt-key {
+      width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+      background: var(--indigo-soft); color: var(--indigo);
+    }
+    .opt-text { line-height: 1.35; }
+    .option-btn.correct {
+      border-color: var(--emerald); background: var(--emerald-light); color: var(--emerald);
+    }
+    .option-btn.correct .opt-key { background: var(--emerald); color: #fff; }
+    .option-btn.wrong {
+      border-color: var(--vermilion); background: var(--vermilion-light); color: var(--vermilion);
+    }
+    .option-btn.wrong .opt-key { background: var(--vermilion); color: #fff; }
+
+    /* MANUAL INPUT */
+    .input-mode-box {
+      display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .input-mode-box.show { display: flex; }
+    .answer-input {
+      width: 180px; padding: 12px 16px; border-radius: 12px;
+      border: 1.5px solid var(--line); background: var(--paper-light);
+      color: var(--ink); font: 700 18px 'Onest', sans-serif; text-align: center;
+      outline: none; transition: border-color .2s;
+    }
+    .answer-input:focus { border-color: var(--indigo); }
+    .unit-suffix { font-size: 15px; font-weight: 700; color: var(--muted); }
+    .submit-btn {
+      padding: 12px 22px; border-radius: 12px; background: var(--indigo); color: #fff;
+      font-size: 14px; font-weight: 700; transition: all .2s;
+    }
+    .submit-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: .55; cursor: default; }
+
+    /* FEEDBACK & SOLUTION */
+    .hint-box {
+      display: none; padding: 12px 16px; border-radius: 12px;
+      background: var(--gold-light); border: 1px solid rgba(200,149,108,.35);
+      color: var(--ink); font-size: 13.5px; line-height: 1.5;
+    }
+    .hint-box.show { display: block; }
+
+    .feedback-banner {
+      display: none; align-items: center; gap: 12px; padding: 14px 18px;
+      border-radius: 12px; font-size: 14px; line-height: 1.45;
+    }
+    .feedback-banner.show { display: flex; }
+    .feedback-banner.correct {
+      background: var(--emerald-light); border: 1px solid var(--emerald-border); color: var(--emerald);
+    }
+    .feedback-banner.wrong {
+      background: var(--vermilion-light); border: 1px solid var(--vermilion-border); color: var(--vermilion);
+    }
+    .feedback-icon {
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 900; font-size: 15px; flex-shrink: 0;
+      background: rgba(255,255,255,.55);
+    }
+
+    .solution-card {
+      display: none; padding: 16px 18px; border-radius: 12px;
+      background: var(--paper-light); border: 1px solid var(--line);
+    }
+    .solution-card.show { display: block; }
+    .solution-title {
+      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
+      color: var(--indigo); margin-bottom: 8px;
+    }
+    .solution-steps {
+      padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: var(--ink);
+    }
+    .solution-steps li + li { margin-top: 4px; }
+
+    .card-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding-top: 6px; border-top: 1px solid var(--line);
+    }
+    .aux-btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--paper-light); font-size: 13px; font-weight: 600; color: var(--indigo);
+      transition: all .2s;
+    }
+    .aux-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .next-btn {
+      display: none; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 12px;
+      background: var(--vermilion); color: #fff; font-size: 14px; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(183,70,78,.28); transition: all .2s;
+    }
+    .next-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    /* TOAST */
+    .toast-popup {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--indigo-dark); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 100;
+    }
+    .toast-popup.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .page-footer {
+      margin-top: auto; padding: 18px 5vw; border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--muted);
+    }
+    .page-footer a { color: var(--indigo); font-weight: 700; text-decoration: none; }
+    .page-footer a:hover { color: var(--vermilion); }
+
+    @media (max-width: 680px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .options-grid { grid-template-columns: 1fr; }
+      .task-card { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand" href="../pages/maths/math_7.html">
+      <span class="brand-mark" aria-hidden="true">△</span>
+      <span class="brand-text">
+        <span class="brand-name">НЕШкола</span>
+        <span class="brand-sub">Геометрия · 7 класс</span>
+      </span>
+    </a>
+
+    <div class="nav-actions">
+      <span class="xp-counter" id="nav-xp-counter">0 XP</span>
+      <button type="button" class="nav-btn theme-toggle-btn" id="theme-toggle-btn" aria-label="Переключить тему" title="Переключить тему">
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <a class="nav-btn" href="../pages/maths/math_7_triangle_congruence_lesson.html">📘 Конспект</a>
+      <a class="nav-btn" href="../pages/maths/math_7.html">← 7 класс</a>
+      <a class="nav-btn" href="../profile.html">Профиль</a>
+    </div>
+  </header>
+
+  <main class="trainer-shell">
+    <header class="trainer-header">
+      <div class="trainer-kicker">Геометрия · 7 класс · Треугольники</div>
+      <h1 class="trainer-title">Признаки равенства треугольников</h1>
+      <p class="trainer-desc">Отрабатывай 1-й (СУС), 2-й (УСУ) и 3-й (ССС) признаки равенства треугольников по чертежам и решай задачи с общими сторонами и вертикальными углами.</p>
+    </header>
+
+    <section class="stats-bar" aria-label="Статистика тренажёра">
+      <div class="stat-card">
+        <div class="stat-label">Серия</div>
+        <div class="stat-value streak" id="stat-streak">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Точность</div>
+        <div class="stat-value" id="stat-accuracy">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Решено</div>
+        <div class="stat-value" id="stat-solved">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Звание</div>
+        <div class="stat-rank-text" id="stat-rank">Начинающий 🥉</div>
+      </div>
+    </section>
+
+    <nav class="cat-selector" aria-label="Фильтр по темам">
+      <button type="button" class="cat-pill active" data-cat="all">Все признаки</button>
+      <button type="button" class="cat-pill" data-cat="sas">1-й признак (СУС)</button>
+      <button type="button" class="cat-pill" data-cat="asa">2-й признак (УСУ)</button>
+      <button type="button" class="cat-pill" data-cat="sss">3-й признак (ССС)</button>
+      <button type="button" class="cat-pill" data-cat="problems">Задачи на вычисление</button>
+    </nav>
+
+    <section class="cheat-card" id="cheat-card">
+      <div class="cheat-header" id="cheat-header">
+        <span>📖 Шпаргалка: 3 признака равенства треугольников</span>
+        <span id="cheat-toggle-text">Открыть ▼</span>
+      </div>
+      <div class="cheat-body">
+        <div class="cheat-grid">
+          <div class="cheat-item">
+            <span class="cheat-sym">1-й (СУС)</span>
+            <strong>Две стороны и угол между ними</strong><br>
+            Если две стороны и угол <em>между ними</em> одного треугольника равны двум сторонам и углу между ними другого, треугольники равны.
+          </div>
+          <div class="cheat-item">
+            <span class="cheat-sym">2-й (УСУ)</span>
+            <strong>Сторона и два прилежащих угла</strong><br>
+            Если сторона и два <em>прилежащих к ней</em> угла одного треугольника равны стороне и двум прилежащим углам другого, треугольники равны.
+          </div>
+          <div class="cheat-item">
+            <span class="cheat-sym">3-й (ССС)</span>
+            <strong>Три стороны</strong><br>
+            Если три стороны одного треугольника соответственно равны трём сторонам другого треугольника, то такие треугольники равны.
+          </div>
+          <div class="cheat-item">
+            <span class="cheat-sym">Подсказка</span>
+            <strong>Скрытые равные элементы</strong><br>
+            Ищите на чертеже <em>общую сторону</em> (или общий угол) и <em>вертикальные углы</em> при пересечении прямых — они равны без дополнительных пометок!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="task-card" aria-live="polite">
+      <div class="task-top">
+        <span class="task-topic-badge" id="task-topic-badge">Признаки равенства</span>
+        <button type="button" class="task-mode-toggle" id="task-mode-toggle" title="Переключить режим ввода">
+          <span id="toggle-label">Режим: выбор ответа</span>
+        </button>
+      </div>
+
+      <div class="task-prompt" id="task-prompt">Загрузка задания...</div>
+      <div class="task-question-box" id="task-question-box"></div>
+      <div id="task-visual-box"></div>
+
+      <div class="options-grid" id="options-grid">
+        <button type="button" class="option-btn" data-idx="0"><span class="opt-key">1</span><span class="opt-text"></span></button>
+        <button type="button" class="option-btn" data-idx="1"><span class="opt-key">2</span><span class="opt-text"></span></button>
+        <button type="button" class="option-btn" data-idx="2"><span class="opt-key">3</span><span class="opt-text"></span></button>
+        <button type="button" class="option-btn" data-idx="3"><span class="opt-key">4</span><span class="opt-text"></span></button>
+      </div>
+
+      <div class="input-mode-box" id="input-mode-box">
+        <input type="text" class="answer-input" id="answer-input" inputmode="decimal" placeholder="Введите число" autocomplete="off" />
+        <span class="unit-suffix" id="unit-suffix"></span>
+        <button type="button" class="submit-btn" id="submit-answer-btn">Проверить</button>
+      </div>
+
+      <div class="hint-box" id="hint-box"></div>
+
+      <div class="feedback-banner" id="feedback-banner">
+        <span class="feedback-icon" id="feedback-icon"></span>
+        <div id="feedback-text"></div>
+      </div>
+
+      <div class="solution-card" id="solution-card">
+        <div class="solution-title">Разбор решения</div>
+        <ol class="solution-steps" id="solution-steps"></ol>
+      </div>
+
+      <div class="card-actions">
+        <div>
+          <button type="button" class="aux-btn" id="btn-show-hint">💡 Подсказка</button>
+        </div>
+        <div>
+          <button type="button" class="next-btn" id="next-btn">
+            <span>Следующее задание</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-popup" id="toast-popup"></div>
+
+  <footer class="page-footer">
+    <span>НЕШкола · Геометрия 7 класс · Признаки равенства треугольников</span>
+    <a href="../pages/maths/math_7.html">← Вернуться в 7 класс</a>
+  </footer>
+
+  <script src="../js/math_theme_toggle.js" defer></script>
+  <script src="../js/trainer_rank_tracker.js?v=2.2"></script>
+  <script src="../js/triangle_congruence_trainer.js"></script>
+  <script src="../js/auth_sync.js"></script>
+  <script>
+    (function () {
+      const TRAINER_ID = 'triangle_congruence';
+      let currentCategory = 'all';
+      let currentTask = null;
+      let hasAnswered = false;
+      let preferManualMode = false;
+      let sessionSolved = 0;
+      let totalAttempts = 0;
+
+      const statStreak = document.getElementById('stat-streak');
+      const statAccuracy = document.getElementById('stat-accuracy');
+      const statSolved = document.getElementById('stat-solved');
+      const statRank = document.getElementById('stat-rank');
+      const navXpCounter = document.getElementById('nav-xp-counter');
+
+      const taskTopicBadge = document.getElementById('task-topic-badge');
+      const taskPrompt = document.getElementById('task-prompt');
+      const taskQuestionBox = document.getElementById('task-question-box');
+      const taskVisualBox = document.getElementById('task-visual-box');
+      const optionsGrid = document.getElementById('options-grid');
+      const inputModeBox = document.getElementById('input-mode-box');
+      const answerInput = document.getElementById('answer-input');
+      const unitSuffix = document.getElementById('unit-suffix');
+      const submitAnswerBtn = document.getElementById('submit-answer-btn');
+      const taskModeToggle = document.getElementById('task-mode-toggle');
+      const toggleLabel = document.getElementById('toggle-label');
+
+      const hintBox = document.getElementById('hint-box');
+      const btnShowHint = document.getElementById('btn-show-hint');
+      const feedbackBanner = document.getElementById('feedback-banner');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackText = document.getElementById('feedback-text');
+      const solutionCard = document.getElementById('solution-card');
+      const solutionSteps = document.getElementById('solution-steps');
+      const nextBtn = document.getElementById('next-btn');
+      const toastPopup = document.getElementById('toast-popup');
+
+      let audioCtx = null;
+      function playTone(freq, type, dur) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+      function playSuccessSound() {
+        playTone(523.25, 'sine', 0.12);
+        setTimeout(() => playTone(659.25, 'sine', 0.14), 80);
+        setTimeout(() => playTone(783.99, 'sine', 0.25), 160);
+      }
+      function playErrorSound() {
+        playTone(260, 'sawtooth', 0.14);
+        setTimeout(() => playTone(200, 'sawtooth', 0.22), 100);
+      }
+
+      function showToast(msg) {
+        if (!toastPopup) return;
+        toastPopup.textContent = msg;
+        toastPopup.classList.add('show');
+        clearTimeout(window.__tcToastTimer);
+        window.__tcToastTimer = setTimeout(() => toastPopup.classList.remove('show'), 3200);
+      }
+
+      function syncStats() {
+        if (window.TrainerTracker) {
+          const rec = TrainerTracker.getRecord(TRAINER_ID);
+          if (statStreak) statStreak.textContent = rec.currentStreak || 0;
+          if (statSolved) statSolved.textContent = rec.totalSolved || 0;
+          if (statRank) statRank.textContent = rec.maxRank || 'Начинающий 🥉';
+        }
+        if (statAccuracy) {
+          statAccuracy.textContent = totalAttempts > 0 ? Math.round((sessionSolved / totalAttempts) * 100) + '%' : '—';
+        }
+        try {
+          const xp = parseInt(localStorage.getItem('user_xp') || '0', 10);
+          if (navXpCounter) navXpCounter.textContent = `${xp} XP`;
+        } catch (e) {}
+      }
+
+      function applyInputVisibility() {
+        if (!currentTask) return;
+        const canManual = !currentTask.forceChoice;
+        taskModeToggle.style.display = canManual ? 'inline-flex' : 'none';
+
+        if (canManual && preferManualMode) {
+          optionsGrid.style.display = 'none';
+          inputModeBox.classList.add('show');
+          toggleLabel.textContent = 'Режим: ручной ввод';
+          if (!hasAnswered) answerInput.focus();
+        } else {
+          optionsGrid.style.display = 'grid';
+          inputModeBox.classList.remove('show');
+          toggleLabel.textContent = 'Режим: выбор ответа';
+        }
+      }
+
+      function loadNewTask() {
+        if (!window.TriangleCongruenceTrainer) return;
+        hasAnswered = false;
+        currentTask = TriangleCongruenceTrainer.generateTask(currentCategory);
+
+        taskTopicBadge.textContent = currentTask.catName || 'Треугольники';
+        taskPrompt.textContent = currentTask.prompt || '';
+        taskQuestionBox.innerHTML = currentTask.questionText || '';
+        taskVisualBox.innerHTML = currentTask.svgHtml || '';
+        unitSuffix.textContent = currentTask.unitSuffix || '';
+
+        answerInput.value = '';
+        answerInput.disabled = false;
+        submitAnswerBtn.disabled = false;
+
+        const opts = currentTask.options || [];
+        optionsGrid.querySelectorAll('.option-btn').forEach((btn, idx) => {
+          btn.className = 'option-btn';
+          btn.disabled = false;
+          const opt = opts[idx];
+          if (opt) {
+            btn.hidden = false;
+            btn.querySelector('.opt-text').innerHTML = opt.html || opt.text;
+            btn.onclick = () => {
+              if (hasAnswered) return;
+              const res = TriangleCongruenceTrainer.checkAnswer(currentTask, idx);
+              finishAnswer(res.isCorrect, btn);
+            };
+          } else {
+            btn.hidden = true;
+          }
+        });
+
+        hintBox.classList.remove('show');
+        hintBox.textContent = '';
+        feedbackBanner.className = 'feedback-banner';
+        solutionCard.classList.remove('show');
+        solutionSteps.innerHTML = '';
+        nextBtn.style.display = 'none';
+
+        applyInputVisibility();
+      }
+
+      function finishAnswer(isCorrect, clickedBtn) {
+        hasAnswered = true;
+        answerInput.disabled = true;
+        submitAnswerBtn.disabled = true;
+
+        optionsGrid.querySelectorAll('.option-btn').forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === currentTask.correctOptionIndex) btn.classList.add('correct');
+        });
+        if (clickedBtn && !isCorrect) clickedBtn.classList.add('wrong');
+
+        totalAttempts++;
+        const fullAns = `${currentTask.displayAnswer}${currentTask.unitSuffix ? ' ' + currentTask.unitSuffix : ''}`.trim();
+
+        if (isCorrect) {
+          sessionSolved++;
+          playSuccessSound();
+          feedbackBanner.className = 'feedback-banner correct show';
+          feedbackIcon.textContent = '✓';
+          feedbackText.innerHTML = `<strong>Верно!</strong> Ответ: <strong>${fullAns}</strong> (+2 XP)`;
+
+          try {
+            const curXp = parseInt(localStorage.getItem('user_xp') || '0', 10);
+            localStorage.setItem('user_xp', String(curXp + 2));
+            const curBonus = parseInt(localStorage.getItem('studyBonusXp') || '0', 10);
+            localStorage.setItem('studyBonusXp', String(curBonus + 2));
+          } catch (e) {}
+
+          if (window.TrainerTracker) {
+            const prevRank = TrainerTracker.getRecord(TRAINER_ID).maxRank || '';
+            const res = TrainerTracker.recordAttempt(TRAINER_ID, true);
+            syncStats();
+            if (res && res.maxRank && res.maxRank !== 'Не начат' && prevRank && res.maxRank !== prevRank) {
+              showToast('🎖️ Новое звание: ' + res.maxRank);
+            } else if (res && res.currentStreak > 0 && res.currentStreak % 5 === 0) {
+              showToast(`🔥 Серия ${res.currentStreak} правильных ответов подряд!`);
+            }
+          } else {
+            syncStats();
+          }
+        } else {
+          playErrorSound();
+          feedbackBanner.className = 'feedback-banner wrong show';
+          feedbackIcon.textContent = '✕';
+          feedbackText.innerHTML = `<strong>Не совсем так.</strong> Правильный ответ: <strong>${fullAns}</strong>.`;
+
+          if (window.TrainerTracker) {
+            TrainerTracker.recordAttempt(TRAINER_ID, false);
+          }
+          syncStats();
+          showSolution();
+        }
+
+        nextBtn.style.display = 'inline-flex';
+        nextBtn.focus();
+      }
+
+      function showSolution() {
+        if (!currentTask || !currentTask.solutionSteps) return;
+        solutionSteps.innerHTML = '';
+        currentTask.solutionSteps.forEach(s => {
+          const li = document.createElement('li');
+          li.innerHTML = s;
+          solutionSteps.appendChild(li);
+        });
+        solutionCard.classList.add('show');
+      }
+
+      submitAnswerBtn.addEventListener('click', () => {
+        if (hasAnswered || !currentTask) return;
+        const val = answerInput.value.trim();
+        if (!val) { answerInput.focus(); return; }
+        const res = TriangleCongruenceTrainer.checkAnswer(currentTask, val);
+        finishAnswer(res.isCorrect, null);
+      });
+
+      answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!hasAnswered) submitAnswerBtn.click();
+          else loadNewTask();
+        }
+      });
+
+      taskModeToggle.addEventListener('click', () => {
+        preferManualMode = !preferManualMode;
+        applyInputVisibility();
+      });
+
+      btnShowHint.addEventListener('click', () => {
+        if (!currentTask || !currentTask.hint) return;
+        hintBox.innerHTML = `<strong>Подсказка:</strong> ${currentTask.hint}`;
+        hintBox.classList.add('show');
+      });
+
+      nextBtn.addEventListener('click', loadNewTask);
+
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentCategory = btn.getAttribute('data-cat');
+          loadNewTask();
+        });
+      });
+
+      const cheatCard = document.getElementById('cheat-card');
+      const cheatHeader = document.getElementById('cheat-header');
+      const cheatToggleText = document.getElementById('cheat-toggle-text');
+      cheatHeader.addEventListener('click', () => {
+        const isOpen = cheatCard.classList.toggle('open');
+        cheatToggleText.textContent = isOpen ? 'Скрыть ▲' : 'Открыть ▼';
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && e.target.tagName === 'INPUT') return;
+        const choiceActive = currentTask && (currentTask.forceChoice || !preferManualMode);
+        if (!hasAnswered && choiceActive && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          const btn = optionsGrid.querySelector(`[data-idx="${idx}"]`);
+          if (btn && !btn.hidden) btn.click();
+        } else if (hasAnswered && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          loadNewTask();
+        }
+      });
+
+      syncStats();
+      loadNewTask();
+    })();
+  </script>
+</body>
+</html>

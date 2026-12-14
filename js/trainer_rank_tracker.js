@@ -119,6 +119,26 @@
             ]
         },
         {
+            id: 'triangle_congruence',
+            name: 'Признаки равенства треугольников (7 класс)',
+            shortName: 'Признаки равенства',
+            subject: 'Математика',
+            category: 'Геометрия',
+            classNum: '7 класс',
+            url: '../math_moduls/triangle_congruence_trainer.html',
+            profileUrl: 'math_moduls/triangle_congruence_trainer.html',
+            icon: '△',
+            description: '1-й (СУС), 2-й (УСУ) и 3-й (ССС) признаки равенства треугольников по чертежам и задачи на вычисление сторон и углов.',
+            rankTiers: [
+                { min: 30, title: 'Архимаг доказательств 👑' },
+                { min: 20, title: 'Мастер признаков 🧙' },
+                { min: 14, title: 'Эксперт чертежей 💎' },
+                { min: 8,  title: 'Знаток треугольников 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'powers_compare',
             name: 'Сравнение степеней (<, >, =)',
             shortName: 'Сравнение степеней',
@@ -1130,6 +1150,7 @@
                 else if (path.includes('units_conversion')) trainerId = 'units_conversion';
                 else if (path.includes('visual_geometry_5')) trainerId = 'visual_geometry_5';
                 else if (path.includes('sets_5')) trainerId = 'sets_5';
+                else if (path.includes('triangle_congruence')) trainerId = 'triangle_congruence';
 
                 if (!trainerId) return;
 
