@@ -4953,6 +4953,7 @@ def format_methodical_plan_row(r: Any) -> Dict[str, Any]:
         'studentId': r['student_id'],
         'studentName': r['student_name'] or (r['linked_student_name'] if ('linked_student_name' in r.keys() and r['linked_student_name']) else ''),
         'linkedStudentUsername': r['linked_student_username'] if 'linked_student_username' in r.keys() else '',
+        'studentSchoolGrade': r['student_school_grade'] if ('student_school_grade' in r.keys() and r['student_school_grade']) else '',
         'title': r['title'],
         'academicYear': r['academic_year'] or '2026-2027',
         'subject': r['subject'] or 'Математика',
@@ -5141,7 +5142,8 @@ def get_methodical_plans(
         query = """
             SELECT p.*,
                    t.display_name as teacher_name, t.username as teacher_username,
-                   s.display_name as linked_student_name, s.username as linked_student_username
+                   s.display_name as linked_student_name, s.username as linked_student_username,
+                   s.school_grade as student_school_grade
             FROM methodical_plans p
             JOIN users t ON p.teacher_id = t.id
             LEFT JOIN users s ON p.student_id = s.id
@@ -5183,7 +5185,8 @@ def get_methodical_plan_by_id(plan_id: int, tz_offset_minutes: Optional[int] = N
             """
             SELECT p.*,
                    t.display_name as teacher_name, t.username as teacher_username,
-                   s.display_name as linked_student_name, s.username as linked_student_username
+                   s.display_name as linked_student_name, s.username as linked_student_username,
+                   s.school_grade as student_school_grade
             FROM methodical_plans p
             JOIN users t ON p.teacher_id = t.id
             LEFT JOIN users s ON p.student_id = s.id

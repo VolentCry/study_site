@@ -21,6 +21,17 @@
     let isEditing = false;
     let currentActiveStudentId = null;
     let currentActiveStudentName = null;
+    let currentActiveStudentGrade = null;
+
+    function shouldShowExamParts(plan) {
+        const rawGrade = (plan && plan.studentSchoolGrade != null && String(plan.studentSchoolGrade).trim() !== '')
+            ? String(plan.studentSchoolGrade).trim()
+            : (currentActiveStudentGrade || '');
+        if (!rawGrade) return false;
+        const num = parseInt(rawGrade, 10);
+        if (isNaN(num)) return false;
+        return num >= 9;
+    }
 
     // Месяцы учебного года по умолчанию
     const ACADEMIC_MONTHS = [
@@ -1117,11 +1128,13 @@
                         id: null,
                         studentId: parseInt(preselectStudentId, 10) || null,
                         studentName: sLabel,
+                        studentSchoolGrade: currentActiveStudentGrade || '',
                         title: `Методический план · ${sLabel}`
                     } : {
                         id: null,
                         studentId: parseInt(preselectStudentId, 10) || null,
                         studentName: sLabel,
+                        studentSchoolGrade: currentActiveStudentGrade || '',
                         title: `Методический план · ${sLabel}`,
                         academicYear: '2026-2027',
                         subject: 'Математика',
@@ -1392,6 +1405,7 @@
 
         const p = currentPlan;
         applyScheduleSyncToPlan(p);
+        const showExamParts = shouldShowExamParts(p);
         const targetStudentId = p.studentId || currentActiveStudentId;
         const targetStudentName = p.studentName || currentActiveStudentName || 'Ученик';
 
@@ -1491,7 +1505,7 @@
                 <div class="plan-section-header">
                     <div>
                         <h3 class="plan-section-title">Список тем</h3>
-                        <div style="font-size:0.8rem; color:#c084fc; font-weight:600;">(Цветом выделены задания 2-ой части)</div>
+                        ${showExamParts ? '<div style="font-size:0.8rem; color:#c084fc; font-weight:600;">(Цветом выделены задания 2-ой части)</div>' : ''}
                     </div>
                     ${canEdit ? `
                         <button type="button" class="btn btn-secondary btn-sm no-print" id="btn-add-topic">
@@ -1502,20 +1516,22 @@
 
                 <div id="topics-list-container">
                     ${(p.topics && p.topics.length) ? p.topics.map((t, idx) => `
-                        <div class="topic-item-row ${t.isPart2 ? 'part2-highlight' : ''}" data-idx="${idx}">
+                        <div class="topic-item-row ${showExamParts && t.isPart2 ? 'part2-highlight' : ''}" data-idx="${idx}">
                             ${canEdit ? '<span class="plan-drag-handle no-print" title="Перетащите для изменения порядка">⋮⋮</span>' : ''}
                             <span class="topic-idx">${idx + 1}.</span>
                             ${canEdit ? `
                                 <input type="text" class="topic-title-input" value="${escapeHtml(t.title || '')}" placeholder="Название темы...">
                                 <input type="text" class="topic-hours-input" value="${escapeHtml(t.hours || '1 занятие')}" placeholder="Часы">
-                                <button type="button" class="topic-part-toggle ${t.isPart2 ? 'active' : ''} no-print" title="Переключить: Задание 2-й части">
-                                    ${t.isPart2 ? '🟣 Часть 2' : '⚪ Часть 1'}
-                                </button>
+                                ${showExamParts ? `
+                                    <button type="button" class="topic-part-toggle ${t.isPart2 ? 'active' : ''} no-print" title="Переключить: Задание 2-й части">
+                                        ${t.isPart2 ? '🟣 Часть 2' : '⚪ Часть 1'}
+                                    </button>
+                                ` : ''}
                                 <button type="button" class="btn-delete-topic no-print" style="background:transparent; border:none; color:var(--muted); cursor:pointer; padding:4px;" title="Удалить тему">🗑️</button>
                             ` : `
                                 <span style="flex:1; font-size:0.9rem;">${escapeHtml(t.title || '')}</span>
                                 <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">— ${escapeHtml(t.hours || '1 занятие')}</span>
-                                ${t.isPart2 ? '<span style="font-size:0.75rem; background:#8b5cf6; color:#fff; padding:2px 8px; border-radius:4px; font-weight:700;">2-я часть</span>' : ''}
+                                ${showExamParts && t.isPart2 ? '<span style="font-size:0.75rem; background:#8b5cf6; color:#fff; padding:2px 8px; border-radius:4px; font-weight:700;">2-я часть</span>' : ''}
                             `}
                         </div>
                     `).join('') : `
@@ -1764,14 +1780,17 @@
             const row = document.createElement('div');
             row.className = 'topic-item-row';
             row.setAttribute('data-idx', newIdx);
+            const showExamParts = shouldShowExamParts(currentPlan);
             row.innerHTML = `
                 <span class="plan-drag-handle no-print" title="Перетащите для изменения порядка">⋮⋮</span>
                 <span class="topic-idx">${newIdx + 1}.</span>
                 <input type="text" class="topic-title-input" placeholder="Название новой темы...">
                 <input type="text" class="topic-hours-input" value="1 занятие" placeholder="Часы">
-                <button type="button" class="topic-part-toggle no-print" title="Переключить: Задание 2-й части">
-                    ⚪ Часть 1
-                </button>
+                ${showExamParts ? `
+                    <button type="button" class="topic-part-toggle no-print" title="Переключить: Задание 2-й части">
+                        ⚪ Часть 1
+                    </button>
+                ` : ''}
                 <button type="button" class="btn-delete-topic no-print" style="background:transparent; border:none; color:var(--muted); cursor:pointer; padding:4px;" title="Удалить тему">🗑️</button>
             `;
             cont.appendChild(row);
@@ -2314,7 +2333,8 @@
     }
 
     // Открытие модального окна методического плана
-    async function openMethodicalPlanModal(studentId = null, studentName = null) {
+    async function openMethodicalPlanModal(studentId = null, studentName = null, studentSchoolGrade = null) {
+        currentActiveStudentGrade = studentSchoolGrade != null ? String(studentSchoolGrade).trim() : null;
         injectStyles();
         ensureModalExists();
         await fetchUserRole();
@@ -2362,9 +2382,9 @@
 
     // Экспорт в глобальное пространство
     const methodicalPlanApi = {
-        open: (studentId = null, studentName = null) => openMethodicalPlanModal(studentId, studentName),
-        openModal: (studentId = null, studentName = null) => openMethodicalPlanModal(studentId, studentName),
-        openForStudent: (studentId, studentName) => openMethodicalPlanModal(studentId, studentName),
+        open: (studentId = null, studentName = null, studentSchoolGrade = null) => openMethodicalPlanModal(studentId, studentName, studentSchoolGrade),
+        openModal: (studentId = null, studentName = null, studentSchoolGrade = null) => openMethodicalPlanModal(studentId, studentName, studentSchoolGrade),
+        openForStudent: (studentId, studentName, studentSchoolGrade = null) => openMethodicalPlanModal(studentId, studentName, studentSchoolGrade),
         openAttachModal: (studentId, studentName) => openAttachModal(studentId, studentName),
         openLinkModal: (studentId, studentName) => openAttachModal(studentId, studentName),
         attach: (studentId, studentName) => openAttachModal(studentId, studentName),

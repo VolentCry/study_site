@@ -2119,9 +2119,9 @@
             if (dossierPlanBtn) {
                 dossierPlanBtn.onclick = () => {
                     if (window.MethodicalPlanManager) {
-                        window.MethodicalPlanManager.openForStudent(u.id, u.displayName || u.username);
+                        window.MethodicalPlanManager.openForStudent(u.id, u.displayName || u.username, u.schoolGrade || '');
                     } else if (window.MethodicalPlan) {
-                        window.MethodicalPlan.open(u.id, u.displayName || u.username);
+                        window.MethodicalPlan.open(u.id, u.displayName || u.username, u.schoolGrade || '');
                     }
                 };
             }
@@ -5991,8 +5991,11 @@
             const subCount = h.submittedCount !== undefined ? h.submittedCount : (h.submissions_count || 0);
             const chkCount = h.checkedCount !== undefined ? h.checkedCount : (h.checked_count || 0);
             const unreviewedCount = Math.max(0, subCount - chkCount);
+            const rawDeadline = h.deadline || h.deadlineAt;
             const createdStr = (h.created_at || h.createdAt) ? formatDateTime(h.created_at || h.createdAt) : '—';
-            const deadlineStr = (h.deadline || h.deadlineAt) ? formatDateTime(h.deadline || h.deadlineAt) : 'Бессрочно';
+            const deadlineStr = rawDeadline ? formatDateTime(rawDeadline) : 'Бессрочно';
+            const deadlineTime = rawDeadline ? new Date(rawDeadline).getTime() : NaN;
+            const isOverdue = !isNaN(deadlineTime) && deadlineTime < Date.now() && p === 1;
 
             let cardExtraClass = '';
             let statusBadge = '';
@@ -6009,6 +6012,11 @@
                 statusBadge = `<span class="badge" style="background:rgba(16,185,129,0.15); color:var(--accent-emerald); font-weight:700; border:1px solid rgba(16,185,129,0.35);">✓ Все проверены</span>`;
                 submissionsBtnText = `👥 Сданные работы (${subCount}) · ✓`;
                 submissionsBtnClass = 'btn-secondary';
+            } else if (isOverdue) {
+                cardExtraClass = 'hw-card-overdue';
+                statusBadge = `<span class="badge" style="background:rgba(239,68,68,0.16); color:#f87171; font-weight:700; border:1px solid rgba(239,68,68,0.4);">⏰ Просрочено</span>`;
+                submissionsBtnText = `👥 Сданные работы (0)`;
+                submissionsBtnClass = 'btn-secondary';
             } else {
                 statusBadge = `<span class="badge" style="background:rgba(148,163,184,0.12); color:var(--muted); font-weight:600; border:1px solid var(--line);">⏳ Ожидает сдачи</span>`;
                 submissionsBtnText = `👥 Сданные работы (0)`;
@@ -6021,8 +6029,12 @@
                 ? `<span class="badge" style="background:rgba(245,158,11,0.16); color:var(--accent-gold); font-weight:800; border:1px solid rgba(245,158,11,0.4);">🏁 Контрольная точка · порог ${cpThreshold}%</span>`
                 : '';
 
+            const cardBorderStyle = isCheckpoint
+                ? 'style="border-color:rgba(245,158,11,0.45);"'
+                : (isOverdue ? 'style="border-color:rgba(239,68,68,0.4);"' : '');
+
             html += `
-                <div class="hw-card ${cardExtraClass} ${isCheckpoint ? 'hw-card-checkpoint' : ''}" id="hw-card-${h.id}" ${isCheckpoint ? 'style="border-color:rgba(245,158,11,0.45);"' : ''}>
+                <div class="hw-card ${cardExtraClass} ${isCheckpoint ? 'hw-card-checkpoint' : ''}" id="hw-card-${h.id}" ${cardBorderStyle}>
                     <div class="hw-card-top">
                         <div class="hw-card-meta">
                             ${cpBadge}
@@ -6031,7 +6043,7 @@
                             ${statusBadge}
                             <span style="color:var(--accent-cyan); font-weight:700;">${escapeHtml(h.subject)}</span>
                             <span title="Дата создания задания" style="display:inline-flex; align-items:center; gap:3px;">📅 Выдано: <strong style="color:var(--ink);">${createdStr}</strong></span>
-                            <span title="Срок сдачи задания" style="display:inline-flex; align-items:center; gap:3px;">⏳ Срок: <strong style="color:var(--ink);">${deadlineStr}</strong></span>
+                            <span title="Срок сдачи задания" style="display:inline-flex; align-items:center; gap:3px; ${isOverdue ? 'color:#f87171;' : ''}">${isOverdue ? '⏰' : '⏳'} Срок: <strong style="color:${isOverdue ? '#f87171' : 'var(--ink)'};">${deadlineStr}</strong></span>
                         </div>
                         <h3 class="hw-card-title">${escapeHtml(h.title)}</h3>
                         ${h.description ? `<p style="font-size:0.85rem; color:var(--muted);">${escapeHtml(h.description)}</p>` : ''}
