@@ -84,7 +84,7 @@
 
     /* SITE NAV */
     .site-nav {
-      position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 8px 5vw;
+      position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 8px clamp(16px, 3vw, 40px);
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
       background: rgba(251,249,244,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
     }
@@ -114,8 +114,8 @@
 
     /* SHELL */
     .trainer-shell {
-      max-width: 940px; margin: 0 auto; width: 100%; padding: 22px 5vw 56px;
-      display: flex; flex-direction: column; gap: 16px;
+      max-width: 1220px; margin: 0 auto; width: 100%; padding: 24px 24px 56px;
+      display: flex; flex-direction: column; gap: 18px;
     }
 
     /* HEADER */
@@ -127,11 +127,11 @@
       text-transform: uppercase; border-radius: 999px; margin-bottom: 8px;
     }
     .trainer-title {
-      font: 900 clamp(24px, 4.2vw, 36px)/1.18 'Unbounded', 'Onest', serif;
-      color: var(--indigo-dark); margin-bottom: 6px;
+      font: 900 clamp(24px, 3.6vw, 36px)/1.18 'Unbounded', 'Onest', serif;
+      color: var(--indigo-dark); margin-bottom: 8px;
     }
     .trainer-desc {
-      max-width: 700px; margin: 0 auto; color: var(--muted); font-size: 14px; line-height: 1.5;
+      max-width: 860px; margin: 0 auto; color: var(--muted); font-size: 14px; line-height: 1.5;
     }
 
     /* STATS */
@@ -180,7 +180,7 @@
     }
     .cheat-card.open .cheat-body { display: block; }
     .cheat-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;
     }
     .cheat-item {
       padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
@@ -195,7 +195,7 @@
     /* MAIN CARD */
     .task-card {
       background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg);
-      padding: 28px 26px; box-shadow: var(--shadow-md);
+      padding: 30px 32px; box-shadow: var(--shadow-md);
       display: flex; flex-direction: column; gap: 18px;
     }
     .task-top {
@@ -347,6 +347,7 @@
     .page-footer a:hover { color: var(--vermilion); }
 
     @media (max-width: 680px) {
+      .trainer-shell { padding: 16px 14px 44px; }
       .stats-bar { grid-template-columns: repeat(2, 1fr); }
       .options-grid { grid-template-columns: 1fr; }
       .task-card { padding: 20px 16px; }
