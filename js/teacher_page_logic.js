@@ -3010,6 +3010,41 @@
     let selectedLessonHomeworkIds = [];
     let availableLessonHomeworks = [];
 
+    function formatShortDateRu(raw) {
+        if (!raw) return '';
+        try {
+            const d = new Date(raw);
+            if (isNaN(d.getTime())) return '';
+            return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function formatHwDateRange(h) {
+        if (!h) return '';
+        const issued = formatShortDateRu(h.createdAt || h.created_at) || '—';
+        const rawDeadline = h.deadlineAt || h.deadline || h.deadline_at;
+        const deadline = rawDeadline ? (formatShortDateRu(rawDeadline) || '—') : 'без срока';
+        return `${issued} – ${deadline}`;
+    }
+
+    function getFilteredLessonHomeworks() {
+        const cid = lessonTargetClass && lessonTargetClass.value ? parseInt(lessonTargetClass.value, 10) : null;
+        const sid = lessonTargetStudent && lessonTargetStudent.value ? parseInt(lessonTargetStudent.value, 10) : null;
+        if (!cid && !sid) return [];
+
+        return availableLessonHomeworks.filter(h => {
+            const hwCid = h.classId != null ? Number(h.classId) : (h.class_id != null ? Number(h.class_id) : null);
+            const hwSid = h.studentId != null ? Number(h.studentId) : (h.student_id != null ? Number(h.student_id) : null);
+            if (sid) {
+                if (hwSid === sid) return true;
+                return hwSid == null && cid != null && hwCid === cid;
+            }
+            return hwSid == null && hwCid === cid;
+        });
+    }
+
     function renderAttachedLessonHomeworks() {
         if (!lessonAttachedHwsList) return;
         if (selectedLessonHomeworkIds.length === 0) {
@@ -3017,8 +3052,9 @@
         } else {
             lessonAttachedHwsList.innerHTML = selectedLessonHomeworkIds.map(hwId => {
                 const hwObj = availableLessonHomeworks.find(h => Number(h.id) === Number(hwId));
+                const dateRange = hwObj ? formatHwDateRange(hwObj) : '';
                 const label = hwObj
-                    ? `${hwObj.title}${hwObj.class_name ? ` (${hwObj.class_name})` : ''}`
+                    ? `${hwObj.title}${dateRange ? ` (${dateRange})` : ''}`
                     : `Д/З #${hwId}`;
                 return `
                     <span class="lesson-hw-chip" style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:9999px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35); color:var(--ink); font-size:0.8rem; font-weight:600;">
@@ -3042,10 +3078,22 @@
     function refreshLessonAttachHwSelectOptions() {
         if (!lessonAttachHw) return;
         const selectedSet = new Set(selectedLessonHomeworkIds.map(Number));
-        lessonAttachHw.innerHTML = '<option value="">➕ Выбрать Д/З для прикрепления...</option>' +
-            availableLessonHomeworks.map(h => {
+        const filteredHws = getFilteredLessonHomeworks();
+        const cid = lessonTargetClass && lessonTargetClass.value ? lessonTargetClass.value : '';
+        const sid = lessonTargetStudent && lessonTargetStudent.value ? lessonTargetStudent.value : '';
+
+        let placeholder = '➕ Выбрать Д/З для прикрепления...';
+        if (!cid && !sid) {
+            placeholder = 'Сначала выберите класс или ученика...';
+        } else if (filteredHws.length === 0) {
+            placeholder = 'Нет выданных Д/З для выбранного ученика';
+        }
+
+        lessonAttachHw.innerHTML = `<option value="">${placeholder}</option>` +
+            filteredHws.map(h => {
                 const isSelected = selectedSet.has(Number(h.id));
-                return `<option value="${h.id}" ${isSelected ? 'disabled' : ''}>${escapeHtml(h.title)} (${escapeHtml(h.class_name)})${isSelected ? ' ✓' : ''}</option>`;
+                const dateRange = formatHwDateRange(h);
+                return `<option value="${h.id}" ${isSelected ? 'disabled' : ''}>${escapeHtml(h.title)} (${escapeHtml(dateRange)})${isSelected ? ' ✓' : ''}</option>`;
             }).join('');
         lessonAttachHw.value = '';
     }
@@ -3123,7 +3171,10 @@
     }
 
     if (lessonTargetStudent) {
-        lessonTargetStudent.addEventListener('change', updateLessonMethodicalPlanTopics);
+        lessonTargetStudent.addEventListener('change', () => {
+            updateLessonMethodicalPlanTopics();
+            refreshLessonAttachHwSelectOptions();
+        });
     }
     if (lessonPlanTopicSelect && lessonInputTitle) {
         lessonPlanTopicSelect.addEventListener('change', () => {
@@ -3179,8 +3230,12 @@
                 lessonTargetClass.__hasStudentListener = true;
                 lessonTargetClass.addEventListener('change', async () => {
                     const cid = lessonTargetClass.value;
-                    if (!lessonTargetStudent) return;
+                    if (!lessonTargetStudent) {
+                        refreshLessonAttachHwSelectOptions();
+                        return;
+                    }
                     lessonTargetStudent.innerHTML = '<option value="">👥 Всему классу (групповой урок)</option>';
+                    refreshLessonAttachHwSelectOptions();
                     if (!cid) return;
 
                     try {
@@ -3197,6 +3252,7 @@
                     } catch(e) {
                         console.error('Error fetching students for class', e);
                     }
+                    refreshLessonAttachHwSelectOptions();
                 });
             }
 
