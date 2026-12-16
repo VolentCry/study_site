@@ -201,6 +201,8 @@
     }
     .def-symbol.vermilion { background: var(--vermilion-light); color: var(--vermilion); }
     .def-symbol.green { background: var(--green-light); color: var(--green); }
+    .def-symbol.gold { background: var(--gold-light); color: var(--gold-deep); }
+    .def-symbol.purple { background: rgba(126, 87, 194, 0.14); color: var(--set-both); }
     .def-card h3 { font-size: 15.5px; font-weight: 800; color: var(--indigo-dark); }
     .def-card p { font-size: 13.8px; color: var(--muted); }
     .mono-chip {
@@ -384,7 +386,7 @@
         <a class="toc-pill" href="#sec-intro">1. Что такое множество</a>
         <a class="toc-pill" href="#sec-member">2. Принадлежит ($\in, \notin$)</a>
         <a class="toc-pill" href="#sec-subset">3. Подмножество ($\subset, \not\subset$)</a>
-        <a class="toc-pill" href="#sec-venn">4. Эйлера–Венна ($\cap, \cup$)</a>
+        <a class="toc-pill" href="#sec-venn">4. Эйлера–Венна ($\cap, \cup, \setminus, \triangle, \overline{A}$)</a>
         <a class="toc-pill" href="#sec-divmult">5. Делители и кратные</a>
         <a class="toc-pill" href="#sec-quiz">6. Самопроверка</a>
       </div>
@@ -545,16 +547,16 @@
       </div>
     </section>
 
-    <!-- КОНЦЕПЦИЯ 04: ДИАГРАММЫ ЭЙЛЕРА-ВЕННА, ПЕРЕСЕЧЕНИЕ И ОБЪЕДИНЕНИЕ -->
+    <!-- КОНЦЕПЦИЯ 04: ДИАГРАММЫ ЭЙЛЕРА-ВЕННА И ОПЕРАЦИИ НАД МНОЖЕСТВАМИ -->
     <section class="concept-card" id="sec-venn">
       <div class="concept-head">
         <div>
           <span class="concept-num">Концепция 04</span>
-          <h2>Пересечение ($\cap$), объединение ($\cup$) и диаграммы Эйлера–Венна</h2>
+          <h2>Операции над множествами и диаграммы Эйлера–Венна</h2>
         </div>
       </div>
 
-      <p>Чтобы видеть связи между множествами глазами, используют <strong>диаграммы Эйлера–Венна</strong> (круги Эйлера–Венна): каждое множество изображают замкнутым овалом или кругом, а его элементы записывают внутри.</p>
+      <p>Чтобы видеть связи между множествами глазами, используют <strong>диаграммы Эйлера–Венна</strong> (круги Эйлера–Венна): каждое множество изображают замкнутым овалом или кругом внутри прямоугольника универсального множества $U$, а его элементы записывают внутри.</p>
 
       <div class="def-grid">
         <article class="def-card">
@@ -568,6 +570,24 @@
           <h3>Объединение множеств ($A \cup B$)</h3>
           <p>Все элементы, которые есть <strong>хотя бы в одном</strong> из множеств ($A$ <strong>ИЛИ</strong> $B$). Общие элементы в фигурных скобках пишут только <strong>один раз</strong>!</p>
           <span class="mono-chip">{1, 2, 3} ∪ {2, 3, 4} = {1, 2, 3, 4}</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol vermilion">\</span>
+          <h3>Разность множеств ($A \setminus B$)</h3>
+          <p>Элементы множества $A$, которых <strong>нет</strong> в $B$ («только в $A$»). Порядок важен: $A \setminus B$ и $B \setminus A$ — это разные множества!</p>
+          <span class="mono-chip">{1, 2, 3} \ {2, 3, 4} = {1}</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol purple">△</span>
+          <h3>Симметрическая разность ($A \triangle B$)</h3>
+          <p>Элементы, которые входят <strong>ровно в одно</strong> из множеств (в $A$ или в $B$, но не в их пересечение): $(A \setminus B) \cup (B \setminus A)$.</p>
+          <span class="mono-chip">{1, 2, 3} △ {2, 3, 4} = {1, 4}</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol gold">Ā</span>
+          <h3>Дополнение множества ($\overline{A}$ или $U \setminus A$)</h3>
+          <p>Все элементы универсального множества (универсума $U$), которые <strong>не принадлежат</strong> $A$. На диаграмме — вся область рамки $U$ снаружи от круга $A$.</p>
+          <span class="mono-chip">U={1..5}, A={1,2} ⇒ Ā={3,4,5}</span>
         </article>
       </div>
 
@@ -586,7 +606,10 @@
             <button type="button" class="seg-btn active" data-vop="all">Всё (A и B)</button>
             <button type="button" class="seg-btn" data-vop="inter">Пересечение A ∩ B</button>
             <button type="button" class="seg-btn" data-vop="union">Объединение A ∪ B</button>
-            <button type="button" class="seg-btn" data-vop="onlyA">Только в A</button>
+            <button type="button" class="seg-btn" data-vop="onlyA">Разность A \ B</button>
+            <button type="button" class="seg-btn" data-vop="onlyB">Разность B \ A</button>
+            <button type="button" class="seg-btn" data-vop="sym">Симм. разность A △ B</button>
+            <button type="button" class="seg-btn" data-vop="compA">Дополнение Ā</button>
           </div>
         </div>
 
@@ -603,8 +626,10 @@
       </div>
 
       <div class="intuition-box">
-        <strong>Формула подсчёта без двойного счёта:</strong> если сложить количество элементов в $A$ и в $B$, то общие элементы из $A \cap B$ посчитаются два раза. Поэтому общее число элементов в объединении равно:
-        <div class="tex-display" style="margin-top:8px;">$$|A \cup B| = |A| + |B| - |A \cap B|$$</div>
+        <strong>Две важные связи между операциями:</strong><br>
+        • <strong>Формула включений–исключений:</strong> если сложить размеры $A$ и $B$, общие элементы посчитаются дважды, поэтому $|A \cup B| = |A| + |B| - |A \cap B|$.<br>
+        • <strong>Симметрическая разность:</strong> $A \triangle B = (A \setminus B) \cup (B \setminus A) = (A \cup B) \setminus (A \cap B)$ — это всё объединение, из которого «вырезали» общую часть.<br>
+        • <strong>Дополнение в универсуме $U$:</strong> множество $A$ и его дополнение $\overline{A}$ не пересекаются ($A \cap \overline{A} = \varnothing$), а вместе дают весь универсум ($A \cup \overline{A} = U$).
       </div>
     </section>
 
@@ -681,7 +706,7 @@
       <div class="concept-head">
         <div>
           <span class="concept-num">Самопроверка</span>
-          <h2>Проверьте понимание в 5 вопросах</h2>
+          <h2>Проверьте понимание в 8 вопросах</h2>
         </div>
       </div>
 
@@ -734,12 +759,42 @@
         </div>
         <div class="quiz-feedback" id="qf-5"></div>
       </div>
+
+      <div class="quiz-item" data-quiz="6">
+        <div class="quiz-q">6. Даны $A = \{2, 4, 6, 8\}$ и $B = \{4, 8, 10\}$. Чему равна разность $A \setminus B$?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="ok">$\{2, 6\}$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong1">$\{10\}$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$\{2, 6, 10\}$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-6"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="7">
+        <div class="quiz-q">7. Для тех же множеств $A = \{2, 4, 6, 8\}$ и $B = \{4, 8, 10\}$ найдите симметрическую разность $A \triangle B$:</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="wrong1">$\{4, 8\}$</button>
+          <button type="button" class="quiz-opt" data-ans="ok">$\{2, 6, 10\}$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$\{2, 4, 6, 8, 10\}$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-7"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="8">
+        <div class="quiz-q">8. Универсальное множество $U = \{1, 2, 3, 4, 5, 6\}$, а $A = \{1, 3, 5\}$. Чему равно дополнение $\overline{A}$?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="ok">$\{2, 4, 6\}$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong1">$\{1, 3, 5\}$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$\varnothing$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-8"></div>
+      </div>
     </section>
 
     <section class="practice-cta">
       <div>
         <h3>Закрепите тему на практике</h3>
-        <p>Отработайте знаки ∈, ∉, ⊂, ⊄, пересечение и объединение множеств в интерактивном тренажёре или вернитесь ко всем темам.</p>
+        <p>Отработайте знаки ∈, ∉, ⊂, ⊄, пересечение, объединение, разность, симметрическую разность и дополнение множеств в интерактивном тренажёре.</p>
       </div>
       <div class="cta-btns">
         <a class="cta-btn" href="../../math_moduls/sets_5_trainer.html">Тренажёр: Множества →</a>
@@ -1174,7 +1229,8 @@
 
       function drawTwoSetEulerDiagram(svg, opts) {
         const {
-          onlyA, both, onlyB, labelA, labelB, caption,
+          onlyA, both, onlyB, outsideBoth = [],
+          labelA, labelB, labelU = 'U', caption,
           op = 'all', clipPrefix = 'venn'
         } = opts;
 
@@ -1186,78 +1242,111 @@
         const cBothFill = cssVar('--set-both-fill') || 'rgba(126,87,194,0.28)';
         const cUnionFill = cssVar('--set-union-fill') || 'rgba(46,125,50,0.18)';
         const cGreen = cssVar('--green') || '#2e7d32';
+        const cGold = cssVar('--gold-deep') || cssVar('--gold') || '#c8956c';
         const cMuted = cssVar('--muted') || '#697383';
+        const cStage = cssVar('--stage-bg') || (isDarkTheme() ? '#0f1522' : '#f8f6f0');
 
         svg.innerHTML = '';
+
+        const isCompA = op === 'compA';
+        if (isCompA) {
+          svg.appendChild(svgEl('rect', {
+            x: 14, y: 6, width: 612, height: 252, rx: 14,
+            fill: cUnionFill, stroke: cGreen, 'stroke-width': 1.8, 'stroke-dasharray': '5 3'
+          }));
+          drawLabelPill(svg, 70, 24, labelU, cGreen);
+        }
 
         const isDisjoint = both.length === 0 && (onlyA.length > 0 || onlyB.length > 0);
         const isBSubsetA = onlyB.length === 0 && both.length > 0 && onlyA.length > 0;
         const isASubsetB = onlyA.length === 0 && both.length > 0 && onlyB.length > 0;
 
         if (isDisjoint) {
-          const cxA = 198, cxB = 442, cy = 152, r = 98;
-          const fillA = op === 'union' ? cUnionFill : (op === 'inter' ? 'transparent' : cAFill);
-          const fillB = op === 'union' ? cUnionFill : (op === 'inter' || op === 'onlyA' ? 'transparent' : cBFill);
+          const cxA = 202, cxB = 438, cy = 152, r = 94;
+          const fillA = isCompA ? cStage : (op === 'union' ? cUnionFill : (op === 'inter' || op === 'onlyB' ? 'transparent' : cAFill));
+          const fillB = isCompA ? cUnionFill : (op === 'union' ? cUnionFill : (op === 'inter' || op === 'onlyA' ? 'transparent' : cBFill));
 
           svg.appendChild(svgEl('circle', {
             cx: cxA, cy, r, fill: fillA, stroke: op === 'union' ? cGreen : cA,
             'stroke-width': op === 'onlyA' || op === 'union' ? 2.8 : 2.3,
-            opacity: op === 'inter' ? 0.35 : 1
+            opacity: (op === 'inter' || op === 'onlyB' || isCompA) ? 0.42 : 1
           }));
           svg.appendChild(svgEl('circle', {
-            cx: cxB, cy, r, fill: fillB, stroke: op === 'union' ? cGreen : cB,
-            'stroke-width': op === 'union' ? 2.8 : 2.3,
-            opacity: op === 'onlyA' || op === 'inter' ? 0.35 : 1
+            cx: cxB, cy, r, fill: fillB, stroke: (op === 'union' || isCompA) ? cGreen : cB,
+            'stroke-width': (op === 'union' || op === 'onlyB' || isCompA) ? 2.8 : 2.3,
+            opacity: (op === 'onlyA' || op === 'inter') ? 0.35 : 1
           }));
 
-          drawLabelPill(svg, cxA, 30, labelA, op === 'union' ? cGreen : cA);
-          drawLabelPill(svg, cxB, 30, labelB, op === 'union' ? cGreen : cB);
+          drawLabelPill(svg, cxA, 28, labelA, op === 'union' ? cGreen : cA);
+          drawLabelPill(svg, cxB, 28, labelB, (op === 'union' || isCompA) ? cGreen : cB);
 
           const colsA = onlyA.length <= 2 ? onlyA.length : (onlyA.length <= 4 ? 2 : 3);
           const colsB = onlyB.length <= 2 ? onlyB.length : (onlyB.length <= 4 ? 2 : 3);
           const posA = getGridPositions(cxA, cy, onlyA.length, Math.max(1, colsA), 38, 38);
           const posB = getGridPositions(cxB, cy, onlyB.length, Math.max(1, colsB), 38, 38);
-          renderZoneTokens(svg, onlyA, posA, op === 'union' ? cGreen : cA, op === 'inter');
-          renderZoneTokens(svg, onlyB, posB, op === 'union' ? cGreen : cB, op === 'inter' || op === 'onlyA');
+          renderZoneTokens(svg, onlyA, posA, op === 'union' ? cGreen : cA, op === 'inter' || op === 'onlyB' || isCompA);
+          renderZoneTokens(svg, onlyB, posB, (op === 'union' || isCompA) ? cGreen : cB, op === 'inter' || op === 'onlyA');
 
           if (op === 'inter') {
-            drawLabelPill(svg, 320, cy, 'A ∩ B = ∅', cBoth);
+            drawLabelPill(svg, 320, cy, `${labelA} ∩ ${labelB} = ∅`, cBoth);
+          }
+          if (isCompA && outsideBoth.length) {
+            const leftCount = Math.ceil(outsideBoth.length / 2);
+            const leftOut = outsideBoth.slice(0, leftCount);
+            const rightOut = outsideBoth.slice(leftCount);
+            renderZoneTokens(svg, leftOut, getGridPositions(60, 154, leftOut.length, 1, 34, 36), cGreen, false);
+            renderZoneTokens(svg, rightOut, getGridPositions(580, 154, rightOut.length, 1, 34, 36), cGreen, false);
           }
         } else if (isBSubsetA || isASubsetB) {
           // Nested Euler ellipses: inner set fully inside outer set
           const outerIsA = isBSubsetA;
           const outerItems = outerIsA ? onlyA : onlyB;
           const innerItems = both;
-          const outerColor = op === 'union' ? cGreen : (outerIsA ? cA : cB);
+          const outerColor = (op === 'union' || (isCompA && !outerIsA)) ? cGreen : (outerIsA ? cA : cB);
           const innerColor = op === 'union' ? cGreen : (op === 'inter' ? cBoth : (outerIsA ? cB : cA));
-          const outerFill = op === 'union' ? cUnionFill : (op === 'inter' ? 'transparent' : (outerIsA ? cAFill : cBFill));
-          const innerFill = op === 'union' ? cUnionFill : (op === 'inter' ? cBothFill : (outerIsA ? cBFill : cAFill));
 
-          const oCx = 320, oCy = 154, oRx = 232, oRy = 98;
-          const iCx = outerIsA ? 396 : 244, iCy = 160, iRx = 132, iRy = 68;
+          let outerFill = outerIsA ? cAFill : cBFill;
+          let innerFill = outerIsA ? cBFill : cAFill;
+          if (op === 'union') { outerFill = cUnionFill; innerFill = cUnionFill; }
+          else if (op === 'inter') { outerFill = 'transparent'; innerFill = cBothFill; }
+          else if (op === 'sym') { innerFill = cStage; }
+          else if (op === 'onlyA') { outerFill = outerIsA ? cAFill : 'transparent'; innerFill = outerIsA ? cStage : cAFill; }
+          else if (op === 'onlyB') { outerFill = outerIsA ? 'transparent' : cBFill; innerFill = outerIsA ? cStage : cStage; }
+          else if (isCompA) { outerFill = outerIsA ? cStage : cUnionFill; innerFill = cStage; }
+
+          const oCx = 320, oCy = 154, oRx = 212, oRy = 94;
+          const iCx = outerIsA ? 392 : 248, iCy = 160, iRx = 122, iRy = 66;
 
           svg.appendChild(svgEl('ellipse', {
             cx: oCx, cy: oCy, rx: oRx, ry: oRy,
             fill: outerFill, stroke: outerColor, 'stroke-width': 2.3,
-            opacity: op === 'inter' ? 0.35 : 1
+            opacity: (op === 'inter' || (isCompA && outerIsA) || (op === 'onlyB' && outerIsA) || (op === 'onlyA' && !outerIsA)) ? 0.42 : 1
           }));
           svg.appendChild(svgEl('ellipse', {
             cx: iCx, cy: iCy, rx: iRx, ry: iRy,
             fill: innerFill, stroke: op === 'inter' ? cBoth : innerColor, 'stroke-width': 2.3,
-            opacity: (outerIsA && op === 'onlyA') ? 0.35 : 1
+            opacity: (op === 'sym' || (isCompA) || (outerIsA && (op === 'onlyA' || op === 'onlyB')) || (!outerIsA && op === 'onlyB')) ? 0.35 : 1
           }));
 
-          drawLabelPill(svg, outerIsA ? 204 : 436, 30, outerIsA ? labelA : labelB, outerColor);
+          drawLabelPill(svg, outerIsA ? 210 : 430, 28, outerIsA ? labelA : labelB, outerColor);
           drawLabelPill(svg, iCx, 114, outerIsA ? labelB : labelA, op === 'inter' ? cBoth : innerColor);
 
-          const outerCenterX = outerIsA ? 174 : 466;
+          const outerCenterX = outerIsA ? 182 : 458;
           const posOuter = getGridPositions(outerCenterX, 158, outerItems.length, 2, 36, 36);
           const posInner = getGridPositions(iCx, 174, innerItems.length, 3, 38, 36);
 
-          const outerDimmed = op === 'inter' || (!outerIsA && op === 'onlyA');
-          const innerDimmed = outerIsA && op === 'onlyA';
+          const outerDimmed = op === 'inter' || (isCompA && outerIsA) || (outerIsA && op === 'onlyB') || (!outerIsA && op === 'onlyA');
+          const innerDimmed = op === 'sym' || isCompA || (outerIsA && (op === 'onlyA' || op === 'onlyB')) || (!outerIsA && op === 'onlyB');
           renderZoneTokens(svg, outerItems, posOuter, outerColor, outerDimmed);
           renderZoneTokens(svg, innerItems, posInner, op === 'inter' ? cBoth : innerColor, innerDimmed);
+
+          if (isCompA && outsideBoth.length) {
+            const leftCount = Math.ceil(outsideBoth.length / 2);
+            const leftOut = outsideBoth.slice(0, leftCount);
+            const rightOut = outsideBoth.slice(leftCount);
+            renderZoneTokens(svg, leftOut, getGridPositions(60, 154, leftOut.length, 2, 34, 36), cGreen, false);
+            renderZoneTokens(svg, rightOut, getGridPositions(580, 154, rightOut.length, 2, 34, 36), cGreen, false);
+          }
         } else {
           // Standard symmetrically overlapping Euler-Venn circles
           const cxA = 258, cxB = 382, cy = 150, r = 108;
@@ -1268,41 +1357,77 @@
           defs.appendChild(clipA);
           svg.appendChild(defs);
 
-          const fillA = op === 'union' ? cUnionFill : (op === 'inter' ? 'transparent' : cAFill);
-          const fillB = op === 'union' ? cUnionFill : (op === 'inter' || op === 'onlyA' ? 'transparent' : cBFill);
-
-          svg.appendChild(svgEl('circle', {
-            cx: cxA, cy, r,
-            fill: fillA, stroke: op === 'union' ? cGreen : cA,
-            'stroke-width': op === 'onlyA' || op === 'union' ? 2.8 : 2.3,
-            opacity: op === 'inter' ? 0.42 : 1
-          }));
-          svg.appendChild(svgEl('circle', {
-            cx: cxB, cy, r,
-            fill: fillB, stroke: op === 'union' ? cGreen : cB,
-            'stroke-width': op === 'union' ? 2.8 : 2.3,
-            opacity: op === 'onlyA' ? 0.35 : (op === 'inter' ? 0.42 : 1)
-          }));
-
-          if (op === 'inter' || op === 'all') {
-            const lensGroup = svgEl('g', { 'clip-path': `url(#${clipPrefix}-clip-a)` });
-            lensGroup.appendChild(svgEl('circle', {
+          if (isCompA) {
+            // Paint B in green outside A, then punch out A with stage fill so only U \ A stays green
+            svg.appendChild(svgEl('circle', {
               cx: cxB, cy, r,
-              fill: op === 'inter' ? cBothFill : 'rgba(126, 87, 194, 0.14)'
+              fill: cUnionFill, stroke: cGreen, 'stroke-width': 2.3
             }));
-            svg.appendChild(lensGroup);
+            svg.appendChild(svgEl('circle', {
+              cx: cxA, cy, r,
+              fill: cStage, stroke: cA, 'stroke-width': 2.2, opacity: 0.92
+            }));
+            svg.appendChild(svgEl('circle', {
+              cx: cxB, cy, r,
+              fill: 'none', stroke: cB, 'stroke-width': 2.1, 'stroke-dasharray': '5 4', opacity: 0.75
+            }));
+          } else {
+            const fillA = op === 'union' ? cUnionFill : (op === 'inter' || op === 'onlyB' ? 'transparent' : cAFill);
+            const fillB = op === 'union' ? cUnionFill : (op === 'inter' || op === 'onlyA' ? 'transparent' : cBFill);
+
+            svg.appendChild(svgEl('circle', {
+              cx: cxA, cy, r,
+              fill: fillA, stroke: op === 'union' ? cGreen : cA,
+              'stroke-width': op === 'onlyA' || op === 'union' || op === 'sym' ? 2.8 : 2.3,
+              opacity: (op === 'inter' || op === 'onlyB') ? 0.35 : 1
+            }));
+            svg.appendChild(svgEl('circle', {
+              cx: cxB, cy, r,
+              fill: fillB, stroke: op === 'union' ? cGreen : cB,
+              'stroke-width': op === 'union' || op === 'onlyB' || op === 'sym' ? 2.8 : 2.3,
+              opacity: (op === 'onlyA' || op === 'inter') ? 0.35 : 1
+            }));
+
+            if (op === 'inter' || op === 'all') {
+              const lensGroup = svgEl('g', { 'clip-path': `url(#${clipPrefix}-clip-a)` });
+              lensGroup.appendChild(svgEl('circle', {
+                cx: cxB, cy, r,
+                fill: op === 'inter' ? cBothFill : 'rgba(126, 87, 194, 0.14)'
+              }));
+              svg.appendChild(lensGroup);
+            } else if (op === 'sym') {
+              // Punch out the central lens with stage background so only (A \ B) U (B \ A) stays shaded
+              const lensGroup = svgEl('g', { 'clip-path': `url(#${clipPrefix}-clip-a)` });
+              lensGroup.appendChild(svgEl('circle', { cx: cxB, cy, r, fill: cStage }));
+              svg.appendChild(lensGroup);
+            }
           }
 
           drawLabelPill(svg, 214, 24, labelA, op === 'union' ? cGreen : cA);
-          drawLabelPill(svg, 426, 24, labelB, op === 'union' ? cGreen : cB);
+          drawLabelPill(svg, 426, 24, labelB, (op === 'union' || isCompA) ? cGreen : cB);
 
           const posA = VENN_ONLY_A_LAYOUTS[Math.min(10, Math.max(1, onlyA.length))] || [];
           const posC = VENN_BOTH_LAYOUTS[Math.min(10, Math.max(1, both.length))] || [];
           const posB = (VENN_ONLY_A_LAYOUTS[Math.min(10, Math.max(1, onlyB.length))] || []).map(([x, y]) => [640 - x, y]);
 
-          renderZoneTokens(svg, onlyA, posA, op === 'union' ? cGreen : cA, op === 'inter');
-          renderZoneTokens(svg, both, posC, op === 'union' ? cGreen : cBoth, op === 'onlyA');
-          renderZoneTokens(svg, onlyB, posB, op === 'union' ? cGreen : cB, op === 'inter' || op === 'onlyA');
+          const dimA = op === 'inter' || op === 'onlyB' || isCompA;
+          const dimBoth = op === 'onlyA' || op === 'onlyB' || op === 'sym' || isCompA;
+          const dimB = op === 'inter' || op === 'onlyA';
+
+          const colorA = op === 'union' ? cGreen : (op === 'sym' ? cGold : cA);
+          const colorB = (op === 'union' || isCompA) ? cGreen : (op === 'sym' ? cGold : cB);
+
+          renderZoneTokens(svg, onlyA, posA, colorA, dimA);
+          renderZoneTokens(svg, both, posC, op === 'union' ? cGreen : cBoth, dimBoth);
+          renderZoneTokens(svg, onlyB, posB, colorB, dimB);
+
+          if (isCompA && outsideBoth.length) {
+            const leftCount = Math.ceil(outsideBoth.length / 2);
+            const leftOut = outsideBoth.slice(0, leftCount);
+            const rightOut = outsideBoth.slice(leftCount);
+            renderZoneTokens(svg, leftOut, getGridPositions(80, 152, leftOut.length, 2, 36, 38), cGreen, false);
+            renderZoneTokens(svg, rightOut, getGridPositions(560, 152, rightOut.length, 2, 36, 38), cGreen, false);
+          }
 
           if (!both.length && op === 'inter') {
             drawLabelPill(svg, 320, cy, '∅', cBoth);
@@ -1324,17 +1449,30 @@
         const onlyB = data.B.filter((x) => !setA.has(x));
         const both = data.A.filter((x) => setB.has(x));
         const union = Array.from(new Set([...data.A, ...data.B])).sort((a, b) => a - b);
+        const symDiff = [...onlyA, ...onlyB].sort((a, b) => a - b);
+
+        const maxEl = Math.max(10, ...data.A, ...data.B);
+        const uMax = vennState.preset === 'divisors' ? Math.max(18, maxEl) : (vennState.preset === 'subset' ? Math.max(12, maxEl) : maxEl);
+        const universe = Array.from({ length: uMax }, (_, i) => i + 1);
+        const compA = universe.filter((x) => !setA.has(x));
+        const unionSet = new Set(union);
+        const outsideBoth = universe.filter((x) => !unionSet.has(x));
+        const labelU = `U = {1..${uMax}}`;
 
         const op = vennState.op;
         let opCaption = `Все элементы множеств ${data.labelA} и ${data.labelB}`;
-        if (op === 'inter') opCaption = `${data.labelA} ∩ ${data.labelB} — только общие элементы`;
-        if (op === 'union') opCaption = `${data.labelA} ∪ ${data.labelB} — все элементы вместе без повторов`;
-        if (op === 'onlyA') opCaption = `Элементы, которые есть в ${data.labelA}, но не входят в ${data.labelB}`;
+        if (op === 'inter') opCaption = `${data.labelA} ∩ ${data.labelB} — пересечение (только общие элементы)`;
+        if (op === 'union') opCaption = `${data.labelA} ∪ ${data.labelB} — объединение (все элементы без повторов)`;
+        if (op === 'onlyA') opCaption = `${data.labelA} \\ ${data.labelB} — разность (есть в ${data.labelA}, но нет в ${data.labelB})`;
+        if (op === 'onlyB') opCaption = `${data.labelB} \\ ${data.labelA} — разность (есть в ${data.labelB}, но нет в ${data.labelA})`;
+        if (op === 'sym') opCaption = `${data.labelA} △ ${data.labelB} — симметрическая разность (ровно в одном из множеств)`;
+        if (op === 'compA') opCaption = `Ā = U \\ ${data.labelA} — дополнение ${data.labelA} (все элементы универсума U, не входящие в ${data.labelA})`;
 
         drawTwoSetEulerDiagram(vennSvgEl, {
-          onlyA, both, onlyB,
+          onlyA, both, onlyB, outsideBoth,
           labelA: data.labelA,
           labelB: data.labelB,
+          labelU,
           caption: opCaption,
           op,
           clipPrefix: 'venn'
@@ -1356,6 +1494,22 @@
           <div class="readout-item">
             <span class="readout-label">Объединение (${data.labelA} ∪ ${data.labelB})</span>
             <span class="readout-val" style="color:var(--green);">${formatSet(union)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Разность (${data.labelA} \\ ${data.labelB})</span>
+            <span class="readout-val" style="color:var(--set-a);">${formatSet(onlyA)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Разность (${data.labelB} \\ ${data.labelA})</span>
+            <span class="readout-val" style="color:var(--set-b);">${formatSet(onlyB)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Симм. разность (${data.labelA} △ ${data.labelB})</span>
+            <span class="readout-val" style="color:var(--gold-deep);">${formatSet(symDiff)}</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Дополнение Ā (в ${labelU})</span>
+            <span class="readout-val" style="color:var(--green);">${formatSet(compA)}</span>
           </div>
         `;
       }
@@ -1509,6 +1663,21 @@
           ok: 'Верно! Делители числа 8 не превышают 8 — их всего четыре: {1, 2, 4, 8}. А кратных бесконечно много: 8, 16, 24, 32...',
           wrong1: '16 не является делителем числа 8 (8 на 16 нацело не делится) — число 16 кратно 8, то есть 16 ∈ K(8).',
           wrong2: '2 — это делитель числа 8 (2 ∈ D(8)), а не кратное, так как 2 на 8 без остатка не делится.'
+        },
+        6: {
+          ok: 'Точно! Разность A \\ B — это элементы из A, которых нет в B. Числа 4 и 8 есть в B, поэтому убираем их и получаем {2, 6}.',
+          wrong1: '{10} — это обратная разность B \\ A, а не A \\ B.',
+          wrong2: '{2, 6, 10} — это симметрическая разность A △ B, а в A \\ B число 10 не входит, так как 10 ∉ A.'
+        },
+        7: {
+          ok: 'Верно! Симметрическая разность A △ B = (A \\ B) ∪ (B \\ A) включает элементы только из A ({2, 6}) и только из B ({10}) — всего {2, 6, 10}.',
+          wrong1: '{4, 8} — это пересечение A ∩ B, а при симметрической разности общую часть наоборот исключают.',
+          wrong2: '{2, 4, 6, 8, 10} — это объединение A ∪ B, туда ошибочно попало пересечение {4, 8}.'
+        },
+        8: {
+          ok: 'Отлично! Дополнение Ā содержит все элементы универсума U, которые не попали в A = {1, 3, 5}, то есть {2, 4, 6}.',
+          wrong1: '{1, 3, 5} — это само множество A, а дополнение Ā состоит из всех остальных элементов U.',
+          wrong2: 'Пустое множество получилось бы, если бы A совпадало со всем универсумом U.'
         }
       };
 
