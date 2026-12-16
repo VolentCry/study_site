@@ -1,7 +1,8 @@
 /**
  * Тренажёр по математике · 5 класс
  * «Множества и операции над ними: множества, подмножества,
- * принадлежность (∈, ∉), пересечение (∩), объединение (∪)»
+ * принадлежность (∈, ∉), пересечение (∩), объединение (∪),
+ * разность (\), симметрическая разность (△), дополнение (Ā) и смешанные выражения»
  *
  * Содержит генераторы задач с SVG-диаграммами Эйлера–Венна,
  * пошаговые объяснения и модуль проверки ответов.
@@ -77,9 +78,14 @@
     return shuffle(pool).slice(0, count);
   }
 
+  function symDiffSets(a, b) {
+    return unionSets(diffSets(a, b), diffSets(b, a));
+  }
+
   /**
    * Строит компактную SVG-диаграмму Эйлера–Венна для двух множеств A и B.
-   * Поддерживает режим подсветки: 'none', 'intersection', 'union'.
+   * Использует явные высококонтрастные цвета (#ffffff фон, #1e293b текст) для читаемости в любых темах.
+   * Поддерживает режим подсветки: 'none', 'intersection', 'union', 'onlyA', 'onlyB', 'sym'.
    */
   function buildVennSvg(onlyA, both, onlyB, opts = {}) {
     const labelA = opts.labelA || 'A';
@@ -87,58 +93,160 @@
     const highlight = opts.highlight || 'none';
     const hideItems = Boolean(opts.hideItems);
 
-    const w = 360;
-    const h = 210;
-    const cxA = 135;
-    const cxB = 225;
-    const cy = 110;
-    const r = 74;
+    const w = 380;
+    const h = 224;
+    const cxA = 148;
+    const cxB = 232;
+    const cy = 122;
+    const r = 76;
 
-    const fillA = highlight === 'union'
-      ? 'rgba(16, 185, 129, 0.22)'
-      : 'rgba(54, 95, 145, 0.14)';
-    const fillB = highlight === 'union'
-      ? 'rgba(16, 185, 129, 0.22)'
-      : 'rgba(183, 70, 78, 0.14)';
+    const cA = '#263f61';
+    const cB = '#b7464e';
+    const cBoth = '#6d28d9';
+    const cGreen = '#047857';
+    const cGold = '#b45309';
 
-    let interFill = '';
+    let fillA = 'rgba(38, 63, 97, 0.10)';
+    let fillB = 'rgba(183, 70, 78, 0.10)';
+    let strokeA = cA;
+    let strokeB = cB;
+    let strokeWidthA = 2.4;
+    let strokeWidthB = 2.4;
+
+    if (highlight === 'union') {
+      fillA = 'rgba(16, 185, 129, 0.22)';
+      fillB = 'rgba(16, 185, 129, 0.22)';
+      strokeA = cGreen;
+      strokeB = cGreen;
+      strokeWidthA = 2.8;
+      strokeWidthB = 2.8;
+    } else if (highlight === 'intersection') {
+      fillA = 'rgba(38, 63, 97, 0.05)';
+      fillB = 'rgba(183, 70, 78, 0.05)';
+    } else if (highlight === 'onlyA') {
+      fillA = 'rgba(38, 63, 97, 0.20)';
+      fillB = 'rgba(183, 70, 78, 0.04)';
+      strokeA = cA;
+      strokeB = 'rgba(183, 70, 78, 0.45)';
+      strokeWidthA = 2.8;
+    } else if (highlight === 'onlyB') {
+      fillA = 'rgba(38, 63, 97, 0.04)';
+      fillB = 'rgba(183, 70, 78, 0.20)';
+      strokeA = 'rgba(38, 63, 97, 0.45)';
+      strokeB = cB;
+      strokeWidthB = 2.8;
+    } else if (highlight === 'sym') {
+      fillA = 'rgba(217, 119, 6, 0.18)';
+      fillB = 'rgba(217, 119, 6, 0.18)';
+      strokeA = cGold;
+      strokeB = cGold;
+      strokeWidthA = 2.6;
+      strokeWidthB = 2.6;
+    }
+
+    let overlaySvg = '';
     if (highlight === 'intersection') {
-      interFill = `
-        <defs>
-          <clipPath id="clipA_${cxA}"><circle cx="${cxA}" cy="${cy}" r="${r}"/></clipPath>
-        </defs>
-        <circle cx="${cxB}" cy="${cy}" r="${r}" fill="rgba(126, 87, 194, 0.30)" clip-path="url(#clipA_${cxA})"/>
+      overlaySvg = `
+        <defs><clipPath id="clipA_venn"><circle cx="${cxA}" cy="${cy}" r="${r}"/></clipPath></defs>
+        <circle cx="${cxB}" cy="${cy}" r="${r}" fill="rgba(109, 40, 217, 0.28)" clip-path="url(#clipA_venn)"/>
+      `;
+    } else if (highlight === 'onlyA') {
+      // Перекрытие круга B маскируем белым фоном, чтобы светилась только левая часть A \ B
+      overlaySvg = `
+        <defs><clipPath id="clipB_mask"><circle cx="${cxB}" cy="${cy}" r="${r}"/></clipPath></defs>
+        <circle cx="${cxA}" cy="${cy}" r="${r}" fill="#ffffff" clip-path="url(#clipB_mask)"/>
+      `;
+    } else if (highlight === 'onlyB') {
+      overlaySvg = `
+        <defs><clipPath id="clipA_mask"><circle cx="${cxA}" cy="${cy}" r="${r}"/></clipPath></defs>
+        <circle cx="${cxB}" cy="${cy}" r="${r}" fill="#ffffff" clip-path="url(#clipA_mask)"/>
+      `;
+    } else if (highlight === 'sym') {
+      overlaySvg = `
+        <defs><clipPath id="clipA_sym"><circle cx="${cxA}" cy="${cy}" r="${r}"/></clipPath></defs>
+        <circle cx="${cxB}" cy="${cy}" r="${r}" fill="#ffffff" clip-path="url(#clipA_sym)"/>
       `;
     }
 
-    function renderList(items, x, startY, stepY, color) {
+    function renderZone(items, x, centerY, color, opacity = 1) {
       if (hideItems || !items || items.length === 0) return '';
-      const shown = items.slice(0, 5);
+      const shown = items.slice(0, 6);
+      const stepY = shown.length > 4 ? 19 : 23;
+      const startY = centerY - ((shown.length - 1) * stepY) / 2;
       return shown.map((val, idx) => {
         const y = startY + idx * stepY;
-        return `<text x="${x}" y="${y}" fill="${color}" font-family="Onest, sans-serif" font-size="14" font-weight="700" text-anchor="middle">${val}</text>`;
+        return `<text x="${x}" y="${y}" dominant-baseline="central" fill="${color}" fill-opacity="${opacity}" font-family="Onest, sans-serif" font-size="13.5" font-weight="800" text-anchor="middle">${val}</text>`;
       }).join('');
     }
 
-    const stepA = onlyA.length > 3 ? 20 : 24;
-    const startA = cy - ((Math.min(onlyA.length, 5) - 1) * stepA) / 2 + 5;
-    const stepBoth = both.length > 3 ? 20 : 24;
-    const startBoth = cy - ((Math.min(both.length, 5) - 1) * stepBoth) / 2 + 5;
-    const stepB = onlyB.length > 3 ? 20 : 24;
-    const startB = cy - ((Math.min(onlyB.length, 5) - 1) * stepB) / 2 + 5;
+    const opA = (highlight === 'intersection' || highlight === 'onlyB') ? 0.35 : 1;
+    const opBoth = (highlight === 'onlyA' || highlight === 'onlyB' || highlight === 'sym') ? 0.3 : 1;
+    const opB = (highlight === 'intersection' || highlight === 'onlyA') ? 0.35 : 1;
 
     return `
       <div class="sets-svg-wrap" style="display:flex; justify-content:center; margin:14px 0 4px;">
         <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="sets-venn-svg" style="max-width:100%; height:auto; border-radius:12px;">
-          <rect x="0" y="0" width="${w}" height="${h}" rx="12" fill="var(--stage-bg, #f8f6f0)" stroke="var(--line, rgba(38,63,97,0.18))" stroke-width="1"/>
-          <circle cx="${cxA}" cy="${cy}" r="${r}" fill="${fillA}" stroke="var(--set-a, #365f91)" stroke-width="2.5"/>
-          <circle cx="${cxB}" cy="${cy}" r="${r}" fill="${fillB}" stroke="var(--set-b, #b7464e)" stroke-width="2.5"/>
-          ${interFill}
-          <text x="${cxA - 48}" y="30" fill="var(--set-a, #365f91)" font-family="Unbounded, Onest, sans-serif" font-size="15" font-weight="800" text-anchor="middle">${labelA}</text>
-          <text x="${cxB + 48}" y="30" fill="var(--set-b, #b7464e)" font-family="Unbounded, Onest, sans-serif" font-size="15" font-weight="800" text-anchor="middle">${labelB}</text>
-          ${renderList(onlyA, cxA - 36, startA, stepA, 'var(--ink, #202a3a)')}
-          ${renderList(both, 180, startBoth, stepBoth, 'var(--set-both, #6d28d9)')}
-          ${renderList(onlyB, cxB + 36, startB, stepB, 'var(--ink, #202a3a)')}
+          <rect x="0" y="0" width="${w}" height="${h}" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <circle cx="${cxA}" cy="${cy}" r="${r}" fill="${fillA}" stroke="${strokeA}" stroke-width="${strokeWidthA}"/>
+          <circle cx="${cxB}" cy="${cy}" r="${r}" fill="${fillB}" stroke="${strokeB}" stroke-width="${strokeWidthB}"/>
+          ${overlaySvg}
+          <circle cx="${cxA}" cy="${cy}" r="${r}" fill="none" stroke="${strokeA}" stroke-width="${strokeWidthA}"/>
+          <circle cx="${cxB}" cy="${cy}" r="${r}" fill="none" stroke="${strokeB}" stroke-width="${strokeWidthB}"/>
+          <rect x="${cxA - 44}" y="12" width="52" height="22" rx="11" fill="#f1f5f9" stroke="${cA}" stroke-width="1.3"/>
+          <text x="${cxA - 18}" y="23" dominant-baseline="central" fill="${cA}" font-family="Unbounded, Onest, sans-serif" font-size="12" font-weight="800" text-anchor="middle">${labelA}</text>
+          <rect x="${cxB - 8}" y="12" width="52" height="22" rx="11" fill="#f1f5f9" stroke="${cB}" stroke-width="1.3"/>
+          <text x="${cxB + 18}" y="23" dominant-baseline="central" fill="${cB}" font-family="Unbounded, Onest, sans-serif" font-size="12" font-weight="800" text-anchor="middle">${labelB}</text>
+          ${renderZone(onlyA, 110, cy, '#1e293b', opA)}
+          ${renderZone(both, 190, cy, cBoth, opBoth)}
+          ${renderZone(onlyB, 270, cy, '#1e293b', opB)}
+        </svg>
+      </div>
+    `.trim();
+  }
+
+  /**
+   * Строит SVG-диаграмму для дополнения подмножества (sub ⊂ sup):
+   * внешний овал sup и внутренний овал sub с подсветкой области дополнения (sup \ sub).
+   */
+  function buildSubsetComplementSvg(outerOnly, innerItems, opts = {}) {
+    const labelSup = opts.labelSup || 'U';
+    const labelSub = opts.labelSub || 'A';
+    const w = 380;
+    const h = 224;
+
+    function renderGrid(items, cx, cy, maxCols, color, opacity = 1) {
+      if (!items || items.length === 0) return '';
+      const shown = items.slice(0, 6);
+      const cols = Math.min(maxCols, shown.length);
+      const rows = Math.ceil(shown.length / cols);
+      const gx = 28;
+      const gy = 24;
+      let out = '';
+      let idx = 0;
+      for (let r = 0; r < rows; r++) {
+        const countInRow = (r === rows - 1) ? (shown.length - r * cols) : cols;
+        const startX = cx - ((countInRow - 1) * gx) / 2;
+        const y = cy - ((rows - 1) * gy) / 2 + r * gy;
+        for (let c = 0; c < countInRow && idx < shown.length; c++) {
+          out += `<text x="${startX + c * gx}" y="${y}" dominant-baseline="central" fill="${color}" fill-opacity="${opacity}" font-family="Onest, sans-serif" font-size="13.5" font-weight="800" text-anchor="middle">${shown[idx]}</text>`;
+          idx++;
+        }
+      }
+      return out;
+    }
+
+    return `
+      <div class="sets-svg-wrap" style="display:flex; justify-content:center; margin:14px 0 4px;">
+        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="sets-venn-svg" style="max-width:100%; height:auto; border-radius:12px;">
+          <rect x="0" y="0" width="${w}" height="${h}" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <ellipse cx="190" cy="126" rx="156" ry="78" fill="rgba(16, 185, 129, 0.16)" stroke="#047857" stroke-width="2.5"/>
+          <ellipse cx="242" cy="132" rx="88" ry="52" fill="#ffffff" stroke="#263f61" stroke-width="2.2"/>
+          <rect x="78" y="14" width="70" height="22" rx="11" fill="#ecfdf5" stroke="#047857" stroke-width="1.3"/>
+          <text x="113" y="25" dominant-baseline="central" fill="#047857" font-family="Unbounded, Onest, sans-serif" font-size="11.5" font-weight="800" text-anchor="middle">${labelSup}</text>
+          <rect x="206" y="88" width="72" height="20" rx="10" fill="#f1f5f9" stroke="#263f61" stroke-width="1.2"/>
+          <text x="242" y="98" dominant-baseline="central" fill="#263f61" font-family="Unbounded, Onest, sans-serif" font-size="11" font-weight="800" text-anchor="middle">${labelSub}</text>
+          ${renderGrid(outerOnly, 100, 128, 2, '#047857', 1)}
+          ${renderGrid(innerItems, 242, 142, 3, '#64748b', 0.65)}
         </svg>
       </div>
     `.trim();
@@ -743,11 +851,492 @@
     });
   }
 
+  /* =========================================================================
+   * 5. РАЗНОСТЬ МНОЖЕСТВ (\)
+   * ========================================================================= */
+
+  function genDifferenceSets() {
+    const pool = pickDistinctPool(1, 18, 8);
+    const both = uniqueSorted(pool.slice(0, randInt(2, 3)));
+    const onlyA = uniqueSorted(pool.slice(3, 5));
+    const onlyB = uniqueSorted(pool.slice(5, 8));
+
+    const setA = uniqueSorted([...onlyA, ...both]);
+    const setB = uniqueSorted([...onlyB, ...both]);
+    const askAminusB = Math.random() < 0.55;
+
+    const correct = askAminusB ? onlyA : onlyB;
+    const otherDiff = askAminusB ? onlyB : onlyA;
+    const expr = askAminusB ? 'A \\ B' : 'B \\ A';
+    const first = askAminusB ? 'A' : 'B';
+    const second = askAminusB ? 'B' : 'A';
+
+    const { options, correctIndex } = buildSetOptions(correct, [
+      otherDiff,
+      both,
+      symDiffSets(setA, setB),
+      unionSets(setA, setB)
+    ]);
+
+    const useVenn = Math.random() < 0.55;
+    const svgHtml = useVenn
+      ? buildVennSvg(onlyA, both, onlyB, { highlight: askAminusB ? 'onlyA' : 'onlyB' })
+      : '';
+
+    return makeChoiceTask({
+      category: 'difference',
+      catName: 'Разность множеств (\\)',
+      prompt: `Найдите разность множеств ${expr}:`,
+      questionText: `Даны множества <strong>A = ${formatSet(setA)}</strong> и <strong>B = ${formatSet(setB)}</strong>.<br>Чему равна разность <strong>${expr}</strong>?`,
+      svgHtml,
+      options,
+      correctIndex,
+      hint: `Разность ${expr} содержит элементы, которые есть в ${first}, но отсутствуют в ${second}.`,
+      solutionSteps: [
+        `Возьмём все элементы множества ${first} = ${formatSet(askAminusB ? setA : setB)}.`,
+        `Удалим из них общие элементы из ${first} ∩ ${second} = ${formatSet(both)}, так как они входят в ${second}.`,
+        `Остаётся разность: ${expr} = <strong>${formatSet(correct)}</strong>.`
+      ]
+    });
+  }
+
+  function genDifferenceVennCount() {
+    const pool = pickDistinctPool(1, 20, 9);
+    const both = uniqueSorted(pool.slice(0, randInt(2, 3)));
+    const onlyA = uniqueSorted(pool.slice(3, 6));
+    const onlyB = uniqueSorted(pool.slice(6, 9));
+    const setA = uniqueSorted([...onlyA, ...both]);
+    const setB = uniqueSorted([...onlyB, ...both]);
+
+    const askAminusB = Math.random() < 0.5;
+    const target = askAminusB ? onlyA : onlyB;
+    const expr = askAminusB ? 'A \\ B' : 'B \\ A';
+
+    return makeNumericTask({
+      category: 'difference',
+      catName: 'Разность на диаграмме',
+      prompt: `Сколько элементов в разности ${expr}?`,
+      questionText: `По диаграмме Эйлера–Венна определите, сколько элементов содержит разность <strong>${expr}</strong>.`,
+      svgHtml: buildVennSvg(onlyA, both, onlyB, { highlight: askAminusB ? 'onlyA' : 'onlyB' }),
+      answerNum: target.length,
+      hint: `Разность ${expr} — это элементы, лежащие только в ${askAminusB ? 'A' : 'B'} (без центральной общей части).`,
+      solutionSteps: [
+        `Множество A = ${formatSet(setA)}, множество B = ${formatSet(setB)}.`,
+        `В области ${expr} (вне пересечения) лежат элементы ${formatSet(target)}.`,
+        `Их количество равно <strong>${target.length}</strong>.`
+      ]
+    });
+  }
+
+  function genDifferenceDivisors() {
+    const pairs = [
+      { a: 12, b: 18 },
+      { a: 16, b: 12 },
+      { a: 20, b: 15 },
+      { a: 24, b: 18 },
+      { a: 18, b: 12 }
+    ];
+    const p = pickRandom(pairs);
+    const dA = getDivisors(p.a);
+    const dB = getDivisors(p.b);
+    const diff = diffSets(dA, dB);
+    const inter = intersectSets(dA, dB);
+
+    const { options, correctIndex } = buildSetOptions(diff, [
+      diffSets(dB, dA),
+      inter,
+      symDiffSets(dA, dB)
+    ]);
+
+    return makeChoiceTask({
+      category: 'difference',
+      catName: 'Разность делителей',
+      prompt: 'Найдите разность множеств делителей:',
+      questionText: `Пусть D(${p.a}) и D(${p.b}) — множества делителей чисел ${p.a} и ${p.b}.<br>Чему равна разность <strong>D(${p.a}) \\ D(${p.b})</strong>?`,
+      options,
+      correctIndex,
+      hint: `Выпишите все делители числа ${p.a} и вычеркните те, на которые делится ${p.b}.`,
+      solutionSteps: [
+        `D(${p.a}) = ${formatSet(dA)}.`,
+        `D(${p.b}) = ${formatSet(dB)}.`,
+        `Убираем общие делители ${formatSet(inter)} из D(${p.a}) и получаем: <strong>${formatSet(diff)}</strong>.`
+      ]
+    });
+  }
+
+  /* =========================================================================
+   * 6. СИММЕТРИЧЕСКАЯ РАЗНОСТЬ (△)
+   * ========================================================================= */
+
+  function genSymDifferenceSets() {
+    const pool = pickDistinctPool(1, 18, 8);
+    const both = uniqueSorted(pool.slice(0, randInt(2, 3)));
+    const onlyA = uniqueSorted(pool.slice(3, 5));
+    const onlyB = uniqueSorted(pool.slice(5, 8));
+
+    const setA = uniqueSorted([...onlyA, ...both]);
+    const setB = uniqueSorted([...onlyB, ...both]);
+    const sym = symDiffSets(setA, setB);
+
+    const { options, correctIndex } = buildSetOptions(sym, [
+      both,
+      unionSets(setA, setB),
+      onlyA,
+      onlyB
+    ]);
+
+    const useVenn = Math.random() < 0.55;
+    const svgHtml = useVenn ? buildVennSvg(onlyA, both, onlyB, { highlight: 'sym' }) : '';
+
+    return makeChoiceTask({
+      category: 'sym_difference',
+      catName: 'Симметрическая разность (△)',
+      prompt: 'Найдите симметрическую разность A △ B:',
+      questionText: `Даны множества <strong>A = ${formatSet(setA)}</strong> и <strong>B = ${formatSet(setB)}</strong>.<br>Чему равна симметрическая разность <strong>A △ B</strong>?`,
+      svgHtml,
+      options,
+      correctIndex,
+      hint: 'A △ B = (A \\ B) ∪ (B \\ A) — это элементы, которые входят ровно в одно из множеств (без пересечения).',
+      solutionSteps: [
+        `Только в A: A \\ B = ${formatSet(onlyA)}.`,
+        `Только в B: B \\ A = ${formatSet(onlyB)}.`,
+        `Объединяем эти части (без пересечения ${formatSet(both)}): A △ B = <strong>${formatSet(sym)}</strong>.`
+      ]
+    });
+  }
+
+  function genSymDifferenceVennCount() {
+    const pool = pickDistinctPool(1, 20, 9);
+    const both = uniqueSorted(pool.slice(0, randInt(2, 3)));
+    const onlyA = uniqueSorted(pool.slice(3, 6));
+    const onlyB = uniqueSorted(pool.slice(6, 9));
+    const sym = uniqueSorted([...onlyA, ...onlyB]);
+
+    return makeNumericTask({
+      category: 'sym_difference',
+      catName: 'Симм. разность на диаграмме',
+      prompt: 'Сколько элементов в симметрической разности A △ B?',
+      questionText: `По диаграмме Эйлера–Венна найдите количество элементов в симметрической разности <strong>A △ B</strong>.`,
+      svgHtml: buildVennSvg(onlyA, both, onlyB, { highlight: 'sym' }),
+      answerNum: sym.length,
+      hint: 'Посчитайте все элементы в A и B, кроме тех, которые лежат в центральном пересечении A ∩ B.',
+      solutionSteps: [
+        `В области A \\ B элементов: ${onlyA.length} (${formatSet(onlyA)}).`,
+        `В области B \\ A элементов: ${onlyB.length} (${formatSet(onlyB)}).`,
+        `Всего в A △ B: ${onlyA.length} + ${onlyB.length} = <strong>${sym.length}</strong>.`
+      ]
+    });
+  }
+
+  function genSymDifferenceCardinality() {
+    const onlyA = randInt(3, 9);
+    const onlyB = randInt(3, 9);
+    const both = randInt(2, 5);
+    const nA = onlyA + both;
+    const nB = onlyB + both;
+    const ans = onlyA + onlyB;
+
+    return makeNumericTask({
+      category: 'sym_difference',
+      catName: 'Мощность симм. разности',
+      prompt: 'Найдите количество элементов в A △ B:',
+      questionText: `В множестве A всего <strong>${nA}</strong> элементов, в множестве B — <strong>${nB}</strong> элементов, а в их пересечении A ∩ B — <strong>${both}</strong> элемента.<br>Сколько элементов содержит симметрическая разность <strong>A △ B</strong>?`,
+      answerNum: ans,
+      hint: 'Вычтите общие элементы (A ∩ B) из каждого множества: n(A △ B) = (n(A) − n(A ∩ B)) + (n(B) − n(A ∩ B)).',
+      solutionSteps: [
+        `Найдём число элементов только в A: ${nA} − ${both} = ${onlyA}.`,
+        `Найдём число элементов только в B: ${nB} − ${both} = ${onlyB}.`,
+        `Сложим эти части: ${onlyA} + ${onlyB} = <strong>${ans}</strong>.`
+      ]
+    });
+  }
+
+  /* =========================================================================
+   * 7. ДОПОЛНЕНИЕ ПОДМНОЖЕСТВА (Ā = U \ A)
+   * ========================================================================= */
+
+  function genComplementSubset() {
+    const pool = uniqueSorted(pickDistinctPool(1, 16, randInt(6, 8)));
+    const subSize = randInt(2, 4);
+    const sub = uniqueSorted(shuffle(pool).slice(0, subSize));
+    const comp = diffSets(pool, sub);
+
+    const { options, correctIndex } = buildSetOptions(comp, [
+      sub,
+      pool,
+      uniqueSorted([...comp, sub[0]]),
+      comp.slice(1)
+    ]);
+
+    const useSvg = Math.random() < 0.6;
+    const svgHtml = useSvg
+      ? buildSubsetComplementSvg(comp, sub, { labelSup: 'U', labelSub: 'A ⊂ U' })
+      : '';
+
+    return makeChoiceTask({
+      category: 'complement',
+      catName: 'Дополнение множества (Ā)',
+      prompt: 'Найдите дополнение подмножества A до множества U:',
+      questionText: `Дано множество <strong>U = ${formatSet(pool)}</strong> и его подмножество <strong>A = ${formatSet(sub)}</strong> (A ⊂ U).<br>Чему равно дополнение <strong>Ā = U \\ A</strong>?`,
+      svgHtml,
+      options,
+      correctIndex,
+      hint: 'Дополнение Ā состоит из всех элементов множества U, которые НЕ входят в подмножество A.',
+      solutionSteps: [
+        `Уберём из множества U = ${formatSet(pool)} все элементы подмножества A = ${formatSet(sub)}.`,
+        `Остаются элементы снаружи от A: Ā = <strong>${formatSet(comp)}</strong>.`
+      ]
+    });
+  }
+
+  function genComplementDivisors() {
+    const pairs = [
+      { sup: 12, sub: 4 },
+      { sup: 12, sub: 6 },
+      { sup: 18, sub: 6 },
+      { sup: 18, sub: 9 },
+      { sup: 20, sub: 10 },
+      { sup: 24, sub: 8 },
+      { sup: 16, sub: 4 }
+    ];
+    const p = pickRandom(pairs);
+    const dSup = getDivisors(p.sup);
+    const dSub = getDivisors(p.sub);
+    const comp = diffSets(dSup, dSub);
+
+    const { options, correctIndex } = buildSetOptions(comp, [
+      dSub,
+      dSup,
+      comp.filter(x => x !== p.sup)
+    ]);
+
+    return makeChoiceTask({
+      category: 'complement',
+      catName: 'Дополнение подмножества',
+      prompt: `Найдите дополнение D(${p.sub}) до D(${p.sup}):`,
+      questionText: `Известно, что множество делителей <strong>D(${p.sub}) ⊂ D(${p.sup})</strong>.<br>Найдите дополнение подмножества D(${p.sub}) до множества D(${p.sup}) (то есть <strong>D(${p.sup}) \\ D(${p.sub})</strong>).`,
+      svgHtml: buildSubsetComplementSvg(comp, dSub, { labelSup: `D(${p.sup})`, labelSub: `D(${p.sub})` }),
+      options,
+      correctIndex,
+      hint: `Выпишите все делители числа ${p.sup} и исключите из них делители числа ${p.sub}.`,
+      solutionSteps: [
+        `D(${p.sup}) = ${formatSet(dSup)}.`,
+        `D(${p.sub}) = ${formatSet(dSub)}.`,
+        `Дополнение: D(${p.sup}) \\ D(${p.sub}) = <strong>${formatSet(comp)}</strong>.`
+      ]
+    });
+  }
+
+  function genComplementCount() {
+    const total = randInt(8, 12);
+    const universe = Array.from({ length: total }, (_, i) => i + 1);
+    const subSize = randInt(3, 5);
+    const sub = uniqueSorted(shuffle(universe).slice(0, subSize));
+    const comp = diffSets(universe, sub);
+
+    return makeNumericTask({
+      category: 'complement',
+      catName: 'Мощность дополнения',
+      prompt: 'Сколько элементов содержит дополнение Ā?',
+      questionText: `Дано множество <strong>U = {1, 2, …, ${total}}</strong> и его подмножество <strong>A = ${formatSet(sub)}</strong>.<br>Сколько элементов входит в дополнение <strong>Ā</strong>?`,
+      svgHtml: buildSubsetComplementSvg(comp, sub, { labelSup: `U (1..${total})`, labelSub: 'A ⊂ U' }),
+      answerNum: comp.length,
+      hint: 'Так как A ⊂ U, число элементов дополнения равно разности размеров: n(Ā) = n(U) − n(A).',
+      solutionSteps: [
+        `Во множестве U всего ${total} элементов, в подмножестве A — ${sub.length} элементов.`,
+        `Найдём число элементов вне A: ${total} − ${sub.length} = <strong>${comp.length}</strong>.`,
+        `Элементы дополнения: Ā = ${formatSet(comp)}.`
+      ]
+    });
+  }
+
+  /* =========================================================================
+   * 8. СМЕШАННЫЕ ВЫРАЖЕНИЯ
+   * ========================================================================= */
+
+  function genMixedThreeSetsExpr() {
+    const pool = pickDistinctPool(1, 12, 9);
+    const A = uniqueSorted(pool.slice(0, 4));
+    const B = uniqueSorted([pool[1], pool[2], pool[4], pool[5]]);
+    const C = uniqueSorted([pool[0], pool[2], pool[4], pool[6], pool[7]]);
+
+    const templates = [
+      {
+        expr: '(A ∪ B) ∩ C',
+        step1Label: 'A ∪ B',
+        step1Val: unionSets(A, B),
+        ans: intersectSets(unionSets(A, B), C),
+        wrong1: unionSets(intersectSets(A, B), C),
+        wrong2: diffSets(unionSets(A, B), C),
+        wrong3: intersectSets(A, C)
+      },
+      {
+        expr: '(A ∩ B) ∪ C',
+        step1Label: 'A ∩ B',
+        step1Val: intersectSets(A, B),
+        ans: unionSets(intersectSets(A, B), C),
+        wrong1: intersectSets(unionSets(A, B), C),
+        wrong2: diffSets(C, intersectSets(A, B)),
+        wrong3: intersectSets(A, B)
+      },
+      {
+        expr: '(A ∪ B) \\ C',
+        step1Label: 'A ∪ B',
+        step1Val: unionSets(A, B),
+        ans: diffSets(unionSets(A, B), C),
+        wrong1: diffSets(C, unionSets(A, B)),
+        wrong2: intersectSets(unionSets(A, B), C),
+        wrong3: symDiffSets(unionSets(A, B), C)
+      },
+      {
+        expr: '(A \\ B) ∪ C',
+        step1Label: 'A \\ B',
+        step1Val: diffSets(A, B),
+        ans: unionSets(diffSets(A, B), C),
+        wrong1: unionSets(diffSets(B, A), C),
+        wrong2: intersectSets(diffSets(A, B), C),
+        wrong3: diffSets(A, unionSets(B, C))
+      },
+      {
+        expr: '(A △ B) ∩ C',
+        step1Label: 'A △ B',
+        step1Val: symDiffSets(A, B),
+        ans: intersectSets(symDiffSets(A, B), C),
+        wrong1: intersectSets(unionSets(A, B), C),
+        wrong2: symDiffSets(A, B),
+        wrong3: diffSets(C, symDiffSets(A, B))
+      }
+    ];
+
+    const t = pickRandom(templates);
+    const { options, correctIndex } = buildSetOptions(t.ans, [t.wrong1, t.wrong2, t.wrong3]);
+
+    return makeChoiceTask({
+      category: 'mixed',
+      catName: 'Смешанные выражения',
+      prompt: 'Вычислите значение выражения со множествами:',
+      questionText: `Даны множества:<br><strong>A = ${formatSet(A)}</strong>, <strong>B = ${formatSet(B)}</strong>, <strong>C = ${formatSet(C)}</strong>.<br>Найдите <strong>${t.expr}</strong>.`,
+      options,
+      correctIndex,
+      hint: 'Сначала выполните действие внутри скобок, а затем примените вторую операцию к полученному множеству.',
+      solutionSteps: [
+        `Шаг 1 (в скобках): ${t.step1Label} = ${formatSet(t.step1Val)}.`,
+        `Шаг 2: вычисляем ${t.expr} = <strong>${formatSet(t.ans)}</strong>.`
+      ]
+    });
+  }
+
+  function genMixedWithComplement() {
+    const uMax = randInt(7, 9);
+    const U = Array.from({ length: uMax }, (_, i) => i + 1);
+    const A = uniqueSorted(shuffle(U).slice(0, 4));
+    const B = uniqueSorted(shuffle(U).slice(0, 4));
+
+    const unionAB = unionSets(A, B);
+    const interAB = intersectSets(A, B);
+    const compA = diffSets(U, A);
+    const compB = diffSets(U, B);
+
+    const templates = [
+      {
+        expr: 'U \\ (A ∪ B)',
+        step1: `A ∪ B = ${formatSet(unionAB)}`,
+        ans: diffSets(U, unionAB),
+        wrongs: [diffSets(U, interAB), unionAB, compA]
+      },
+      {
+        expr: 'U \\ (A ∩ B)',
+        step1: `A ∩ B = ${formatSet(interAB)}`,
+        ans: diffSets(U, interAB),
+        wrongs: [diffSets(U, unionAB), interAB, symDiffSets(A, B)]
+      },
+      {
+        expr: '(U \\ A) ∩ B',
+        step1: `Ā = U \\ A = ${formatSet(compA)}`,
+        ans: intersectSets(compA, B),
+        wrongs: [diffSets(A, B), interAB, unionSets(compA, B)]
+      },
+      {
+        expr: '(U \\ B) ∪ A',
+        step1: `B̄ = U \\ B = ${formatSet(compB)}`,
+        ans: unionSets(compB, A),
+        wrongs: [diffSets(B, A), unionAB, intersectSets(compB, A)]
+      }
+    ];
+
+    const t = pickRandom(templates);
+    const { options, correctIndex } = buildSetOptions(t.ans, t.wrongs);
+
+    return makeChoiceTask({
+      category: 'mixed',
+      catName: 'Смешанные выражения с дополнением',
+      prompt: 'Вычислите выражение в универсальном множестве U:',
+      questionText: `Пусть <strong>U = ${formatSet(U)}</strong>, а его подмножества <strong>A = ${formatSet(A)}</strong> и <strong>B = ${formatSet(B)}</strong>.<br>Найдите <strong>${t.expr}</strong>.`,
+      options,
+      correctIndex,
+      hint: 'Сначала найдите множество в скобках (или дополнение до U), а затем выполните оставшееся действие.',
+      solutionSteps: [
+        `Шаг 1: ${t.step1}.`,
+        `Шаг 2: получаем ${t.expr} = <strong>${formatSet(t.ans)}</strong>.`
+      ]
+    });
+  }
+
+  function genMixedCardinality() {
+    const uMax = randInt(10, 14);
+    const U = Array.from({ length: uMax }, (_, i) => i + 1);
+    const pool = shuffle(U);
+    const both = uniqueSorted(pool.slice(0, 2));
+    const onlyA = uniqueSorted(pool.slice(2, 5));
+    const onlyB = uniqueSorted(pool.slice(5, 7));
+    const A = uniqueSorted([...onlyA, ...both]);
+    const B = uniqueSorted([...onlyB, ...both]);
+    const unionAB = unionSets(A, B);
+    const outsideCount = U.length - unionAB.length;
+
+    const askComplementUnion = Math.random() < 0.5;
+    if (askComplementUnion) {
+      return makeNumericTask({
+        category: 'mixed',
+        catName: 'Смешанная задача',
+        prompt: 'Сколько элементов в множестве U \\ (A ∪ B)?',
+        questionText: `В универсальном множестве <strong>U = {1, 2, …, ${uMax}}</strong> выбраны подмножества <strong>A = ${formatSet(A)}</strong> и <strong>B = ${formatSet(B)}</strong>.<br>Сколько элементов не входят ни в A, ни в B — то есть содержатся в <strong>U \\ (A ∪ B)</strong>?`,
+        answerNum: outsideCount,
+        hint: 'Найдите размер объединения A ∪ B (без повторного учёта общих элементов) и вычтите его из размера U.',
+        solutionSteps: [
+          `Объединение A ∪ B = ${formatSet(unionAB)} содержит ${unionAB.length} элементов.`,
+          `Всего в U элементов: ${uMax}.`,
+          `Вне A ∪ B остаётся: ${uMax} − ${unionAB.length} = <strong>${outsideCount}</strong>.`
+        ]
+      });
+    }
+
+    const C = uniqueSorted(pool.slice(1, 5));
+    const exprRes = diffSets(unionAB, C);
+    return makeNumericTask({
+      category: 'mixed',
+      catName: 'Мощность выражения',
+      prompt: 'Сколько элементов в множестве (A ∪ B) \\ C?',
+      questionText: `Даны множества <strong>A = ${formatSet(A)}</strong>, <strong>B = ${formatSet(B)}</strong> и <strong>C = ${formatSet(C)}</strong>.<br>Сколько элементов содержит множество <strong>(A ∪ B) \\ C</strong>?`,
+      answerNum: exprRes.length,
+      hint: 'Сначала объедините A и B, затем уберите из результата все элементы, которые встречаются в C.',
+      solutionSteps: [
+        `Объединение A ∪ B = ${formatSet(unionAB)}.`,
+        `Удаляем элементы множества C = ${formatSet(C)}: остаётся ${formatSet(exprRes)}.`,
+        `Количество элементов равно <strong>${exprRes.length}</strong>.`
+      ]
+    });
+  }
+
   const GENERATORS = {
     elements: [genMembershipSign, genMembershipDescriptor, genWordLettersCount, genDivisorsSet],
     subsets: [genSubsetSign, genPickSubset, genElementVsSubsetTrap],
     intersection: [genIntersectionSets, genIntersectionDivisors, genIntersectionCountOrEmpty],
-    union: [genUnionSets, genUnionCount, genVennWordProblem]
+    union: [genUnionSets, genUnionCount, genVennWordProblem],
+    difference: [genDifferenceSets, genDifferenceVennCount, genDifferenceDivisors],
+    sym_difference: [genSymDifferenceSets, genSymDifferenceVennCount, genSymDifferenceCardinality],
+    complement: [genComplementSubset, genComplementDivisors, genComplementCount],
+    mixed: [genMixedThreeSetsExpr, genMixedWithComplement, genMixedCardinality]
   };
 
   function generateTask(category = 'all') {
@@ -802,6 +1391,8 @@
     GENERATORS,
     formatSet,
     intersectSets,
-    unionSets
+    unionSets,
+    diffSets,
+    symDiffSets
   };
 }));
