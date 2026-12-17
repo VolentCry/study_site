@@ -458,6 +458,18 @@
     box-shadow: 0 0 22px rgba(245, 158, 11, 0.7), 0 0 40px rgba(217, 119, 6, 0.5);
 }
 
+/* LIGHT THEME: NEW YEAR FESTIVE */
+[data-theme="light"] .avatar-wrap[data-frame="newyear"] .avatar-placeholder {
+    background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 55%, #fff1f2 100%);
+    border-color: #0284c7;
+    color: #0369a1;
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.35), 0 0 26px rgba(239, 68, 68, 0.16);
+}
+[data-theme="light"] .avatar-wrap[data-frame="newyear"]::after {
+    border-color: rgba(217, 119, 6, 0.8);
+    box-shadow: 0 0 16px rgba(14, 165, 233, 0.4), 0 0 28px rgba(239, 68, 68, 0.22);
+}
+
 html {
     background-color: var(--ground);
     color: var(--ink);
@@ -1091,6 +1103,82 @@ html.hide-profile-hero .section-wrap {
     100% {
         box-shadow: 0 0 22px rgba(255, 255, 255, 1), 0 0 42px rgba(245, 158, 11, 0.95), inset 0 0 16px rgba(254, 240, 138, 0.8);
     }
+}
+
+/* 7. New Year Festive Frame (Holiday Garland, Pine Crest & Snowflakes) */
+.avatar-wrap[data-frame="newyear"] .avatar-ring {
+    inset: -5%;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    background: conic-gradient(
+        from 0deg,
+        #ef4444 0deg 30deg,
+        #fbbf24 30deg 60deg,
+        #10b981 60deg 90deg,
+        #38bdf8 90deg 120deg,
+        #ef4444 120deg 150deg,
+        #fbbf24 150deg 180deg,
+        #10b981 180deg 210deg,
+        #38bdf8 210deg 240deg,
+        #ef4444 240deg 270deg,
+        #fbbf24 270deg 300deg,
+        #10b981 300deg 330deg,
+        #38bdf8 330deg 360deg
+    ) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: orbitalSpin 14s linear infinite;
+    opacity: 1;
+    z-index: 2;
+}
+.avatar-wrap[data-frame="newyear"]::after {
+    content: '';
+    position: absolute;
+    inset: -9%;
+    border-radius: 50%;
+    border: 2px dotted rgba(254, 240, 138, 0.9);
+    box-shadow:
+        0 0 18px rgba(56, 189, 248, 0.5),
+        0 0 32px rgba(239, 68, 68, 0.3),
+        0 0 42px rgba(251, 191, 36, 0.28);
+    z-index: 1;
+    pointer-events: none;
+    animation: newyearGarlandSpin 22s linear infinite reverse, newyearLightsPulse 2.4s ease-in-out infinite alternate;
+}
+.avatar-wrap[data-frame="newyear"]::before {
+    content: '';
+    position: absolute;
+    inset: -13%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cpath d='M58 14 C46 11 36 16 29 24' stroke='%23059669' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M62 14 C74 11 84 16 91 24' stroke='%23059669' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M54 13 L48 8 M46 14 L40 10 M38 18 L32 15 M66 13 L72 8 M74 14 L80 10 M82 18 L88 15' stroke='%2310b981' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='15' r='2.7' fill='%23ef4444' stroke='%23ffffff' stroke-width='0.7'/%3E%3Ccircle cx='70' cy='15' r='2.7' fill='%23ef4444' stroke='%23ffffff' stroke-width='0.7'/%3E%3Ccircle cx='60' cy='18' r='2.3' fill='%23ef4444' stroke='%23ffffff' stroke-width='0.7'/%3E%3Cpolygon points='60,2 62.6,7.8 68.8,8.4 64,12.5 65.5,18.6 60,15.3 54.5,18.6 56,12.5 51.2,8.4 57.4,7.8' fill='%23fbbf24' stroke='%23b45309' stroke-width='0.9' stroke-linejoin='round'/%3E%3Cg stroke='%2338bdf8' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M13 36 L13 46 M8.7 38.5 L17.3 43.5 M17.3 38.5 L8.7 43.5'/%3E%3Cpath d='M107 38 L107 48 M102.7 40.5 L111.3 45.5 M111.3 40.5 L102.7 45.5'/%3E%3Cpath d='M19 88 L19 95 M15.9 89.8 L22.1 93.2 M22.1 89.8 L15.9 93.2'/%3E%3C/g%3E%3Cpath d='M101 84 L102.6 88.4 L107 90 L102.6 91.6 L101 96 L99.4 91.6 L95 90 L99.4 88.4 Z' fill='%23fbbf24'/%3E%3Cpath d='M60 107 L61.2 110.3 L64.5 111.5 L61.2 112.7 L60 116 L58.8 112.7 L55.5 111.5 L58.8 110.3 Z' fill='%237dd3fc'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    z-index: 4;
+    pointer-events: none;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
+}
+.avatar-wrap[data-frame="newyear"] .avatar-placeholder {
+    border: 2px solid #bae6fd;
+    background: linear-gradient(145deg, #0b2447 0%, #19376d 55%, #09172e 100%);
+    color: #f0f9ff;
+    text-shadow: 0 0 10px rgba(125, 211, 252, 0.75);
+    box-shadow:
+        0 0 24px rgba(56, 189, 248, 0.45),
+        0 0 36px rgba(251, 191, 36, 0.25),
+        inset 0 0 16px rgba(125, 211, 252, 0.3);
+    z-index: 3;
+}
+
+@keyframes newyearGarlandSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes newyearLightsPulse {
+    0% { opacity: 0.72; filter: brightness(0.95); }
+    100% { opacity: 1; filter: brightness(1.18); }
 }
 
 @keyframes neonPulse {
@@ -2817,6 +2905,12 @@ dialog::backdrop {
     box-shadow: 0 0 18px rgba(245, 158, 11, 0.3);
 }
 
+.frame-option-card[data-frame-id="newyear"].active {
+    border-color: #38bdf8;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(239, 68, 68, 0.1));
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+}
+
 .frame-option-card:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -3098,6 +3192,47 @@ dialog::backdrop {
     mix-blend-mode: screen;
 }
 
+/* 7. New Year Mini Preview */
+.frame-preview-box[data-frame="newyear"] .mini-avatar-ring {
+    inset: -3px;
+    border-radius: 50%;
+    border: 2.5px solid transparent;
+    background: conic-gradient(
+        from 0deg,
+        #ef4444 0deg 45deg,
+        #fbbf24 45deg 90deg,
+        #10b981 90deg 135deg,
+        #38bdf8 135deg 180deg,
+        #ef4444 180deg 225deg,
+        #fbbf24 225deg 270deg,
+        #10b981 270deg 315deg,
+        #38bdf8 315deg 360deg
+    ) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: orbitalSpin 14s linear infinite;
+}
+.frame-preview-box[data-frame="newyear"] .mini-avatar-dot {
+    background: linear-gradient(145deg, #0b2447, #19376d);
+    border: 1.5px solid #bae6fd;
+    color: #f0f9ff;
+    position: relative;
+    z-index: 2;
+}
+.frame-preview-box[data-frame="newyear"]::before {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cpath d='M58 14 C46 11 36 16 29 24' stroke='%23059669' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M62 14 C74 11 84 16 91 24' stroke='%23059669' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='15' r='3' fill='%23ef4444'/%3E%3Ccircle cx='70' cy='15' r='3' fill='%23ef4444'/%3E%3Cpolygon points='60,2 62.6,7.8 68.8,8.4 64,12.5 65.5,18.6 60,15.3 54.5,18.6 56,12.5 51.2,8.4 57.4,7.8' fill='%23fbbf24' stroke='%23b45309' stroke-width='1'/%3E%3Cg stroke='%2338bdf8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M13 38 L13 48 M8.7 40.5 L17.3 45.5 M17.3 40.5 L8.7 45.5'/%3E%3Cpath d='M107 40 L107 50 M102.7 42.5 L111.3 47.5 M111.3 42.5 L102.7 47.5'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    z-index: 3;
+    pointer-events: none;
+}
+
 .frame-option-name {
     font-size: 0.78rem;
     font-weight: 700;
@@ -3140,6 +3275,11 @@ dialog::backdrop {
     border: 1px solid rgba(245, 158, 11, 0.45);
     box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
 }
+.frame-option-tag.tag-newyear {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(239, 68, 68, 0.14));
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+}
 
 /* Light theme overrides for frame selector */
 [data-theme="light"] .frame-option-card {
@@ -3158,6 +3298,16 @@ dialog::backdrop {
     border-color: #d97706;
     background: rgba(217, 119, 6, 0.1);
     box-shadow: 0 0 16px rgba(217, 119, 6, 0.25);
+}
+[data-theme="light"] .frame-option-card[data-frame-id="newyear"].active {
+    border-color: #0284c7;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(239, 68, 68, 0.06));
+    box-shadow: 0 0 16px rgba(14, 165, 233, 0.22);
+}
+[data-theme="light"] .frame-option-tag.tag-newyear {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(239, 68, 68, 0.08));
+    color: #0369a1;
+    border-color: rgba(14, 165, 233, 0.35);
 }
 [data-theme="light"] .frame-option-name {
     color: #0f172a;
@@ -3190,6 +3340,11 @@ dialog::backdrop {
 }
 [data-theme="light"] .frame-preview-box[data-frame="gargantua"]::before {
     mix-blend-mode: normal;
+}
+[data-theme="light"] .frame-preview-box[data-frame="newyear"] .mini-avatar-dot {
+    background: linear-gradient(145deg, #f0f9ff, #e0f2fe);
+    border-color: #0284c7;
+    color: #0369a1;
 }
 
 /* Light theme locked frame cards & badges */

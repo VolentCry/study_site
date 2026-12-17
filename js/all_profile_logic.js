@@ -1,3 +1,5 @@
+const UPGRADE_SECTION_ENABLED = false;
+
 // --- 1. TABS SWITCHER ---
 document.addEventListener('DOMContentLoaded', () => {
     const tabBtnStudy = document.getElementById('tab-btn-study');
@@ -378,6 +380,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function switchTab(tabName) {
         if (isParentUser()) return;
+        if (tabName === 'upgrade' && !UPGRADE_SECTION_ENABLED) {
+            tabName = 'study';
+        }
         if (tabName !== 'upgrade' && typeof window.stopTowerBattle === 'function') {
             window.stopTowerBattle();
         }
@@ -491,11 +496,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.switchProfileTab = switchTab;
 
+    if (!UPGRADE_SECTION_ENABLED) {
+        if (tabBtnUpgrade) {
+            tabBtnUpgrade.classList.add('hidden');
+            tabBtnUpgrade.setAttribute('hidden', '');
+            tabBtnUpgrade.setAttribute('aria-hidden', 'true');
+            tabBtnUpgrade.style.display = 'none';
+        }
+        if (tabContentUpgrade) {
+            tabContentUpgrade.classList.add('hidden');
+            tabContentUpgrade.setAttribute('hidden', '');
+            tabContentUpgrade.setAttribute('aria-hidden', 'true');
+            tabContentUpgrade.style.display = 'none';
+        }
+    }
+
     if (tabBtnStudy) tabBtnStudy.addEventListener('click', () => switchTab('study'));
     if (tabBtnOverview) tabBtnOverview.addEventListener('click', () => switchTab('overview'));
     if (tabBtnRanks) tabBtnRanks.addEventListener('click', () => switchTab('ranks'));
     if (tabBtnAchievements) tabBtnAchievements.addEventListener('click', () => switchTab('achievements'));
-    if (tabBtnUpgrade) tabBtnUpgrade.addEventListener('click', () => switchTab('upgrade'));
+    if (tabBtnUpgrade && UPGRADE_SECTION_ENABLED) tabBtnUpgrade.addEventListener('click', () => switchTab('upgrade'));
     if (ranksOpenBtn) ranksOpenBtn.addEventListener('click', () => switchTab('ranks'));
     if (heroMedalsBtn) heroMedalsBtn.addEventListener('click', () => {
         switchTab('achievements');
@@ -511,7 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 toggleDropdown(true);
-                const firstItem = dropdownMenu?.querySelector('.profile-tab-dropdown-item');
+                const firstItem = dropdownMenu?.querySelector('.profile-tab-dropdown-item:not([hidden]):not(.hidden)');
                 if (firstItem) firstItem.focus();
             } else if (e.key === 'Escape') {
                 closeDropdown();
@@ -521,7 +541,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (dropdownMenu) {
         dropdownMenu.addEventListener('keydown', (e) => {
-            const items = Array.from(dropdownMenu.querySelectorAll('.profile-tab-dropdown-item'));
+            const items = Array.from(dropdownMenu.querySelectorAll('.profile-tab-dropdown-item:not([hidden]):not(.hidden)'));
             const curIndex = items.indexOf(document.activeElement);
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
@@ -549,9 +569,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const hash = (window.location.hash || '').toLowerCase();
         if (hash === '#ranks') switchTab('ranks');
         else if (hash.includes('achieve') || hash.includes('medal')) switchTab('achievements');
-        else if (hash === '#upgrade' || hash.includes('prokachka')) switchTab('upgrade');
+        else if ((hash === '#upgrade' || hash.includes('prokachka')) && UPGRADE_SECTION_ENABLED) switchTab('upgrade');
         else if (hash === '#overview') switchTab('overview');
-        else if (hash === '#study') switchTab('study');
+        else if (hash === '#study' || hash === '#upgrade' || hash.includes('prokachka')) switchTab('study');
     });
 
     
@@ -1539,7 +1559,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ? 'ranks' 
         : (hash.includes('achieve') || hash.includes('medal') || storedTab === 'achievements')
             ? 'achievements'
-            : (hash === '#upgrade' || hash.includes('prokachka') || storedTab === 'upgrade')
+            : (UPGRADE_SECTION_ENABLED && (hash === '#upgrade' || hash.includes('prokachka') || storedTab === 'upgrade'))
                 ? 'upgrade'
                 : (hash === '#overview' || storedTab === 'overview')
                     ? 'overview'
@@ -3004,6 +3024,17 @@ function initSettingsModal() {
                 lockReason: ''
             })
         },
+        newyear: {
+            id: 'newyear',
+            name: 'Новогодняя',
+            fullName: 'Новогоднее чудо',
+            checkUnlock: () => ({
+                unlocked: true,
+                reqLabel: 'Новогодний подарок',
+                badgeText: '❄️ Открыто',
+                lockReason: ''
+            })
+        },
         neon: {
             id: 'neon',
             name: 'Неон',
@@ -3147,6 +3178,11 @@ function initSettingsModal() {
     const initialFrame = localStorage.getItem('profileAvatarFrame') || 'orbit';
     applyAvatarFrame(initialFrame);
 
+    window.applyStoredFrame = () => {
+        updateFrameCardsState();
+        applyAvatarFrame(localStorage.getItem('profileAvatarFrame') || 'orbit');
+    };
+
     frameCards.forEach(card => {
         function handleCardSelect() {
             const frameId = card.getAttribute('data-frame-id');
@@ -3174,6 +3210,9 @@ function initSettingsModal() {
 
             if (frameLockNotice) frameLockNotice.classList.add('hidden');
             applyAvatarFrame(frameId);
+            if (window.AuthSync && typeof window.AuthSync.scheduleSync === 'function') {
+                window.AuthSync.scheduleSync(200);
+            }
         }
 
         card.addEventListener('click', handleCardSelect);
@@ -4317,6 +4356,14 @@ initLevelProgressModal();
             checkUnlocked: () => true
         },
         {
+            id: 'newyear',
+            name: 'Новогоднее чудо',
+            desc: 'Праздничная зимняя орбита с гирляндой, звёздным венком и сиянием снежинок.',
+            price: 0,
+            reqLabel: 'Новогодний подарок',
+            checkUnlocked: () => true
+        },
+        {
             id: 'neon',
             name: 'Квантовый неон',
             desc: 'Светящийся бирюзово-фиолетовый ореол, полученный за точность и регулярность вычислений.',
@@ -5154,6 +5201,7 @@ initLevelProgressModal();
 
     // --- Master Initializer ---
     function initUpgradeHub() {
+        if (!UPGRADE_SECTION_ENABLED) return;
         const hubWrap = document.getElementById('tab-content-upgrade');
         if (!hubWrap) return;
 
@@ -5181,6 +5229,7 @@ initLevelProgressModal();
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+        if (!UPGRADE_SECTION_ENABLED) return;
         const storedTab = sessionStorage.getItem('profileActiveTab');
         const hash = (window.location.hash || '').toLowerCase();
         if (hash === '#upgrade' || hash.includes('prokachka') || storedTab === 'upgrade') {
