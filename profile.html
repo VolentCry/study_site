@@ -80,12 +80,7 @@
                         <div class="sidebar-identity-meta">
                             <h1 class="nickname" id="profile-nickname">Ученик</h1>
                             <div class="sidebar-mini-stats">
-                                <span class="sidebar-stat-chip">Решено: <strong id="tasks-count">0</strong></span>
-                                <span>·</span>
-                                <button type="button" class="sidebar-medals-link" id="hero-medals-btn" title="Перейти ко всем медалям">
-                                    <span>Медали:</span>
-                                    <strong id="hero-medals-count">0 / 10</strong>
-                                </button>
+                                <span class="sidebar-stat-chip">Решено задач: <strong id="tasks-count">0</strong></span>
                             </div>
                         </div>
                     </div>
@@ -119,10 +114,6 @@
                         <button type="button" class="profile-tab-btn" id="tab-btn-ranks" role="tab" aria-selected="false" aria-controls="tab-content-ranks">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3z"/></svg>
                             <span>Серии и звания</span>
-                        </button>
-                        <button type="button" class="profile-tab-btn" id="tab-btn-achievements" role="tab" aria-selected="false" aria-controls="tab-content-achievements">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H8v4h8v-4h-1c-.55 0-1-.45-1-1v-2.34"/><path d="M18 4H6v7a6 6 0 0 0 12 0V4z"/></svg>
-                            <span>Медали</span>
                         </button>
                         <button type="button" class="profile-tab-btn hidden" id="tab-btn-upgrade" role="tab" aria-selected="false" hidden aria-hidden="true" tabindex="-1" style="display: none;">
                             <span>Прокачка</span>
@@ -328,11 +319,11 @@
             </div>
 
             <!-- ДВУХКОЛОНОЧНАЯ РАБОЧАЯ СЕТКА: Д/З И ОТЗЫВЫ СЛЕВА, КАЛЕНДАРЬ И ОГЭ/ОПЛАТА СПРАВА -->
-            <div class="study-dashboard-grid">
+            <div class="study-dashboard-grid" id="study-dashboard-grid">
                 <!-- ОСНОВНАЯ КОЛОНКА (СЛЕВА НА ДЕСКТОПЕ, СВЕРХУ НА МОБИЛЬНОМ): Д/З И ОТЗЫВ -->
-                <div class="study-primary-col">
+                <div class="study-primary-col" id="study-primary-col">
                     <!-- СПИСОК МОИХ ДОМАШНИХ ЗАДАНИЙ -->
-                    <div class="study-card">
+                    <div class="study-card study-hw-card" id="student-homeworks-card">
                         <div class="card-section-title">
                             <span>Мои домашние задания</span>
                             <span class="badge-counter" id="active-hw-count">0</span>
@@ -597,54 +588,6 @@
         <!-- TAB 2: RANKS & TRAINERS MATRIX -->
         <div id="tab-content-ranks" class="section-wrap hidden">
             <div id="trainer-ranks-container"></div>
-        </div>
-
-        <!-- TAB 3: MEDALS & ACHIEVEMENTS -->
-        <div id="tab-content-achievements" class="section-wrap hidden">
-            <div class="achievements-page-card">
-                <div class="achievements-page-header">
-                    <h2 class="profile-heading">Медали и достижения</h2>
-                    <p class="profile-subtitle">Награды за регулярные занятия, безупречную точность и прохождение тестирований платформы.</p>
-                </div>
-
-                <div class="achievements-summary-grid">
-                    <div class="trainer-summary-item">
-                        <span class="trainer-summary-label">Открыто медалей</span>
-                        <div class="trainer-summary-val">
-                            <img src="assets/icons/woopicx/trophy.png" class="woopicx-icon summary-icon" alt="" aria-hidden="true" width="28" height="28" loading="lazy">
-                            <span id="ach-stat-earned-total">0 / 10</span>
-                        </div>
-                    </div>
-                    <div class="trainer-summary-item">
-                        <span class="trainer-summary-label">Прогресс коллекции</span>
-                        <div class="trainer-summary-val">
-                            <img src="assets/icons/woopicx/lightning.png" class="woopicx-icon summary-icon" alt="" aria-hidden="true" width="28" height="28" loading="lazy">
-                            <span id="ach-stat-percent">0%</span>
-                        </div>
-                    </div>
-                    <div class="trainer-summary-item">
-                        <span class="trainer-summary-label">Задач решено</span>
-                        <div class="trainer-summary-val">
-                            <img src="assets/icons/woopicx/checkmark.png" class="woopicx-icon summary-icon" alt="" aria-hidden="true" width="28" height="28" loading="lazy">
-                            <span id="ach-stat-solved">0</span>
-                        </div>
-                    </div>
-                    <div class="trainer-summary-item">
-                        <span class="trainer-summary-label">Ранг коллекционера</span>
-                        <div class="trainer-summary-val" style="font-size: 1.15rem;">
-                            <span id="ach-stat-tier">Новичок <img src="assets/icons/woopicx/medal-bronze.png" class="woopicx-icon inline-tier-icon" alt="" aria-hidden="true" width="22" height="22" loading="lazy"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="achievements-filter-row" role="group" aria-label="Фильтр наград">
-                    <button type="button" class="ach-filter-btn active" data-filter="all" id="ach-filter-all">Все награды (10)</button>
-                    <button type="button" class="ach-filter-btn" data-filter="earned" id="ach-filter-earned">Разблокированные (0)</button>
-                    <button type="button" class="ach-filter-btn" data-filter="locked" id="ach-filter-locked">В процессе (10)</button>
-                </div>
-
-                <ul id="achievements-full-grid" class="achievements-full-grid"></ul>
-            </div>
         </div>
 
         <!-- TAB 4: UPGRADE / ПРОКАЧКА (ВРЕМЕННО ОТКЛЮЧЕНО И СКРЫТО) -->
@@ -1220,10 +1163,6 @@
             <button type="button" class="mobile-tab-btn" data-mobile-tab="ranks">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3z"/></svg>
                 <span>Звания</span>
-            </button>
-            <button type="button" class="mobile-tab-btn" data-mobile-tab="achievements">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H8v4h8v-4h-1c-.55 0-1-.45-1-1v-2.34"/><path d="M18 4H6v7a6 6 0 0 0 12 0V4z"/></svg>
-                <span>Медали</span>
             </button>
         </nav>
     </div> <!-- /.profile-app-shell -->

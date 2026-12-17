@@ -239,6 +239,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentAchievementFilter = 'all';
 
     function renderProfileAchievementsPage(activeFilter) {
+        const grid = document.getElementById('achievements-full-grid') || document.getElementById('achievements-list');
+        if (!grid) return;
         if (activeFilter) {
             currentAchievementFilter = activeFilter;
         }
@@ -316,7 +318,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return true;
         });
 
-        const grid = document.getElementById('achievements-full-grid') || document.getElementById('achievements-list');
         if (grid) {
             grid.replaceChildren();
 

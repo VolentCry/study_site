@@ -380,6 +380,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function switchTab(tabName) {
         if (isParentUser()) return;
+        if (tabName === 'achievements') {
+            tabName = 'study';
+        }
         if (tabName === 'upgrade' && !UPGRADE_SECTION_ENABLED) {
             tabName = 'study';
         }
@@ -580,10 +583,9 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('hashchange', () => {
         const hash = (window.location.hash || '').toLowerCase();
         if (hash === '#ranks') switchTab('ranks');
-        else if (hash.includes('achieve') || hash.includes('medal')) switchTab('achievements');
         else if ((hash === '#upgrade' || hash.includes('prokachka')) && UPGRADE_SECTION_ENABLED) switchTab('upgrade');
         else if (hash === '#overview') switchTab('overview');
-        else if (hash === '#study' || hash === '#upgrade' || hash.includes('prokachka')) switchTab('study');
+        else if (hash === '#study' || hash === '#upgrade' || hash.includes('prokachka') || hash.includes('achieve') || hash.includes('medal')) switchTab('study');
     });
 
     
@@ -706,9 +708,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const fbCard = document.getElementById('latest-teacher-feedback-card');
         const billingCard = document.getElementById('student-billing-card');
 
+        const studyGrid = document.getElementById('study-dashboard-grid');
         const authUser = await ensureProfileAuthUser();
         if (!authUser) {
             studentBillingData = null;
+            if (studyGrid) studyGrid.classList.remove('is-teacher-study-view');
             if (fbCard) fbCard.style.display = 'none';
             if (billingCard) billingCard.style.display = 'none';
             renderGuestScheduleState();
@@ -718,29 +722,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const isTeacher = isTeacherUser();
         if (isTeacher) {
+            if (studyGrid) studyGrid.classList.add('is-teacher-study-view');
             if (fbCard) fbCard.style.display = 'none';
             if (billingCard) billingCard.style.display = 'none';
             await fetchMonthSchedule();
-            if (studentHomeworksList) {
-                const hwCard = studentHomeworksList.closest('.study-card');
-                if (hwCard) {
-                    const titleSpan = hwCard.querySelector('.card-section-title span');
-                    if (titleSpan) titleSpan.textContent = 'Панель преподавателя';
-                    const counter = document.getElementById('active-hw-count');
-                    if (counter) counter.style.display = 'none';
-                    studentHomeworksList.innerHTML = `
-                        <div style="text-align:center; padding:1.5rem 1rem;">
-                            <div style="font-size:0.9rem; color:var(--muted); margin-bottom:1rem;">
-                                Вы авторизованы как учитель. Управление домашними заданиями и проверка работ доступны в панели преподавателя.
-                            </div>
-                            <a href="teacher.html#grading" class="hw-action-btn hw-btn-primary" style="display:inline-flex; width:auto; padding:0.6rem 1.2rem; text-decoration:none;">
-                                👩‍🏫 Перейти к проверке домашних заданий
-                            </a>
-                        </div>
-                    `;
-                }
-            }
         } else {
+            if (studyGrid) studyGrid.classList.remove('is-teacher-study-view');
             if (studentHomeworksData) {
                 renderLatestTeacherFeedback(studentHomeworksData);
             }
@@ -1220,32 +1207,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const tName = next.teacher_name || next.teacherName || '';
 
         const isIndividual = Boolean(next.student_id);
-        const indBadge = isIndividual ? '<span class="day-badge" style="background:rgba(251, 191, 36, 0.15); color:var(--accent-gold); border-color:rgba(251, 191, 36, 0.4); margin-left:8px; font-weight:700;">👤 Индивидуально (1-на-1)</span>' : '';
+        const indBadge = isIndividual ? '<span class="day-badge lesson-ind-badge" style="background:rgba(251, 191, 36, 0.15); color:var(--accent-gold); border-color:rgba(251, 191, 36, 0.4); font-weight:700;">👤 Индивидуально (1-на-1)</span>' : '';
 
         nextLessonTitle.textContent = next.title;
+        nextLessonTitle.title = next.title || '';
         nextLessonTime.textContent = whenText;
-        nextLessonClass.innerHTML = `🏫 ${escapeHtml(cName)}${indBadge}`;
+        nextLessonClass.innerHTML = `<span>🏫 ${escapeHtml(cName)}</span>${indBadge}`;
         nextLessonTeacher.textContent = tName ? `Учитель: ${tName}` : '';
 
         if (attachedHws.length > 0) {
             const isTeacher = isTeacherUser();
             const noticeText = attachedHws.length === 1
-                ? (isTeacher ? 'К уроку прикреплено домашнее задание:' : 'К уроку прикреплено задание:')
-                : (isTeacher ? `К уроку прикреплено домашних заданий (${attachedHws.length}):` : `К уроку прикреплено заданий (${attachedHws.length}):`);
-            const btnsHtml = attachedHws.map(hw => {
-                const label = hw.title
-                    ? `${isTeacher ? '👀' : '📝'} ${escapeHtml(hw.title)}`
-                    : (isTeacher ? '👀 Смотреть домашнее задание' : '📝 Решать домашнее задание');
+                ? (isTeacher ? 'К уроку прикреплено Д/З:' : 'К уроку прикреплено задание:')
+                : (isTeacher ? `К уроку прикреплено Д/З (${attachedHws.length}):` : `К уроку прикреплено заданий (${attachedHws.length}):`);
+            const visibleHws = attachedHws.slice(0, 2);
+            const extraCount = attachedHws.length - visibleHws.length;
+            const btnsHtml = visibleHws.map(hw => {
+                const rawTitle = hw.title || (isTeacher ? 'Смотреть домашнее задание' : 'Решать домашнее задание');
+                const prefix = isTeacher ? '👀' : '📝';
+                const fullTitle = `${prefix} ${rawTitle}`;
                 return `
-                    <a href="homework.html?id=${hw.id}" class="hw-action-btn hw-btn-primary" style="text-decoration:none;">
-                        ${label}
+                    <a href="homework.html?id=${hw.id}" class="hw-action-btn hw-btn-primary" title="${escapeHtml(fullTitle)}" style="text-decoration:none;">
+                        <span aria-hidden="true">${prefix}</span>
+                        <span class="hw-btn-text">${escapeHtml(rawTitle)}</span>
                     </a>
                 `;
             }).join('');
             nextLessonActionWrap.innerHTML = `
-                <div style="font-size:0.8rem; color:var(--muted); text-align:right;">${noticeText}</div>
-                <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+                <div class="lesson-hero-action-note">${noticeText}</div>
+                <div class="lesson-hero-action-list">
                     ${btnsHtml}
+                    ${extraCount > 0 ? `<span class="lesson-hero-action-note">+ ещё ${extraCount}</span>` : ''}
                 </div>
             `;
         } else {
@@ -1573,13 +1565,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const hash = (window.location.hash || '').toLowerCase();
     const initialTab = (hash === '#ranks' || storedTab === 'ranks') 
         ? 'ranks' 
-        : (hash.includes('achieve') || hash.includes('medal') || storedTab === 'achievements')
-            ? 'achievements'
-            : (UPGRADE_SECTION_ENABLED && (hash === '#upgrade' || hash.includes('prokachka') || storedTab === 'upgrade'))
-                ? 'upgrade'
-                : (hash === '#overview' || storedTab === 'overview')
-                    ? 'overview'
-                    : 'study';
+        : (UPGRADE_SECTION_ENABLED && (hash === '#upgrade' || hash.includes('prokachka') || storedTab === 'upgrade'))
+            ? 'upgrade'
+            : (hash === '#overview' || storedTab === 'overview')
+                ? 'overview'
+                : 'study';
 
     checkAndApplyRoleView().then(() => {
         if (!isParentUser()) {

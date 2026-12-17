@@ -8198,8 +8198,8 @@ body {
     display: flex;
     min-height: 100vh;
     width: 100%;
-    max-width: 1440px;
-    margin: 0 auto;
+    max-width: none;
+    margin: 0;
 }
 
 /* Desktop Sidebar */
@@ -8264,36 +8264,49 @@ body {
 }
 
 /* Compact Sidebar Student Card */
-.sidebar-identity-card.profile-hero {
+.sidebar-identity-card {
     background: var(--surface-subtle);
     border: 1px solid var(--line);
     border-radius: var(--r);
-    padding: 0.85rem;
+    padding: 0.9rem;
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.95rem;
 }
 
 .sidebar-identity-top {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.75rem;
     min-width: 0;
+    padding: 2px 0;
 }
 
 .sidebar-identity-card .avatar-wrap {
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
     flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 50%;
 }
 .sidebar-identity-card .avatar-placeholder {
-    width: 40px;
-    height: 40px;
-    font-size: 1.05rem;
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+    box-shadow: none !important;
 }
 .sidebar-identity-card .avatar-ring {
-    inset: -3px;
+    inset: 2px !important;
+    box-shadow: none !important;
+}
+.sidebar-identity-card .avatar-wrap[data-frame="newyear"]::before,
+.sidebar-identity-card .avatar-wrap[data-frame="newyear"]::after,
+.sidebar-identity-card .avatar-wrap[data-frame="garland"]::before,
+.sidebar-identity-card .avatar-wrap[data-frame="garland"]::after,
+.sidebar-identity-card .avatar-wrap[data-frame="gargantua"]::before,
+.sidebar-identity-card .avatar-wrap[data-frame="gargantua"]::after {
+    transform: scale(0.84);
 }
 
 .sidebar-identity-meta {
@@ -8527,10 +8540,16 @@ body {
 }
 
 .profile-main-col > main.shell {
-    max-width: 1120px;
+    max-width: 100%;
+    width: 100%;
     margin: 0;
-    padding: 1.5rem clamp(1.25rem, 3vw, 2.25rem) 2.5rem;
+    padding: 1.5rem clamp(1.25rem, 2.5vw, 2.5rem) 2.5rem;
     flex: 1;
+}
+.profile-footer > .shell {
+    max-width: 100%;
+    width: 100%;
+    padding: 0 clamp(1.25rem, 2.5vw, 2.5rem);
 }
 
 .profile-main-col .section-wrap {
@@ -8567,8 +8586,18 @@ body {
     border: 1px solid var(--line) !important;
     border-left: 3px solid var(--accent) !important;
     border-radius: var(--r-lg) !important;
-    padding: 1.25rem 1.5rem !important;
+    padding: 1.15rem 1.4rem !important;
     box-shadow: var(--card-shadow) !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: nowrap;
+    max-height: 185px;
+}
+.lesson-hero-main {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 .next-lesson-hero::before {
     display: none;
@@ -8584,15 +8613,106 @@ body {
     border-radius: 6px;
     display: inline-flex;
     width: fit-content;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.45rem;
 }
 .lesson-hero-title {
-    font-size: clamp(1.05rem, 1.8vw, 1.28rem);
+    font-size: clamp(1.05rem, 1.7vw, 1.25rem);
     font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.45rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.lesson-hero-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.9rem;
+    min-width: 0;
+}
+#next-lesson-class {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    min-width: 0;
+}
+.lesson-ind-badge,
+.lesson-hero-meta .day-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 0 !important;
 }
 .lesson-hero-time {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.lesson-hero-action {
+    flex: 0 1 320px;
+    max-width: 320px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+}
+.lesson-hero-action-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: right;
+}
+.lesson-hero-action-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 100%;
+}
+.lesson-hero-action .hw-action-btn {
+    max-width: 100%;
+    width: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    overflow: hidden;
+    padding: 0 0.9rem;
+}
+.hw-btn-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    display: block;
+}
+@media (max-width: 768px) {
+    .next-lesson-hero {
+        flex-wrap: wrap;
+        max-height: none;
+        padding: 1.05rem 1.15rem !important;
+    }
+    .lesson-hero-action {
+        flex: 1 1 100%;
+        max-width: 100%;
+        align-items: stretch;
+    }
+    .lesson-hero-action-note {
+        text-align: left;
+    }
+    .lesson-hero-action-list {
+        align-items: stretch;
+    }
+    .lesson-hero-action .hw-action-btn {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 /* Study 2-column Grid: Primary Actions (HW) left, Schedule/Calendar right */
@@ -8601,6 +8721,23 @@ body {
     grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.95fr);
     gap: 1.25rem;
     align-items: start;
+}
+.study-dashboard-grid.is-teacher-study-view {
+    grid-template-columns: 1fr;
+}
+.study-dashboard-grid.is-teacher-study-view .study-primary-col {
+    display: none;
+}
+.study-dashboard-grid.is-teacher-study-view .study-secondary-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+@media (max-width: 960px) {
+    .study-dashboard-grid.is-teacher-study-view .study-secondary-col {
+        grid-template-columns: 1fr;
+    }
 }
 .study-primary-col,
 .study-secondary-col {
@@ -9181,7 +9318,7 @@ body.is-parent-view .mobile-level-pill {
 
     .mobile-bottom-nav {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         position: fixed;
         bottom: 0;
         left: 0;
