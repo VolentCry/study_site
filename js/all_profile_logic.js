@@ -3694,6 +3694,8 @@ function initLevelProgressModal() {
     }
 
     function openLevelModal() {
+        const u = window.__neshkolaProfileAuthUser || (window.AuthSync && typeof window.AuthSync.getUser === 'function' ? window.AuthSync.getUser() : null);
+        if (u && (u.role === 'teacher' || u.role === 'admin')) return;
         if (!levelDialog) return;
         renderLevelModal();
         levelDialog.showModal();
