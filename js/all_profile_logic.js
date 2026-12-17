@@ -380,6 +380,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function switchTab(tabName) {
         if (isParentUser()) return;
+        if (isTeacherUser() && tabName !== 'study') {
+            tabName = 'study';
+        }
         if (tabName === 'achievements') {
             tabName = 'study';
         }
@@ -701,18 +704,160 @@ document.addEventListener('DOMContentLoaded', () => {
         return false;
     }
 
+    let teacherStudentsCache = [];
+    let teacherStudentsSearchBound = false;
+
+    function renderTeacherStudentsSummary(filterQuery = '') {
+        const tbody = document.getElementById('teacher-students-tbody');
+        const countEl = document.getElementById('teacher-students-count');
+        if (!tbody) return;
+
+        const q = (filterQuery || '').trim().toLowerCase();
+        const filtered = q
+            ? teacherStudentsCache.filter(s => {
+                const haystack = [
+                    s.displayName || '',
+                    s.username || '',
+                    Array.isArray(s.classes) ? s.classes.join(' ') : ''
+                ].join(' ').toLowerCase();
+                return haystack.includes(q);
+            })
+            : teacherStudentsCache;
+
+        if (countEl) countEl.textContent = String(teacherStudentsCache.length);
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="teacher-students-empty">
+                        ${teacherStudentsCache.length === 0 ? 'Пока нет привязанных учеников.' : 'Ученики по запросу не найдены.'}
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(s => {
+            const name = s.displayName || s.username || 'Ученик';
+            const initial = name.charAt(0).toLocaleUpperCase('ru-RU');
+            const subParts = [];
+            if (s.schoolGrade) subParts.push(`${s.schoolGrade} кл.`);
+            if (Array.isArray(s.classes) && s.classes.length) subParts.push(s.classes.join(', '));
+            const subText = subParts.join(' · ') || (s.username ? `@${s.username}` : '');
+
+            const passed = Number(s.passedLessons || 0);
+            const paid = Number(s.paidLessons || 0);
+            const unpaid = Number(s.unpaidLessons != null ? s.unpaidLessons : Math.max(0, passed - paid));
+
+            const unpaidClass = unpaid >= 3 ? 'is-bad' : (unpaid > 0 ? 'is-warn' : 'is-ok');
+            const acc = s.hwAccuracyPercent;
+            const accHtml = (acc !== null && acc !== undefined)
+                ? `<span class="ts-pill ${acc >= 75 ? 'is-ok' : (acc >= 50 ? 'is-warn' : 'is-bad')}">${acc}%</span>`
+                : `<span class="ts-pill is-muted">—</span>`;
+
+            return `
+                <tr>
+                    <td>
+                        <div class="ts-student-cell">
+                            <div class="ts-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
+                            <div class="ts-name-wrap">
+                                <span class="ts-name">${escapeHtml(name)}</span>
+                                ${subText ? `<span class="ts-sub">${escapeHtml(subText)}</span>` : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="col-num" data-label="Проведено уроков"><strong>${passed}</strong></td>
+                    <td class="col-num" data-label="Оплачено"><strong>${paid}</strong></td>
+                    <td class="col-num" data-label="Не оплачено"><span class="ts-pill ${unpaidClass}">${unpaid}</span></td>
+                    <td class="col-num" data-label="Правильность ДЗ">${accHtml}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function loadTeacherStudentsSummary() {
+        const card = document.getElementById('teacher-students-card');
+        const tbody = document.getElementById('teacher-students-tbody');
+        const searchInp = document.getElementById('teacher-students-search');
+        if (!card || !tbody) return;
+
+        card.classList.remove('hidden');
+
+        if (!teacherStudentsSearchBound && searchInp) {
+            teacherStudentsSearchBound = true;
+            searchInp.addEventListener('input', () => {
+                renderTeacherStudentsSummary(searchInp.value);
+            });
+        }
+
+        try {
+            const tzOff = new Date().getTimezoneOffset();
+            const res = await fetch(`/api/teacher/students-summary?tzOffset=${encodeURIComponent(tzOff)}`, { cache: 'no-store' });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.success && Array.isArray(data.students)) {
+                    teacherStudentsCache = data.students;
+                    renderTeacherStudentsSummary(searchInp ? searchInp.value : '');
+                    return;
+                }
+            }
+        } catch (e) {}
+
+        // Fallback via /api/teacher/classes if summary endpoint unavailable
+        try {
+            const clsRes = await fetch('/api/teacher/classes', { cache: 'no-store' });
+            const clsData = await clsRes.json();
+            if (clsData.success && Array.isArray(clsData.classes)) {
+                const tzOff = new Date().getTimezoneOffset();
+                const byId = new Map();
+                await Promise.all(clsData.classes.map(async c => {
+                    const dRes = await fetch(`/api/teacher/classes/${c.id}?tzOffset=${encodeURIComponent(tzOff)}`, { cache: 'no-store' });
+                    const dData = await dRes.json();
+                    if (dData.success && dData.class && Array.isArray(dData.class.students)) {
+                        dData.class.students.forEach(st => {
+                            const existing = byId.get(st.id);
+                            if (existing) {
+                                if (!existing.classes.includes(c.name)) existing.classes.push(c.name);
+                            } else {
+                                byId.set(st.id, {
+                                    id: st.id,
+                                    username: st.username,
+                                    displayName: st.displayName || st.username,
+                                    schoolGrade: st.schoolGrade || '',
+                                    classes: [c.name],
+                                    passedLessons: Number(st.passedLessons || 0),
+                                    paidLessons: Number(st.paidLessons || 0),
+                                    unpaidLessons: Number(st.unpaidLessons || 0),
+                                    hwAccuracyPercent: st.hwAccuracyPercent ?? null
+                                });
+                            }
+                        });
+                    }
+                }));
+                teacherStudentsCache = Array.from(byId.values());
+                renderTeacherStudentsSummary(searchInp ? searchInp.value : '');
+                return;
+            }
+        } catch (e) {}
+
+        tbody.innerHTML = '<tr><td colspan="5" class="teacher-students-empty">Не удалось загрузить список учеников.</td></tr>';
+    }
+
     async function loadStudyData() {
         if (!selectedDateStr) {
             selectedDateStr = toDateKey(new Date());
         }
         const fbCard = document.getElementById('latest-teacher-feedback-card');
         const billingCard = document.getElementById('student-billing-card');
+        const teacherStudentsCard = document.getElementById('teacher-students-card');
 
         const studyGrid = document.getElementById('study-dashboard-grid');
         const authUser = await ensureProfileAuthUser();
         if (!authUser) {
             studentBillingData = null;
+            document.body.classList.remove('is-teacher-view');
             if (studyGrid) studyGrid.classList.remove('is-teacher-study-view');
+            if (teacherStudentsCard) teacherStudentsCard.classList.add('hidden');
             if (fbCard) fbCard.style.display = 'none';
             if (billingCard) billingCard.style.display = 'none';
             renderGuestScheduleState();
@@ -721,13 +866,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const isTeacher = isTeacherUser();
+        document.body.classList.toggle('is-teacher-view', isTeacher);
         if (isTeacher) {
             if (studyGrid) studyGrid.classList.add('is-teacher-study-view');
             if (fbCard) fbCard.style.display = 'none';
             if (billingCard) billingCard.style.display = 'none';
-            await fetchMonthSchedule();
+            await Promise.all([fetchMonthSchedule(), loadTeacherStudentsSummary()]);
         } else {
             if (studyGrid) studyGrid.classList.remove('is-teacher-study-view');
+            if (teacherStudentsCard) teacherStudentsCard.classList.add('hidden');
             if (studentHomeworksData) {
                 renderLatestTeacherFeedback(studentHomeworksData);
             }
@@ -1686,6 +1833,7 @@ async function checkAndApplyRoleView() {
 
     if (u && u.role === 'parent') {
         document.body.classList.add('is-parent-view');
+        document.body.classList.remove('is-teacher-view');
         if (tabsNav) tabsNav.style.display = 'none';
         if (heroSection) heroSection.style.display = 'none';
         document.documentElement.classList.add('hide-profile-hero');
@@ -1698,11 +1846,16 @@ async function checkAndApplyRoleView() {
         initParentDashboard(u);
     } else {
         document.body.classList.remove('is-parent-view');
+        const isTeacherRole = Boolean(u && (u.role === 'teacher' || u.role === 'admin'));
+        document.body.classList.toggle('is-teacher-view', isTeacherRole);
         if (tabsNav) tabsNav.style.display = '';
         if (heroSection) heroSection.style.display = '';
         if (parentDashboard) parentDashboard.classList.add('hidden');
         updateStudentParentCodeSettings(u);
         renderOgeGoalTracker(u);
+        if (isTeacherRole && typeof window.switchProfileTab === 'function') {
+            window.switchProfileTab('study');
+        }
     }
 }
 

@@ -1725,6 +1725,127 @@ def set_teacher_student_alias(
         conn.close()
 
 
+def get_teacher_students_summary(
+    teacher_id: Optional[int] = None,
+    viewer_teacher_id: Optional[int] = None,
+    tz_offset_minutes: Optional[int] = None
+) -> List[Dict[str, Any]]:
+    """Возвращает сводку по ученикам учителя: уроки (проведено/оплачено/не оплачено) и % правильности ДЗ."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        if teacher_id is not None:
+            cursor.execute(
+                '''
+                SELECT DISTINCT u.id, u.username, u.display_name, u.school_grade
+                FROM users u
+                WHERE u.role = 'student'
+                  AND (
+                      u.id IN (
+                          SELECT cm.student_id
+                          FROM class_members cm
+                          JOIN classes c ON cm.class_id = c.id
+                          WHERE c.teacher_id = ?
+                      )
+                      OR u.id IN (
+                          SELECT l.student_id
+                          FROM lessons l
+                          WHERE l.teacher_id = ? AND l.student_id IS NOT NULL
+                      )
+                  )
+                ORDER BY COALESCE(NULLIF(u.display_name, ''), u.username) COLLATE NOCASE ASC
+                ''',
+                (teacher_id, teacher_id)
+            )
+        else:
+            cursor.execute(
+                '''
+                SELECT DISTINCT u.id, u.username, u.display_name, u.school_grade
+                FROM users u
+                WHERE u.role = 'student'
+                  AND (
+                      u.id IN (SELECT student_id FROM class_members)
+                      OR u.id IN (SELECT student_id FROM lessons WHERE student_id IS NOT NULL)
+                  )
+                ORDER BY COALESCE(NULLIF(u.display_name, ''), u.username) COLLATE NOCASE ASC
+                '''
+            )
+
+        student_rows = cursor.fetchall()
+        if not student_rows:
+            return []
+
+        alias_tid = viewer_teacher_id if viewer_teacher_id is not None else teacher_id
+        aliases = get_teacher_student_aliases(alias_tid, conn=conn) if alias_tid is not None else {}
+
+        # Классы учеников для контекста
+        if teacher_id is not None:
+            cursor.execute(
+                '''
+                SELECT cm.student_id, c.name
+                FROM class_members cm
+                JOIN classes c ON cm.class_id = c.id
+                WHERE c.teacher_id = ?
+                ''',
+                (teacher_id,)
+            )
+        else:
+            cursor.execute(
+                '''
+                SELECT cm.student_id, c.name
+                FROM class_members cm
+                JOIN classes c ON cm.class_id = c.id
+                '''
+            )
+        classes_by_student: Dict[int, List[str]] = {}
+        for cr in cursor.fetchall():
+            classes_by_student.setdefault(cr['student_id'], []).append(cr['name'])
+
+        # Сводка по домашним заданиям (submitted / checked)
+        cursor.execute(
+            '''
+            SELECT hs.student_id,
+                   COUNT(*) AS completed_count,
+                   SUM(COALESCE(hs.score, 0)) AS total_score,
+                   SUM(COALESCE(hs.max_score, 0)) AS total_max
+            FROM homework_submissions hs
+            WHERE hs.status IN ('submitted', 'checked') AND COALESCE(hs.max_score, 0) > 0
+            GROUP BY hs.student_id
+            '''
+        )
+        hw_by_student: Dict[int, Dict[str, Any]] = {}
+        for hr in cursor.fetchall():
+            tot_max = float(hr['total_max'] or 0)
+            tot_score = float(hr['total_score'] or 0)
+            pct = round((tot_score / tot_max) * 100) if tot_max > 0 else None
+            hw_by_student[hr['student_id']] = {
+                'completedCount': int(hr['completed_count'] or 0),
+                'accuracyPercent': pct
+            }
+
+        result: List[Dict[str, Any]] = []
+        for s in student_rows:
+            sid = s['id']
+            billing = get_student_billing(sid, conn=conn, tz_offset_minutes=tz_offset_minutes)
+            hw_info = hw_by_student.get(sid)
+            result.append({
+                'id': sid,
+                'username': s['username'],
+                'displayName': aliases.get(sid) or s['display_name'] or s['username'],
+                'schoolGrade': s['school_grade'] or '',
+                'classes': classes_by_student.get(sid, []),
+                'passedLessons': int(billing.get('passedLessons') or 0),
+                'paidLessons': int(billing.get('paidLessons') or 0),
+                'unpaidLessons': int(billing.get('unpaidLessons') or 0),
+                'hwAccuracyPercent': hw_info['accuracyPercent'] if hw_info else None,
+                'hwCompletedCount': hw_info['completedCount'] if hw_info else 0,
+            })
+
+        return result
+    finally:
+        conn.close()
+
+
 def get_student_dossier(
     student_id: int,
     teacher_id: Optional[int] = None,

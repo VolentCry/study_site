@@ -124,6 +124,13 @@
 
             <!-- SIDEBAR FOOTER: THEME & SETTINGS -->
             <div class="sidebar-footer">
+                <a href="teacher.html" class="sidebar-action-btn teacher-only-link hidden" id="sidebar-teacher-link" style="text-decoration: none;">
+                    <span class="sidebar-action-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Панель учителя</span>
+                    </span>
+                    <span aria-hidden="true">↗</span>
+                </a>
                 <button type="button" class="sidebar-action-btn" id="sidebar-theme-toggle" aria-label="Переключить тему оформления">
                     <span class="sidebar-action-left">
                         <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
@@ -491,6 +498,39 @@
                     </div>
                 </div>
             </div>
+
+            <!-- КАРТОЧКА СВОДКИ ПО УЧЕНИКАМ (ТОЛЬКО ДЛЯ УЧИТЕЛЯ) -->
+            <section class="study-card teacher-students-card hidden" id="teacher-students-card" aria-label="Сводка по ученикам">
+                <div class="teacher-students-head">
+                    <div class="teacher-students-title-wrap">
+                        <h3 class="teacher-students-title">Мои ученики</h3>
+                        <span class="badge-counter" id="teacher-students-count">0</span>
+                    </div>
+                    <div class="teacher-students-controls">
+                        <input type="search" id="teacher-students-search" class="teacher-students-search" placeholder="Поиск ученика…" aria-label="Поиск ученика" autocomplete="off" spellcheck="false">
+                        <a href="teacher.html" class="teacher-students-panel-link">Панель учителя ↗</a>
+                    </div>
+                </div>
+
+                <div class="teacher-students-table-wrap">
+                    <table class="teacher-students-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ученик</th>
+                                <th scope="col" class="col-num">Проведено уроков</th>
+                                <th scope="col" class="col-num">Оплачено</th>
+                                <th scope="col" class="col-num">Не оплачено</th>
+                                <th scope="col" class="col-num">Правильность ДЗ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-students-tbody">
+                            <tr>
+                                <td colspan="5" class="teacher-students-empty">Загрузка списка учеников…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </div>
 
         <!-- TAB 2: ПРОГРЕСС И НАВЫКИ (БЕЗ ЛИШНИХ МЕТРИК) -->

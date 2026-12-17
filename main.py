@@ -629,6 +629,22 @@ def api_teacher_delete_user(user_id: int):
     return jsonify({'success': True, 'deletedUserId': user_id})
 
 
+@app.route('/api/teacher/students-summary', methods=['GET'])
+def api_teacher_students_summary():
+    """Сводка по ученикам учителя: уроки (проведено/оплачено/не оплачено) и % правильности ДЗ."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+
+    tid = None if teacher.get('role') == 'admin' else teacher['id']
+    students = db.get_teacher_students_summary(
+        teacher_id=tid,
+        viewer_teacher_id=teacher['id'],
+        tz_offset_minutes=parse_tz_offset()
+    )
+    return jsonify({'success': True, 'students': students})
+
+
 @app.route('/api/teacher/students/<int:student_id>/dossier', methods=['GET'])
 def api_teacher_student_dossier(student_id: int):
     """Подробнейшее досье ученика с историей выполненных заданий и званиями."""
