@@ -9215,19 +9215,48 @@ body.is-parent-view .mobile-level-pill {
     display: none !important;
 }
 
-/* Teacher View Mode: Hide Student-only tabs ("Прогресс и навыки", "Серии и звания") and Level/XP */
+/* Teacher View Mode: Hide Student-only tabs ("Прогресс и навыки", "Серии и звания"), Level/XP, and Solved Tasks count */
 body.is-teacher-view #tab-btn-overview,
 body.is-teacher-view #tab-btn-ranks,
 body.is-teacher-view [data-mobile-tab="overview"],
 body.is-teacher-view [data-mobile-tab="ranks"],
 body.is-teacher-view .mobile-bottom-nav,
 body.is-teacher-view .sidebar-xp-box,
+body.is-teacher-view .sidebar-mini-stats,
 body.is-teacher-view #mobile-level-badge {
     display: none !important;
 }
 body.is-teacher-view #mobile-level-trigger {
     cursor: default;
     pointer-events: none;
+}
+
+/* Parent View Polish: Equal heights in Monthly Report & consistent bottom badges in Schedule */
+#parent-report-month-select,
+#parent-report-status-badge {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 12px !important;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.84rem;
+    line-height: 1;
+    box-sizing: border-box;
+    border-radius: 999px;
+}
+#parent-report-month-select {
+    border-radius: 10px;
+    padding-right: 28px !important;
+}
+.parent-lesson-item {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+}
+.parent-lesson-main {
+    width: 100%;
+    min-width: 0;
 }
 body.is-teacher-view #sidebar-teacher-link {
     display: flex !important;
