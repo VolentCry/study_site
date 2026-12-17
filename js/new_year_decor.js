@@ -128,7 +128,10 @@
     const targets = [
       { el: document.querySelector('.site-header'), cls: 'ny-garland ny-garland-header', offset: 0 },
       { el: document.querySelector('.vault-banner'), cls: 'ny-garland ny-garland-vault', offset: 2 },
-      { el: document.querySelector('.site-footer'), cls: 'ny-garland ny-garland-footer', offset: 3 }
+      { el: document.querySelector('.hero-hud-card'), cls: 'ny-garland ny-garland-vault', offset: 1 },
+      { el: document.querySelector('.parent-hero-card'), cls: 'ny-garland ny-garland-vault', offset: 1 },
+      { el: document.querySelector('.site-footer'), cls: 'ny-garland ny-garland-footer', offset: 3 },
+      { el: document.querySelector('.profile-footer'), cls: 'ny-garland ny-garland-footer', offset: 3 }
     ];
 
     targets.forEach(({ el, cls, offset }) => {
