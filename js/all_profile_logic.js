@@ -3035,6 +3035,17 @@ function initSettingsModal() {
                 lockReason: ''
             })
         },
+        garland: {
+            id: 'garland',
+            name: 'Гирлянда',
+            fullName: 'Новогодняя гирлянда',
+            checkUnlock: () => ({
+                unlocked: true,
+                reqLabel: 'Новогодний подарок',
+                badgeText: '✨ Открыто',
+                lockReason: ''
+            })
+        },
         neon: {
             id: 'neon',
             name: 'Неон',
@@ -4359,6 +4370,14 @@ initLevelProgressModal();
             id: 'newyear',
             name: 'Новогоднее чудо',
             desc: 'Праздничная зимняя орбита с гирляндой, звёздным венком и сиянием снежинок.',
+            price: 0,
+            reqLabel: 'Новогодний подарок',
+            checkUnlocked: () => true
+        },
+        {
+            id: 'garland',
+            name: 'Новогодняя гирлянда',
+            desc: 'Мерцающие лампочки на тонком проводе, как на главной странице НЕШколы.',
             price: 0,
             reqLabel: 'Новогодний подарок',
             checkUnlocked: () => true
