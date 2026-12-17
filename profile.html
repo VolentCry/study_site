@@ -8,9 +8,9 @@
     <title>Личный профиль исследователя · НЕШкола</title>
     <meta name="description" content="Личный кабинет и панель прогресса в НЕШколе: серии решений, звания в тренажерах, опыт XP и карта навыков.">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="preload" as="style" href="css/profile_style.css?v=6">
+    <link rel="preload" as="style" href="css/profile_style.css?v=7">
     <link rel="preload" as="style" href="assets/fonts/fonts.css">
-    <link rel="stylesheet" href="css/profile_style.css?v=6">
+    <link rel="stylesheet" href="css/profile_style.css?v=7">
 
     <!-- Pure WOFF2 Subsets (Zero Bloat, High-speed local fonts) -->
     <link rel="stylesheet" href="assets/fonts/fonts.css">
@@ -27,82 +27,136 @@
     <!-- Subtle ambient grid backdrop -->
     <div class="ambient-grid" aria-hidden="true"></div>
 
-    <!-- SITE NAVIGATION HEADER -->
-    <header class="site-header" role="banner">
-        <div class="shell header-inner">
-            <a href="index.html" class="brand">
-                <div class="brand-beacon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5" fill="rgba(255,255,255,0.2)"/>
-                        <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/>
-                    </svg>
-                </div>
-                <span>НЕШКОЛА</span>
-                <span class="brand-status">
-                    <span class="status-dot"></span>
-                    LIVE
-                </span>
-            </a>
+    <!-- VARIANT A APP SHELL: SIDEBAR + MOBILE CHROME + MAIN WORKSPACE -->
+    <div class="profile-app-shell">
+        <!-- MOBILE STICKY TOPBAR (< 960px) -->
+        <header class="mobile-topbar" role="banner">
+            <div class="mobile-topbar-left">
+                <a href="index.html" class="mobile-icon-btn" title="На главную" aria-label="Вернуться в лобби">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                </a>
+                <button type="button" class="mobile-level-pill" id="mobile-level-trigger" aria-haspopup="dialog" aria-label="Открыть прогресс по уровням">
+                    <span class="mobile-avatar-circle" id="mobile-profile-avatar">У</span>
+                    <span class="mobile-pill-text">
+                        <span class="mobile-pill-name" id="mobile-profile-nickname">Ученик</span>
+                        <span class="mobile-pill-lvl" id="mobile-level-badge">Ур. 1 · 0 XP</span>
+                    </span>
+                </button>
+            </div>
+            <div class="mobile-topbar-actions">
+                <button type="button" class="mobile-icon-btn" id="mobile-theme-toggle" aria-label="Переключить светлую или тёмную тему" title="Сменить тему">
+                    <svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                    <svg class="theme-icon-moon hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <button type="button" class="mobile-icon-btn" id="mobile-settings-btn" aria-label="Настройки профиля" title="Настройки профиля">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+            </div>
+        </header>
 
-            <!-- TABS SWITCHER -->
-            <div class="profile-tabs-nav">
-                <div role="tablist" aria-label="Основные вкладки профиля" style="display: contents;">
-                    <button type="button" class="profile-tab-btn active" id="tab-btn-study" role="tab" aria-selected="true" aria-controls="tab-content-study">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        <span>Учёба<span class="d-none-mobile"> и расписание</span></span>
-                    </button>
-                    <button type="button" class="profile-tab-btn" id="tab-btn-overview" role="tab" aria-selected="false" aria-controls="tab-content-overview">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
-                        <span>Прогресс<span class="d-none-mobile"> и навыки</span></span>
-                    </button>
+        <!-- DESKTOP SIDEBAR (>= 960px) -->
+        <aside class="profile-sidebar" aria-label="Навигация личного кабинета">
+            <div class="sidebar-top-group">
+                <div class="sidebar-brand-row">
+                    <a href="index.html" class="brand">
+                        <div class="brand-beacon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="5" fill="rgba(255,255,255,0.2)"/>
+                                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/>
+                            </svg>
+                        </div>
+                        <span>НЕШКОЛА</span>
+                    </a>
+                    <a class="sidebar-lobby-link" href="index.html">← Лобби</a>
                 </div>
 
-                <!-- ВЫПАДАЮЩИЙ СПИСОК: СЕРИИ И ЗВАНИЯ, МЕДАЛИ -->
-                <div class="profile-tab-dropdown" id="profile-tab-dropdown">
-                    <button type="button" class="profile-tab-btn profile-tab-dropdown-trigger" id="tab-btn-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Дополнительные разделы: Серии и звания, Медали">
-                        <span class="dropdown-trigger-icon" id="profile-dropdown-icon" aria-hidden="true">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
-                        </span>
-                        <span class="dropdown-trigger-label" id="profile-dropdown-label">Ещё</span>
-                        <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                    </button>
-                    <div class="profile-tab-dropdown-menu" id="profile-tab-dropdown-menu" role="menu" aria-label="Дополнительные разделы">
-                        <button type="button" class="profile-tab-dropdown-item" id="tab-btn-ranks" role="menuitem">
-                            <svg class="dropdown-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3z"/></svg>
-                            <span class="dropdown-item-text">Серии и звания</span>
-                            <span class="dropdown-item-check" aria-hidden="true">✓</span>
+                <!-- COMPACT SIDEBAR STUDENT CARD -->
+                <section class="sidebar-identity-card" aria-label="Карточка ученика">
+                    <div class="sidebar-identity-top">
+                        <div class="avatar-wrap" id="avatar-container" data-frame="orbit">
+                            <div class="avatar-ring" aria-hidden="true"></div>
+                            <div class="avatar-placeholder" id="profile-avatar">У</div>
+                        </div>
+                        <div class="sidebar-identity-meta">
+                            <h1 class="nickname" id="profile-nickname">Ученик</h1>
+                            <div class="sidebar-mini-stats">
+                                <span class="sidebar-stat-chip">Решено: <strong id="tasks-count">0</strong></span>
+                                <span>·</span>
+                                <button type="button" class="sidebar-medals-link" id="hero-medals-btn" title="Перейти ко всем медалям">
+                                    <span>Медали:</span>
+                                    <strong id="hero-medals-count">0 / 10</strong>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-xp-box" id="hero-level-card" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Открыть подробный прогресс по уровням" title="Нажмите, чтобы открыть шкалу уровней">
+                        <div class="sidebar-xp-head">
+                            <h2 id="experience-heading" class="experience-level">Уровень 1 · Новичок</h2>
+                            <span id="experience-total" class="experience-total">0 XP</span>
+                        </div>
+                        <div id="experience-progressbar" class="experience-bar" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <div id="experience-progress" class="experience-progress"></div>
+                        </div>
+                        <div class="sidebar-xp-foot">
+                            <p id="experience-detail" class="experience-detail">0 / 100 XP до ур. 2</p>
+                            <span class="sidebar-xp-more">Уровни →</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SIDEBAR PRIMARY NAVIGATION -->
+                <nav class="profile-tabs-nav" aria-label="Разделы кабинета">
+                    <div role="tablist" aria-label="Основные вкладки профиля" style="display: contents;">
+                        <button type="button" class="profile-tab-btn active" id="tab-btn-study" role="tab" aria-selected="true" aria-controls="tab-content-study">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span>Учёба и расписание</span>
                         </button>
-                        <button type="button" class="profile-tab-dropdown-item" id="tab-btn-achievements" role="menuitem">
-                            <svg class="dropdown-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H8v4h8v-4h-1c-.55 0-1-.45-1-1v-2.34"/><path d="M18 4H6v7a6 6 0 0 0 12 0V4z"/></svg>
-                            <span class="dropdown-item-text">Медали</span>
-                            <span class="dropdown-item-check" aria-hidden="true">✓</span>
+                        <button type="button" class="profile-tab-btn" id="tab-btn-overview" role="tab" aria-selected="false" aria-controls="tab-content-overview">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                            <span>Прогресс и навыки</span>
                         </button>
-                        <button type="button" class="profile-tab-dropdown-item hidden" id="tab-btn-upgrade" role="menuitem" hidden aria-hidden="true" tabindex="-1" style="display: none;">
-                            <svg class="dropdown-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                            <span class="dropdown-item-text">Прокачка</span>
-                            <span class="dropdown-item-check" aria-hidden="true">✓</span>
+                        <button type="button" class="profile-tab-btn" id="tab-btn-ranks" role="tab" aria-selected="false" aria-controls="tab-content-ranks">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3z"/></svg>
+                            <span>Серии и звания</span>
+                        </button>
+                        <button type="button" class="profile-tab-btn" id="tab-btn-achievements" role="tab" aria-selected="false" aria-controls="tab-content-achievements">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H8v4h8v-4h-1c-.55 0-1-.45-1-1v-2.34"/><path d="M18 4H6v7a6 6 0 0 0 12 0V4z"/></svg>
+                            <span>Медали</span>
+                        </button>
+                        <button type="button" class="profile-tab-btn hidden" id="tab-btn-upgrade" role="tab" aria-selected="false" hidden aria-hidden="true" tabindex="-1" style="display: none;">
+                            <span>Прокачка</span>
                         </button>
                     </div>
-                </div>
+                </nav>
             </div>
 
-            <div class="header-actions">
-                <button id="settings-open-btn" class="nav-btn" type="button" title="Настройки профиля" aria-label="Настройки профиля">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                    <span>Настройки</span>
+            <!-- SIDEBAR FOOTER: THEME & SETTINGS -->
+            <div class="sidebar-footer">
+                <button type="button" class="sidebar-action-btn" id="sidebar-theme-toggle" aria-label="Переключить тему оформления">
+                    <span class="sidebar-action-left">
+                        <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                        <svg class="theme-icon-moon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        <span>Тема</span>
+                    </span>
+                    <span class="sidebar-theme-pill" id="sidebar-theme-label">Светлая</span>
+                </button>
+                <button id="settings-open-btn" class="sidebar-action-btn" type="button" title="Настройки профиля" aria-label="Настройки профиля">
+                    <span class="sidebar-action-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span>Настройки</span>
+                    </span>
                 </button>
                 <!-- Hidden compatibility buttons -->
                 <button id="settings-toggle-btn" class="hidden" type="button" aria-label="Открыть настройки"></button>
                 <button id="theme-toggle" class="hidden" type="button" aria-pressed="false" aria-label="Переключить тему"></button>
-                <a class="nav-btn" href="index.html">← Лобби</a>
             </div>
-        </div>
-    </header>
+        </aside>
 
-    <!-- MAIN LANDMARK -->
-    <main id="main" class="shell">
+        <!-- MAIN CONTENT COLUMN -->
+        <div class="profile-main-col">
+            <!-- MAIN LANDMARK -->
+            <main id="main" class="shell">
         <!-- PARENT DASHBOARD VIEW (Отображается только для роли 'parent') -->
         <section id="parent-dashboard-view" class="parent-dashboard-container hidden" aria-label="Кабинет родителя">
             <!-- PARENT HERO CARD -->
@@ -253,71 +307,15 @@
             </div>
         </section>
 
-        <!-- HERO IDENTITY HUD CARD -->
-        <section class="profile-hero" aria-label="Карточка исследователя">
-            <div class="hero-hud-card">
-                <!-- AVATAR BEACON -->
-                <div class="avatar-wrap" id="avatar-container" data-frame="orbit">
-                    <div class="avatar-ring" aria-hidden="true"></div>
-                    <div class="avatar-placeholder" id="profile-avatar">У</div>
-                </div>
-
-                <!-- IDENTITY INFO -->
-                <div class="identity-info">
-                    <div class="identity-header">
-                        <h1 class="nickname" id="profile-nickname">Ученик</h1>
-                    </div>
-
-                    <div class="role-badge-row">
-                        <span class="role-tag">Статус: Исследователь</span>
-                        <span class="solved-counter-badge">Решено задач: <strong id="tasks-count">0</strong></span>
-                        <button type="button" class="role-medals-badge" id="hero-medals-btn" title="Перейти ко всем медалям">
-                            <img src="assets/icons/woopicx/trophy.png" class="woopicx-icon inline-icon" alt="" aria-hidden="true" width="18" height="18" loading="lazy">
-                            <span>Медали:</span>
-                            <strong id="hero-medals-count">0 / 10</strong>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- XP & TELEMETRY PROGRESS (CLICKABLE FOR LEVEL ROADMAP MODAL) -->
-                <div class="hud-telemetry-box" id="hero-level-card" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Открыть подробный прогресс по уровням" title="Нажмите, чтобы открыть подробный прогресс по уровням">
-                    <div class="hud-telemetry-top">
-                        <h2 id="experience-heading" class="experience-level">Уровень 1 · Новичок</h2>
-                        <span id="experience-total" class="experience-total">0 XP</span>
-                    </div>
-                    <div
-                        id="experience-progressbar"
-                        class="experience-bar"
-                        role="progressbar"
-                        aria-label="Опыт до следующего уровня"
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        aria-valuenow="0">
-                        <div id="experience-progress" class="experience-progress"></div>
-                    </div>
-                    <div class="hud-telemetry-bottom">
-                        <p id="experience-detail" class="experience-detail">0 из 100 XP до следующего уровня · осталось 100 XP. За задачу: 2 XP за ошибочный ответ или 10 XP за верный; повторные проверки не суммируются.</p>
-                        <span class="telemetry-click-hint">
-                            <span>Подробнее об уровнях</span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 1: OVERVIEW & SKILLS -->
-        
-        <!-- TAB 1: УЧЁБА И РАСПИСАНИЕ (НОВЫЙ ЦЕНТРАЛЬНЫЙ ТАБ) -->
+        <!-- TAB 1: УЧЁБА И РАСПИСАНИЕ (ФОКУС НА УРОКЕ И Д/З) -->
         <div id="tab-content-study" class="section-wrap">
             <!-- БЛИЖАЙШЕЕ ЗАНЯТИЕ HERO CARD -->
             <div class="next-lesson-hero" id="next-lesson-card">
                 <div class="lesson-hero-main">
                     <div class="lesson-hero-tag">
-                        <span>⚡ Ближайшее занятие</span>
+                        <span>Ближайшее занятие</span>
                     </div>
-                    <h2 class="lesson-hero-title" id="next-lesson-title">Загрузка расписания...</h2>
+                    <h2 class="lesson-hero-title" id="next-lesson-title">Загрузка расписания…</h2>
                     <div class="lesson-hero-meta" id="next-lesson-meta">
                         <span class="lesson-hero-time" id="next-lesson-time">—</span>
                         <span id="next-lesson-class">—</span>
@@ -329,113 +327,31 @@
                 </div>
             </div>
 
-            <!-- ПОСЛЕДНИЙ КОММЕНТАРИЙ ПРЕПОДАВАТЕЛЯ ИЗ Д/З -->
-            <div class="teacher-feedback-hero-card" id="latest-teacher-feedback-card" style="display: none;">
-                <!-- Контент динамически загружается в all_profile_logic.js -->
-            </div>
-
-            <!-- ТРЕКЕР ЦЕЛИ ДО ОГЭ (ТОЛЬКО ДЛЯ УЧЕНИКОВ, КОМУ УЧИТЕЛЬ УКАЗАЛ 9 КЛАСС) -->
-            <section class="oge-goal-card hidden" id="oge-goal-tracker-card" aria-label="Трекер цели до ОГЭ">
-                <div class="oge-goal-top">
-                    <div class="oge-goal-head-info">
-                        <div class="oge-goal-badges">
-                            <span class="oge-goal-eyebrow" id="oge-goal-subject-tag">ОГЭ · МАТЕМАТИКА</span>
-                            <span class="oge-goal-grade-pill" id="oge-goal-grade-pill">Оценка «2»</span>
-                        </div>
-                        <h2 class="oge-goal-headline" id="oge-goal-headline">Считаем готовность к ОГЭ...</h2>
-                        <p class="oge-goal-subtext" id="oge-goal-subtext"></p>
-                    </div>
-
-                    <div class="oge-goal-controls-col">
-                        <div class="oge-goal-countdown">
-                            <span class="oge-goal-cd-label">До ОГЭ</span>
-                            <div class="oge-goal-cd-num-row">
-                                <span class="oge-goal-cd-num" id="oge-goal-days-left">—</span>
-                                <span class="oge-goal-cd-unit">дн.</span>
-                            </div>
-                            <span class="oge-goal-cd-date" id="oge-goal-exam-date">~27 мая</span>
-                        </div>
-
-                        <div class="oge-goal-switches">
-                            <div class="oge-goal-pill-group" role="group" aria-label="Предмет ОГЭ">
-                                <button type="button" class="oge-goal-switch-btn active" data-oge-subj="math">Мат.</button>
-                                <button type="button" class="oge-goal-switch-btn" data-oge-subj="inf">Инф.</button>
-                            </div>
-                            <div class="oge-goal-pill-group" role="group" aria-label="Целевая оценка ОГЭ">
-                                <button type="button" class="oge-goal-target-btn" data-oge-target="4">Цель «4»</button>
-                                <button type="button" class="oge-goal-target-btn active" data-oge-target="5">Цель «5»</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="oge-goal-scale-block">
-                    <div class="oge-goal-scale-head">
-                        <span>Прогноз по точности в тренажёрах ОГЭ</span>
-                        <strong id="oge-goal-score-ratio">0 / 31 б.</strong>
-                    </div>
-                    <div class="oge-goal-bar-wrap">
-                        <div class="oge-goal-bar-track">
-                            <div class="oge-goal-bar-fill" id="oge-goal-bar-fill"></div>
-                        </div>
-                        <div class="oge-goal-thresholds" id="oge-goal-thresholds"></div>
-                    </div>
-                    <div class="oge-goal-modules-row" id="oge-goal-modules-row"></div>
-                </div>
-
-                <div class="oge-goal-recs-block">
-                    <div class="oge-goal-recs-head">
-                        <h3 id="oge-goal-rec-title">Быстрые точки роста</h3>
-                        <span id="oge-goal-rec-hint">Нажмите на карточку, чтобы отработать тему</span>
-                    </div>
-                    <div class="oge-goal-recs-grid" id="oge-goal-recs-grid"></div>
-                </div>
-            </section>
-
-            <!-- СЕТКА: КАЛЕНДАРЬ МЕСЯЦА + СОБЫТИЯ И Д/З -->
+            <!-- ДВУХКОЛОНОЧНАЯ РАБОЧАЯ СЕТКА: Д/З И ОТЗЫВЫ СЛЕВА, КАЛЕНДАРЬ И ОГЭ/ОПЛАТА СПРАВА -->
             <div class="study-dashboard-grid">
-                <!-- ЛЕВАЯ КОЛОНКА: БИЛЛИНГ УЧЕНИКА И КАЛЕНДАРЬ -->
-                <div class="study-main-col">
-                    <!-- КАРТОЧКА ОПЛАТЫ И ЗАНЯТИЙ (ОТОБРАЖАЕТСЯ, ЕСЛИ ПЛАТЕЛЬЩИК - РЕБЁНОК) -->
-                    <div class="study-card student-billing-card" id="student-billing-card" style="display:none;">
-                        <div class="student-billing-header">
-                            <div class="student-billing-title-box">
-                                <span class="student-billing-icon">💳</span>
-                                <div>
-                                    <h4 class="student-billing-title">Учёт занятий и оплата</h4>
-                                    <div class="student-billing-subtitle">Финансовый баланс и посещаемость</div>
-                                </div>
-                            </div>
-                            <div id="student-billing-status-badge" class="student-billing-badge status-ok">
-                                ✅ Все уроки оплачены
-                            </div>
+                <!-- ОСНОВНАЯ КОЛОНКА (СЛЕВА НА ДЕСКТОПЕ, СВЕРХУ НА МОБИЛЬНОМ): Д/З И ОТЗЫВ -->
+                <div class="study-primary-col">
+                    <!-- СПИСОК МОИХ ДОМАШНИХ ЗАДАНИЙ -->
+                    <div class="study-card">
+                        <div class="card-section-title">
+                            <span>Мои домашние задания</span>
+                            <span class="badge-counter" id="active-hw-count">0</span>
                         </div>
-
-                        <!-- 4 Главных показателя: Прошло, Оплачено, Цена одного занятия, Общая задолженность -->
-                        <div class="student-billing-grid">
-                            <div class="student-billing-kpi">
-                                <div class="student-billing-kpi-val" id="student-billing-passed-val" style="color:var(--accent-cyan);">0</div>
-                                <div class="student-billing-kpi-lbl">Занятий прошло</div>
-                                <div class="student-billing-kpi-sub">Проведено</div>
-                            </div>
-                            <div class="student-billing-kpi">
-                                <div class="student-billing-kpi-val" id="student-billing-paid-val" style="color:var(--accent-emerald);">0</div>
-                                <div class="student-billing-kpi-lbl">Оплачено занятий</div>
-                                <div class="student-billing-kpi-sub" id="student-billing-paid-sub" style="color:var(--accent-emerald);">0 ₽</div>
-                            </div>
-                            <div class="student-billing-kpi">
-                                <div class="student-billing-kpi-val" id="student-billing-price-val" style="color:var(--accent-gold, #f59e0b);">700 ₽</div>
-                                <div class="student-billing-kpi-lbl">Цена занятия</div>
-                                <div class="student-billing-kpi-sub">Стоимость 1 урока</div>
-                            </div>
-                            <div class="student-billing-kpi" id="student-billing-debt-kpi">
-                                <div class="student-billing-kpi-val" id="student-billing-debt-val" style="color:var(--accent-emerald, #10b981);">0 ₽</div>
-                                <div class="student-billing-kpi-lbl" id="student-billing-debt-lbl">Задолженность отсутствует</div>
-                                <div class="student-billing-kpi-sub" id="student-billing-debt-sub" style="color:var(--accent-emerald, #10b981); font-weight:700;">Оплачено полностью</div>
+                        <div id="student-homeworks-list" class="student-hw-list">
+                            <div style="color:var(--muted); font-size:0.88rem; text-align:center; padding:1.5rem 0;">
+                                Загрузка домашних заданий…
                             </div>
                         </div>
                     </div>
 
+                    <!-- ПОСЛЕДНИЙ КОММЕНТАРИЙ ПРЕПОДАВАТЕЛЯ ИЗ Д/З -->
+                    <div class="teacher-feedback-hero-card" id="latest-teacher-feedback-card" style="display: none;">
+                        <!-- Контент динамически загружается в all_profile_logic.js -->
+                    </div>
+                </div>
+
+                <!-- ВСПОМОГАТЕЛЬНАЯ КОЛОНКА (СПРАВА): КАЛЕНДАРЬ, СОБЫТИЯ ДНЯ, ОГЭ И БАЛАНС -->
+                <div class="study-secondary-col">
                     <!-- КАЛЕНДАРЬ ТЕКУЩЕГО МЕСЯЦА -->
                     <div class="study-card calendar-card">
                         <div class="calendar-header">
@@ -444,8 +360,10 @@
                                 <h3 class="cal-title" id="cal-month-title">Месяц Год</h3>
                                 <button type="button" class="cal-nav-btn" id="cal-next-btn" aria-label="Следующий месяц">›</button>
                             </div>
-                            <button type="button" class="btn btn-secondary btn-sm cal-plan-btn" id="btn-open-methodical-plan" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; border-radius:8px; padding:6px 12px;" title="Методический план и учёт проведённых занятий">📋 Методический план</button>
-                            <button type="button" class="cal-today-btn" id="cal-today-btn">Сегодня</button>
+                            <div class="cal-header-actions">
+                                <button type="button" class="cal-plan-btn" id="btn-open-methodical-plan" title="Методический план и учёт проведённых занятий">План</button>
+                                <button type="button" class="cal-today-btn" id="cal-today-btn">Сегодня</button>
+                            </div>
                         </div>
 
                         <div class="calendar-weekdays">
@@ -471,10 +389,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- ПРАВАЯ КОЛОНКА: ДЕТАЛИ ВЫБРАННОГО ДНЯ И СПИСОК Д/З -->
-                <div class="study-side-col">
                     <!-- ДЕТАЛИ ВЫБРАННОГО ДНЯ -->
                     <div class="study-card day-details-card">
                         <div class="day-details-header">
@@ -482,21 +397,104 @@
                             <span class="day-badge" id="day-details-badge">0 событий</span>
                         </div>
                         <div id="day-details-content" class="day-details-list">
-                            <div style="color:var(--muted); font-size:0.88rem; text-align:center; padding:1.25rem 0;">
-                                Нажмите на любой день в календаре, чтобы посмотреть подробности занятий.
+                            <div style="color:var(--muted); font-size:0.88rem; text-align:center; padding:1rem 0;">
+                                Нажмите на любой день в календаре, чтобы посмотреть занятия.
                             </div>
                         </div>
                     </div>
 
-                    <!-- СПИСОК МОИХ ДОМАШНИХ ЗАДАНИЙ -->
-                    <div class="study-card">
-                        <div class="card-section-title">
-                            <span>Мои домашние задания</span>
-                            <span class="badge-counter" id="active-hw-count">0</span>
+                    <!-- ТРЕКЕР ЦЕЛИ ДО ОГЭ (ТОЛЬКО ДЛЯ УЧЕНИКОВ, КОМУ УЧИТЕЛЬ УКАЗАЛ 9 КЛАСС) -->
+                    <section class="oge-goal-card hidden" id="oge-goal-tracker-card" aria-label="Трекер цели до ОГЭ">
+                        <div class="oge-goal-top">
+                            <div class="oge-goal-head-info">
+                                <div class="oge-goal-badges">
+                                    <span class="oge-goal-eyebrow" id="oge-goal-subject-tag">ОГЭ · МАТЕМАТИКА</span>
+                                    <span class="oge-goal-grade-pill" id="oge-goal-grade-pill">Оценка «2»</span>
+                                </div>
+                                <h2 class="oge-goal-headline" id="oge-goal-headline">Считаем готовность к ОГЭ…</h2>
+                                <p class="oge-goal-subtext" id="oge-goal-subtext"></p>
+                            </div>
+
+                            <div class="oge-goal-controls-col">
+                                <div class="oge-goal-countdown">
+                                    <span class="oge-goal-cd-label">До ОГЭ</span>
+                                    <div class="oge-goal-cd-num-row">
+                                        <span class="oge-goal-cd-num" id="oge-goal-days-left">—</span>
+                                        <span class="oge-goal-cd-unit">дн.</span>
+                                    </div>
+                                    <span class="oge-goal-cd-date" id="oge-goal-exam-date">~27 мая</span>
+                                </div>
+
+                                <div class="oge-goal-switches">
+                                    <div class="oge-goal-pill-group" role="group" aria-label="Предмет ОГЭ">
+                                        <button type="button" class="oge-goal-switch-btn active" data-oge-subj="math">Мат.</button>
+                                        <button type="button" class="oge-goal-switch-btn" data-oge-subj="inf">Инф.</button>
+                                    </div>
+                                    <div class="oge-goal-pill-group" role="group" aria-label="Целевая оценка ОГЭ">
+                                        <button type="button" class="oge-goal-target-btn" data-oge-target="4">Цель «4»</button>
+                                        <button type="button" class="oge-goal-target-btn active" data-oge-target="5">Цель «5»</button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div id="student-homeworks-list" class="student-hw-list">
-                            <div style="color:var(--muted); font-size:0.88rem; text-align:center; padding:1.5rem 0;">
-                                Загрузка домашних заданий...
+
+                        <div class="oge-goal-scale-block">
+                            <div class="oge-goal-scale-head">
+                                <span>Прогноз по точности в тренажёрах ОГЭ</span>
+                                <strong id="oge-goal-score-ratio">0 / 31 б.</strong>
+                            </div>
+                            <div class="oge-goal-bar-wrap">
+                                <div class="oge-goal-bar-track">
+                                    <div class="oge-goal-bar-fill" id="oge-goal-bar-fill"></div>
+                                </div>
+                                <div class="oge-goal-thresholds" id="oge-goal-thresholds"></div>
+                            </div>
+                            <div class="oge-goal-modules-row" id="oge-goal-modules-row"></div>
+                        </div>
+
+                        <div class="oge-goal-recs-block">
+                            <div class="oge-goal-recs-head">
+                                <h3 id="oge-goal-rec-title">Быстрые точки роста</h3>
+                                <span id="oge-goal-rec-hint">Нажмите на карточку, чтобы отработать тему</span>
+                            </div>
+                            <div class="oge-goal-recs-grid" id="oge-goal-recs-grid"></div>
+                        </div>
+                    </section>
+
+                    <!-- КАРТОЧКА ОПЛАТЫ И ЗАНЯТИЙ (ОТОБРАЖАЕТСЯ, ЕСЛИ ПЛАТЕЛЬЩИК - РЕБЁНОК) -->
+                    <div class="study-card student-billing-card" id="student-billing-card" style="display:none;">
+                        <div class="student-billing-header">
+                            <div class="student-billing-title-box">
+                                <div>
+                                    <h4 class="student-billing-title">Учёт занятий и оплата</h4>
+                                    <div class="student-billing-subtitle">Финансовый баланс и посещаемость</div>
+                                </div>
+                            </div>
+                            <div id="student-billing-status-badge" class="student-billing-badge status-ok">
+                                Все уроки оплачены
+                            </div>
+                        </div>
+
+                        <div class="student-billing-grid">
+                            <div class="student-billing-kpi">
+                                <div class="student-billing-kpi-val tabular-nums" id="student-billing-passed-val" style="color:var(--accent-cyan);">0</div>
+                                <div class="student-billing-kpi-lbl">Прошло</div>
+                                <div class="student-billing-kpi-sub">Уроков</div>
+                            </div>
+                            <div class="student-billing-kpi">
+                                <div class="student-billing-kpi-val tabular-nums" id="student-billing-paid-val" style="color:var(--accent-emerald);">0</div>
+                                <div class="student-billing-kpi-lbl">Оплачено</div>
+                                <div class="student-billing-kpi-sub" id="student-billing-paid-sub" style="color:var(--accent-emerald);">0 ₽</div>
+                            </div>
+                            <div class="student-billing-kpi">
+                                <div class="student-billing-kpi-val tabular-nums" id="student-billing-price-val" style="color:var(--accent-gold);">700 ₽</div>
+                                <div class="student-billing-kpi-lbl">За урок</div>
+                                <div class="student-billing-kpi-sub">Стоимость</div>
+                            </div>
+                            <div class="student-billing-kpi" id="student-billing-debt-kpi">
+                                <div class="student-billing-kpi-val tabular-nums" id="student-billing-debt-val" style="color:var(--accent-emerald);">0 ₽</div>
+                                <div class="student-billing-kpi-lbl" id="student-billing-debt-lbl">Баланс</div>
+                                <div class="student-billing-kpi-sub" id="student-billing-debt-sub" style="color:var(--accent-emerald); font-weight:700;">Оплачено</div>
                             </div>
                         </div>
                     </div>
@@ -504,75 +502,96 @@
             </div>
         </div>
 
+        <!-- TAB 2: ПРОГРЕСС И НАВЫКИ (БЕЗ ЛИШНИХ МЕТРИК) -->
         <div id="tab-content-overview" class="section-wrap hidden">
-            <!-- BENTO 4-CARDS METRICS -->
+            <div class="workspace-page-head">
+                <div>
+                    <h2 class="workspace-page-title">Прогресс и навыки</h2>
+                    <p class="workspace-page-sub">Только практическая картина: точность, темы для внимания и распределение по предметам</p>
+                </div>
+            </div>
+
+            <!-- 3 CLEAN KPI CARDS -->
             <section aria-labelledby="metrics-summary-heading">
                 <h2 id="metrics-summary-heading" class="hidden">Учебная статистика</h2>
-                <div class="bento-metrics-grid">
-                    <article class="metric-card">
-                        <span class="metric-label">Решено за текущую неделю</span>
-                        <div id="weekly-solved" class="metric-value">0</div>
-                        <div id="weekly-range" class="metric-detail">Текущий расчетный период</div>
+                <div class="overview-kpi-grid">
+                    <article class="overview-kpi-card">
+                        <span class="overview-kpi-label">Решено за текущую неделю</span>
+                        <div id="weekly-solved" class="overview-kpi-value">0</div>
+                        <div id="weekly-range" class="overview-kpi-detail">Текущая неделя</div>
                     </article>
-                    <article class="metric-card">
-                        <span class="metric-label">Ошибки за текущую неделю</span>
-                        <div id="current-error-rate" class="metric-value neutral">Недостаточно данных</div>
-                        <div id="current-error-detail" class="metric-detail">Пока нет завершённых попыток</div>
+                    <article class="overview-kpi-card">
+                        <span class="overview-kpi-label">Точность за неделю</span>
+                        <div id="weekly-accuracy" class="overview-kpi-value neutral">—</div>
+                        <div id="weekly-accuracy-detail" class="overview-kpi-detail">Пока нет проверенных ответов</div>
                     </article>
-                    <article class="metric-card">
-                        <span id="error-week-label" class="metric-label">Ошибки за прошлую неделю</span>
-                        <div id="error-week-rate" class="metric-value neutral">Недостаточно данных</div>
-                        <div id="error-week-detail" class="metric-detail">Предыдущий расчетный период</div>
-                    </article>
-                    <article class="metric-card">
-                        <span class="metric-label">Динамика к прошлой неделе</span>
-                        <div id="error-week-change" class="metric-value neutral">Недостаточно данных</div>
-                        <div id="error-week-change-detail" class="metric-detail">Требуется статистика за 2 недели</div>
+                    <article class="overview-kpi-card">
+                        <span class="overview-kpi-label">Динамика к прошлой неделе</span>
+                        <div id="error-week-change" class="overview-kpi-value neutral">—</div>
+                        <div id="error-week-change-detail" class="overview-kpi-detail">Сравнение появится на 2-й неделе</div>
                     </article>
                 </div>
+                <!-- Hidden legacy compatibility hooks -->
+                <span id="current-error-rate" class="hidden"></span>
+                <span id="current-error-detail" class="hidden"></span>
+                <span id="error-week-rate" class="hidden"></span>
+                <span id="error-week-detail" class="hidden"></span>
             </section>
 
-            <!-- DUAL DIAGNOSTIC MODULES -->
-            <section class="diagnostic-row" aria-label="Диагностика навыков и предметов">
-                <!-- SUBJECT DISTRIBUTION DONUT -->
+            <!-- ACTIONABLE GROWTH FOCUS + SUBJECT PRACTICE -->
+            <section class="overview-diag-grid" aria-label="Точки роста и предметы">
                 <div class="diagnostic-card">
                     <div class="diagnostic-head">
                         <div>
-                            <h3 class="diagnostic-title">Решено по предметам</h3>
-                            <p id="chart-period" class="diagnostic-sub">За последние 7 дней</p>
+                            <h3 class="diagnostic-title">Точки роста · что подтянуть</h3>
+                            <p class="diagnostic-sub">Темы, где чаще всего встречаются ошибки</p>
                         </div>
                     </div>
-                    <div class="chart-card-inner">
-                        <div id="subject-chart" class="subject-chart empty" role="img" aria-label="Круговая диаграмма решённых задач по предметам"></div>
+                    <div id="growth-focus-list" class="growth-focus-list">
+                        <div class="growth-empty-box">
+                            <span>Решите несколько задач в тренажёрах, и здесь появятся темы для повторения.</span>
+                            <a href="index.html#trainers" class="growth-focus-btn">Перейти к тренажёрам</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="diagnostic-card">
+                    <div class="diagnostic-head">
+                        <div>
+                            <h3 class="diagnostic-title">Практика по предметам</h3>
+                            <p id="chart-period" class="diagnostic-sub">За текущую неделю</p>
+                        </div>
+                    </div>
+                    <div id="subject-bars-list" class="subject-bars-list"></div>
+                    <div class="chart-card-inner hidden" aria-hidden="true">
+                        <div id="subject-chart" class="subject-chart empty"></div>
                         <div class="chart-legend-wrap">
                             <div id="chart-legend" class="chart-legend"></div>
                             <p id="chart-empty" class="chart-empty hidden">Пока нет решённых задач за эту неделю.</p>
                         </div>
                     </div>
                 </div>
-
-                <!-- SKILLS RADAR SPIDER -->
-                <div class="diagnostic-card">
-                    <div class="diagnostic-head">
-                        <div>
-                            <h3 class="diagnostic-title">Карта навыков</h3>
-                            <p class="diagnostic-sub">Доля правильных ответов по разделам дисциплины</p>
-                        </div>
-                        <select id="skills-subject" class="skills-select" aria-label="Выбор предмета для карты навыков">
-                            <option value="Математика">Математика</option>
-                            <option value="Информатика">Информатика</option>
-                            <!-- [СКРЫТО] <option value="Английский">Английский язык</option> -->
-                            <option value="Физика">Физика</option>
-                        </select>
-                    </div>
-
-                    <div class="skills-chart-wrap">
-                        <svg id="skills-radar" class="skills-radar" viewBox="0 0 460 420" role="img" aria-label="Карта навыков по выбранному предмету"></svg>
-                    </div>
-                    <p id="skills-summary" class="skills-summary" aria-live="polite">Выбери предмет выше для детализации карты навыков.</p>
-                </div>
             </section>
 
+            <!-- SKILLS RADAR SPIDER -->
+            <section class="diagnostic-card" aria-label="Карта навыков по предмету">
+                <div class="diagnostic-head">
+                    <div>
+                        <h3 class="diagnostic-title">Карта навыков по предмету</h3>
+                        <p class="diagnostic-sub">Доля правильных ответов по разделам дисциплины</p>
+                    </div>
+                    <select id="skills-subject" class="skills-select" aria-label="Выбор предмета для карты навыков">
+                        <option value="Математика">Математика</option>
+                        <option value="Информатика">Информатика</option>
+                        <option value="Физика">Физика</option>
+                    </select>
+                </div>
+
+                <div class="skills-chart-wrap">
+                    <svg id="skills-radar" class="skills-radar" viewBox="0 0 460 420" role="img" aria-label="Карта навыков по выбранному предмету"></svg>
+                </div>
+                <p id="skills-summary" class="skills-summary" aria-live="polite">Выберите предмет выше для детализации карты навыков.</p>
+            </section>
         </div>
 
         <!-- TAB 2: RANKS & TRAINERS MATRIX -->
@@ -1174,6 +1193,41 @@
         </div>
     </main>
 
+            <!-- FOOTER -->
+            <footer class="profile-footer" role="contentinfo">
+                <div class="shell footer-inner">
+                    <div>
+                        © 2026 НЕШкола · Личный кабинет ученика
+                    </div>
+                    <div class="footer-links">
+                        <a href="teacher.html" title="Панель преподавателя: классы и ученики">Для учителей</a>
+                        <a href="index.html">На главную</a>
+                    </div>
+                </div>
+            </footer>
+        </div> <!-- /.profile-main-col -->
+
+        <!-- MOBILE BOTTOM TAB NAVIGATION (< 960px) -->
+        <nav class="mobile-bottom-nav" aria-label="Навигация по разделам профиля">
+            <button type="button" class="mobile-tab-btn active" data-mobile-tab="study" aria-current="page">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Учёба</span>
+            </button>
+            <button type="button" class="mobile-tab-btn" data-mobile-tab="overview">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                <span>Прогресс</span>
+            </button>
+            <button type="button" class="mobile-tab-btn" data-mobile-tab="ranks">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3z"/></svg>
+                <span>Звания</span>
+            </button>
+            <button type="button" class="mobile-tab-btn" data-mobile-tab="achievements">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H8v4h8v-4h-1c-.55 0-1-.45-1-1v-2.34"/><path d="M18 4H6v7a6 6 0 0 0 12 0V4z"/></svg>
+                <span>Медали</span>
+            </button>
+        </nav>
+    </div> <!-- /.profile-app-shell -->
+
     <!-- SETTINGS & DATA TRANSFER MODAL DIALOG -->
     <dialog id="settings-dialog" aria-labelledby="settings-heading">
         <div class="settings-content">
@@ -1539,25 +1593,12 @@
         </div>
     </dialog>
 
-    <!-- FOOTER -->
-    <footer class="profile-footer" role="contentinfo">
-        <div class="shell footer-inner">
-            <div>
-                © 2026 НЕШкола · Кабинет исследователя
-            </div>
-            <div class="footer-links">
-                <a href="teacher.html" title="Панель преподавателя: классы и ученики">Для учителей</a>
-                <a href="index.html">На главную</a>
-            </div>
-        </div>
-    </footer>
-
     <!-- SCRIPTS -->
     <script src="js/trainer_rank_tracker.js?v=2.2" defer></script>
-    <script src="js/profile_metrics.js?v=2.2" defer></script>
+    <script src="js/profile_metrics.js?v=3.0" defer></script>
     <script src="js/auth_sync.js?v=1.0" defer></script>
     <script src="js/methodical_plan.js" defer></script>
-    <script src="js/all_profile_logic.js?v=6" defer></script>
+    <script src="js/all_profile_logic.js?v=7" defer></script>
     <script src="js/new_year_decor.js?v=4" defer></script>
 </body>
 </html>

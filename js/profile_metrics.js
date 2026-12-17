@@ -179,8 +179,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (expBar) expBar.setAttribute('aria-valuenow', String(currentLevelXp));
         const expDetail = document.getElementById('experience-detail');
         if (expDetail) {
-            expDetail.textContent =
-                `${currentLevelXp} из ${xpPerLevel} XP до Уровня ${level + 1} (рекорд: ${peakXp} XP) · осталось ${xpPerLevel - currentLevelXp} XP. За задачу: 2 XP за ошибочный ответ или 10 XP за верный.`;
+            expDetail.textContent = `${currentLevelXp} / ${xpPerLevel} XP до ур. ${level + 1}`;
+        }
+        const mobileLvlBadge = document.getElementById('mobile-level-badge');
+        if (mobileLvlBadge) {
+            mobileLvlBadge.textContent = `Ур. ${level} · ${earnedXp} XP`;
         }
 
         try {
@@ -388,16 +391,137 @@ document.addEventListener('DOMContentLoaded', () => {
     function showErrorRate(elementId, detailId, attempts, range) {
         const rateElement = document.getElementById(elementId);
         const detailElement = document.getElementById(detailId);
+        if (!rateElement || !detailElement) return errorRate(attempts);
         const rate = errorRate(attempts);
         if (rate === null) {
-            rateElement.textContent = 'Недостаточно данных';
-            detailElement.textContent = `Нет проверенных ответов за ${range}.`;
+            rateElement.textContent = '—';
+            detailElement.textContent = `Нет проверенных ответов за ${range}`;
             return null;
         }
         rateElement.textContent = `${Math.round(rate)}%`;
         const errors = attempts.filter(attempt => !attempt.correct).length;
-        detailElement.textContent = `${formatCount(errors, ['ошибка', 'ошибки', 'ошибок'])} из ${formatCount(attempts.length, ['проверенного ответа', 'проверенных ответов', 'проверенных ответов'])} · ${range}`;
+        detailElement.textContent = `${formatCount(errors, ['ошибка', 'ошибки', 'ошибок'])} из ${formatCount(attempts.length, ['ответа', 'ответов', 'ответов'])} · ${range}`;
         return rate;
+    }
+
+    function renderWeeklyAccuracy(attempts, range) {
+        const accEl = document.getElementById('weekly-accuracy');
+        const accDetail = document.getElementById('weekly-accuracy-detail');
+        if (!accEl || !accDetail) return;
+        if (attempts.length === 0) {
+            accEl.textContent = '—';
+            accEl.className = 'overview-kpi-value neutral';
+            accDetail.textContent = `Нет проверенных ответов за ${range}`;
+            return;
+        }
+        const correctCount = attempts.filter(a => a.correct).length;
+        const pct = Math.round((correctCount / attempts.length) * 100);
+        accEl.textContent = `${pct}%`;
+        accEl.className = `overview-kpi-value ${pct >= 75 ? 'good' : (pct < 50 ? 'bad' : 'neutral')}`;
+        accDetail.textContent = `${formatCount(correctCount, ['верный ответ', 'верных ответа', 'верных ответов'])} из ${attempts.length}`;
+    }
+
+    function renderSubjectBars(totals, weekStart) {
+        const listEl = document.getElementById('subject-bars-list');
+        if (!listEl) return;
+        const total = [...totals.values()].reduce((sum, c) => sum + c, 0);
+        listEl.replaceChildren();
+        if (total === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'growth-empty-box';
+            empty.textContent = `За неделю (${formatRange(weekStart)}) пока нет решённых задач.`;
+            listEl.appendChild(empty);
+            return;
+        }
+        chartSubjects
+            .filter(subj => totals.get(subj) > 0)
+            .sort((a, b) => totals.get(b) - totals.get(a))
+            .forEach(subj => {
+                const count = totals.get(subj);
+                const pct = Math.round((count / total) * 100);
+                const row = document.createElement('div');
+                row.className = 'subject-bar-row';
+                row.innerHTML = `
+                    <div class="subject-bar-head">
+                        <span class="subject-bar-name"></span>
+                        <span class="subject-bar-count">${formatCount(count, ['задача', 'задачи', 'задач'])} (${pct}%)</span>
+                    </div>
+                    <div class="subject-bar-track">
+                        <div class="subject-bar-fill" style="width:${pct}%; background:${chartColors[subj]};"></div>
+                    </div>
+                `;
+                row.querySelector('.subject-bar-name').textContent = subj;
+                listEl.appendChild(row);
+            });
+    }
+
+    function renderGrowthFocus(allAttempts) {
+        const listEl = document.getElementById('growth-focus-list');
+        if (!listEl) return;
+
+        const subjectUrls = {
+            'Математика': 'math_tasks.html',
+            'Информатика': 'inf_oge.html',
+            'Физика': 'physics_tasks.html',
+            'Английский': 'index.html#trainers'
+        };
+
+        const topicRows = [];
+        Object.entries(subjectSkills).forEach(([subj, skills]) => {
+            if (subj === 'Английский') return;
+            skills.forEach(skill => {
+                const skillAttempts = allAttempts.filter(a => a.subject === subj && getAttemptSkill(a) === skill.id);
+                if (skillAttempts.length === 0) return;
+                const correctCount = skillAttempts.filter(a => a.correct).length;
+                const pct = Math.round((correctCount / skillAttempts.length) * 100);
+                topicRows.push({
+                    subject: subj,
+                    label: skill.label,
+                    attempts: skillAttempts.length,
+                    pct,
+                    url: subjectUrls[subj] || 'index.html#trainers'
+                });
+            });
+        });
+
+        if (topicRows.length === 0) {
+            listEl.innerHTML = `
+                <div class="growth-empty-box">
+                    <span>Решите несколько задач в тренажёрах, и здесь появятся темы для повторения.</span>
+                    <a href="index.html#trainers" class="growth-focus-btn">Перейти к тренажёрам</a>
+                </div>
+            `;
+            return;
+        }
+
+        // Prioritize topics with lowest accuracy first, then most attempts
+        topicRows.sort((a, b) => a.pct - b.pct || b.attempts - a.attempts);
+        const topFocus = topicRows.slice(0, 4);
+
+        listEl.replaceChildren();
+        topFocus.forEach(item => {
+            const color = item.pct < 60 ? 'var(--danger)' : (item.pct < 80 ? 'var(--accent-gold)' : 'var(--accent-cyan)');
+            const row = document.createElement('div');
+            row.className = 'growth-focus-item';
+            row.innerHTML = `
+                <div class="growth-focus-main">
+                    <div class="growth-focus-top">
+                        <span class="growth-focus-name"></span>
+                        <span class="growth-focus-pct" style="color:${color};">${item.pct}%</span>
+                    </div>
+                    <div class="growth-focus-sub">
+                        <div class="growth-focus-track">
+                            <div class="growth-focus-fill" style="width:${Math.max(4, item.pct)}%; background:${color};"></div>
+                        </div>
+                        <span class="growth-focus-meta"></span>
+                    </div>
+                </div>
+                <a class="growth-focus-btn" href="${item.url}">Тренировать</a>
+            `;
+            row.querySelector('.growth-focus-name').textContent = item.label;
+            row.querySelector('.growth-focus-meta').textContent = `${item.subject} · ${item.attempts} поп.`;
+            listEl.appendChild(row);
+        });
     }
 
     function updateSubjectChart(attempts, weekStart) {
@@ -408,9 +532,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         solvedKeysBySubject.forEach((taskIds, subject) => totals.set(subject, taskIds.size));
 
+        renderSubjectBars(totals, weekStart);
+
         const chart = document.getElementById('subject-chart');
         const legend = document.getElementById('chart-legend');
         const emptyMessage = document.getElementById('chart-empty');
+        const periodEl = document.getElementById('chart-period');
+        if (periodEl) periodEl.textContent = `Текущая неделя · ${formatRange(weekStart)}`;
+        if (!chart || !legend || !emptyMessage) return;
         const total = [...totals.values()].reduce((sum, count) => sum + count, 0);
         let currentPercentage = 0;
         const segments = [];
@@ -446,7 +575,6 @@ document.addEventListener('DOMContentLoaded', () => {
             legend.appendChild(item);
         });
         emptyMessage.classList.toggle('hidden', total > 0);
-        document.getElementById('chart-period').textContent = `Текущая неделя · ${formatRange(weekStart)}`;
     }
 
     function updateSkillsChart(attempts, subject) {
@@ -566,14 +694,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const lastWeekAttempts = recordsInRange(attempts, lastWeekStart, currentWeekStart);
     const earlierWeekAttempts = recordsInRange(attempts, earlierWeekStart, lastWeekStart);
 
-    document.getElementById('tasks-count').textContent = String(
-        attempts.length
-            ? countSolvedTasks(attempts)
-            : Number.parseInt(localStorage.getItem('totalSolvedTasks') || '0', 10) || 0
-    );
+    const tasksCountEl = document.getElementById('tasks-count');
+    if (tasksCountEl) {
+        tasksCountEl.textContent = String(
+            attempts.length
+                ? countSolvedTasks(attempts)
+                : Number.parseInt(localStorage.getItem('totalSolvedTasks') || '0', 10) || 0
+        );
+    }
     updateExperience(attempts);
-    document.getElementById('weekly-solved').textContent = String(countSolvedTasks(currentWeekAttempts));
-    document.getElementById('weekly-range').textContent = formatRange(currentWeekStart);
+
+    const currentSolvedWeek = countSolvedTasks(currentWeekAttempts);
+    const lastSolvedWeek = countSolvedTasks(lastWeekAttempts);
+    const weeklySolvedEl = document.getElementById('weekly-solved');
+    if (weeklySolvedEl) weeklySolvedEl.textContent = String(currentSolvedWeek);
+    const weeklyRangeEl = document.getElementById('weekly-range');
+    if (weeklyRangeEl) weeklyRangeEl.textContent = formatRange(currentWeekStart);
+
+    renderWeeklyAccuracy(currentWeekAttempts, formatRange(currentWeekStart));
 
     showErrorRate(
         'current-error-rate',
@@ -587,25 +725,41 @@ document.addEventListener('DOMContentLoaded', () => {
         lastWeekAttempts,
         formatRange(lastWeekStart)
     );
-    const earlierWeekRate = errorRate(earlierWeekAttempts);
+    const currentWeekRate = errorRate(currentWeekAttempts);
     const changeElement = document.getElementById('error-week-change');
     const changeDetail = document.getElementById('error-week-change-detail');
-    if (lastWeekRate === null || earlierWeekRate === null) {
-        changeElement.textContent = 'Недостаточно данных';
-        changeDetail.textContent = `Для сравнения нужны ответы за ${formatRange(earlierWeekStart)} и ${formatRange(lastWeekStart)}.`;
-    } else {
-        const difference = lastWeekRate - earlierWeekRate;
-        changeElement.textContent = `${difference > 0 ? '+' : ''}${Math.round(difference)} п.п.`;
-        changeDetail.textContent = difference > 0
-            ? `Ошибок стало больше: ${Math.round(earlierWeekRate)}% → ${Math.round(lastWeekRate)}%.`
-            : difference < 0
-                ? `Ошибок стало меньше: ${Math.round(earlierWeekRate)}% → ${Math.round(lastWeekRate)}%.`
-                : `Доля ошибок не изменилась: ${Math.round(lastWeekRate)}%.`;
+    if (changeElement && changeDetail) {
+        if (lastWeekRate === null || currentWeekRate === null) {
+            const solvedDelta = currentSolvedWeek - lastSolvedWeek;
+            if (currentSolvedWeek > 0 && lastSolvedWeek === 0) {
+                changeElement.textContent = `+${currentSolvedWeek}`;
+                changeElement.className = 'overview-kpi-value good';
+                changeDetail.textContent = 'Активный старт на этой неделе';
+            } else if (lastSolvedWeek > 0) {
+                changeElement.textContent = `${solvedDelta >= 0 ? '+' : ''}${solvedDelta} зад.`;
+                changeElement.className = `overview-kpi-value ${solvedDelta >= 0 ? 'good' : 'neutral'}`;
+                changeDetail.textContent = `Прошлая неделя: ${lastSolvedWeek} зад.`;
+            } else {
+                changeElement.textContent = '—';
+                changeElement.className = 'overview-kpi-value neutral';
+                changeDetail.textContent = 'Сравнение появится после решений за 2 недели';
+            }
+        } else {
+            const currentAcc = Math.round(100 - currentWeekRate);
+            const lastAcc = Math.round(100 - lastWeekRate);
+            const accDiff = currentAcc - lastAcc;
+            changeElement.textContent = `${accDiff > 0 ? '+' : ''}${accDiff} п.п.`;
+            changeElement.className = `overview-kpi-value ${accDiff > 0 ? 'good' : (accDiff < 0 ? 'bad' : 'neutral')}`;
+            changeDetail.textContent = `Точность: ${lastAcc}% → ${currentAcc}%`;
+        }
     }
 
+    renderGrowthFocus(attempts);
     updateSubjectChart(currentWeekAttempts, currentWeekStart);
-    updateSkillsChart(attempts, skillsSelect.value);
-    skillsSelect.addEventListener('change', () => updateSkillsChart(attempts, skillsSelect.value));
+    if (skillsSelect) {
+        updateSkillsChart(attempts, skillsSelect.value);
+        skillsSelect.addEventListener('change', () => updateSkillsChart(attempts, skillsSelect.value));
+    }
 
     // Medals page filters setup & initial render
     const achFilterBtns = document.querySelectorAll('.ach-filter-btn');

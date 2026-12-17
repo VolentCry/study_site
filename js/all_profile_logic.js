@@ -406,6 +406,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         });
+        document.querySelectorAll('.mobile-tab-btn[data-mobile-tab]').forEach(mBtn => {
+            const active = mBtn.dataset.mobileTab === tabName;
+            mBtn.classList.toggle('active', active);
+            if (active) mBtn.setAttribute('aria-current', 'page');
+            else mBtn.removeAttribute('aria-current');
+        });
         contents.forEach(content => {
             if (content) content.classList.add('hidden');
         });
@@ -516,6 +522,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tabBtnRanks) tabBtnRanks.addEventListener('click', () => switchTab('ranks'));
     if (tabBtnAchievements) tabBtnAchievements.addEventListener('click', () => switchTab('achievements'));
     if (tabBtnUpgrade && UPGRADE_SECTION_ENABLED) tabBtnUpgrade.addEventListener('click', () => switchTab('upgrade'));
+    document.querySelectorAll('.mobile-tab-btn[data-mobile-tab]').forEach(mBtn => {
+        mBtn.addEventListener('click', () => {
+            switchTab(mBtn.dataset.mobileTab);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
     if (ranksOpenBtn) ranksOpenBtn.addEventListener('click', () => switchTab('ranks'));
     if (heroMedalsBtn) heroMedalsBtn.addEventListener('click', () => {
         switchTab('achievements');
@@ -1067,6 +1079,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const year = currentCalDate.getFullYear();
         const month = currentCalDate.getMonth();
+        if (calMonthTitle) {
+            const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+            calMonthTitle.textContent = `${monthNames[month]} ${year}`;
+        }
 
         const firstDayOfMonth = new Date(year, month, 1);
         let startWeekday = (firstDayOfMonth.getDay() + 6) % 7;
@@ -1679,6 +1695,7 @@ async function checkAndApplyRoleView() {
     ];
 
     if (u && u.role === 'parent') {
+        document.body.classList.add('is-parent-view');
         if (tabsNav) tabsNav.style.display = 'none';
         if (heroSection) heroSection.style.display = 'none';
         document.documentElement.classList.add('hide-profile-hero');
@@ -1690,6 +1707,7 @@ async function checkAndApplyRoleView() {
         }
         initParentDashboard(u);
     } else {
+        document.body.classList.remove('is-parent-view');
         if (tabsNav) tabsNav.style.display = '';
         if (heroSection) heroSection.style.display = '';
         if (parentDashboard) parentDashboard.classList.add('hidden');
@@ -2623,6 +2641,10 @@ function updateProfileIdentity(name) {
 
     if (nicknameEl) nicknameEl.textContent = trimmed;
     if (avatarEl) avatarEl.textContent = initial;
+    const mobileNick = document.getElementById('mobile-profile-nickname');
+    const mobileAv = document.getElementById('mobile-profile-avatar');
+    if (mobileNick) mobileNick.textContent = trimmed;
+    if (mobileAv) mobileAv.textContent = initial;
     if (previewAvatarPlaceholder) previewAvatarPlaceholder.textContent = initial;
     if (previewName) previewName.textContent = trimmed;
     document.querySelectorAll('.mini-avatar-dot').forEach(dot => {
@@ -2844,10 +2866,25 @@ function initSettingsModal() {
             legacyToggle.setAttribute('aria-pressed', String(isLight));
             legacyToggle.textContent = isLight ? 'Светлая тема' : 'Тёмная тема';
         }
+
+        const sidebarThemeLabel = document.getElementById('sidebar-theme-label');
+        if (sidebarThemeLabel) {
+            sidebarThemeLabel.textContent = isLight ? 'Светлая' : 'Тёмная';
+        }
+        document.querySelectorAll('.theme-icon-sun').forEach(el => el.classList.toggle('hidden', isLight));
+        document.querySelectorAll('.theme-icon-moon').forEach(el => el.classList.toggle('hidden', !isLight));
     }
 
     const initialTheme = window.StudyTheme ? window.StudyTheme.get() : (localStorage.getItem('profileTheme') || 'light');
     applyProfileTheme(initialTheme);
+
+    function toggleProfileThemeQuick() {
+        const currentIsLight = (document.documentElement.getAttribute('data-theme') || 'light') === 'light';
+        applyProfileTheme(currentIsLight ? 'dark' : 'light');
+    }
+
+    document.getElementById('sidebar-theme-toggle')?.addEventListener('click', toggleProfileThemeQuick);
+    document.getElementById('mobile-theme-toggle')?.addEventListener('click', toggleProfileThemeQuick);
 
     if (settingsThemeToggle) {
         settingsThemeToggle.addEventListener('change', () => {
@@ -2869,6 +2906,12 @@ function initSettingsModal() {
         if (themeToggleDesc) {
             themeToggleDesc.textContent = isLight ? 'Светлый контрастный интерфейс' : 'Тёмный космический интерфейс';
         }
+        const sidebarThemeLabel = document.getElementById('sidebar-theme-label');
+        if (sidebarThemeLabel) {
+            sidebarThemeLabel.textContent = isLight ? 'Светлая' : 'Тёмная';
+        }
+        document.querySelectorAll('.theme-icon-sun').forEach(el => el.classList.toggle('hidden', isLight));
+        document.querySelectorAll('.theme-icon-moon').forEach(el => el.classList.toggle('hidden', !isLight));
     });
 
     // Name editor in settings
@@ -3286,6 +3329,7 @@ function initSettingsModal() {
     }
 
     if (settingsOpenBtn) settingsOpenBtn.addEventListener('click', openSettings);
+    document.getElementById('mobile-settings-btn')?.addEventListener('click', openSettings);
     if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettings);
 
     if (copyCodeBtn && profileCodeOutput) {
@@ -3520,6 +3564,7 @@ function initLevelProgressModal() {
         }
     }
 
+    document.getElementById('mobile-level-trigger')?.addEventListener('click', openLevelModal);
     if (heroLevelCard) {
         heroLevelCard.addEventListener('click', openLevelModal);
         heroLevelCard.addEventListener('keydown', (e) => {
