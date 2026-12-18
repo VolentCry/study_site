@@ -8717,10 +8717,10 @@ body {
     }
 }
 
-/* Study 2-column Grid: Primary Actions (HW) left, Schedule/Calendar right */
+/* Study 2-column Grid: Primary Actions (HW) left, Compact Schedule/Calendar right */
 .study-dashboard-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 410px);
     gap: 1.25rem;
     align-items: start;
 }
@@ -8732,7 +8732,7 @@ body {
 }
 .study-dashboard-grid.is-teacher-study-view .study-secondary-col {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
     gap: 1.25rem;
     align-items: start;
 }
@@ -8914,10 +8914,22 @@ body {
     padding: 0.4rem 0.75rem;
     border-radius: 8px;
 }
+.calendar-header {
+    margin-bottom: 0.85rem;
+}
+.calendar-grid {
+    gap: 5px;
+}
+.calendar-legend {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+}
 .cal-day-cell {
     background: var(--surface-subtle);
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-variant-numeric: tabular-nums;
+    aspect-ratio: auto;
+    height: 42px;
 }
 .cal-day-cell.is-today {
     border-color: var(--accent);
