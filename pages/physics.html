@@ -277,6 +277,74 @@
   .class-card:nth-child(3) .class-count span { color: var(--accent3); }
   .class-card:nth-child(4) .class-count span { color: var(--gold); }
 
+  /* ─── OGE ENTRY BANNER ─── */
+  .oge-banner {
+    margin-top: 28px;
+    padding: 28px 32px;
+    border-radius: 20px;
+    background: var(--card-bg);
+    border: 1px dashed rgba(56, 189, 248, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .oge-banner:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    border-style: solid;
+    box-shadow: 0 18px 48px rgba(56, 189, 248, 0.14);
+  }
+  .oge-banner-info { max-width: 680px; }
+  .oge-banner-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .oge-banner-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .oge-banner-desc {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .oge-banner-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .oge-banner { padding: 22px 20px; }
+    .oge-banner-cta { width: 100%; justify-content: center; }
+  }
+
   /* ─── SIMULATIONS DEMO ─── */
   #sim-demo { background: var(--bg); }
   .sim-demo-inner { max-width: 1160px; margin: 0 auto; }
@@ -497,8 +565,13 @@
   }
   [data-theme="light"] .class-card,
   [data-theme="light"] .sim-card,
-  [data-theme="light"] .sim-box {
+  [data-theme="light"] .sim-box,
+  [data-theme="light"] .oge-banner {
     box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="light"] .oge-banner-tag {
+    background: rgba(217, 119, 6, 0.1);
+    border-color: rgba(217, 119, 6, 0.35);
   }
   [data-theme="light"] .sim-canvas-wrap {
     background: #f8fafc;
@@ -536,6 +609,7 @@
     <a href="#classes">Классы</a>
     <a href="physics/all_simulations.html">Симуляции</a>
     <a href="physics/tasks/index.html">Задачи</a>
+    <a href="physics/oge.html">ОГЭ</a>
     <a href="physics/games/memo.html">Мемо</a>
   </div>
   <div class="nav-actions">
@@ -621,6 +695,15 @@
         <div class="class-count"><span>48</span> тем · <span>260</span> задач</div>
       </a>
     </div>
+
+    <a class="oge-banner reveal" href="physics/oge.html" aria-label="Открыть раздел подготовки к ОГЭ по физике">
+      <div class="oge-banner-info">
+        <div class="oge-banner-tag">9 класс · Шаблон раздела</div>
+        <h3 class="oge-banner-title">Подготовка к ОГЭ по физике</h3>
+        <p class="oge-banner-desc">Отдельная страница по структуре ФИПИ: обзор Частей 1 и 2, шкала перевода баллов и 22 ячейки под будущие задания (пока без задач).</p>
+      </div>
+      <span class="oge-banner-cta">Открыть раздел ОГЭ <span aria-hidden="true">→</span></span>
+    </a>
   </div>
 </section>
 
