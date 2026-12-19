@@ -99,6 +99,26 @@
             ]
         },
         {
+            id: 'phys_oge_task_1',
+            name: 'ОГЭ Физика · Задание №1 (соответствие)',
+            shortName: 'ОГЭ Физика №1',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_1_trainer.html',
+            profileUrl: 'pages/physics/oge_task_1_trainer.html',
+            icon: '⚛',
+            description: 'Установление соответствия (60 заданий №1–11, 13–61): физические понятия, величины, единицы измерения, приборы, устройства и определения.',
+            rankTiers: [
+                { min: 40, title: 'Мастер ОГЭ по физике 👑' },
+                { min: 25, title: 'Эксперт соответствий 🧙' },
+                { min: 15, title: 'Знаток приборов 💎' },
+                { min: 10, title: 'Отличник 🥇' },
+                { min: 5,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'math_theory_quiz',
             name: 'Тест по теории: определения и формулы (5–7 класс)',
             shortName: 'Теория 5–7 класс',
@@ -1172,6 +1192,7 @@
                 else if (path.includes('sets_5')) trainerId = 'sets_5';
                 else if (path.includes('triangle_congruence')) trainerId = 'triangle_congruence';
                 else if (path.includes('math_theory_quiz')) trainerId = 'math_theory_quiz';
+                else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
 
                 if (!trainerId) return;
 
