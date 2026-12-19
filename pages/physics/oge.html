@@ -174,7 +174,7 @@
             <h2 class="section-title" id="structure-title">Линии экзамена №1–22</h2>
             <p class="section-desc">Пустой шаблон карточек под каждый номер варианта. Позже в эти слоты подключатся интерактивные тренажёры, условия и разборы.</p>
           </div>
-          <span class="section-note">Задания сейчас не загружены · режим шаблона</span>
+          <span class="section-note">Линия №1 готова · 60 заданий</span>
         </div>
 
         <div class="filter-bar reveal" role="group" aria-label="Фильтр линий экзамена">
@@ -379,7 +379,7 @@
     /* ── EMPTY TEMPLATE SLOTS FOR FIPI OGE LINES №1–22 (NO TASKS) ── */
     (function () {
       const OGE_LINES = [
-        { num: 1, part: 'part1', level: 'basic', levelLabel: 'Базовый', points: 2, format: 'Краткий ответ · соответствие', title: 'Физические понятия, величины, приборы и единицы' },
+        { num: 1, part: 'part1', level: 'basic', levelLabel: 'Базовый', points: 2, format: 'Краткий ответ · соответствие', title: 'Физические понятия, величины, приборы и единицы', href: 'oge_task_1_trainer.html', readyCount: 60 },
         { num: 2, part: 'part1', level: 'basic', levelLabel: 'Базовый', points: 2, format: 'Краткий ответ · соответствие', title: 'Принцип действия приборов и установок' },
         { num: 3, part: 'part1', level: 'basic', levelLabel: 'Базовый', points: 1, format: 'Краткий ответ · одна цифра', title: 'Распознавание проявлений физических явлений' },
         { num: 4, part: 'part1', level: 'basic', levelLabel: 'Базовый', points: 2, format: 'Краткий ответ · последовательность', title: 'Описание свойств явлений по признакам и опытам' },
@@ -418,6 +418,16 @@
         ].filter(Boolean).join(' ');
         const lvlClass = line.level === 'mid' ? 'lvl-mid' : (line.level === 'high' ? 'lvl-high' : '');
 
+        const footerHtml = line.href
+          ? `<a href="${line.href}" class="slot-placeholder-box" style="text-decoration:none; border-style:solid; border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12); color:inherit; font-weight:700;">
+              <span>${line.readyCount} заданий · Открыть →</span>
+              <span class="slot-placeholder-badge" style="background:rgba(16,185,129,0.22); color:#10b981; border-color:rgba(16,185,129,0.45);">Готово</span>
+            </a>`
+          : `<div class="slot-placeholder-box">
+              <span>Слот под задания</span>
+              <span class="slot-placeholder-badge">Скоро</span>
+            </div>`;
+
         return `
           <article class="${cardClasses}" data-part="${line.part}" data-level="${line.level}">
             <div class="slot-card-top">
@@ -429,10 +439,7 @@
             </div>
             <h3 class="slot-title">${line.title}</h3>
             <p class="slot-format">${line.format}</p>
-            <div class="slot-placeholder-box">
-              <span>Слот под задания</span>
-              <span class="slot-placeholder-badge">Скоро</span>
-            </div>
+            ${footerHtml}
           </article>
         `;
       }).join('');
