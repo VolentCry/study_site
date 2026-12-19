@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2eb" />
+  <title>Интерактивный конспект: Делители, кратные и разложение на простые множители · 5 класс · НЕШкола</title>
+
+  <link rel="stylesheet" href="../../assets/fonts/gf_0572261dc8.css" />
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
+  <link rel="stylesheet" href="../../css/math_theme_support.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f5f2eb;
+      --paper-light: #fbf9f4;
+      --paper-card: #ffffff;
+      --ink: #202a3a;
+      --muted: #697383;
+      --indigo: #263f61;
+      --indigo-soft: #e5e9ee;
+      --indigo-dark: #19273c;
+      --vermilion: #b7464e;
+      --vermilion-light: #fbf0f1;
+      --vermilion-border: rgba(183, 70, 78, 0.28);
+      --gold: #c8956c;
+      --gold-deep: #9a6539;
+      --gold-light: #fdf6ec;
+      --gold-border: rgba(200, 149, 108, 0.35);
+      --green: #2e7d32;
+      --green-light: #e8f5e9;
+      --green-border: rgba(46, 125, 50, 0.28);
+      --line: rgba(38, 63, 97, 0.16);
+      --shadow-sm: 0 2px 10px rgba(38, 63, 97, 0.06);
+      --shadow-md: 0 10px 28px rgba(38, 63, 97, 0.09);
+      --r-md: 14px;
+      --r-lg: 20px;
+      --stage-bg: #f8f6f0;
+    }
+    html[data-theme="dark"] {
+      --paper: #0c1018;
+      --paper-light: #131926;
+      --paper-card: #171f2e;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #60a5fa;
+      --indigo-soft: rgba(96, 165, 250, 0.15);
+      --indigo-dark: #e2e8f0;
+      --vermilion: #f87171;
+      --vermilion-light: rgba(248, 113, 113, 0.14);
+      --vermilion-border: rgba(248, 113, 113, 0.35);
+      --gold: #fbbf24;
+      --gold-deep: #fbbf24;
+      --gold-light: rgba(251, 191, 36, 0.12);
+      --gold-border: rgba(251, 191, 36, 0.32);
+      --green: #34d399;
+      --green-light: rgba(52, 211, 153, 0.14);
+      --green-border: rgba(52, 211, 153, 0.32);
+      --line: rgba(255, 255, 255, 0.12);
+      --stage-bg: #0f1522;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(229, 181, 184, 0.15) 0%, transparent 35%),
+        radial-gradient(circle at 88% 85%, rgba(200, 149, 108, 0.14) 0%, transparent 40%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* UNIFIED HEADER */
+    .site-nav { position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(251, 249, 244, 0.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+    html[data-theme="dark"] .site-nav { background: rgba(12, 16, 24, 0.92); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--vermilion); color: var(--vermilion); font: 700 17px 'Lora', serif; background: var(--paper-light); border-radius: 6px; }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { color: var(--indigo); font: 700 17px 'Lora', serif; line-height: 1.1; }
+    .brand-sub { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-btn,
+    .nav-actions .auth-header-btn {
+      height: 38px; min-height: 38px; padding: 0 14px;
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); color: var(--indigo);
+      font-size: 12.5px; font-weight: 700; line-height: 1;
+      border-radius: 8px; background: var(--paper-light);
+      transition: all .2s ease;
+    }
+    .nav-btn:hover,
+    .nav-actions .auth-header-btn:hover {
+      border-color: var(--vermilion); color: var(--vermilion); background: #fff;
+      transform: translateY(-1px);
+    }
+    .theme-toggle-btn {
+      width: 38px; height: 38px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--line); border-radius: 8px;
+      background: var(--paper-light); color: var(--indigo);
+      cursor: pointer; transition: border-color .2s, color .2s, background .2s, transform .2s;
+      flex-shrink: 0;
+    }
+    .theme-toggle-btn:hover, .theme-toggle-btn:focus-visible {
+      border-color: var(--vermilion); color: var(--vermilion); background: #fff; transform: translateY(-1px);
+    }
+    .theme-toggle-btn .icon-sun { display: none; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-moon { display: none; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-sun { display: block; }
+    html[data-theme="dark"] .nav-btn,
+    html[data-theme="dark"] .nav-actions .auth-header-btn {
+      background: var(--paper-card); border-color: var(--line); color: var(--ink);
+    }
+    html[data-theme="dark"] .nav-btn:hover,
+    html[data-theme="dark"] .nav-actions .auth-header-btn:hover {
+      background: #1e293b; border-color: var(--vermilion); color: var(--vermilion);
+    }
+
+    /* SHELL & CARDS */
+    .lesson-shell { max-width: 1220px; width: 100%; margin: 0 auto; padding: 34px clamp(16px, 2.5vw, 28px) 72px; display: flex; flex-direction: column; gap: 28px; }
+    .lesson-hero { background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 32px; box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
+    .lesson-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--indigo), var(--vermilion), var(--gold)); }
+    .eyebrow { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vermilion); background: var(--vermilion-light); padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .lesson-hero h1 { font: 700 clamp(26px, 4vw, 36px)/1.18 'Lora', serif; color: var(--indigo-dark); margin-bottom: 10px; }
+    .lesson-hero p { color: var(--muted); font-size: 15.5px; max-width: 78ch; }
+    .hero-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .toc-pill { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper-light); font-size: 12.5px; font-weight: 700; color: var(--indigo); transition: all .16s ease; }
+    .toc-pill:hover { border-color: var(--vermilion); color: var(--vermilion); background: var(--paper-card); }
+
+    .concept-card { background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 28px 30px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 82px; }
+    .concept-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+    .concept-num { font-size: 12px; font-weight: 800; color: var(--vermilion); letter-spacing: 0.06em; text-transform: uppercase; }
+    .concept-head h2 { font: 700 clamp(20px, 2.8vw, 25px)/1.25 'Lora', serif; color: var(--indigo-dark); }
+    .intuition-box { background: var(--gold-light); border-left: 4px solid var(--gold); padding: 14px 18px; border-radius: 0 10px 10px 0; font-size: 14.5px; }
+    .warn-box { background: var(--vermilion-light); border-left: 4px solid var(--vermilion); padding: 14px 18px; border-radius: 0 10px 10px 0; font-size: 14.5px; }
+    .formula-banner { background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px 20px; text-align: center; }
+
+    .def-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 12px; }
+    .def-card { background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .def-symbol { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 34px; padding: 0 10px; border-radius: 9px; background: var(--indigo-soft); color: var(--indigo); font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; width: fit-content; }
+    .def-symbol.vermilion { background: var(--vermilion-light); color: var(--vermilion); }
+    .def-symbol.green { background: var(--green-light); color: var(--green); }
+    .def-symbol.gold { background: var(--gold-light); color: var(--gold-deep); }
+    .def-card h3 { font-size: 15.5px; font-weight: 800; color: var(--indigo-dark); }
+    .def-card p { font-size: 13.8px; color: var(--muted); }
+    .mono-chip { display: inline-block; padding: 3px 9px; border-radius: 7px; background: var(--paper-card); border: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--indigo-dark); width: fit-content; }
+
+    /* STEP LIST & LABS */
+    .algo-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .algo-step { background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .algo-step-num { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--vermilion); }
+    .algo-step p { font-size: 13.8px; color: var(--ink); }
+
+    .lab-box { background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .action-pill { padding: 7px 13px; border-radius: 9px; border: 1px solid var(--line); background: var(--paper-card); font-size: 12.5px; font-weight: 700; color: var(--indigo); transition: all .16s ease; display: inline-flex; align-items: center; gap: 6px; }
+    .action-pill:hover { border-color: var(--indigo); }
+    .action-pill.active { background: var(--vermilion); border-color: var(--vermilion); color: #fff; }
+    html[data-theme="dark"] .action-pill.active { color: #0c1018; }
+
+    .btn-primary-sm { padding: 8px 15px; border-radius: 9px; font-size: 13px; font-weight: 700; background: var(--indigo); color: #fff; transition: all .16s ease; }
+    html[data-theme="dark"] .btn-primary-sm { color: #0c1018; }
+    .btn-primary-sm:hover { filter: brightness(1.08); }
+    .btn-outline-sm { padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; border: 1px solid var(--line); color: var(--indigo); background: var(--paper-card); transition: all .16s ease; }
+    .btn-outline-sm:hover { border-color: var(--indigo); }
+
+    .num-input-sm {
+      width: 112px; padding: 7px 12px; border-radius: 9px;
+      border: 1.5px solid var(--line); background: var(--paper-card);
+      font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800;
+      color: var(--indigo-dark); text-align: center;
+    }
+    .num-input-sm:focus { outline: none; border-color: var(--indigo); }
+
+    .control-group { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--indigo-dark); }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--paper-card); overflow: hidden; }
+    .stepper button { width: 32px; height: 34px; display: grid; place-items: center; font-size: 16px; font-weight: 800; color: var(--indigo); }
+    .stepper button:hover { background: var(--indigo-soft); }
+    .stepper input { width: 68px; border: none; background: transparent; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 14.5px; color: var(--indigo-dark); outline: none; }
+
+    /* COLUMN FACTORIZATION TABLE */
+    .factor-workspace { display: grid; grid-template-columns: minmax(230px, 320px) 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 720px) { .factor-workspace { grid-template-columns: 1fr; } }
+
+    .ladder-box {
+      background: var(--stage-bg); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px 20px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .ladder-row {
+      display: grid; grid-template-columns: 1fr 2px 1fr; align-items: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 800;
+      min-height: 32px; border-radius: 6px; padding: 2px 4px;
+    }
+    .ladder-row.is-current { background: var(--gold-light); }
+    .ladder-left { text-align: right; padding-right: 14px; color: var(--indigo-dark); }
+    .ladder-divider { width: 2px; height: 100%; background: var(--indigo); opacity: 0.45; }
+    .ladder-right { text-align: left; padding-left: 14px; color: var(--vermilion); }
+
+    .factor-summary { display: flex; flex-direction: column; gap: 12px; }
+    .readout-item { background: var(--paper-card); border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .readout-label { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .readout-val { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--indigo-dark); word-break: break-word; }
+
+    /* DIVISORS POWER TABLE */
+    .pow-table-wrap { overflow-x: auto; background: var(--stage-bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .pow-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 13.5px; }
+    .pow-table th, .pow-table td { border: 1px solid var(--line); padding: 9px 12px; text-align: center; }
+    .pow-table th { background: var(--paper-card); color: var(--indigo); font-weight: 800; }
+    .pow-table td { background: var(--paper-card); color: var(--indigo-dark); font-weight: 700; }
+    .pow-table td.is-one { color: var(--muted); }
+    .pow-table td.is-self { color: var(--vermilion); font-weight: 800; }
+
+    .divisors-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .div-chip { padding: 5px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper-card); font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--indigo-dark); }
+
+    /* DIVISIBILITY COMPARE ROWS */
+    .cmp-rows { display: flex; flex-direction: column; gap: 8px; }
+    .cmp-row {
+      display: grid; grid-template-columns: 74px 1fr 1fr 1.3fr; gap: 10px; align-items: center;
+      padding: 10px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--paper-card);
+      font-size: 13.5px;
+    }
+    @media (max-width: 720px) { .cmp-row { grid-template-columns: 1fr 1fr; } }
+    .cmp-row.ok { border-color: var(--green-border); background: var(--green-light); }
+    .cmp-row.bad { border-color: var(--vermilion-border); background: var(--vermilion-light); }
+    .cmp-prime { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 15px; color: var(--indigo-dark); }
+    .cmp-pow { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--ink); }
+    .cmp-status { font-weight: 700; }
+    .cmp-row.ok .cmp-status { color: var(--green); }
+    .cmp-row.bad .cmp-status { color: var(--vermilion); }
+
+    .verdict-banner { padding: 14px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-card); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .verdict-banner.yes { background: var(--green-light); border-color: var(--green-border); }
+    .verdict-banner.no { background: var(--vermilion-light); border-color: var(--vermilion-border); }
+    .verdict-formula { font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 800; color: var(--indigo-dark); }
+    .verdict-banner.yes .verdict-formula { color: var(--green); }
+    .verdict-banner.no .verdict-formula { color: var(--vermilion); }
+    .verdict-text { font-size: 14px; color: var(--ink); flex: 1; min-width: 240px; }
+
+    /* QUIZ */
+    .quiz-item { border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px 20px; background: var(--paper-light); display: flex; flex-direction: column; gap: 12px; }
+    .quiz-q { font-weight: 700; font-size: 15.5px; color: var(--indigo-dark); }
+    .quiz-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .quiz-opt { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper-card); font-size: 14px; font-weight: 700; color: var(--indigo); transition: all .15s; }
+    .quiz-opt:hover { border-color: var(--indigo); background: var(--indigo-soft); }
+    .quiz-opt.correct { background: var(--green-light); border-color: var(--green); color: var(--green); }
+    .quiz-opt.wrong { background: var(--vermilion-light); border-color: var(--vermilion); color: var(--vermilion); }
+    .quiz-feedback { display: none; font-size: 13.5px; padding: 10px 14px; border-radius: 8px; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--green-light); color: #1b5e20; border: 1px solid var(--green-border); }
+    .quiz-feedback.err { background: var(--vermilion-light); color: #8c262d; border: 1px solid var(--vermilion-border); }
+    html[data-theme="dark"] .quiz-feedback.ok { color: var(--green); }
+    html[data-theme="dark"] .quiz-feedback.err { color: var(--vermilion); }
+
+    .practice-cta { background: linear-gradient(135deg, var(--indigo-dark), var(--indigo)); color: #fff; border-radius: var(--r-lg); padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .practice-cta h3 { font: 700 22px 'Lora', serif; margin-bottom: 6px; }
+    .practice-cta p { font-size: 14px; opacity: 0.9; max-width: 56ch; }
+    .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .cta-btn { padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: #fff; color: var(--indigo-dark); transition: all .16s; }
+    .cta-btn:hover { transform: translateY(-1px); }
+    .cta-btn.secondary { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.32); }
+
+    .tex-display { overflow-x: auto; padding: 4px 0; }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">数</span>
+      <span class="brand-text">
+        <span class="brand-name">НЕШкола</span>
+        <span class="brand-sub">5 класс · Конспект урока</span>
+      </span>
+    </a>
+    <div class="nav-actions">
+      <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Переключить светлую и тёмную тему" title="Переключить светлую и тёмную тему">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <a class="nav-btn" href="math_5.html">← Назад к 5 классу</a>
+      <a class="nav-btn" href="../../math_moduls/divisibility_trainer.html">Тренажёр делимости →</a>
+    </div>
+  </nav>
+
+  <main class="lesson-shell">
+    <header class="lesson-hero">
+      <span class="eyebrow">Теория чисел · 5 класс · Интерактивный разбор</span>
+      <h1>Делители, кратные и разложение на простые множители</h1>
+      <p>Как разложить любое число на «атомы» — простые множители, быстро сосчитать точное количество всех его делителей по формуле и мгновенно проверять делимость одного числа на другое без деления в столбик.</p>
+      <nav class="hero-toc" aria-label="Разделы конспекта">
+        <a class="toc-pill" href="#sec-intro">1. Делители и кратные</a>
+        <a class="toc-pill" href="#sec-primes">2. Простые множители</a>
+        <a class="toc-pill" href="#sec-factor">3. Алгоритм разложения</a>
+        <a class="toc-pill" href="#sec-count">4. Формула количества делителей</a>
+        <a class="toc-pill" href="#sec-divcheck">5. Делимость через разложения</a>
+        <a class="toc-pill" href="#sec-quiz">6. Самопроверка</a>
+      </nav>
+    </header>
+
+    <!-- КОНЦЕПЦИЯ 01 -->
+    <section class="concept-card" id="sec-intro">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 01</span>
+          <h2>Делитель и кратное: не путаем направления</h2>
+        </div>
+      </div>
+
+      <p>Слова «делитель» и «кратное» звучат похоже, но смотрят в противоположные стороны. Проще всего запомнить: делители живут <strong>внутри</strong> числа (не больше его), а кратные <strong>растут вверх</strong> (не меньше его).</p>
+
+      <div class="def-grid">
+        <article class="def-card">
+          <span class="def-symbol">d | n</span>
+          <h3>Делитель числа $n$</h3>
+          <p>Натуральное число, <strong>на которое</strong> число $n$ делится без остатка. Всех делителей <strong>конечное</strong> количество: от $1$ до самого $n$.</p>
+          <span class="mono-chip">D(12) = {1, 2, 3, 4, 6, 12}</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol green">k = n·t</span>
+          <h3>Кратное числа $n$</h3>
+          <p>Натуральное число, которое <strong>само делится</strong> на $n$ без остатка ($n \cdot 1, n \cdot 2, n \cdot 3, \dots$). Кратных <strong>бесконечно</strong> много.</p>
+          <span class="mono-chip">K(12) = {12, 24, 36, 48, ...}</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol gold">a · b</span>
+          <h3>Парность делителей</h3>
+          <p>Если $n = a \cdot b$, то $a$ и $b$ — <strong>парные делители</strong>. У $24$: $1 \cdot 24$, $2 \cdot 12$, $3 \cdot 8$, $4 \cdot 6$ — сразу видим все $8$ делителей!</p>
+          <span class="mono-chip">24 = 4 · 6 ⇒ 4 и 6 ∈ D(24)</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- КОНЦЕПЦИЯ 02 -->
+    <section class="concept-card" id="sec-primes">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 02</span>
+          <h2>Простые числа и каноническое разложение</h2>
+        </div>
+      </div>
+
+      <p>Любое натуральное число больше $1$ можно собрать из «кирпичиков» — <strong>простых чисел</strong>, которые больше ни на что не дробятся. Причём для каждого числа такой набор кирпичиков <strong>единственный</strong> (с точностью до порядка множителей) — это называется <em>Основной теоремой арифметики</em>.</p>
+
+      <div class="def-grid">
+        <article class="def-card">
+          <span class="def-symbol green">p</span>
+          <h3>Простые числа</h3>
+          <p>Имеют <strong>ровно 2 делителя</strong>: единицу и само себя. Первые простые числа: $2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, \dots$</p>
+          <span class="mono-chip">2 — единственное чётное простое</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol vermilion">c</span>
+          <h3>Составные числа</h3>
+          <p>Имеют <strong>больше 2 делителей</strong> и раскладываются в произведение меньших простых чисел: $4 = 2^2$, $6 = 2 \cdot 3$, $12 = 2^2 \cdot 3$.</p>
+          <span class="mono-chip">Число 1 — ни простое, ни составное</span>
+        </article>
+      </div>
+
+      <div class="formula-banner">
+        <div style="font-size:12.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px;">Каноническое разложение числа на простые множители</div>
+        <div class="tex-display">$$n = p_1^{a_1} \cdot p_2^{a_2} \cdot \dots \cdot p_k^{a_k}$$</div>
+        <p style="font-size:13.5px; color:var(--muted); margin-top:6px;">Здесь $p_1, p_2, \dots, p_k$ — различные простые числа, а показатели $a_1, a_2, \dots, a_k \ge 1$ показывают, сколько раз каждый множитель встречается в разложении.</p>
+      </div>
+    </section>
+
+    <!-- КОНЦЕПЦИЯ 03 -->
+    <section class="concept-card" id="sec-factor">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 03</span>
+          <h2>Алгоритм разложения числа на простые множители</h2>
+        </div>
+      </div>
+
+      <p>Чтобы не гадать наугад, числа удобно раскладывать «столбиком» через вертикальную черту, проверяя простые делители по порядку: $2, 3, 5, 7, 11, 13, \dots$</p>
+
+      <div class="algo-steps">
+        <div class="algo-step">
+          <span class="algo-step-num">Шаг 1</span>
+          <p>Подберите <strong>наименьший простой делитель</strong> числа (начните с $2$, затем $3$, $5$, $7$, ... — удобно проверять по признакам делимости).</p>
+        </div>
+        <div class="algo-step">
+          <span class="algo-step-num">Шаг 2</span>
+          <p>Запишите этот простой делитель <strong>справа от черты</strong>, выполните деление и запишите частное <strong>слева ниже</strong>.</p>
+        </div>
+        <div class="algo-step">
+          <span class="algo-step-num">Шаг 3</span>
+          <p>Повторяйте деление для каждого нового частного, пока слева не останется <strong>единица ($1$)</strong>.</p>
+        </div>
+        <div class="algo-step">
+          <span class="algo-step-num">Шаг 4</span>
+          <p>Выпишите все числа из <strong>правого столбца</strong> в произведение и объедините одинаковые множители в степени.</p>
+        </div>
+      </div>
+
+      <div class="lab-box">
+        <div class="toolbar-row">
+          <div class="pill-row">
+            <span style="font-size:13px; font-weight:700; color:var(--muted);">Число:</span>
+            <input type="number" id="factor-input" class="num-input-sm" min="2" max="9999" value="360" aria-label="Число для разложения" />
+            <button type="button" class="action-pill" data-fpreset="12">12</button>
+            <button type="button" class="action-pill" data-fpreset="36">36</button>
+            <button type="button" class="action-pill" data-fpreset="72">72</button>
+            <button type="button" class="action-pill" data-fpreset="144">144</button>
+            <button type="button" class="action-pill active" data-fpreset="360">360</button>
+            <button type="button" class="action-pill" data-fpreset="504">504</button>
+          </div>
+          <div class="pill-row">
+            <button type="button" class="btn-outline-sm" id="factor-reset-btn">Сбросить</button>
+            <button type="button" class="btn-primary-sm" id="factor-step-btn">Следующий шаг →</button>
+            <button type="button" class="btn-outline-sm" id="factor-all-btn">Показать всё</button>
+          </div>
+        </div>
+
+        <div class="factor-workspace">
+          <div class="ladder-box" id="factor-ladder" aria-label="Столбик разложения на простые множители"></div>
+          <div class="factor-summary">
+            <div class="readout-item">
+              <span class="readout-label">Пояснение текущего шага</span>
+              <span id="factor-step-explain" style="font-size:14px; color:var(--ink);"></span>
+            </div>
+            <div class="readout-item">
+              <span class="readout-label">Произведение простых множителей</span>
+              <span class="readout-val" id="factor-product"></span>
+            </div>
+            <div class="readout-item">
+              <span class="readout-label">Каноническая форма со степенями</span>
+              <span class="readout-val" id="factor-canonical" style="color:var(--vermilion);"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- КОНЦЕПЦИЯ 04 -->
+    <section class="concept-card" id="sec-count">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 04</span>
+          <h2>От разложения к формуле количества делителей</h2>
+        </div>
+      </div>
+
+      <p>Как узнать, <strong>сколько всего делителей</strong> у числа (например, у $360$), не перебирая их по одному? Поможет простое правило выбора степеней!</p>
+
+      <div class="intuition-box">
+        <strong>Идея выбора степени:</strong> пусть $n = 12 = 2^2 \cdot 3^1$.<br>
+        Любой делитель числа $12$ строится из тех же простых «кирпичиков» $2$ и $3$, но взять их можно в меньшем или таком же количестве:<br>
+        • Двойку можно взять $0$, $1$ или $2$ раза: <strong>$2^0, 2^1, 2^2$</strong> — всего $(2 + 1) = 3$ варианта.<br>
+        • Тройку можно взять $0$ или $1$ раз: <strong>$3^0, 3^1$</strong> — всего $(1 + 1) = 2$ варианта.<br>
+        По правилу произведения получаем $3 \cdot 2 = 6$ комбинаций — ровно столько же, сколько делителей у $12$ ($\{1, 2, 3, 4, 6, 12\}$)!
+      </div>
+
+      <div class="formula-banner">
+        <div style="font-size:12.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px;">Формула количества делителей числа $n = p_1^{a_1} \cdot p_2^{a_2} \cdot \dots \cdot p_k^{a_k}$</div>
+        <div class="tex-display">$$\tau(n) = (a_1 + 1)(a_2 + 1)\cdots(a_k + 1)$$</div>
+        <p style="font-size:13.5px; color:var(--muted); margin-top:6px;">Каждая единица «$+1$» учитывает <strong>нулевую степень</strong> $p_i^0 = 1$ (вариант «не брать этот простой множитель совсем»).</p>
+      </div>
+
+      <div class="lab-box">
+        <div class="toolbar-row">
+          <div class="pill-row">
+            <span style="font-size:13px; font-weight:700; color:var(--muted);">Число $n$:</span>
+            <input type="number" id="count-input" class="num-input-sm" min="2" max="500" value="36" aria-label="Число для подсчёта делителей" />
+            <button type="button" class="action-pill" data-cpreset="12">12</button>
+            <button type="button" class="action-pill" data-cpreset="18">18</button>
+            <button type="button" class="action-pill" data-cpreset="24">24</button>
+            <button type="button" class="action-pill active" data-cpreset="36">36</button>
+            <button type="button" class="action-pill" data-cpreset="60">60</button>
+            <button type="button" class="action-pill" data-cpreset="72">72</button>
+            <button type="button" class="action-pill" data-cpreset="100">100</button>
+          </div>
+        </div>
+
+        <div class="def-grid">
+          <div class="readout-item">
+            <span class="readout-label">Каноническое разложение</span>
+            <span class="readout-val" id="count-canonical"></span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Расчёт по формуле $\tau(n)$</span>
+            <span class="readout-val" id="count-formula" style="color:var(--vermilion);"></span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Итого делителей</span>
+            <span class="readout-val" id="count-total" style="color:var(--green);"></span>
+          </div>
+        </div>
+
+        <div id="count-table-wrap"></div>
+
+        <div>
+          <div style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); margin-bottom:8px;">Полный список делителей в порядке возрастания:</div>
+          <div class="divisors-chips" id="count-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- КОНЦЕПЦИЯ 05 -->
+    <section class="concept-card" id="sec-divcheck">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 05</span>
+          <h2>Как узнать, делится ли $A$ на $B$, зная их разложения</h2>
+        </div>
+      </div>
+
+      <p>Если два числа уже разложены на простые множители, не нужно перемножать их обратно, чтобы проверить делимость $A$ на $B$. Достаточно сравнить показатели у каждого простого множителя!</p>
+
+      <div class="formula-banner">
+        <div style="font-size:12.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px;">Критерий делимости через простые множители</div>
+        <p style="font-size:15px; font-weight:700; color:var(--indigo-dark);">
+          Число $A$ делится нацело на число $B$ тогда и только тогда, когда:<br>
+          1) <strong>каждый простой множитель</strong> числа $B$ входит в разложение $A$;<br>
+          2) <strong>показатель степени</strong> каждого такого простого множителя в $A$ <strong>не меньше</strong> ($\ge$), чем в $B$.
+        </p>
+      </div>
+
+      <div class="def-grid">
+        <article class="def-card">
+          <span class="def-symbol green">✓</span>
+          <h3>Пример 1: делится (и сразу видно частное!)</h3>
+          <p>Пусть $A = 2^3 \cdot 3^2 \cdot 5$ и $B = 2^2 \cdot 3$. Все простые из $B$ ($2$ и $3$) есть в $A$, причём $3 \ge 2$ и $2 \ge 1$. При делении степени вычитаются:</p>
+          <span class="mono-chip">A : B = 2^(3−2) · 3^(2−1) · 5 = 2 · 3 · 5 = 30</span>
+        </article>
+        <article class="def-card">
+          <span class="def-symbol vermilion">✕</span>
+          <h3>Пример 2: не делится (две типичные причины)</h3>
+          <p>Если $A = 2^3 \cdot 3^2 \cdot 5$, то:<br>• На $B_1 = 2^4 \cdot 3$ <strong>не делится</strong> — у двойки степень $3 &lt; 4$ (не хватает одной $2$).<br>• На $B_2 = 2 \cdot 7$ <strong>не делится</strong> — множителя $7$ вообще нет в $A$.</p>
+          <span class="mono-chip">В дроби A/B знаменатель должен сократиться полностью</span>
+        </article>
+      </div>
+
+      <div class="lab-box">
+        <div class="toolbar-row">
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+            <div class="control-group">
+              Делимое $A$:
+              <div class="stepper">
+                <button type="button" id="dc-a-dec">−</button>
+                <input type="number" id="dc-a-input" min="2" max="2000" value="360" aria-label="Делимое A" />
+                <button type="button" id="dc-a-inc">+</button>
+              </div>
+            </div>
+            <div class="control-group">
+              Делитель $B$:
+              <div class="stepper">
+                <button type="button" id="dc-b-dec">−</button>
+                <input type="number" id="dc-b-input" min="2" max="2000" value="12" aria-label="Делитель B" />
+                <button type="button" id="dc-b-inc">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pill-row">
+            <button type="button" class="action-pill active" data-dc="360,12">360 : 12</button>
+            <button type="button" class="action-pill" data-dc="72,24">72 : 24</button>
+            <button type="button" class="action-pill" data-dc="72,16">72 : 16</button>
+            <button type="button" class="action-pill" data-dc="60,14">60 : 14</button>
+            <button type="button" class="action-pill" data-dc="180,45">180 : 45</button>
+          </div>
+        </div>
+
+        <div class="def-grid">
+          <div class="readout-item">
+            <span class="readout-label">Разложение $A$</span>
+            <span class="readout-val" id="dc-fa"></span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Разложение $B$</span>
+            <span class="readout-val" id="dc-fb"></span>
+          </div>
+        </div>
+
+        <div class="cmp-rows" id="dc-cmp-rows"></div>
+
+        <div class="verdict-banner yes" id="dc-verdict">
+          <span class="verdict-formula" id="dc-formula">360 ⋮ 12</span>
+          <span class="verdict-text" id="dc-explain"></span>
+        </div>
+      </div>
+
+      <div class="intuition-box">
+        <strong>Бонус — НОД и НОК через разложения:</strong><br>
+        • <strong>НОД$(A, B)$</strong> собираем из <em>общих</em> простых множителей с <strong>наименьшей</strong> степенью (он делит и $A$, и $B$).<br>
+        • <strong>НОК$(A, B)$</strong> собираем из <em>всех</em> простых множителей с <strong>наибольшей</strong> степенью (чтобы в нём хватало степеней и для $A$, и для $B$).
+      </div>
+    </section>
+
+    <!-- САМОПРОВЕРКА -->
+    <section class="concept-card" id="sec-quiz">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Самопроверка</span>
+          <h2>Проверьте понимание в 6 вопросах</h2>
+        </div>
+      </div>
+
+      <div class="quiz-item" data-quiz="1">
+        <div class="quiz-q">1. Какое разложение числа $72$ на простые множители является верным?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="ok">$2^3 \cdot 3^2$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong1">$2^2 \cdot 3^3$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$8 \cdot 9$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-1"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="2">
+        <div class="quiz-q">2. Известно разложение числа $n = 2^3 \cdot 3^2 \cdot 5^1$. Сколько всего натуральных делителей у числа $n$?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="wrong1">$6$ делителей</button>
+          <button type="button" class="quiz-opt" data-ans="ok">$24$ делителя</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$12$ делителей</button>
+        </div>
+        <div class="quiz-feedback" id="qf-2"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="3">
+        <div class="quiz-q">3. Сколько всего делителей у числа $16 = 2^4$?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="wrong1">$4$ делителя</button>
+          <button type="button" class="quiz-opt" data-ans="ok">$5$ делителей</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$8$ делителей</button>
+        </div>
+        <div class="quiz-feedback" id="qf-3"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="4">
+        <div class="quiz-q">4. Делится ли число $A = 2^4 \cdot 3^2 \cdot 5$ на число $B = 2^2 \cdot 3^3$?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="wrong1">Да, ведь простые множители $2$ и $3$ есть в $A$</button>
+          <button type="button" class="quiz-opt" data-ans="ok">Нет, потому что у множителя $3$ в $A$ степень $2 &lt; 3$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">Нет, потому что в $B$ нет множителя $5$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-4"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="5">
+        <div class="quiz-q">5. Пусть $A = 2^4 \cdot 3^2 \cdot 7$ и $B = 2^2 \cdot 3 \cdot 7$. Чему равно частное $A : B$?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="ok">$2^2 \cdot 3 = 12$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong1">$2^2 \cdot 3 \cdot 7 = 84$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$2^6 \cdot 3^3 \cdot 7^2$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-5"></div>
+      </div>
+
+      <div class="quiz-item" data-quiz="6">
+        <div class="quiz-q">6. На какое наименьшее натуральное число нужно умножить $A = 2^2 \cdot 3$, чтобы произведение делилось на $B = 2^3 \cdot 5$?</div>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-ans="wrong1">$5$</button>
+          <button type="button" class="quiz-opt" data-ans="ok">$2 \cdot 5 = 10$</button>
+          <button type="button" class="quiz-opt" data-ans="wrong2">$2^3 \cdot 5 = 40$</button>
+        </div>
+        <div class="quiz-feedback" id="qf-6"></div>
+      </div>
+    </section>
+
+    <section class="practice-cta">
+      <div>
+        <h3>Закрепите тему в тренажёрах</h3>
+        <p>Потренируйтесь находить делители, кратные и проверять делимость чисел на практике.</p>
+      </div>
+      <div class="cta-btns">
+        <a class="cta-btn" href="../../math_moduls/divisibility_trainer.html">Тренажёр делимости →</a>
+        <a class="cta-btn secondary" href="math_5_divisibility_lesson.html">Конспект: Признаки делимости</a>
+        <a class="cta-btn secondary" href="math_5.html">Все темы 5 класса</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/katex/katex.min.js"></script>
+  <script src="../../js/math_render.js"></script>
+  <script src="../../js/auth_sync.js"></script>
+  <script src="../../js/math_theme_toggle.js" defer></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------- KaTeX helper ---------------- */
+      function tex(s) {
+        return (window.StudyMath && window.StudyMath.renderTeX) ? window.StudyMath.renderTeX(s, false) : s;
+      }
+      function renderAllInlineTex(root) {
+        const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null, false);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          if (n.parentElement && !n.parentElement.closest('.katex, script, style, code, svg') && n.nodeValue.includes('$')) {
+            nodes.push(n);
+          }
+        }
+        nodes.forEach((tn) => {
+          const val = tn.nodeValue;
+          if (/\$\$[\s\S]+?\$\$/.test(val)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = val
+              .replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => (window.StudyMath && window.StudyMath.renderTeX) ? window.StudyMath.renderTeX(m.trim(), true) : m)
+              .replace(/\$([^$\n]+?)\$/g, (_, m) => tex(m));
+            tn.parentNode.replaceChild(sp, tn);
+            return;
+          }
+          if (!/\$[^$\n]+\$/.test(val)) return;
+          const sp = document.createElement('span');
+          sp.innerHTML = val.replace(/\$([^$\n]+?)\$/g, (_, m) => tex(m));
+          tn.parentNode.replaceChild(sp, tn);
+        });
+      }
+
+      /* ---------------- Math core ---------------- */
+      function factorizeSteps(n) {
+        const steps = [];
+        let cur = n;
+        let d = 2;
+        while (cur > 1) {
+          if (cur % d === 0) {
+            steps.push({ val: cur, prime: d, next: cur / d });
+            cur = cur / d;
+          } else {
+            d = d === 2 ? 3 : d + 2;
+            while (d * d <= cur && cur % d !== 0) d += 2;
+            if (cur % d !== 0) d = cur;
+          }
+        }
+        return steps;
+      }
+
+      function factorizeMap(n) {
+        const map = new Map();
+        for (const st of factorizeSteps(n)) {
+          map.set(st.prime, (map.get(st.prime) || 0) + 1);
+        }
+        return map;
+      }
+
+      function formatCanonicalHtml(map) {
+        if (!map.size) return '1';
+        return Array.from(map.entries())
+          .sort((a, b) => a[0] - b[0])
+          .map(([p, e]) => (e === 1 ? `${p}` : `${p}<sup>${e}</sup>`))
+          .join(' · ');
+      }
+
+      function getDivisors(n) {
+        const res = [];
+        for (let i = 1; i * i <= n; i++) {
+          if (n % i === 0) {
+            res.push(i);
+            if (i * i !== n) res.push(n / i);
+          }
+        }
+        return res.sort((a, b) => a - b);
+      }
+
+      function explainPrimeChoice(val, prime) {
+        if (val === prime) return `${val} — простое число, делим на само себя (${val} : ${val} = 1).`;
+        if (prime === 2) return `${val} оканчивается на чётную цифру — делим на наименьшее простое 2.`;
+        if (prime === 3) return `На 2 не делится, зато сумма цифр ${val} делится на 3.`;
+        if (prime === 5) return `На 2 и 3 не делится, оканчивается на ${val % 10} — делим на 5.`;
+        return `Наименьший простой делитель числа ${val} — это ${prime} (${val} : ${prime} = ${val / prime}).`;
+      }
+
+      /* ---------------- Lab 1: Column Factorization ---------------- */
+      const factorInput = document.getElementById('factor-input');
+      const factorLadderEl = document.getElementById('factor-ladder');
+      const factorExplainEl = document.getElementById('factor-step-explain');
+      const factorProdEl = document.getElementById('factor-product');
+      const factorCanEl = document.getElementById('factor-canonical');
+      const factorPresetBtns = document.querySelectorAll('[data-fpreset]');
+
+      let fState = { n: 360, steps: [], shown: 6 };
+
+      function syncFactorPresetPills() {
+        factorPresetBtns.forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.fpreset) === fState.n);
+        });
+      }
+
+      function renderFactorLab() {
+        const steps = fState.steps;
+        const shown = Math.min(fState.shown, steps.length);
+        const rows = [];
+
+        for (let i = 0; i < shown; i++) {
+          const isCur = i === shown - 1 && shown < steps.length;
+          rows.push(`
+            <div class="ladder-row ${isCur ? 'is-current' : ''}">
+              <span class="ladder-left">${steps[i].val}</span>
+              <span class="ladder-divider"></span>
+              <span class="ladder-right">${steps[i].prime}</span>
+            </div>
+          `);
+        }
+
+        if (shown < steps.length) {
+          rows.push(`
+            <div class="ladder-row is-current">
+              <span class="ladder-left">${steps[shown].val}</span>
+              <span class="ladder-divider"></span>
+              <span class="ladder-right" style="color:var(--muted);">?</span>
+            </div>
+          `);
+        } else {
+          rows.push(`
+            <div class="ladder-row">
+              <span class="ladder-left" style="color:var(--green);">1</span>
+              <span class="ladder-divider"></span>
+              <span class="ladder-right"></span>
+            </div>
+          `);
+        }
+
+        factorLadderEl.innerHTML = rows.join('');
+
+        if (shown === 0) {
+          factorExplainEl.textContent = `Начинаем с числа ${fState.n}. Нажмите «Следующий шаг», чтобы подобрать первый простой делитель.`;
+          factorProdEl.textContent = `${fState.n} = ...`;
+          factorCanEl.textContent = 'Пока не завершено';
+        } else if (shown < steps.length) {
+          const last = steps[shown - 1];
+          factorExplainEl.textContent = explainPrimeChoice(last.val, last.prime);
+          const partial = steps.slice(0, shown).map(s => s.prime).join(' · ');
+          factorProdEl.textContent = `${fState.n} = ${partial} · ${steps[shown].val}`;
+          factorCanEl.textContent = 'Доведите столбик до 1 слева';
+        } else {
+          const last = steps[steps.length - 1];
+          factorExplainEl.textContent = `${explainPrimeChoice(last.val, last.prime)} Слева получена 1 — разложение готово!`;
+          factorProdEl.textContent = `${fState.n} = ${steps.map(s => s.prime).join(' · ')}`;
+          factorCanEl.innerHTML = `${fState.n} = ${formatCanonicalHtml(factorizeMap(fState.n))}`;
+        }
+      }
+
+      function setFactorNumber(raw, showAll = true) {
+        const val = Math.max(2, Math.min(9999, parseInt(raw, 10) || 2));
+        factorInput.value = String(val);
+        fState.n = val;
+        fState.steps = factorizeSteps(val);
+        fState.shown = showAll ? fState.steps.length : 0;
+        syncFactorPresetPills();
+        renderFactorLab();
+      }
+
+      factorInput.addEventListener('change', () => setFactorNumber(factorInput.value, true));
+      factorPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => setFactorNumber(btn.dataset.fpreset, true));
+      });
+      document.getElementById('factor-reset-btn').addEventListener('click', () => {
+        fState.shown = 0;
+        renderFactorLab();
+      });
+      document.getElementById('factor-step-btn').addEventListener('click', () => {
+        if (fState.shown < fState.steps.length) {
+          fState.shown++;
+          renderFactorLab();
+        }
+      });
+      document.getElementById('factor-all-btn').addEventListener('click', () => {
+        fState.shown = fState.steps.length;
+        renderFactorLab();
+      });
+
+      /* ---------------- Lab 2: Divisor Count Formula ---------------- */
+      const countInput = document.getElementById('count-input');
+      const countCanEl = document.getElementById('count-canonical');
+      const countFormulaEl = document.getElementById('count-formula');
+      const countTotalEl = document.getElementById('count-total');
+      const countTableWrap = document.getElementById('count-table-wrap');
+      const countListEl = document.getElementById('count-list');
+      const countPresetBtns = document.querySelectorAll('[data-cpreset]');
+
+      function renderCountLab(raw) {
+        const n = Math.max(2, Math.min(500, parseInt(raw, 10) || 36));
+        countInput.value = String(n);
+        countPresetBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.cpreset) === n));
+
+        const map = factorizeMap(n);
+        const entries = Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+        const divs = getDivisors(n);
+
+        countCanEl.innerHTML = `${n} = ${formatCanonicalHtml(map)}`;
+        const factorsStr = entries.map(([, e]) => `(${e} + 1)`).join(' · ');
+        const numsStr = entries.map(([, e]) => e + 1).join(' · ');
+        countFormulaEl.textContent = entries.length === 1
+          ? `${entries[0][1]} + 1 = ${divs.length}`
+          : `${factorsStr} = ${numsStr} = ${divs.length}`;
+        countTotalEl.textContent = `${divs.length} шт.`;
+
+        if (entries.length === 2) {
+          const [p1, e1] = entries[0];
+          const [p2, e2] = entries[1];
+          let thead = `<tr><th>×</th>`;
+          for (let j = 0; j <= e2; j++) {
+            thead += `<th>${p2}<sup>${j}</sup> = ${Math.pow(p2, j)}</th>`;
+          }
+          thead += `</tr>`;
+
+          let tbody = '';
+          for (let i = 0; i <= e1; i++) {
+            const v1 = Math.pow(p1, i);
+            tbody += `<tr><th>${p1}<sup>${i}</sup> = ${v1}</th>`;
+            for (let j = 0; j <= e2; j++) {
+              const val = v1 * Math.pow(p2, j);
+              const cls = val === 1 ? 'is-one' : (val === n ? 'is-self' : '');
+              tbody += `<td class="${cls}">${val}</td>`;
+            }
+            tbody += `</tr>`;
+          }
+          countTableWrap.innerHTML = `
+            <div class="pow-table-wrap">
+              <div style="font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:8px;">Таблица всех комбинаций степеней (${e1 + 1} × ${e2 + 1} = ${divs.length} ячеек):</div>
+              <table class="pow-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table>
+            </div>
+          `;
+        } else if (entries.length === 1) {
+          const [p, e] = entries[0];
+          let rowH = '<tr>';
+          let rowV = '<tr>';
+          for (let i = 0; i <= e; i++) {
+            const val = Math.pow(p, i);
+            const cls = val === 1 ? 'is-one' : (val === n ? 'is-self' : '');
+            rowH += `<th>${p}<sup>${i}</sup></th>`;
+            rowV += `<td class="${cls}">${val}</td>`;
+          }
+          rowH += '</tr>';
+          rowV += '</tr>';
+          countTableWrap.innerHTML = `
+            <div class="pow-table-wrap">
+              <div style="font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:8px;">Один простой множитель — степени от 0 до ${e} (${e + 1} вариантов):</div>
+              <table class="pow-table"><thead>${rowH}</thead><tbody>${rowV}</tbody></table>
+            </div>
+          `;
+        } else {
+          countTableWrap.innerHTML = `
+            <div class="pow-table-wrap" style="font-size:13.5px; color:var(--ink);">
+              У числа ${n} три или более разных простых множителей (${entries.map(([p]) => p).join(', ')}), поэтому вместо 2D-таблицы перемножаются выборы по каждому множителю: <strong>${factorsStr} = ${divs.length}</strong>.
+            </div>
+          `;
+        }
+
+        countListEl.innerHTML = divs.map(d => `<span class="div-chip">${d}</span>`).join('');
+      }
+
+      countInput.addEventListener('change', () => renderCountLab(countInput.value));
+      countPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => renderCountLab(btn.dataset.cpreset));
+      });
+
+      /* ---------------- Lab 3: Divisibility Check via Factorization ---------------- */
+      const dcAInput = document.getElementById('dc-a-input');
+      const dcBInput = document.getElementById('dc-b-input');
+      const dcFaEl = document.getElementById('dc-fa');
+      const dcFbEl = document.getElementById('dc-fb');
+      const dcCmpRowsEl = document.getElementById('dc-cmp-rows');
+      const dcVerdictEl = document.getElementById('dc-verdict');
+      const dcFormulaEl = document.getElementById('dc-formula');
+      const dcExplainEl = document.getElementById('dc-explain');
+      const dcPresetBtns = document.querySelectorAll('[data-dc]');
+
+      function renderDivCheckLab() {
+        const A = Math.max(2, Math.min(2000, parseInt(dcAInput.value, 10) || 360));
+        const B = Math.max(2, Math.min(2000, parseInt(dcBInput.value, 10) || 12));
+        dcAInput.value = String(A);
+        dcBInput.value = String(B);
+
+        dcPresetBtns.forEach(b => b.classList.toggle('active', b.dataset.dc === `${A},${B}`));
+
+        const mapA = factorizeMap(A);
+        const mapB = factorizeMap(B);
+        const allPrimes = Array.from(new Set([...mapA.keys(), ...mapB.keys()])).sort((x, y) => x - y);
+
+        dcFaEl.innerHTML = `${A} = ${formatCanonicalHtml(mapA)}`;
+        dcFbEl.innerHTML = `${B} = ${formatCanonicalHtml(mapB)}`;
+
+        let divisible = true;
+        const missingParts = [];
+        const quotientMap = new Map();
+
+        const rowsHtml = allPrimes.map(p => {
+          const ea = mapA.get(p) || 0;
+          const eb = mapB.get(p) || 0;
+          const ok = ea >= eb;
+          if (!ok) {
+            divisible = false;
+            missingParts.push({ p, need: eb - ea });
+          } else if (ea - eb > 0) {
+            quotientMap.set(p, ea - eb);
+          }
+
+          let statusText;
+          if (eb === 0) {
+            statusText = `✅ В B нет множителя ${p}, остаётся ${p}${ea > 1 ? `<sup>${ea}</sup>` : ''}`;
+          } else if (ok) {
+            const diff = ea - eb;
+            statusText = diff === 0
+              ? `✅ Степени равны (${ea} = ${eb}) — сокращается полностью`
+              : `✅ Хватает (${ea} ≥ ${eb}), в частное пойдёт ${p}${diff > 1 ? `<sup>${diff}</sup>` : ''}`;
+          } else if (ea === 0) {
+            statusText = `❌ В A нет множителя ${p} (нужно ${p}${eb > 1 ? `<sup>${eb}</sup>` : ''})`;
+          } else {
+            statusText = `❌ Не хватает степени (${ea} < ${eb}, нужно ещё ${eb - ea})`;
+          }
+
+          return `
+            <div class="cmp-row ${ok ? 'ok' : 'bad'}">
+              <span class="cmp-prime">p = ${p}</span>
+              <span class="cmp-pow">в A: ${ea === 0 ? 'нет (0)' : `${p}<sup>${ea}</sup>`}</span>
+              <span class="cmp-pow">в B: ${eb === 0 ? 'нет (0)' : `${p}<sup>${eb}</sup>`}</span>
+              <span class="cmp-status">${statusText}</span>
+            </div>
+          `;
+        }).join('');
+
+        dcCmpRowsEl.innerHTML = rowsHtml;
+
+        if (divisible) {
+          dcVerdictEl.className = 'verdict-banner yes';
+          dcFormulaEl.textContent = `${A} ⋮ ${B}`;
+          const qVal = A / B;
+          const qCan = quotientMap.size ? formatCanonicalHtml(quotientMap) : '1';
+          dcExplainEl.innerHTML = `Делится нацело! Каждого простого множителя в A хватает на B. Частное: <strong>${A} : ${B} = ${qCan} = ${qVal}</strong>.`;
+        } else {
+          dcVerdictEl.className = 'verdict-banner no';
+          dcFormulaEl.textContent = `${A} ⋮̸ ${B}`;
+          const mult = missingParts.reduce((acc, item) => acc * Math.pow(item.p, item.need), 1);
+          const multCan = missingParts.map(item => (item.need === 1 ? `${item.p}` : `${item.p}<sup>${item.need}</sup>`)).join(' · ');
+          dcExplainEl.innerHTML = `Не делится нацело. Чтобы A разделилось на B, число A нужно домножить как минимум на <strong>${multCan} = ${mult}</strong>.`;
+        }
+      }
+
+      dcAInput.addEventListener('change', renderDivCheckLab);
+      dcBInput.addEventListener('change', renderDivCheckLab);
+      document.getElementById('dc-a-dec').addEventListener('click', () => { dcAInput.value = Math.max(2, (parseInt(dcAInput.value, 10) || 2) - 1); renderDivCheckLab(); });
+      document.getElementById('dc-a-inc').addEventListener('click', () => { dcAInput.value = Math.min(2000, (parseInt(dcAInput.value, 10) || 2) + 1); renderDivCheckLab(); });
+      document.getElementById('dc-b-dec').addEventListener('click', () => { dcBInput.value = Math.max(2, (parseInt(dcBInput.value, 10) || 2) - 1); renderDivCheckLab(); });
+      document.getElementById('dc-b-inc').addEventListener('click', () => { dcBInput.value = Math.min(2000, (parseInt(dcBInput.value, 10) || 2) + 1); renderDivCheckLab(); });
+      dcPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [a, b] = btn.dataset.dc.split(',');
+          dcAInput.value = a;
+          dcBInput.value = b;
+          renderDivCheckLab();
+        });
+      });
+
+      /* ---------------- Quiz ---------------- */
+      const quizExplanations = {
+        1: {
+          ok: 'Верно! 72 = 8 · 9 = 2³ · 3².',
+          wrong1: '2² · 3³ = 4 · 27 = 108, а не 72.',
+          wrong2: '8 и 9 — составные числа, их нужно разложить дальше на 2 · 2 · 2 и 3 · 3.'
+        },
+        2: {
+          ok: 'Точно! По формуле: (3 + 1)(2 + 1)(1 + 1) = 4 · 3 · 2 = 24 делителя.',
+          wrong1: 'Вы перемножили сами показатели (3 · 2 · 1 = 6), забыв добавить +1 за нулевую степень.',
+          wrong2: 'Если сложить (3+1)+(2+1)+(1+1), то перемножение вариантов не получится: варианты нужно именно перемножать!'
+        },
+        3: {
+          ok: 'Правильно! 4 + 1 = 5 делителей: {1, 2, 4, 8, 16}. Единица — это 2⁰!',
+          wrong1: '4 — это показатель степени, но нельзя забывать про нулевую степень 2⁰ = 1 (сам делитель 1).',
+          wrong2: '8 — это количество нечётных/половины числа, а у 16 делителей ровно пять: 1, 2, 4, 8, 16.'
+        },
+        4: {
+          ok: 'Верно! Для делимости на B в числе A должно быть не меньше трёх троек, а там только 3².',
+          wrong1: 'Недостаточно просто иметь те же простые числа — их степени в A должны быть не меньше, чем в B.',
+          wrong2: 'Лишний множитель 5 в делимом A не мешает делению — он просто останется в частном.'
+        },
+        5: {
+          ok: 'Отлично! Вычитаем показатели: 2^(4−2) · 3^(2−1) · 7^(1−1) = 2² · 3 = 12.',
+          wrong1: 'Семёрка в A и B стоит в одинаковой 1-й степени, поэтому она сокращается полностью (7⁰ = 1).',
+          wrong2: 'Вы сложили показатели вместо того, чтобы вычесть (так находится произведение A · B, а не частное).'
+        },
+        6: {
+          ok: 'Верно! В A не хватает одной двойки (чтобы стало 2³) и одной пятёрки, поэтому домножаем на 2 · 5 = 10.',
+          wrong1: 'Если умножить только на 5, получится 2² · 3 · 5 — по-прежнему не хватит одной двойки до 2³.',
+          wrong2: 'Умножать на всё B сразу можно, но это не наименьший множитель: две двойки уже есть в A.'
+        }
+      };
+
+      document.querySelectorAll('.quiz-item').forEach(item => {
+        const qId = item.dataset.quiz;
+        const fb = document.getElementById(`qf-${qId}`);
+        item.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            item.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+            const ans = btn.dataset.ans;
+            const isOk = ans === 'ok';
+            btn.classList.add(isOk ? 'correct' : 'wrong');
+            fb.className = `quiz-feedback show ${isOk ? 'ok' : 'err'}`;
+            fb.textContent = quizExplanations[qId][ans];
+          });
+        });
+      });
+
+      /* ---------------- Init ---------------- */
+      renderAllInlineTex(document.body);
+      setFactorNumber(360, true);
+      renderCountLab(36);
+      renderDivCheckLab();
+    })();
+  </script>
+</body>
+</html>
