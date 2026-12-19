@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2eb" />
+  <title>Тест по теории: определения и формулы · 5–7 класс · НЕШкола</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
+  <link rel="stylesheet" href="../css/math_theme_support.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f5f2eb;
+      --paper-light: #fbf9f4;
+      --paper-card: #ffffff;
+      --ink: #202a3a;
+      --muted: #697383;
+      --indigo: #263f61;
+      --indigo-soft: #e5e9ee;
+      --indigo-dark: #19273c;
+      --vermilion: #b7464e;
+      --vermilion-light: #fbf0f1;
+      --vermilion-border: rgba(183,70,78,.28);
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --emerald-border: rgba(5,150,105,.35);
+      --gold: #c8956c;
+      --gold-light: #fdf6ec;
+      --line: rgba(38,63,97,.18);
+      --shadow-sm: 0 2px 8px rgba(38,63,97,.06);
+      --shadow-md: 0 8px 24px rgba(38,63,97,.09);
+      --r-md: 14px;
+      --r-lg: 20px;
+      --stage-bg: #f8f6f0;
+    }
+
+    [data-theme="dark"] {
+      --paper: #0b0f19;
+      --paper-light: #121826;
+      --paper-card: #182032;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #60a5fa;
+      --indigo-soft: rgba(96,165,250,0.14);
+      --indigo-dark: #f8fafc;
+      --vermilion: #f97316;
+      --vermilion-light: rgba(249,115,22,0.15);
+      --vermilion-border: rgba(249,115,22,0.35);
+      --emerald: #34d399;
+      --emerald-light: rgba(52,211,153,0.14);
+      --emerald-border: rgba(52,211,153,0.35);
+      --gold: #fbbf24;
+      --gold-light: rgba(251,191,36,0.12);
+      --line: rgba(255,255,255,0.12);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
+      --stage-bg: #0f1522;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Onest', -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(229,181,184,.14) 0%, transparent 35%),
+        radial-gradient(circle at 88% 82%, rgba(200,149,108,.12) 0%, transparent 40%);
+    }
+
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* NAV */
+    .site-nav {
+      position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 8px 5vw;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: rgba(251,249,244,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
+    }
+    [data-theme="dark"] .site-nav { background: rgba(11,15,25,.92); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1px solid var(--vermilion); color: var(--vermilion); font: 700 17px 'Unbounded', 'Onest', serif;
+      background: var(--paper-light); border-radius: 6px;
+    }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { color: var(--indigo); font: 700 17px 'Unbounded', 'Onest', serif; line-height: 1.1; }
+    .brand-sub { color: var(--muted); font-size: 11px; font-weight: 600; }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); color: var(--indigo); font-size: 12px; font-weight: 700;
+      text-decoration: none; border-radius: 6px; background: var(--paper-light);
+      transition: all .2s; white-space: nowrap;
+    }
+    .nav-btn:hover { border-color: var(--vermilion); color: var(--vermilion); background: var(--paper-card); }
+    .streak-pill {
+      font-size: 12px; font-weight: 800; background: var(--vermilion-light); color: var(--vermilion);
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--vermilion-border);
+    }
+
+    /* SHELL */
+    .quiz-shell {
+      max-width: 920px; margin: 0 auto; width: 100%; padding: 24px 5vw 56px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .hero-head { display: flex; flex-direction: column; gap: 6px; }
+    .hero-head h1 {
+      font-family: 'Unbounded', 'Onest', sans-serif;
+      font-size: clamp(20px, 3vw, 28px);
+      color: var(--indigo-dark);
+      line-height: 1.25;
+    }
+    .hero-head p { color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 68ch; }
+
+    .panel {
+      background: var(--paper-card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* CONTROLS */
+    .controls-stack { display: flex; flex-direction: column; gap: 12px; }
+    .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .control-label { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
+
+    .chip {
+      padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--paper-light); color: var(--ink);
+      transition: all .15s;
+    }
+    .chip:hover { border-color: var(--indigo); color: var(--indigo); }
+    .chip.active { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    [data-theme="dark"] .chip.active { background: #3b82f6; border-color: #3b82f6; color: #ffffff; }
+
+    .mode-switch {
+      display: inline-flex; padding: 4px; border-radius: 12px;
+      background: var(--paper-light); border: 1px solid var(--line); gap: 4px; flex-wrap: wrap;
+    }
+    .mode-btn {
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      color: var(--muted); transition: all .15s;
+    }
+    .mode-btn.active { background: var(--vermilion); color: #ffffff; }
+
+    .exam-options { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .exam-options.hidden { display: none; }
+
+    /* CHEATSHEET */
+    .cheatsheet-toggle {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      font-size: 14px; font-weight: 800; color: var(--indigo);
+    }
+    .cheatsheet-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .cheatsheet-body.hidden { display: none; }
+    .cheatsheet-list { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.5; }
+
+    /* STATUS BAR */
+    .status-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--paper-light); color: var(--indigo);
+    }
+    .badge.type { border-color: var(--vermilion-border); background: var(--vermilion-light); color: var(--vermilion); }
+    .badge.timer { font-variant-numeric: tabular-nums; background: var(--gold-light); border-color: rgba(200,149,108,.45); color: #92400e; }
+    [data-theme="dark"] .badge.timer { color: #fbbf24; }
+
+    .progress-track {
+      width: 100%; height: 7px; border-radius: 999px; background: var(--indigo-soft);
+      overflow: hidden; margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: var(--vermilion); border-radius: 999px;
+      transition: width .25s ease;
+    }
+
+    /* QUESTION */
+    .question-text {
+      font-size: clamp(18px, 2.3vw, 22px);
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--indigo-dark);
+      margin-bottom: 20px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 680px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-btn {
+      display: flex; align-items: flex-start; gap: 12px; text-align: left;
+      padding: 14px 16px; border-radius: var(--r-md);
+      border: 2px solid var(--line); background: var(--paper-light);
+      font-size: 14.5px; font-weight: 600; line-height: 1.45;
+      transition: all .15s;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--indigo); background: var(--paper-card); transform: translateY(-1px);
+    }
+    .option-btn:disabled { cursor: default; }
+    .option-key {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800;
+      background: var(--indigo-soft); color: var(--indigo);
+    }
+    .option-btn.selected { border-color: var(--indigo); background: var(--indigo-soft); }
+    .option-btn.correct { border-color: var(--emerald); background: var(--emerald-light); color: var(--emerald); }
+    .option-btn.correct .option-key { background: var(--emerald); color: #ffffff; }
+    .option-btn.wrong { border-color: var(--vermilion); background: var(--vermilion-light); color: var(--vermilion); }
+    .option-btn.wrong .option-key { background: var(--vermilion); color: #ffffff; }
+
+    /* FEEDBACK & HINT */
+    .hint-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+      background: var(--gold-light); border: 1px solid rgba(200,149,108,.45);
+      font-size: 13.5px; line-height: 1.5;
+    }
+    .hint-box.hidden { display: none; }
+
+    .feedback-box {
+      margin-top: 16px; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--line); font-size: 14px; line-height: 1.55;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .feedback-box.hidden { display: none; }
+    .feedback-box.ok { background: var(--emerald-light); border-color: var(--emerald-border); }
+    .feedback-box.bad { background: var(--vermilion-light); border-color: var(--vermilion-border); }
+    .feedback-title { font-weight: 800; }
+    .lesson-link {
+      align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 700;
+      color: var(--indigo); text-decoration: underline;
+    }
+
+    .card-actions {
+      margin-top: 18px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 800;
+      border: 1px solid var(--line); background: var(--paper-light); color: var(--indigo);
+      transition: all .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--indigo); background: var(--paper-card); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    [data-theme="dark"] .btn-primary { background: #3b82f6; border-color: #3b82f6; }
+    .btn-primary:hover:not(:disabled) { opacity: .92; background: var(--indigo); }
+    .btn-accent { background: var(--vermilion); border-color: var(--vermilion); color: #ffffff; }
+    .btn-accent:hover:not(:disabled) { opacity: .92; background: var(--vermilion); }
+
+    .kbd-hint { font-size: 12px; color: var(--muted); }
+
+    /* EXAM START / RESULTS */
+    .exam-start, .results-card {
+      text-align: center; padding: 28px 20px; display: flex; flex-direction: column;
+      align-items: center; gap: 14px;
+    }
+    .exam-start.hidden, .results-card.hidden, #quiz-stage.hidden { display: none; }
+    .result-score {
+      font-family: 'Unbounded', 'Onest', sans-serif;
+      font-size: clamp(28px, 5vw, 44px);
+      color: var(--indigo-dark);
+    }
+    .grade-pill {
+      padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 800;
+      background: var(--emerald-light); color: var(--emerald); border: 1px solid var(--emerald-border);
+    }
+    .grade-pill.low { background: var(--vermilion-light); color: var(--vermilion); border-color: var(--vermilion-border); }
+
+    .mistakes-list {
+      width: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px;
+      margin-top: 8px;
+    }
+    .mistake-item {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--vermilion-border);
+      background: var(--vermilion-light); font-size: 13.5px; line-height: 1.5;
+    }
+    .mistake-item strong { color: var(--indigo-dark); display: block; margin-bottom: 4px; }
+    .mistake-ans { color: var(--vermilion); font-weight: 700; }
+    .mistake-right { color: var(--emerald); font-weight: 700; }
+
+    .stats-strip {
+      display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+      font-size: 13px; color: var(--muted); font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">Н</span>
+      <span class="brand-text">
+        <span class="brand-name">НЕШкола</span>
+        <span class="brand-sub">Теория · Определения и формулы</span>
+      </span>
+    </a>
+    <div class="nav-actions">
+      <span class="streak-pill" id="streak-pill">Серия: 0</span>
+      <a class="nav-btn" href="../pages/maths/math_5.html">5 класс</a>
+      <a class="nav-btn" href="../pages/maths/math_6.html">6 класс</a>
+      <a class="nav-btn" href="../pages/maths/math_7.html">7 класс</a>
+      <button type="button" class="nav-btn" id="theme-toggle" title="Переключить тему">Тема</button>
+    </div>
+  </nav>
+
+  <main class="quiz-shell">
+    <header class="hero-head">
+      <h1>Тест по теории математики (5–7 класс)</h1>
+      <p>Проверьте определения, формулы, свойства и типовые ловушки из 4 вариантов. Работает в двух режимах: свободный тренажёр с мгновенным разбором и зачёт/блиц с оценкой и работой над ошибками.</p>
+    </header>
+
+    <section class="panel controls-stack">
+      <div class="control-row">
+        <span class="control-label">Режим</span>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" data-mode="trainer">Тренажёр (с разбором)</button>
+          <button type="button" class="mode-btn" data-mode="exam">Зачёт (оценка)</button>
+          <button type="button" class="mode-btn" data-mode="blitz">Блиц (90 сек)</button>
+        </div>
+        <div class="exam-options hidden" id="exam-options">
+          <button type="button" class="chip active" data-count="10">10 вопросов</button>
+          <button type="button" class="chip" data-count="15">15 вопросов</button>
+        </div>
+      </div>
+
+      <div class="control-row" id="grade-filters">
+        <span class="control-label">Класс</span>
+        <button type="button" class="chip active" data-grade="all">Все (5–7)</button>
+        <button type="button" class="chip" data-grade="5">5 класс</button>
+        <button type="button" class="chip" data-grade="6">6 класс</button>
+        <button type="button" class="chip" data-grade="7">7 класс</button>
+      </div>
+
+      <div class="control-row" id="topic-filters">
+        <span class="control-label">Тема</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <button type="button" class="cheatsheet-toggle" id="cheatsheet-toggle">
+        <span id="cheatsheet-title">Шпаргалка по выбранной теме</span>
+        <span id="cheatsheet-arrow">Показать</span>
+      </button>
+      <div class="cheatsheet-body hidden" id="cheatsheet-body">
+        <ul class="cheatsheet-list" id="cheatsheet-list"></ul>
+      </div>
+    </section>
+
+    <section class="panel exam-start hidden" id="exam-start">
+      <h2 id="exam-start-title" style="color: var(--indigo-dark);">Режим «Зачёт»</h2>
+      <p id="exam-start-desc" style="color: var(--muted); max-width: 52ch; font-size: 14px; line-height: 1.5;"></p>
+      <button type="button" class="btn btn-accent" id="btn-start-exam">Начать</button>
+    </section>
+
+    <section class="panel" id="quiz-stage">
+      <div class="status-bar">
+        <div class="badges">
+          <span class="badge" id="badge-progress">Вопрос 1</span>
+          <span class="badge" id="badge-topic">Тема</span>
+          <span class="badge type" id="badge-type">Определение</span>
+        </div>
+        <div class="badges">
+          <span class="badge timer hidden" id="badge-timer">01:30</span>
+          <span class="badge" id="badge-score">Верно: 0</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="question-text" id="question-text">Загрузка вопроса…</div>
+
+      <div class="options-grid" id="options-grid"></div>
+
+      <div class="hint-box hidden" id="hint-box"></div>
+
+      <div class="feedback-box hidden" id="feedback-box">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div id="feedback-explanation"></div>
+        <a class="lesson-link" id="feedback-lesson-link" href="#">Открыть конспект по теме →</a>
+      </div>
+
+      <div class="card-actions">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="btn-hint">Подсказка (H)</button>
+          <button type="button" class="btn" id="btn-restart">Сначала</button>
+        </div>
+        <span class="kbd-hint">Клавиши: 1–4 выбор · Enter далее</span>
+        <button type="button" class="btn btn-primary" id="btn-next" disabled>Следующий вопрос →</button>
+      </div>
+    </section>
+
+    <section class="panel results-card hidden" id="results-card">
+      <div style="font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Результат</div>
+      <div class="result-score" id="result-score">0 / 10</div>
+      <div class="grade-pill" id="result-grade">Оценка: 5</div>
+      <div class="stats-strip" id="result-stats"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" class="btn btn-accent hidden" id="btn-retry-mistakes">Работа над ошибками</button>
+        <button type="button" class="btn btn-primary" id="btn-retry-all">Пройти ещё раз</button>
+      </div>
+      <div class="mistakes-list" id="mistakes-list"></div>
+    </section>
+  </main>
+
+  <script src="../js/math_theme_toggle.js"></script>
+  <script src="../js/math_theory_quiz_data.js"></script>
+  <script src="../js/trainer_rank_tracker.js"></script>
+  <script src="../js/auth_sync.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const API = window.MathTheoryQuizTrainer;
+      if (!API) return;
+
+      const state = {
+        mode: 'trainer', // trainer | exam | blitz
+        grade: 'all',
+        topic: 'all',
+        examCount: 10,
+        pool: [],
+        index: 0,
+        currentTask: null,
+        answered: false,
+        correctCount: 0,
+        totalAnswered: 0,
+        streak: 0,
+        mistakes: [],
+        timerId: null,
+        secondsLeft: 90,
+        inMistakeReview: false,
+        examStarted: false
+      };
+
+      const el = {
+        streakPill: document.getElementById('streak-pill'),
+        modeBtns: Array.from(document.querySelectorAll('.mode-btn')),
+        examOptions: document.getElementById('exam-options'),
+        gradeFilters: document.getElementById('grade-filters'),
+        topicFilters: document.getElementById('topic-filters'),
+        cheatToggle: document.getElementById('cheatsheet-toggle'),
+        cheatTitle: document.getElementById('cheatsheet-title'),
+        cheatArrow: document.getElementById('cheatsheet-arrow'),
+        cheatBody: document.getElementById('cheatsheet-body'),
+        cheatList: document.getElementById('cheatsheet-list'),
+        examStart: document.getElementById('exam-start'),
+        examStartTitle: document.getElementById('exam-start-title'),
+        examStartDesc: document.getElementById('exam-start-desc'),
+        btnStartExam: document.getElementById('btn-start-exam'),
+        quizStage: document.getElementById('quiz-stage'),
+        badgeProgress: document.getElementById('badge-progress'),
+        badgeTopic: document.getElementById('badge-topic'),
+        badgeType: document.getElementById('badge-type'),
+        badgeTimer: document.getElementById('badge-timer'),
+        badgeScore: document.getElementById('badge-score'),
+        progressFill: document.getElementById('progress-fill'),
+        questionText: document.getElementById('question-text'),
+        optionsGrid: document.getElementById('options-grid'),
+        hintBox: document.getElementById('hint-box'),
+        feedbackBox: document.getElementById('feedback-box'),
+        feedbackTitle: document.getElementById('feedback-title'),
+        feedbackExplanation: document.getElementById('feedback-explanation'),
+        feedbackLessonLink: document.getElementById('feedback-lesson-link'),
+        btnHint: document.getElementById('btn-hint'),
+        btnRestart: document.getElementById('btn-restart'),
+        btnNext: document.getElementById('btn-next'),
+        resultsCard: document.getElementById('results-card'),
+        resultScore: document.getElementById('result-score'),
+        resultGrade: document.getElementById('result-grade'),
+        resultStats: document.getElementById('result-stats'),
+        btnRetryMistakes: document.getElementById('btn-retry-mistakes'),
+        btnRetryAll: document.getElementById('btn-retry-all'),
+        mistakesList: document.getElementById('mistakes-list')
+      };
+
+      // Parse URL query params
+      const params = new URLSearchParams(window.location.search);
+      const qGrade = params.get('grade');
+      const qTopic = params.get('topic');
+      const qMode = params.get('mode');
+      if (qGrade && ['5', '6', '7', 'all'].includes(qGrade)) state.grade = qGrade;
+      if (qTopic && (qTopic === 'all' || API.getTopicById(qTopic))) {
+        state.topic = qTopic;
+        const tMeta = API.getTopicById(qTopic);
+        if (tMeta && !qGrade) state.grade = String(tMeta.grade);
+      }
+      if (qMode && ['trainer', 'exam', 'blitz'].includes(qMode)) state.mode = qMode;
+
+      function stopTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.secondsLeft = 90;
+        el.badgeTimer.textContent = formatTime(state.secondsLeft);
+        el.badgeTimer.classList.remove('hidden');
+        state.timerId = setInterval(() => {
+          state.secondsLeft--;
+          el.badgeTimer.textContent = formatTime(Math.max(0, state.secondsLeft));
+          if (state.secondsLeft <= 0) {
+            stopTimer();
+            showResults();
+          }
+        }, 1000);
+      }
+
+      function renderGradeChips() {
+        Array.from(el.gradeFilters.querySelectorAll('.chip')).forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.grade === String(state.grade));
+        });
+      }
+
+      function renderTopicChips() {
+        const label = el.topicFilters.querySelector('.control-label');
+        el.topicFilters.innerHTML = '';
+        el.topicFilters.appendChild(label);
+
+        const available = state.grade === 'all'
+          ? API.TOPICS
+          : API.TOPICS.filter((t) => String(t.grade) === String(state.grade));
+
+        if (state.topic !== 'all' && !available.some((t) => t.id === state.topic)) {
+          state.topic = 'all';
+        }
+
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'chip' + (state.topic === 'all' ? ' active' : '');
+        const totalInGrade = API.getQuestions({ grade: state.grade }).length;
+        allBtn.textContent = 'Все темы (' + totalInGrade + ')';
+        allBtn.addEventListener('click', () => {
+          state.topic = 'all';
+          renderTopicChips();
+          renderCheatsheet();
+          resetSession();
+        });
+        el.topicFilters.appendChild(allBtn);
+
+        available.forEach((t) => {
+          const cnt = API.getQuestions({ topic: t.id }).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (state.topic === t.id ? ' active' : '');
+          btn.textContent = t.shortName + ' (' + cnt + ')';
+          btn.addEventListener('click', () => {
+            state.topic = t.id;
+            renderTopicChips();
+            renderCheatsheet();
+            resetSession();
+          });
+          el.topicFilters.appendChild(btn);
+        });
+      }
+
+      function renderCheatsheet() {
+        el.cheatList.innerHTML = '';
+        let items = [];
+        if (state.topic !== 'all') {
+          const t = API.getTopicById(state.topic);
+          el.cheatTitle.textContent = 'Шпаргалка: ' + (t ? t.shortName : 'Тема');
+          items = t ? t.cheatsheet : [];
+        } else {
+          const topics = state.grade === 'all'
+            ? API.TOPICS.slice(0, 4)
+            : API.TOPICS.filter((t) => String(t.grade) === String(state.grade));
+          el.cheatTitle.textContent = state.grade === 'all'
+            ? 'Краткая шпаргалка (основные темы 5 класса)'
+            : 'Шпаргалка за ' + state.grade + ' класс';
+          topics.forEach((t) => {
+            items.push('[' + t.shortName + '] ' + t.cheatsheet[0]);
+            if (t.cheatsheet[1]) items.push(t.cheatsheet[1]);
+          });
+        }
+        items.forEach((line) => {
+          const li = document.createElement('li');
+          li.textContent = line;
+          el.cheatList.appendChild(li);
+        });
+      }
+
+      function updateModeUI() {
+        el.modeBtns.forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+        el.examOptions.classList.toggle('hidden', state.mode !== 'exam');
+        el.badgeTimer.classList.toggle('hidden', state.mode !== 'blitz');
+        el.btnHint.classList.toggle('hidden', state.mode !== 'trainer');
+      }
+
+      function buildPool(customQuestions) {
+        const source = customQuestions || API.getQuestions({ grade: state.grade, topic: state.topic });
+        const shuffled = API.shuffle(source);
+        if (state.mode === 'exam' && !customQuestions) {
+          return shuffled.slice(0, Math.min(state.examCount, shuffled.length));
+        }
+        return shuffled;
+      }
+
+      function resetSession(customQuestions, isMistakeReview) {
+        stopTimer();
+        state.inMistakeReview = Boolean(isMistakeReview);
+        state.pool = buildPool(customQuestions);
+        state.index = 0;
+        state.correctCount = 0;
+        state.totalAnswered = 0;
+        state.mistakes = [];
+        state.answered = false;
+        el.resultsCard.classList.add('hidden');
+
+        if ((state.mode === 'exam' || state.mode === 'blitz') && !customQuestions) {
+          state.examStarted = false;
+          el.quizStage.classList.add('hidden');
+          el.examStart.classList.remove('hidden');
+          if (state.mode === 'exam') {
+            el.examStartTitle.textContent = 'Режим «Зачёт» (' + state.pool.length + ' вопросов)';
+            el.examStartDesc.textContent = 'Вопросы идут без подсказок и мгновенного разбора. В конце вы получите оценку от 2 до 5, список ошибок с разбором и кнопку «Работа над ошибками».';
+          } else {
+            el.examStartTitle.textContent = 'Режим «Блиц» (90 секунд)';
+            el.examStartDesc.textContent = 'Ответьте на максимум теоретических вопросов за полторы минуты. После ответа сразу открывается следующий вопрос.';
+          }
+          return;
+        }
+
+        state.examStarted = true;
+        el.examStart.classList.add('hidden');
+        el.quizStage.classList.remove('hidden');
+        if (state.mode === 'blitz') startTimer();
+        renderCurrentQuestion();
+      }
+
+      function renderCurrentQuestion() {
+        if (state.pool.length === 0) {
+          el.questionText.textContent = 'В выбранной категории нет вопросов.';
+          el.optionsGrid.innerHTML = '';
+          return;
+        }
+
+        if (state.index >= state.pool.length) {
+          if (state.mode === 'trainer' && !state.inMistakeReview) {
+            state.pool = buildPool();
+            state.index = 0;
+          } else {
+            showResults();
+            return;
+          }
+        }
+
+        const q = state.pool[state.index];
+        state.currentTask = API.buildTaskFromQuestion(q);
+        state.answered = false;
+
+        el.badgeProgress.textContent = state.mode === 'trainer' && !state.inMistakeReview
+          ? 'Вопрос ' + (state.index + 1) + ' / ' + state.pool.length
+          : (state.inMistakeReview ? 'Работа над ошибками: ' : 'Вопрос ') + (state.index + 1) + ' из ' + state.pool.length;
+        el.badgeTopic.textContent = state.currentTask.grade + ' кл. · ' + state.currentTask.topicName;
+        el.badgeType.textContent = state.currentTask.questionTypeLabel;
+        el.badgeScore.textContent = 'Верно: ' + state.correctCount + ' / ' + state.totalAnswered;
+        el.streakPill.textContent = 'Серия: ' + state.streak;
+
+        const pct = Math.round(((state.index) / Math.max(1, state.pool.length)) * 100);
+        el.progressFill.style.width = pct + '%';
+
+        el.questionText.textContent = state.currentTask.question;
+        el.hintBox.classList.add('hidden');
+        el.hintBox.textContent = '';
+        el.feedbackBox.classList.add('hidden');
+        el.feedbackBox.classList.remove('ok', 'bad');
+        el.btnNext.disabled = true;
+        el.btnNext.textContent = (state.mode === 'exam' && state.index === state.pool.length - 1)
+          ? 'Завершить зачёт'
+          : 'Следующий вопрос →';
+
+        el.optionsGrid.innerHTML = '';
+        state.currentTask.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.dataset.index = String(idx);
+
+          const key = document.createElement('span');
+          key.className = 'option-key';
+          key.textContent = String(idx + 1);
+
+          const txt = document.createElement('span');
+          txt.textContent = optText;
+
+          btn.appendChild(key);
+          btn.appendChild(txt);
+          btn.addEventListener('click', () => handleAnswer(idx));
+          el.optionsGrid.appendChild(btn);
+        });
+      }
+
+      function recordTracker(isCorrect) {
+        try {
+          if (window.TrainerTracker && typeof window.TrainerTracker.recordAnswer === 'function') {
+            window.TrainerTracker.recordAnswer('math_theory_quiz', isCorrect);
+          }
+        } catch (e) {}
+      }
+
+      function handleAnswer(selectedIdx) {
+        if (state.answered || !state.currentTask) return;
+        state.answered = true;
+        state.totalAnswered++;
+
+        const isCorrect = selectedIdx === state.currentTask.correctOptionIndex;
+        if (isCorrect) {
+          state.correctCount++;
+          state.streak++;
+        } else {
+          state.streak = 0;
+          state.mistakes.push({
+            raw: state.pool[state.index],
+            question: state.currentTask.question,
+            chosen: state.currentTask.options[selectedIdx],
+            correct: state.currentTask.answer,
+            explanation: state.currentTask.explanation
+          });
+        }
+
+        recordTracker(isCorrect);
+        el.badgeScore.textContent = 'Верно: ' + state.correctCount + ' / ' + state.totalAnswered;
+        el.streakPill.textContent = 'Серия: ' + state.streak;
+
+        const buttons = Array.from(el.optionsGrid.querySelectorAll('.option-btn'));
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (state.mode === 'trainer') {
+            if (idx === state.currentTask.correctOptionIndex) btn.classList.add('correct');
+            else if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
+          } else {
+            if (idx === selectedIdx) btn.classList.add('selected');
+          }
+        });
+
+        if (state.mode === 'trainer') {
+          el.feedbackBox.classList.remove('hidden', 'ok', 'bad');
+          el.feedbackBox.classList.add(isCorrect ? 'ok' : 'bad');
+          el.feedbackTitle.textContent = isCorrect ? 'Верно!' : 'Неверно. Правильный ответ: ' + state.currentTask.answer;
+          el.feedbackExplanation.textContent = state.currentTask.explanation;
+          el.feedbackLessonLink.href = state.currentTask.lessonUrl || '../pages/maths/math_5.html';
+          el.btnNext.disabled = false;
+        } else {
+          // Exam or Blitz: move straight to next question after brief pause
+          setTimeout(() => {
+            state.index++;
+            renderCurrentQuestion();
+          }, 220);
+        }
+      }
+
+      function showResults() {
+        stopTimer();
+        el.quizStage.classList.add('hidden');
+        el.examStart.classList.add('hidden');
+        el.resultsCard.classList.remove('hidden');
+
+        const total = Math.max(1, state.totalAnswered);
+        const pct = Math.round((state.correctCount / total) * 100);
+        el.resultScore.textContent = state.correctCount + ' / ' + state.totalAnswered;
+
+        let gradeText = 'Оценка: 2';
+        let isLow = true;
+        if (pct >= 90) { gradeText = 'Оценка: 5 (Отлично)'; isLow = false; }
+        else if (pct >= 75) { gradeText = 'Оценка: 4 (Хорошо)'; isLow = false; }
+        else if (pct >= 55) { gradeText = 'Оценка: 3 (Удовлетворительно)'; isLow = true; }
+
+        el.resultGrade.textContent = state.mode === 'blitz'
+          ? 'Точность: ' + pct + '% · Отвечено: ' + state.totalAnswered
+          : gradeText;
+        el.resultGrade.classList.toggle('low', isLow);
+
+        el.resultStats.textContent = 'Процент верных: ' + pct + '% · Ошибок: ' + state.mistakes.length;
+
+        el.btnRetryMistakes.classList.toggle('hidden', state.mistakes.length === 0);
+        el.mistakesList.innerHTML = '';
+
+        state.mistakes.forEach((m) => {
+          const card = document.createElement('div');
+          card.className = 'mistake-item';
+          card.innerHTML =
+            '<strong>' + escapeHtml(m.question) + '</strong>' +
+            '<div>Ваш ответ: <span class="mistake-ans">' + escapeHtml(m.chosen) + '</span></div>' +
+            '<div>Правильно: <span class="mistake-right">' + escapeHtml(m.correct) + '</span></div>' +
+            '<div style="margin-top:4px; color: var(--muted);">' + escapeHtml(m.explanation) + '</div>';
+          el.mistakesList.appendChild(card);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Wire events
+      el.modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          updateModeUI();
+          resetSession();
+        });
+      });
+
+      Array.from(el.examOptions.querySelectorAll('.chip')).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Array.from(el.examOptions.querySelectorAll('.chip')).forEach((c) => c.classList.remove('active'));
+          btn.classList.add('active');
+          state.examCount = parseInt(btn.dataset.count, 10) || 10;
+          if (state.mode === 'exam') resetSession();
+        });
+      });
+
+      Array.from(el.gradeFilters.querySelectorAll('.chip')).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.grade = btn.dataset.grade;
+          state.topic = 'all';
+          renderGradeChips();
+          renderTopicChips();
+          renderCheatsheet();
+          resetSession();
+        });
+      });
+
+      el.cheatToggle.addEventListener('click', () => {
+        const hidden = el.cheatBody.classList.toggle('hidden');
+        el.cheatArrow.textContent = hidden ? 'Показать' : 'Скрыть';
+      });
+
+      el.btnStartExam.addEventListener('click', () => {
+        state.examStarted = true;
+        el.examStart.classList.add('hidden');
+        el.quizStage.classList.remove('hidden');
+        if (state.mode === 'blitz') startTimer();
+        renderCurrentQuestion();
+      });
+
+      el.btnHint.addEventListener('click', () => {
+        if (!state.currentTask || !state.currentTask.hint) return;
+        el.hintBox.textContent = 'Подсказка: ' + state.currentTask.hint;
+        el.hintBox.classList.toggle('hidden');
+      });
+
+      el.btnNext.addEventListener('click', () => {
+        if (!state.answered) return;
+        state.index++;
+        renderCurrentQuestion();
+      });
+
+      el.btnRestart.addEventListener('click', () => resetSession());
+      el.btnRetryAll.addEventListener('click', () => resetSession());
+      el.btnRetryMistakes.addEventListener('click', () => {
+        const wrongPool = state.mistakes.map((m) => m.raw);
+        if (wrongPool.length > 0) {
+          state.mode = 'trainer';
+          updateModeUI();
+          resetSession(wrongPool, true);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!state.examStarted || el.quizStage.classList.contains('hidden')) return;
+        if (['1', '2', '3', '4'].includes(e.key) && !state.answered) {
+          const idx = parseInt(e.key, 10) - 1;
+          handleAnswer(idx);
+        } else if ((e.key === 'Enter' || e.key === ' ') && state.answered && state.mode === 'trainer') {
+          e.preventDefault();
+          state.index++;
+          renderCurrentQuestion();
+        } else if ((e.key === 'h' || e.key === 'H' || e.key === 'р' || e.key === 'Р') && state.mode === 'trainer') {
+          el.btnHint.click();
+        }
+      });
+
+      // Init
+      renderGradeChips();
+      renderTopicChips();
+      renderCheatsheet();
+      updateModeUI();
+      resetSession();
+    })();
+  </script>
+</body>
+</html>

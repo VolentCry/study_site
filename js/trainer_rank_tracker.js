@@ -99,6 +99,26 @@
             ]
         },
         {
+            id: 'math_theory_quiz',
+            name: 'Тест по теории: определения и формулы (5–7 класс)',
+            shortName: 'Теория 5–7 класс',
+            subject: 'Математика',
+            category: 'Теория',
+            classNum: '5–7 класс',
+            url: '../math_moduls/math_theory_quiz.html',
+            profileUrl: 'math_moduls/math_theory_quiz.html',
+            icon: '📘',
+            description: 'Словесные определения, формулы, свойства и типовые ловушки из 4 вариантов по темам 5–7 классов: натуральные числа, делимость, простые числа, множества, дроби, отрицательные числа, пропорции, степени, ФСУ, линейная функция и геометрия.',
+            rankTiers: [
+                { min: 40, title: 'Академик теории 👑' },
+                { min: 25, title: 'Магистр формул 🧙' },
+                { min: 15, title: 'Знаток определений 💎' },
+                { min: 10, title: 'Отличник теории 🥇' },
+                { min: 5,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'triangle_lines',
             name: 'Биссектриса, медиана и высота (7 класс)',
             shortName: 'Задачи на треугольники',
@@ -1151,6 +1171,7 @@
                 else if (path.includes('visual_geometry_5')) trainerId = 'visual_geometry_5';
                 else if (path.includes('sets_5')) trainerId = 'sets_5';
                 else if (path.includes('triangle_congruence')) trainerId = 'triangle_congruence';
+                else if (path.includes('math_theory_quiz')) trainerId = 'math_theory_quiz';
 
                 if (!trainerId) return;
 
