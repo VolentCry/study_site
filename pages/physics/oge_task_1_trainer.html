@@ -5,295 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f5f2eb" />
   <title>Тренажёр ОГЭ по физике · Задание №1 (соответствие) · НЕШкола</title>
-  <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../../assets/fonts/gf_d4e7883464.css" />
   <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
-  <link rel="stylesheet" href="../../css/math_theme_support.css" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --paper: #f5f2eb;
-      --paper-light: #fbf9f4;
-      --paper-card: #ffffff;
-      --ink: #202a3a;
-      --muted: #697383;
-      --indigo: #263f61;
-      --indigo-soft: #e5e9ee;
-      --indigo-dark: #19273c;
-      --vermilion: #b7464e;
-      --vermilion-light: #fbf0f1;
-      --vermilion-border: rgba(183,70,78,.3);
-      --emerald: #059669;
-      --emerald-light: #ecfdf5;
-      --emerald-border: rgba(5,150,105,.35);
-      --line: rgba(38,63,97,.18);
-      --shadow-sm: 0 2px 8px rgba(38,63,97,.06);
-      --r-md: 14px;
-      --r-lg: 20px;
-    }
-
-    [data-theme="dark"] {
-      --paper: #0b0f19;
-      --paper-light: #121826;
-      --paper-card: #182032;
-      --ink: #f1f5f9;
-      --muted: #94a3b8;
-      --indigo: #60a5fa;
-      --indigo-soft: rgba(96,165,250,0.14);
-      --indigo-dark: #f8fafc;
-      --vermilion: #f97316;
-      --vermilion-light: rgba(249,115,22,0.15);
-      --vermilion-border: rgba(249,115,22,0.35);
-      --emerald: #34d399;
-      --emerald-light: rgba(52,211,153,0.14);
-      --emerald-border: rgba(52,211,153,0.35);
-      --line: rgba(255,255,255,0.12);
-      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
-    }
-
-    body {
-      background-color: var(--paper);
-      color: var(--ink);
-      font-family: 'Onest', -apple-system, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    a { color: inherit; }
-    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-
-    .site-nav {
-      position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 8px 5vw;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      background: rgba(251,249,244,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
-    }
-    [data-theme="dark"] .site-nav { background: rgba(11,15,25,.92); }
-    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-    .brand-mark {
-      width: 34px; height: 34px; display: grid; place-items: center;
-      border: 1px solid var(--vermilion); color: var(--vermilion); font: 700 17px 'Unbounded', 'Onest', serif;
-      background: var(--paper-light); border-radius: 6px;
-    }
-    .brand-text { display: flex; flex-direction: column; }
-    .brand-name { color: var(--indigo); font: 700 17px 'Unbounded', 'Onest', serif; line-height: 1.1; }
-    .brand-sub { color: var(--muted); font-size: 11px; font-weight: 600; }
-
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .nav-btn {
-      min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
-      border: 1px solid var(--line); color: var(--indigo); font-size: 12px; font-weight: 700;
-      text-decoration: none; border-radius: 6px; background: var(--paper-light);
-      transition: all .2s; white-space: nowrap;
-    }
-    .nav-btn:hover { border-color: var(--vermilion); color: var(--vermilion); }
-    .streak-pill {
-      font-size: 12px; font-weight: 800; background: var(--vermilion-light); color: var(--vermilion);
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--vermilion-border);
-    }
-
-    .shell {
-      max-width: 960px; margin: 0 auto; width: 100%; padding: 24px 5vw 56px;
-      display: flex; flex-direction: column; gap: 16px;
-    }
-    .hero h1 {
-      font-family: 'Unbounded', 'Onest', sans-serif;
-      font-size: clamp(20px, 3vw, 27px); color: var(--indigo-dark); line-height: 1.25;
-      margin-bottom: 6px;
-    }
-    .hero p { color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 72ch; }
-
-    .panel {
-      background: var(--paper-card); border: 1px solid var(--line);
-      border-radius: var(--r-lg); padding: 18px 20px; box-shadow: var(--shadow-sm);
-    }
-
-    .controls-stack { display: flex; flex-direction: column; gap: 12px; }
-    .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .control-label { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
-
-    .chip {
-      padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      border: 1px solid var(--line); background: var(--paper-light); color: var(--ink);
-      transition: all .15s;
-    }
-    .chip:hover { border-color: var(--indigo); color: var(--indigo); }
-    .chip.active { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
-    [data-theme="dark"] .chip.active { background: #3b82f6; border-color: #3b82f6; color: #ffffff; }
-
-    .mode-switch {
-      display: inline-flex; padding: 4px; border-radius: 12px;
-      background: var(--paper-light); border: 1px solid var(--line); gap: 4px; flex-wrap: wrap;
-    }
-    .mode-btn { padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--muted); }
-    .mode-btn.active { background: var(--vermilion); color: #ffffff; }
-
-    .hidden { display: none !important; }
-
-    /* STATUS */
-    .status-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--paper-light); color: var(--indigo);
-    }
-    .badge.num { border-color: var(--vermilion-border); background: var(--vermilion-light); color: var(--vermilion); }
-
-    .progress-track { width: 100%; height: 7px; border-radius: 999px; background: var(--indigo-soft); overflow: hidden; margin-bottom: 18px; }
-    .progress-fill { height: 100%; width: 0%; background: var(--vermilion); transition: width .25s ease; }
-
-    .prompt-text { font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--indigo-dark); margin-bottom: 16px; }
-    .repeat-note {
-      display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 8px;
-      font-size: 12px; font-weight: 700; background: var(--indigo-soft); color: var(--indigo);
-    }
-
-    /* MATCHING COLUMNS */
-    .columns-grid {
-      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px;
-      margin-bottom: 20px;
-    }
-    @media (max-width: 720px) { .columns-grid { grid-template-columns: 1fr; } }
-
-    .col-box {
-      padding: 14px 16px; border-radius: var(--r-md);
-      border: 1px solid var(--line); background: var(--paper-light);
-    }
-    .col-title {
-      font-size: 11.5px; font-weight: 800; letter-spacing: .05em; color: var(--muted);
-      text-transform: uppercase; margin-bottom: 10px;
-    }
-    .item-list { display: flex; flex-direction: column; gap: 8px; }
-
-    .left-item {
-      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
-      border-radius: 10px; border: 2px solid var(--line); background: var(--paper-card);
-      font-size: 14px; line-height: 1.45; text-align: left; width: 100%;
-      transition: all .15s;
-    }
-    .left-item.active-slot { border-color: var(--vermilion); background: var(--vermilion-light); }
-    .left-item.is-correct { border-color: var(--emerald); background: var(--emerald-light); }
-    .left-item.is-wrong { border-color: var(--vermilion); background: var(--vermilion-light); }
-
-    .letter-tag {
-      flex-shrink: 0; width: 26px; height: 26px; border-radius: 7px;
-      display: grid; place-items: center; font-weight: 800; font-size: 13px;
-      background: var(--indigo); color: #ffffff;
-    }
-    [data-theme="dark"] .letter-tag { background: #3b82f6; }
-    .left-item.active-slot .letter-tag { background: var(--vermilion); }
-
-    .assigned-chip {
-      margin-left: auto; flex-shrink: 0; min-width: 24px; height: 24px; padding: 0 7px;
-      border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 800;
-      background: var(--indigo-soft); color: var(--indigo);
-    }
-
-    .right-item {
-      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
-      border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper-card);
-      font-size: 14px; line-height: 1.45; text-align: left; width: 100%;
-      transition: all .15s;
-    }
-    .right-item:hover:not(:disabled) { border-color: var(--indigo); }
-    .right-item.used { border-color: var(--indigo); background: var(--indigo-soft); }
-    .num-tag {
-      flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px;
-      display: grid; place-items: center; font-weight: 800; font-size: 12px;
-      background: var(--indigo-soft); color: var(--indigo);
-    }
-
-    /* ANSWER TABLE */
-    .answer-row {
-      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-      padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--line);
-      background: var(--paper-light);
-    }
-    .oge-table { border-collapse: collapse; }
-    .oge-table th, .oge-table td {
-      border: 1.5px solid var(--indigo); width: 52px; text-align: center;
-    }
-    .oge-table th { padding: 5px; font-size: 13px; font-weight: 800; background: var(--indigo-soft); color: var(--indigo); }
-    .oge-table td { padding: 0; background: var(--paper-card); }
-    .cell-input {
-      width: 50px; height: 42px; text-align: center; font-size: 20px; font-weight: 800;
-      border: none; background: transparent; color: var(--indigo-dark); outline: none;
-    }
-    .cell-input.cell-ok { background: var(--emerald-light); color: var(--emerald); }
-    .cell-input.cell-bad { background: var(--vermilion-light); color: var(--vermilion); }
-
-    .feedback-box {
-      margin-top: 14px; padding: 14px 16px; border-radius: 14px;
-      border: 1px solid var(--line); font-size: 14px; line-height: 1.55;
-    }
-    .feedback-box.ok { background: var(--emerald-light); border-color: var(--emerald-border); }
-    .feedback-box.bad { background: var(--vermilion-light); border-color: var(--vermilion-border); }
-    .feedback-title { font-weight: 800; margin-bottom: 6px; }
-    .explain-list { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
-
-    .card-actions {
-      margin-top: 16px; display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap;
-    }
-    .btn {
-      padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 800;
-      border: 1px solid var(--line); background: var(--paper-light); color: var(--indigo);
-      transition: all .15s;
-    }
-    .btn:hover:not(:disabled) { border-color: var(--indigo); }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
-    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
-    [data-theme="dark"] .btn-primary { background: #3b82f6; border-color: #3b82f6; }
-    .btn-accent { background: var(--vermilion); border-color: var(--vermilion); color: #ffffff; }
-
-    .jump-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 700; }
-    .jump-input {
-      width: 58px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line);
-      background: var(--paper-light); color: var(--ink); font-weight: 700; font-size: 13px;
-    }
-
-    /* RESULTS */
-    .results-card {
-      text-align: center; padding: 28px 20px; display: flex; flex-direction: column;
-      align-items: center; gap: 14px;
-    }
-    .result-score { font-family: 'Unbounded', 'Onest', sans-serif; font-size: clamp(28px, 5vw, 44px); color: var(--indigo-dark); }
-    .grade-pill {
-      padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 800;
-      background: var(--emerald-light); color: var(--emerald); border: 1px solid var(--emerald-border);
-    }
-    .grade-pill.low { background: var(--vermilion-light); color: var(--vermilion); border-color: var(--vermilion-border); }
-    .mistakes-list { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px; }
-    .mistake-item {
-      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--vermilion-border);
-      background: var(--vermilion-light); font-size: 13.5px; line-height: 1.5;
-    }
-  </style>
+  <link rel="stylesheet" href="../../css/physics_oge_style.css" />
+  <link rel="stylesheet" href="../../css/physics_oge_trainer_style.css" />
 </head>
 <body>
-  <nav class="site-nav">
-    <a class="brand" href="../../index.html">
-      <span class="brand-mark">Н</span>
-      <span class="brand-text">
-        <span class="brand-name">НЕШкола</span>
-        <span class="brand-sub">ОГЭ по физике · Задание №1</span>
-      </span>
-    </a>
+  <nav aria-label="Навигация раздела Физика">
+    <div class="nav-brand">
+      <a class="nav-lobby" href="../../index.html">← В лобби</a>
+      <a href="../physics.html" class="nav-logo">⚛ НЕШкола · Физика</a>
+    </div>
+    <div class="nav-links">
+      <a href="../physics.html">Главная</a>
+      <a href="all_simulations.html">Симуляции</a>
+      <a href="tasks/index.html">Задачи</a>
+      <a href="oge.html" class="active" aria-current="page">ОГЭ</a>
+      <a href="games/memo.html">Мемо</a>
+    </div>
     <div class="nav-actions">
       <span class="streak-pill" id="streak-pill">Серия: 0</span>
-      <a class="nav-btn" href="oge.html">ОГЭ Физика</a>
-      <a class="nav-btn" href="../physics.html">Раздел «Физика»</a>
-      <button type="button" class="nav-btn" id="theme-toggle">Тема</button>
+      <button type="button" class="nav-theme-btn" id="theme-toggle-btn" title="Переключить тему" aria-label="Переключить тему">🌙</button>
+      <a class="nav-profile-btn" href="../../profile.html">Мой профиль</a>
     </div>
   </nav>
 
+  <div class="mobile-subnav" aria-label="Быстрые ссылки раздела">
+    <a href="../physics.html">Главная</a>
+    <a href="oge.html" class="active" aria-current="page">ОГЭ</a>
+    <a href="all_simulations.html">Симуляции</a>
+    <a href="tasks/index.html">Задачи</a>
+    <a href="games/memo.html">Мемо</a>
+  </div>
+
   <main class="shell">
-    <header class="hero">
-      <h1>Тренажёр ОГЭ по физике · Задание №1</h1>
-      <p>Все 60 заданий из файла (№1–11 и №13–61). Нажимайте на варианты в правом столбце, чтобы заполнить А, Б и В, или вводите три цифры прямо в таблицу.</p>
+    <header class="trainer-hero">
+      <div class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="../physics.html">Физика</a>
+        <span aria-hidden="true">/</span>
+        <a href="oge.html">ОГЭ</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Задание №1</span>
+      </div>
+      <p class="page-eyebrow">Подготовка к экзамену · Линия №1</p>
+      <h1>Соответствие физических величин</h1>
+      <p class="hero-description">60 интерактивных задач на установление соответствия. Заполните А, Б и В выбором варианта справа или вводом цифр в таблицу.</p>
     </header>
 
     <section class="panel controls-stack">
