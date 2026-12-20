@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2eb" />
+  <title>Тренажёр ОГЭ по физике · Задание №2 · НЕШкола</title>
+  <link rel="stylesheet" href="../../assets/fonts/gf_d4e7883464.css" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
+  <link rel="stylesheet" href="../../css/physics_oge_style.css" />
+  <link rel="stylesheet" href="../../css/physics_oge_trainer_style.css" />
+</head>
+<body>
+  <nav aria-label="Навигация раздела Физика">
+    <div class="nav-brand">
+      <a class="nav-lobby" href="../../index.html">← В лобби</a>
+      <a href="../physics.html" class="nav-logo">⚛ НЕШкола · Физика</a>
+    </div>
+    <div class="nav-links">
+      <a href="../physics.html">Главная</a>
+      <a href="all_simulations.html">Симуляции</a>
+      <a href="tasks/index.html">Задачи</a>
+      <a href="oge.html" class="active" aria-current="page">ОГЭ</a>
+      <a href="games/memo.html">Мемо</a>
+    </div>
+    <div class="nav-actions">
+      <span class="streak-pill" id="streak-pill">Серия: 0</span>
+      <button type="button" class="nav-theme-btn" id="theme-toggle-btn" title="Переключить тему" aria-label="Переключить тему">🌙</button>
+      <a class="nav-profile-btn" href="../../profile.html">Мой профиль</a>
+    </div>
+  </nav>
+
+  <div class="mobile-subnav" aria-label="Быстрые ссылки раздела">
+    <a href="../physics.html">Главная</a>
+    <a href="oge.html" class="active" aria-current="page">ОГЭ</a>
+    <a href="all_simulations.html">Симуляции</a>
+    <a href="tasks/index.html">Задачи</a>
+    <a href="games/memo.html">Мемо</a>
+  </div>
+
+  <main class="shell">
+    <header class="trainer-hero">
+      <div class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="../physics.html">Физика</a>
+        <span aria-hidden="true">/</span>
+        <a href="oge.html">ОГЭ</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Задание №2</span>
+      </div>
+      <p class="page-eyebrow">Подготовка к экзамену · Линия №2</p>
+      <h1>Устройства и физические явления</h1>
+      <p class="hero-description">37 заданий на соответствие: определяйте, какие явления и закономерности лежат в основе работы устройств и приборов.</p>
+    </header>
+
+    <section class="panel controls-stack" aria-label="Настройки тренировки">
+      <div class="control-row">
+        <span class="control-label">Режим</span>
+        <div class="mode-switch" role="group" aria-label="Режим тренировки">
+          <button type="button" class="mode-btn active" data-mode="order" aria-pressed="true">По порядку</button>
+          <button type="button" class="mode-btn" data-mode="random" aria-pressed="false">Случайно</button>
+          <button type="button" class="mode-btn" data-mode="exam" aria-pressed="false">Зачёт</button>
+        </div>
+        <div id="exam-count-wrap" class="control-row hidden" role="group" aria-label="Количество заданий в зачёте">
+          <button type="button" class="chip active" data-count="10" aria-pressed="true">10 заданий</button>
+          <button type="button" class="chip" data-count="15" aria-pressed="false">15 заданий</button>
+        </div>
+        <div class="jump-wrap">
+          <label for="jump-num">№</label>
+          <input type="number" id="jump-num" class="jump-input" min="1" max="37" placeholder="1–37" />
+          <button type="button" class="btn" id="btn-jump">Перейти</button>
+        </div>
+      </div>
+      <div class="control-row" id="category-filters" role="group" aria-label="Фильтр по темам">
+        <span class="control-label">Тема</span>
+      </div>
+    </section>
+
+    <section class="panel" id="quiz-stage" aria-label="Задание">
+      <div class="status-bar">
+        <div class="badges">
+          <span class="badge num" id="badge-task-num">Задание №1</span>
+          <span class="badge" id="badge-progress">1 / 37</span>
+        </div>
+        <div class="badges">
+          <span class="badge" id="badge-score">Верно: 0 / 0</span>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Прогресс тренировки" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <p class="prompt-text" id="prompt-text">Загрузка задания…</p>
+      <div class="columns-grid">
+        <div class="col-box">
+          <h2 class="col-title" id="left-title">ТЕХНИЧЕСКИЕ УСТРОЙСТВА</h2>
+          <div class="item-list" id="left-list"></div>
+        </div>
+        <div class="col-box">
+          <h2 class="col-title" id="right-title">ФИЗИЧЕСКИЕ ЯВЛЕНИЯ</h2>
+          <div class="item-list" id="right-list"></div>
+        </div>
+      </div>
+      <div class="answer-row">
+        <table class="oge-table" aria-label="Таблица ответа А и Б">
+          <thead><tr><th>А</th><th>Б</th></tr></thead>
+          <tbody><tr>
+            <td><input type="text" maxlength="1" inputmode="numeric" class="cell-input" id="ans-0" aria-label="Ответ для А" /></td>
+            <td><input type="text" maxlength="1" inputmode="numeric" class="cell-input" id="ans-1" aria-label="Ответ для Б" /></td>
+          </tr></tbody>
+        </table>
+        <div>Выберите устройство слева, затем подходящий вариант справа — или введите цифры в таблицу.</div>
+      </div>
+      <div class="feedback-box hidden" id="feedback-box" aria-live="polite">
+        <div class="feedback-title" id="feedback-title"></div>
+        <ul class="explain-list" id="explain-list"></ul>
+      </div>
+      <div class="card-actions">
+        <div class="action-group">
+          <button type="button" class="btn" id="btn-clear">Очистить</button>
+          <button type="button" class="btn" id="btn-prev">← Назад</button>
+          <button type="button" class="btn" id="btn-restart">Сначала</button>
+        </div>
+        <div class="action-group">
+          <button type="button" class="btn btn-accent" id="btn-check">Проверить</button>
+          <button type="button" class="btn btn-primary" id="btn-next">Дальше →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel results-card hidden" id="results-card" aria-live="polite">
+      <div class="control-label">Результат тренировки</div>
+      <div class="result-score" id="result-score">0 / 10</div>
+      <div class="grade-pill" id="result-grade">Оценка: 5</div>
+      <div class="action-group">
+        <button type="button" class="btn btn-accent hidden" id="btn-retry-mistakes">Разобрать ошибки</button>
+        <button type="button" class="btn btn-primary" id="btn-retry-all">Пройти ещё раз</button>
+      </div>
+      <div class="mistakes-list" id="mistakes-list"></div>
+    </section>
+  </main>
+
+  <script src="../../js/math_theme_toggle.js"></script>
+  <script src="../../js/phys_oge_task_2_trainer.js"></script>
+  <script src="../../js/trainer_rank_tracker.js"></script>
+  <script src="../../js/auth_sync.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const API = window.PhysOgeTask2Trainer;
+      if (!API) throw new Error('Не удалось загрузить задания ОГЭ №2.');
+
+      const LETTERS = ['А', 'Б'];
+      const state = {
+        mode: 'order',
+        category: 'all',
+        examCount: 10,
+        pool: [],
+        index: 0,
+        activeSlot: 0,
+        checked: false,
+        correctCount: 0,
+        totalAnswered: 0,
+        streak: 0,
+        mistakes: [],
+        inMistakeReview: false
+      };
+      const el = {
+        streakPill: document.getElementById('streak-pill'),
+        modeBtns: Array.from(document.querySelectorAll('.mode-btn')),
+        examCountWrap: document.getElementById('exam-count-wrap'),
+        catFilters: document.getElementById('category-filters'),
+        jumpNum: document.getElementById('jump-num'),
+        quizStage: document.getElementById('quiz-stage'),
+        badgeTaskNum: document.getElementById('badge-task-num'),
+        badgeProgress: document.getElementById('badge-progress'),
+        badgeScore: document.getElementById('badge-score'),
+        progress: document.querySelector('.progress-track'),
+        progressFill: document.getElementById('progress-fill'),
+        promptText: document.getElementById('prompt-text'),
+        leftTitle: document.getElementById('left-title'),
+        rightTitle: document.getElementById('right-title'),
+        leftList: document.getElementById('left-list'),
+        rightList: document.getElementById('right-list'),
+        inputs: [0, 1].map((i) => document.getElementById('ans-' + i)),
+        feedbackBox: document.getElementById('feedback-box'),
+        feedbackTitle: document.getElementById('feedback-title'),
+        explainList: document.getElementById('explain-list'),
+        btnClear: document.getElementById('btn-clear'),
+        btnPrev: document.getElementById('btn-prev'),
+        btnRestart: document.getElementById('btn-restart'),
+        btnCheck: document.getElementById('btn-check'),
+        btnNext: document.getElementById('btn-next'),
+        resultsCard: document.getElementById('results-card'),
+        resultScore: document.getElementById('result-score'),
+        resultGrade: document.getElementById('result-grade'),
+        btnRetryMistakes: document.getElementById('btn-retry-mistakes'),
+        btnRetryAll: document.getElementById('btn-retry-all'),
+        mistakesList: document.getElementById('mistakes-list')
+      };
+
+      function currentTask() {
+        return state.pool[state.index] || null;
+      }
+
+      function renderCategories() {
+        const label = el.catFilters.querySelector('.control-label');
+        el.catFilters.replaceChildren(label);
+        API.CATEGORIES.forEach((category) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'chip' + (state.category === category.id ? ' active' : '');
+          button.setAttribute('aria-pressed', String(state.category === category.id));
+          button.textContent = category.name + ' (' + API.getTasks(category.id).length + ')';
+          button.addEventListener('click', () => {
+            state.category = category.id;
+            renderCategories();
+            resetSession();
+          });
+          el.catFilters.appendChild(button);
+        });
+      }
+
+      function resetSession(customPool, mistakeReview) {
+        state.inMistakeReview = Boolean(mistakeReview);
+        const source = customPool || API.getTasks(state.category);
+        if (customPool || state.mode === 'order') {
+          state.pool = source.slice();
+        } else if (state.mode === 'random') {
+          state.pool = API.shuffle(source);
+        } else {
+          state.pool = API.shuffle(source).slice(0, Math.min(state.examCount, source.length));
+        }
+        state.index = 0;
+        state.activeSlot = 0;
+        state.checked = false;
+        state.correctCount = 0;
+        state.totalAnswered = 0;
+        state.streak = 0;
+        state.mistakes = [];
+        el.resultsCard.classList.add('hidden');
+        el.quizStage.classList.remove('hidden');
+        renderTask();
+      }
+
+      function values() {
+        return el.inputs.map((input) => input.value.trim());
+      }
+
+      function syncSelection() {
+        const answers = values();
+        Array.from(el.leftList.querySelectorAll('.left-item')).forEach((button, index) => {
+          button.classList.toggle('active-slot', !state.checked && index === state.activeSlot);
+          const assigned = button.querySelector('.assigned-chip');
+          assigned.textContent = answers[index] || '—';
+        });
+        const used = new Set(answers.filter(Boolean));
+        Array.from(el.rightList.querySelectorAll('.right-item')).forEach((button) => {
+          button.classList.toggle('used', used.has(button.dataset.num));
+        });
+      }
+
+      function renderTask() {
+        const item = currentTask();
+        if (!item) {
+          showResults();
+          return;
+        }
+        state.checked = false;
+        state.activeSlot = 0;
+        el.badgeTaskNum.textContent = 'Задание №' + item.num;
+        el.badgeProgress.textContent = (state.inMistakeReview ? 'Ошибки: ' : '') + (state.index + 1) + ' / ' + state.pool.length;
+        el.badgeScore.textContent = 'Верно: ' + state.correctCount + ' / ' + state.totalAnswered;
+        el.streakPill.textContent = 'Серия: ' + state.streak;
+        const progress = Math.round((state.index / Math.max(1, state.pool.length)) * 100);
+        el.progressFill.style.width = progress + '%';
+        el.progress.setAttribute('aria-valuenow', String(progress));
+        el.promptText.textContent = item.prompt;
+        el.leftTitle.textContent = item.leftTitle;
+        el.rightTitle.textContent = item.rightTitle;
+        el.inputs.forEach((input) => {
+          input.value = '';
+          input.disabled = false;
+          input.classList.remove('cell-ok', 'cell-bad');
+        });
+        el.feedbackBox.classList.add('hidden');
+        el.feedbackBox.classList.remove('ok', 'bad');
+        el.explainList.replaceChildren();
+        el.btnPrev.disabled = state.index === 0 || state.mode === 'exam';
+        el.btnCheck.classList.toggle('hidden', state.mode === 'exam');
+        el.btnNext.textContent = state.index === state.pool.length - 1 ? 'Завершить' : 'Дальше →';
+
+        el.leftList.replaceChildren();
+        item.left.forEach((text, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'left-item';
+          const badge = document.createElement('span');
+          badge.className = 'letter-tag';
+          badge.textContent = LETTERS[index];
+          const label = document.createElement('span');
+          label.textContent = text;
+          const answer = document.createElement('span');
+          answer.className = 'assigned-chip';
+          answer.textContent = '—';
+          button.append(badge, label, answer);
+          button.addEventListener('click', () => {
+            if (state.checked) return;
+            state.activeSlot = index;
+            syncSelection();
+            el.inputs[index].focus();
+          });
+          el.leftList.appendChild(button);
+        });
+        el.rightList.replaceChildren();
+        item.right.forEach((text, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'right-item';
+          button.dataset.num = String(index + 1);
+          const badge = document.createElement('span');
+          badge.className = 'num-tag';
+          badge.textContent = String(index + 1);
+          const label = document.createElement('span');
+          label.textContent = text;
+          button.append(badge, label);
+          button.addEventListener('click', () => {
+            if (state.checked) return;
+            el.inputs[state.activeSlot].value = String(index + 1);
+            if (state.activeSlot < 1) state.activeSlot++;
+            syncSelection();
+          });
+          el.rightList.appendChild(button);
+        });
+        syncSelection();
+      }
+
+      function recordAnswer(correct) {
+        if (window.TrainerTracker && typeof window.TrainerTracker.recordAnswer === 'function') {
+          window.TrainerTracker.recordAnswer('phys_oge_task_2', correct);
+        }
+      }
+
+      function evaluate(showExplanation) {
+        const item = currentTask();
+        const answer = values().join('');
+        if (!item || answer.length !== 2) return false;
+        const correct = API.checkAnswer(item, answer);
+        state.checked = true;
+        state.totalAnswered++;
+        if (correct) {
+          state.correctCount++;
+          state.streak++;
+        } else {
+          state.streak = 0;
+          state.mistakes.push({ task: item, answer: answer });
+        }
+        recordAnswer(correct);
+        el.badgeScore.textContent = 'Верно: ' + state.correctCount + ' / ' + state.totalAnswered;
+        el.streakPill.textContent = 'Серия: ' + state.streak;
+        if (!showExplanation) return true;
+
+        const correctDigits = item.answer.split('');
+        const leftButtons = Array.from(el.leftList.querySelectorAll('.left-item'));
+        el.inputs.forEach((input, index) => {
+          input.disabled = true;
+          const isSlotCorrect = input.value.trim() === correctDigits[index];
+          input.classList.add(isSlotCorrect ? 'cell-ok' : 'cell-bad');
+          leftButtons[index].classList.add(isSlotCorrect ? 'is-correct' : 'is-wrong');
+        });
+        Array.from(el.rightList.querySelectorAll('.right-item')).forEach((button) => { button.disabled = true; });
+        el.feedbackBox.classList.remove('hidden', 'ok', 'bad');
+        el.feedbackBox.classList.add(correct ? 'ok' : 'bad');
+        el.feedbackTitle.textContent = correct
+          ? 'Верно! Ответ: ' + item.answer
+          : 'Проверьте соответствия. Ваш ответ: ' + answer + ' · Правильный ответ: ' + item.answer;
+        el.explainList.replaceChildren();
+        item.solutionSteps.forEach((step, index) => {
+          const line = document.createElement('li');
+          line.textContent = step.letter + ') ' + step.device + ' — ' + step.principle;
+          el.explainList.appendChild(line);
+        });
+        return true;
+      }
+
+      function showResults() {
+        el.quizStage.classList.add('hidden');
+        el.resultsCard.classList.remove('hidden');
+        const total = Math.max(1, state.totalAnswered);
+        const percent = Math.round((state.correctCount / total) * 100);
+        el.resultScore.textContent = state.correctCount + ' / ' + state.totalAnswered;
+        let grade = 'Оценка: 2';
+        let low = true;
+        if (percent >= 90) { grade = 'Оценка: 5 · Отлично'; low = false; }
+        else if (percent >= 75) { grade = 'Оценка: 4 · Хорошо'; low = false; }
+        else if (percent >= 55) { grade = 'Оценка: 3 · Удовлетворительно'; }
+        el.resultGrade.textContent = grade + ' (' + percent + '%)';
+        el.resultGrade.classList.toggle('low', low);
+        el.btnRetryMistakes.classList.toggle('hidden', state.mistakes.length === 0);
+        el.mistakesList.replaceChildren();
+        state.mistakes.forEach((mistake) => {
+          const card = document.createElement('article');
+          card.className = 'mistake-item';
+          const heading = document.createElement('strong');
+          heading.textContent = 'Задание №' + mistake.task.num;
+          const answerLine = document.createElement('div');
+          answerLine.textContent = 'Ваш ответ: ' + mistake.answer + ' · Правильно: ' + mistake.task.answer;
+          card.append(heading, answerLine);
+          mistake.task.solutionSteps.forEach((step) => {
+            const detail = document.createElement('div');
+            detail.textContent = step.letter + ') ' + step.device + ' — ' + step.principle;
+            card.appendChild(detail);
+          });
+          el.mistakesList.appendChild(card);
+        });
+      }
+
+      el.inputs.forEach((input, index) => {
+        input.addEventListener('focus', () => {
+          state.activeSlot = index;
+          syncSelection();
+        });
+        input.addEventListener('input', () => {
+          const digit = input.value.replace(/\D+/g, '').slice(-1);
+          input.value = digit && Number(digit) <= 4 ? digit : '';
+          if (input.value && index === 0) {
+            state.activeSlot = 1;
+            el.inputs[1].focus();
+          }
+          syncSelection();
+        });
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Backspace' && !input.value && index === 1) {
+            state.activeSlot = 0;
+            el.inputs[0].focus();
+          } else if (event.key === 'Enter') {
+            if (state.mode === 'exam') el.btnNext.click();
+            else if (!state.checked) el.btnCheck.click();
+            else el.btnNext.click();
+          }
+        });
+      });
+
+      el.modeBtns.forEach((button) => {
+        button.addEventListener('click', () => {
+          state.mode = button.dataset.mode;
+          el.modeBtns.forEach((choice) => {
+            choice.classList.toggle('active', choice === button);
+            choice.setAttribute('aria-pressed', String(choice === button));
+          });
+          el.examCountWrap.classList.toggle('hidden', state.mode !== 'exam');
+          resetSession();
+        });
+      });
+      Array.from(el.examCountWrap.querySelectorAll('.chip')).forEach((button) => {
+        button.addEventListener('click', () => {
+          el.examCountWrap.querySelectorAll('.chip').forEach((choice) => {
+            choice.classList.toggle('active', choice === button);
+            choice.setAttribute('aria-pressed', String(choice === button));
+          });
+          state.examCount = Number(button.dataset.count);
+          if (state.mode === 'exam') resetSession();
+        });
+      });
+      el.btnCheck.addEventListener('click', () => {
+        if (state.checked) return;
+        if (!evaluate(true)) {
+          el.feedbackBox.classList.remove('hidden', 'ok');
+          el.feedbackBox.classList.add('bad');
+          el.feedbackTitle.textContent = 'Заполните обе ячейки (А и Б), чтобы проверить ответ.';
+          el.explainList.replaceChildren();
+        }
+      });
+      el.btnNext.addEventListener('click', () => {
+        if (state.mode === 'exam') {
+          if (!evaluate(values().join('').length === 2)) {
+            el.feedbackBox.classList.remove('hidden', 'ok');
+            el.feedbackBox.classList.add('bad');
+            el.feedbackTitle.textContent = 'Заполните обе ячейки (А и Б), чтобы продолжить зачёт.';
+            el.explainList.replaceChildren();
+            return;
+          }
+        }
+        if (state.index < state.pool.length - 1) {
+          state.index++;
+          renderTask();
+        } else {
+          showResults();
+        }
+      });
+      el.btnPrev.addEventListener('click', () => {
+        if (state.index > 0) {
+          state.index--;
+          renderTask();
+        }
+      });
+      el.btnClear.addEventListener('click', () => {
+        if (state.checked) return;
+        el.inputs.forEach((input) => { input.value = ''; });
+        state.activeSlot = 0;
+        syncSelection();
+      });
+      el.btnRestart.addEventListener('click', () => resetSession());
+      el.btnRetryAll.addEventListener('click', () => resetSession());
+      el.btnRetryMistakes.addEventListener('click', () => {
+        const wrongTasks = state.mistakes.map((mistake) => mistake.task);
+        if (!wrongTasks.length) return;
+        state.mode = 'order';
+        el.modeBtns.forEach((button) => {
+          const active = button.dataset.mode === 'order';
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        el.examCountWrap.classList.add('hidden');
+        resetSession(wrongTasks, true);
+      });
+      document.getElementById('btn-jump').addEventListener('click', () => {
+        const number = Number(el.jumpNum.value);
+        if (!Number.isInteger(number) || number < 1 || number > API.TASKS.length) return;
+        state.category = 'all';
+        state.mode = 'order';
+        renderCategories();
+        el.modeBtns.forEach((button) => {
+          const active = button.dataset.mode === 'order';
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        el.examCountWrap.classList.add('hidden');
+        state.pool = API.getTasks('all');
+        state.index = state.pool.findIndex((item) => item.num === number);
+        state.checked = false;
+        state.correctCount = 0;
+        state.totalAnswered = 0;
+        state.mistakes = [];
+        el.resultsCard.classList.add('hidden');
+        el.quizStage.classList.remove('hidden');
+        renderTask();
+      });
+      renderCategories();
+      resetSession();
+    }());
+  </script>
+</body>
+</html>

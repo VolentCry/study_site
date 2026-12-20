@@ -119,6 +119,26 @@
             ]
         },
         {
+            id: 'phys_oge_task_2',
+            name: 'ОГЭ Физика · Задание №2 (устройства и явления)',
+            shortName: 'ОГЭ Физика №2',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_2_trainer.html',
+            profileUrl: 'pages/physics/oge_task_2_trainer.html',
+            icon: '⚛',
+            description: '37 заданий на соответствие устройств физическим явлениям и закономерностям.',
+            rankTiers: [
+                { min: 30, title: 'Мастер физических устройств 👑' },
+                { min: 20, title: 'Эксперт принципов 🧙' },
+                { min: 14, title: 'Знаток явлений 💎' },
+                { min: 8,  title: 'Уверенный исследователь 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'math_theory_quiz',
             name: 'Тест по теории: определения и формулы (5–7 класс)',
             shortName: 'Теория 5–7 класс',
@@ -1192,6 +1212,7 @@
                 else if (path.includes('sets_5')) trainerId = 'sets_5';
                 else if (path.includes('triangle_congruence')) trainerId = 'triangle_congruence';
                 else if (path.includes('math_theory_quiz')) trainerId = 'math_theory_quiz';
+                else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
                 else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
 
                 if (!trainerId) return;

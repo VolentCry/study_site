@@ -3915,7 +3915,8 @@
 
         const subjectDisplayNames = {
             'math': 'Математика',
-            'inf': 'Информатика'
+            'inf': 'Информатика',
+            'physics': 'Физика'
         };
 
         function syncSubjectFromTrainer() {
@@ -4426,6 +4427,8 @@
             'js/oge_task_21_trainer.js',
             'js/oge_task_22_trainer.js',
             'js/oge_task_23_trainer.js',
+            'js/phys_oge_task_1_trainer.js',
+            'js/phys_oge_task_2_trainer.js',
             'js/inf_oge_task_1_trainer.js',
             'js/inf_oge_task_2_trainer.js',
             'js/inf_oge_task_3_trainer.js',
@@ -4653,9 +4656,68 @@
         }
     }
 
+    function createPhysicsOgeHomeworkTask(rawTask, lineNumber, shuffle) {
+        const answer = String(rawTask.answer || '');
+        const letters = ['А', 'Б', 'В'];
+        const combinations = [];
+
+        function collect(prefix) {
+            if (prefix.length === rawTask.left.length) {
+                combinations.push(prefix);
+                return;
+            }
+            for (let number = 1; number <= rawTask.right.length; number++) {
+                if (!rawTask.allowRepeat && prefix.includes(String(number))) continue;
+                collect(prefix + number);
+            }
+        }
+
+        collect('');
+        const distractors = shuffle(combinations.filter((combination) => combination !== answer));
+        const answerCodes = shuffle([answer].concat(distractors.slice(0, 11)));
+
+        const leftItems = rawTask.left.map((text) => `<li>${escapeHtml(text)}</li>`).join('');
+        const rightItems = rawTask.right.map((text) => `<li>${escapeHtml(text)}</li>`).join('');
+        const questionHtml = `
+            <div style="margin-bottom:12px;">
+                <p>${escapeHtml(rawTask.prompt)} Запишите код в порядке букв, без пробелов.</p>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-top:12px;">
+                    <div><strong>${escapeHtml(rawTask.leftTitle)}</strong><ol type="A">${leftItems}</ol></div>
+                    <div><strong>${escapeHtml(rawTask.rightTitle)}</strong><ol>${rightItems}</ol></div>
+                </div>
+            </div>
+        `;
+        const solutionSteps = answer.split('').map((digit, index) =>
+            `${letters[index]}) ${rawTask.left[index]} → ${rawTask.right[Number(digit) - 1]}`
+        );
+
+        return {
+            id: `phys_oge${lineNumber}_${rawTask.num}`,
+            category: `phys_oge_task_${lineNumber}`,
+            catName: `ОГЭ Физика №${lineNumber} · Задание ${rawTask.num}`,
+            questionHtml: questionHtml,
+            answer: answer,
+            displayAnswer: answer,
+            forceChoice: true,
+            options: answerCodes.map((code) => ({
+                text: code,
+                html: code.split('').map((digit, index) => `${letters[index]} — ${digit}`).join(' · ')
+            })),
+            solutionSteps: solutionSteps,
+            hint: rawTask.hint || ''
+        };
+    }
+
     function generateSingleTaskByType(type) {
         let t = null;
-        if (type.startsWith('oge6_')) {
+        if (type === 'phys_oge1_all' && window.PhysOgeTask1Trainer) {
+            const tasks = window.PhysOgeTask1Trainer.getTasks('all');
+            const rawTask = tasks[Math.floor(Math.random() * tasks.length)];
+            if (rawTask) t = createPhysicsOgeHomeworkTask(rawTask, 1, window.PhysOgeTask1Trainer.shuffle);
+        } else if (type === 'phys_oge2_all' && window.PhysOgeTask2Trainer) {
+            const rawTask = window.PhysOgeTask2Trainer.generateTask('all');
+            if (rawTask) t = createPhysicsOgeHomeworkTask(rawTask, 2, window.PhysOgeTask2Trainer.shuffle);
+        } else if (type.startsWith('oge6_')) {
             if (window.OgeTask6Trainer) {
                 const catMap = {
                     'oge6_all': 'mixed_all',
@@ -5042,7 +5104,9 @@
             }
 
             if (hwInputSubject) {
-                if (type.startsWith('inf_oge')) {
+                if (type.startsWith('phys_oge')) {
+                    hwInputSubject.value = 'Физика';
+                } else if (type.startsWith('inf_oge')) {
                     hwInputSubject.value = 'Информатика';
                 } else {
                     const selectedOpt = genTrainerType.options[genTrainerType.selectedIndex];
