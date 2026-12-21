@@ -720,6 +720,142 @@
       opacity: 1;
     }
 
+    /* ─── CONSPECTS BANK SECTION ─── */
+    #conspects-section {
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .conspects-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.1rem;
+    }
+
+    .conspects-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .conspect-chip {
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .conspect-chip:hover {
+      border-color: var(--accent-cyan);
+      color: var(--ink);
+    }
+
+    .conspect-chip.active {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: #0b0f19;
+    }
+
+    [data-theme="light"] .conspect-chip.active {
+      color: #ffffff;
+    }
+
+    .conspects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .conspect-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      padding: 1.25rem;
+      border-radius: var(--r-md, 14px);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .conspect-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    [data-theme="light"] .conspect-card:hover {
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .conspect-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .conspect-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.6rem;
+      border-radius: var(--r-pill);
+      font-family: var(--f-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+    }
+
+    .conspect-badge.is-grade {
+      border-color: rgba(44, 230, 214, 0.3);
+      background: var(--accent-cyan-glow);
+      color: var(--accent-cyan);
+    }
+
+    [data-theme="light"] .conspect-badge.is-grade {
+      color: #0369a1;
+      border-color: rgba(2, 132, 199, 0.3);
+    }
+
+    .conspect-card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .conspect-card-desc {
+      font-size: 0.85rem;
+      line-height: 1.48;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .conspect-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.25rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    [data-theme="light"] .conspect-card-cta {
+      color: #0369a1;
+    }
+
     .shb-reset {
       font-size: 0.82rem;
       font-weight: 700;
@@ -854,6 +990,10 @@
                 <span>Выбрать тему и открыть задания</span>
                 <span class="btn-arrow" aria-hidden="true">↓</span>
               </a>
+              <a class="btn btn-outline" href="#conspects-section" style="border:1px solid var(--line);color:var(--ink);background:var(--surface);">
+                <span>Банк конспектов</span>
+                <span class="btn-arrow" aria-hidden="true">↓</span>
+              </a>
               <span class="bank-action-note">460 интерактивных задач и тестов</span>
             </div>
           </div>
@@ -871,6 +1011,10 @@
               <div class="bank-orbit-row">
                 <span>Физика</span>
                 <strong>7–9 класс + тесты</strong>
+              </div>
+              <div class="bank-orbit-row">
+                <span>Конспекты</span>
+                <strong>25 уроков · 4–9 класс</strong>
               </div>
             </div>
           </div>
@@ -965,6 +1109,43 @@
         <div class="empty-state" id="empty-state" hidden>
           <strong>Ничего не нашлось</strong>
           Измени запрос или сбрось фильтры.
+        </div>
+      </div>
+    </section>
+
+    <!-- Секция «Банк конспектов» -->
+    <section class="bank-catalog-section" id="conspects-section" aria-labelledby="conspects-heading">
+      <div class="shell">
+        <header class="catalog-intro">
+          <h2 id="conspects-heading">Банк конспектов</h2>
+          <p>Теория, правила, формулы и разборы типовых примеров по математике (4–9 класс) с переходом к тренажёрам.</p>
+        </header>
+
+        <div class="conspects-toolbar">
+          <label class="search-box" style="flex:1;min-width:240px;">
+            <span class="search-mark" aria-hidden="true"></span>
+            <input id="conspect-search" type="search" placeholder="Поиск конспекта по теме или классу" autocomplete="off" />
+          </label>
+          <div class="conspects-chips" id="conspect-chips" role="group" aria-label="Фильтр конспектов по классу">
+            <button type="button" class="conspect-chip active" data-grade="all">Все</button>
+            <button type="button" class="conspect-chip" data-grade="4">4 класс</button>
+            <button type="button" class="conspect-chip" data-grade="5">5 класс</button>
+            <button type="button" class="conspect-chip" data-grade="6">6 класс</button>
+            <button type="button" class="conspect-chip" data-grade="7">7 класс</button>
+            <button type="button" class="conspect-chip" data-grade="8">8 класс</button>
+            <button type="button" class="conspect-chip" data-grade="9">9 класс</button>
+          </div>
+        </div>
+
+        <div class="results-row">
+          <span id="conspect-results-count" aria-live="polite"></span>
+        </div>
+
+        <div class="conspects-grid" id="conspects-grid"></div>
+
+        <div class="empty-state" id="conspects-empty" hidden>
+          <strong>Конспекты не найдены</strong>
+          Попробуйте другой запрос или выберите «Все».
         </div>
       </div>
     </section>
@@ -1144,6 +1325,88 @@
     });
 
     renderTasks();
+
+    // ─── Банк конспектов ───
+    const CONSPECTS = [
+      { grade: '4', subject: 'Математика', title: 'Уравнения', desc: 'Как находить неизвестное слагаемое, уменьшаемое, вычитаемое, множитель, делимое и делитель.', url: 'pages/maths/math_4_equations_lesson.html' },
+      { grade: '4', subject: 'Математика', title: 'Дроби', desc: 'Доли и части, числитель и знаменатель, сравнение и базовые действия с дробями.', url: 'pages/maths/math_4_fractions_lesson.html' },
+      { grade: '4', subject: 'Математика', title: 'Умножение и деление', desc: 'Таблица умножения, приёмы устного счёта и деление с остатком.', url: 'pages/maths/math_4_mult_lesson.html' },
+      { grade: '5', subject: 'Математика', title: 'Сложные дроби', desc: 'Многошаговые выражения с обыкновенными дробями, скобками и порядком действий.', url: 'pages/maths/math_5_complex_fractions_lesson.html' },
+      { grade: '5', subject: 'Математика', title: 'Признаки делимости', desc: 'Правила делимости на 2, 3, 4, 5, 9 и 10 с примерами проверки.', url: 'pages/maths/math_5_divisibility_lesson.html' },
+      { grade: '5', subject: 'Математика', title: 'Делители, кратные и разложение на простые', desc: 'Простые и составные числа, каноническое разложение, формула числа делителей, НОД и НОК.', url: 'pages/maths/math_5_divisors_multiples_lesson.html' },
+      { grade: '5', subject: 'Математика', title: 'Смешанные числа', desc: 'Выделение целой части, перевод в неправильную дробь, сложение и вычитание.', url: 'pages/maths/math_5_mixed_lesson.html' },
+      { grade: '5', subject: 'Математика', title: 'Параллелепипед и куб', desc: 'Рёбра, грани, вершины, площадь поверхности и объём прямоугольного параллелепипеда.', url: 'pages/maths/math_5_parallelepiped_lesson.html' },
+      { grade: '5', subject: 'Математика', title: 'Множества', desc: 'Элементы, подмножества, пустое множество, пересечение, объединение, разность и круги Эйлера.', url: 'pages/maths/math_5_sets_lesson.html' },
+      { grade: '6', subject: 'Математика', title: 'Отрицательные числа', desc: 'Координатная прямая, модуль числа, сравнение и арифметические действия со знаками.', url: 'pages/maths/math_6_negatives_lesson.html' },
+      { grade: '6', subject: 'Математика', title: 'Пропорции и проценты', desc: 'Отношения, основное свойство пропорции, прямая и обратная пропорциональность, масштаб.', url: 'pages/maths/math_6_proportions_lesson.html' },
+      { grade: '7', subject: 'Математика', title: 'Формулы сокращённого умножения (ФСУ)', desc: 'Квадрат суммы и разности, разность квадратов, сумма и разность кубов.', url: 'pages/maths/math_7_fsu_lesson.html' },
+      { grade: '7', subject: 'Математика', title: 'Линейная функция', desc: 'Уравнение y = kx + b, угловой коэффициент, график и взаимное расположение прямых.', url: 'pages/maths/math_7_linear_lesson.html' },
+      { grade: '7', subject: 'Математика', title: 'Одночлены', desc: 'Стандартный вид, коэффициент, степень одночлена и действия с одночленами.', url: 'pages/maths/math_7_monomials_lesson.html' },
+      { grade: '7', subject: 'Математика', title: 'Многочлены', desc: 'Приведение подобных, сложение, вычитание, умножение и вынесение общего множителя.', url: 'pages/maths/math_7_polynomials_lesson.html' },
+      { grade: '7', subject: 'Математика', title: 'Степени', desc: 'Определение и свойства степеней с натуральным показателем, нулевой показатель.', url: 'pages/maths/math_7_powers_lesson.html' },
+      { grade: '7', subject: 'Геометрия', title: 'Равенство треугольников', desc: 'Первый (СУС), второй (УСУ) и третий (ССС) признаки равенства треугольников.', url: 'pages/maths/math_7_triangle_congruence_lesson.html' },
+      { grade: '7', subject: 'Геометрия', title: 'Замечательные линии треугольника', desc: 'Биссектриса, медиана и высота треугольника, свойства равнобедренного треугольника.', url: 'pages/maths/math_7_triangle_lines_lesson.html' },
+      { grade: '8', subject: 'Математика', title: 'Неравенства', desc: 'Свойства числовых неравенств, линейные неравенства и системы неравенств.', url: 'pages/maths/math_8_inequalities_lesson.html' },
+      { grade: '8', subject: 'Математика', title: 'Квадратные уравнения', desc: 'Дискриминант, формула корней, неполные уравнения и теорема Виета.', url: 'pages/maths/math_8_quadratic_lesson.html' },
+      { grade: '8', subject: 'Математика', title: 'Квадратные корни', desc: 'Арифметический квадратный корень, вынесение множителя и избавление от иррациональности.', url: 'pages/maths/math_8_roots_lesson.html' },
+      { grade: '9', subject: 'Геометрия · ОГЭ', title: 'Ловушки геометрии ОГЭ', desc: 'Разбор частых ошибок в заданиях по планиметрии и утверждениях №19.', url: 'pages/maths/math_9_geometry_traps_lesson.html' },
+      { grade: '9', subject: 'Алгебра · ОГЭ', title: 'Графики с параметром', desc: 'Построение кусочных функций, выколотые точки и анализ числа пересечений с прямой y = m.', url: 'pages/maths/math_9_graphs_param_lesson.html' },
+      { grade: '9', subject: 'Алгебра · ОГЭ', title: 'Метод интервалов', desc: 'Нули числителя и знаменателя, расстановка знаков и запись ответа в виде промежутков.', url: 'pages/maths/math_9_intervals_lesson.html' },
+      { grade: '9', subject: 'Алгебра · ОГЭ', title: 'Теория вероятностей', desc: 'Классическое определение вероятности, противоположные события и типовые задачи ОГЭ.', url: 'pages/maths/math_9_probability_lesson.html' }
+    ];
+
+    const conspectsGrid = document.getElementById('conspects-grid');
+    const conspectSearch = document.getElementById('conspect-search');
+    const conspectChipsWrap = document.getElementById('conspect-chips');
+    const conspectResultsCount = document.getElementById('conspect-results-count');
+    const conspectsEmpty = document.getElementById('conspects-empty');
+    let activeConspectGrade = 'all';
+
+    function renderConspects() {
+      if (!conspectsGrid) return;
+      const q = normalize(conspectSearch ? conspectSearch.value : '');
+      const filtered = CONSPECTS.filter(item => {
+        const gradeOk = activeConspectGrade === 'all' || item.grade === activeConspectGrade;
+        const text = `${item.grade} класс ${item.subject} ${item.title} ${item.desc}`;
+        return gradeOk && normalize(text).includes(q);
+      });
+
+      conspectsGrid.innerHTML = filtered.map(item => `
+        <a class="conspect-card" href="${item.url}">
+          <div class="conspect-card-meta">
+            <span class="conspect-badge is-grade">${item.grade} класс</span>
+            <span class="conspect-badge">${item.subject}</span>
+          </div>
+          <div class="conspect-card-title">${item.title}</div>
+          <div class="conspect-card-desc">${item.desc}</div>
+          <span class="conspect-card-cta">Открыть конспект →</span>
+        </a>
+      `).join('');
+
+      if (conspectResultsCount) {
+        conspectResultsCount.textContent = `Найдено конспектов: ${filtered.length} из ${CONSPECTS.length}`;
+      }
+      if (conspectsEmpty) conspectsEmpty.hidden = filtered.length !== 0;
+      conspectsGrid.hidden = filtered.length === 0;
+    }
+
+    if (conspectSearch) {
+      conspectSearch.addEventListener('input', renderConspects);
+    }
+
+    if (conspectChipsWrap) {
+      conspectChipsWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('.conspect-chip');
+        if (!btn) return;
+        activeConspectGrade = btn.dataset.grade || 'all';
+        conspectChipsWrap.querySelectorAll('.conspect-chip').forEach(c => {
+          c.classList.toggle('active', c === btn);
+        });
+        renderConspects();
+      });
+    }
+
+    renderConspects();
   </script>
   <script src="js/auth_sync.js?v=1.3" defer></script>
   <script src="js/main_index_logic.js?v=3" defer></script>
