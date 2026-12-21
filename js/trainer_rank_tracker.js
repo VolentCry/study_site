@@ -139,6 +139,26 @@
             ]
         },
         {
+            id: 'divisors_advanced_5',
+            name: 'Делители, разложение и решето Эратосфена (5 класс)',
+            shortName: 'Делители (повыш.)',
+            subject: 'Математика',
+            category: 'Арифметика',
+            classNum: '5 класс',
+            url: '../math_moduls/divisors_advanced_5_trainer.html',
+            profileUrl: 'math_moduls/divisors_advanced_5_trainer.html',
+            icon: '🔢',
+            description: 'Повышенный уровень: формула количества делителей, включения-исключения (решето Эратосфена), делимость по разложению без умножения, сравнение делителей и обратная задача.',
+            rankTiers: [
+                { min: 35, title: 'Мастер теории чисел 👑' },
+                { min: 22, title: 'Эратосфен 5 класса 🧙' },
+                { min: 14, title: 'Знаток делителей 💎' },
+                { min: 8,  title: 'Отличник 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'math_theory_quiz',
             name: 'Тест по теории: определения и формулы (5–7 класс)',
             shortName: 'Теория 5–7 класс',
@@ -1212,6 +1232,7 @@
                 else if (path.includes('sets_5')) trainerId = 'sets_5';
                 else if (path.includes('triangle_congruence')) trainerId = 'triangle_congruence';
                 else if (path.includes('math_theory_quiz')) trainerId = 'math_theory_quiz';
+                else if (path.includes('divisors_advanced_5')) trainerId = 'divisors_advanced_5';
                 else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
                 else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
 

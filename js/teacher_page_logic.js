@@ -4451,6 +4451,7 @@
             'js/visual_geometry_5_trainer.js',
             'js/sets_5_trainer.js',
             'js/math_theory_quiz_data.js',
+            'js/divisors_advanced_5_trainer.js',
             'js/monomials_trainer.js',
             'js/polynomials_trainer.js',
             'js/linear_function_trainer.js',
@@ -5061,6 +5062,10 @@
         } else if (type.startsWith('theory_')) {
             if (window.MathTheoryQuizTrainer) {
                 t = window.MathTheoryQuizTrainer.generateTask(type);
+            }
+        } else if (type.startsWith('divadv_')) {
+            if (window.DivisorsAdvanced5Trainer) {
+                t = window.DivisorsAdvanced5Trainer.generateTask(type);
             }
         }
         return t;

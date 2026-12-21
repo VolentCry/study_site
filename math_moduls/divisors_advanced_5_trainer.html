@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2eb" />
+  <title>Делители, разложение и решето Эратосфена (повышенный уровень) · 5 класс · НЕШкола</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
+  <link rel="stylesheet" href="../css/math_theme_support.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f5f2eb;
+      --paper-light: #fbf9f4;
+      --paper-card: #ffffff;
+      --ink: #202a3a;
+      --muted: #697383;
+      --indigo: #263f61;
+      --indigo-soft: #e5e9ee;
+      --indigo-dark: #19273c;
+      --vermilion: #b7464e;
+      --vermilion-light: #fbf0f1;
+      --vermilion-border: rgba(183,70,78,.28);
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --emerald-border: rgba(5,150,105,.35);
+      --gold: #c8956c;
+      --gold-light: #fdf6ec;
+      --line: rgba(38,63,97,.18);
+      --shadow-sm: 0 2px 8px rgba(38,63,97,.06);
+      --r-md: 14px;
+      --r-lg: 20px;
+    }
+
+    [data-theme="dark"] {
+      --paper: #0b0f19;
+      --paper-light: #121826;
+      --paper-card: #182032;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #60a5fa;
+      --indigo-soft: rgba(96,165,250,0.14);
+      --indigo-dark: #f8fafc;
+      --vermilion: #f97316;
+      --vermilion-light: rgba(249,115,22,0.15);
+      --vermilion-border: rgba(249,115,22,0.35);
+      --emerald: #34d399;
+      --emerald-light: rgba(52,211,153,0.14);
+      --emerald-border: rgba(52,211,153,0.35);
+      --gold: #fbbf24;
+      --gold-light: rgba(251,191,36,0.12);
+      --line: rgba(255,255,255,0.12);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Onest', -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    .site-nav {
+      position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 8px 5vw;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: rgba(251,249,244,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
+    }
+    [data-theme="dark"] .site-nav { background: rgba(11,15,25,.92); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1px solid var(--vermilion); color: var(--vermilion); font: 700 17px 'Unbounded', 'Onest', serif;
+      background: var(--paper-light); border-radius: 6px;
+    }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { color: var(--indigo); font: 700 17px 'Unbounded', 'Onest', serif; line-height: 1.1; }
+    .brand-sub { color: var(--muted); font-size: 11px; font-weight: 600; }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); color: var(--indigo); font-size: 12px; font-weight: 700;
+      text-decoration: none; border-radius: 6px; background: var(--paper-light); transition: all .2s;
+    }
+    .nav-btn:hover { border-color: var(--vermilion); color: var(--vermilion); }
+    .streak-pill {
+      font-size: 12px; font-weight: 800; background: var(--vermilion-light); color: var(--vermilion);
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--vermilion-border);
+    }
+
+    .shell {
+      max-width: 940px; margin: 0 auto; width: 100%; padding: 24px 5vw 56px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .hero h1 {
+      font-family: 'Unbounded', 'Onest', sans-serif;
+      font-size: clamp(20px, 3vw, 27px); color: var(--indigo-dark); line-height: 1.25; margin-bottom: 6px;
+    }
+    .hero p { color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 72ch; }
+
+    .panel {
+      background: var(--paper-card); border: 1px solid var(--line);
+      border-radius: var(--r-lg); padding: 18px 20px; box-shadow: var(--shadow-sm);
+    }
+    .hidden { display: none !important; }
+
+    .controls-stack { display: flex; flex-direction: column; gap: 12px; }
+    .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .control-label { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
+
+    .chip {
+      padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--paper-light); color: var(--ink); transition: all .15s;
+    }
+    .chip:hover { border-color: var(--indigo); color: var(--indigo); }
+    .chip.active { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    [data-theme="dark"] .chip.active { background: #3b82f6; border-color: #3b82f6; color: #ffffff; }
+
+    .mode-switch {
+      display: inline-flex; padding: 4px; border-radius: 12px;
+      background: var(--paper-light); border: 1px solid var(--line); gap: 4px;
+    }
+    .mode-btn { padding: 6px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .mode-btn.active { background: var(--vermilion); color: #ffffff; }
+
+    .accordion-toggle {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      font-size: 14px; font-weight: 800; color: var(--indigo);
+    }
+    .accordion-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .cheat-list { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.5; }
+
+    /* SIEVE GRID */
+    .sieve-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .sieve-grid {
+      display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px;
+    }
+    @media (max-width: 560px) { .sieve-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .sieve-cell {
+      aspect-ratio: 1 / 1; display: grid; place-items: center; border-radius: 8px;
+      font-size: 13px; font-weight: 700; border: 1px solid var(--line); background: var(--paper-light);
+      color: var(--ink); transition: all .18s;
+    }
+    .sieve-cell.is-one { opacity: 0.45; }
+    .sieve-cell.is-prime { background: var(--emerald-light); border-color: var(--emerald); color: var(--emerald); }
+    .sieve-cell.crossed {
+      opacity: 0.35; text-decoration: line-through; background: var(--vermilion-light);
+      border-color: var(--vermilion-border); color: var(--vermilion);
+    }
+    .sieve-status { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 10px; }
+
+    /* STAGE */
+    .status-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--paper-light); color: var(--indigo);
+    }
+    .badge.level { border-color: var(--vermilion-border); background: var(--vermilion-light); color: var(--vermilion); }
+
+    .question-box {
+      font-size: clamp(17px, 2.2vw, 20px); font-weight: 600; line-height: 1.5;
+      color: var(--indigo-dark); margin-bottom: 18px;
+    }
+    .question-box sup { font-size: 0.72em; }
+
+    .options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+    @media (max-width: 640px) { .options-grid { grid-template-columns: 1fr; } }
+    .option-btn {
+      display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 16px;
+      border-radius: var(--r-md); border: 2px solid var(--line); background: var(--paper-light);
+      font-size: 15px; font-weight: 700; transition: all .15s;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--indigo); background: var(--paper-card); }
+    .option-key {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800;
+      background: var(--indigo-soft); color: var(--indigo);
+    }
+    .option-btn.correct { border-color: var(--emerald); background: var(--emerald-light); color: var(--emerald); }
+    .option-btn.correct .option-key { background: var(--emerald); color: #ffffff; }
+    .option-btn.wrong { border-color: var(--vermilion); background: var(--vermilion-light); color: var(--vermilion); }
+    .option-btn.wrong .option-key { background: var(--vermilion); color: #ffffff; }
+
+    .manual-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .manual-input {
+      width: 180px; padding: 11px 14px; border-radius: 10px; font-size: 17px; font-weight: 800;
+      border: 2px solid var(--line); background: var(--paper-light); color: var(--indigo-dark); outline: none;
+    }
+    .manual-input:focus { border-color: var(--indigo); }
+
+    .hint-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: var(--gold-light); border: 1px solid rgba(200,149,108,.45); font-size: 13.5px; line-height: 1.5;
+    }
+    .feedback-box {
+      margin-top: 14px; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--line); font-size: 14px; line-height: 1.55;
+    }
+    .feedback-box.ok { background: var(--emerald-light); border-color: var(--emerald-border); }
+    .feedback-box.bad { background: var(--vermilion-light); border-color: var(--vermilion-border); }
+    .feedback-title { font-weight: 800; margin-bottom: 6px; }
+    .steps-list { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+
+    .card-actions {
+      margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 800;
+      border: 1px solid var(--line); background: var(--paper-light); color: var(--indigo); transition: all .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--indigo); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    [data-theme="dark"] .btn-primary { background: #3b82f6; border-color: #3b82f6; }
+    .btn-accent { background: var(--vermilion); border-color: var(--vermilion); color: #ffffff; }
+    .kbd-hint { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">Н</span>
+      <span class="brand-text">
+        <span class="brand-name">НЕШкола</span>
+        <span class="brand-sub">5 класс · Повышенный уровень</span>
+      </span>
+    </a>
+    <div class="nav-actions">
+      <span class="streak-pill" id="streak-pill">Серия: 0</span>
+      <a class="nav-btn" href="../pages/maths/math_5_divisors_multiples_lesson.html">Конспект</a>
+      <a class="nav-btn" href="../pages/maths/math_5.html">5 класс</a>
+      <button type="button" class="nav-btn" id="theme-toggle">Тема</button>
+    </div>
+  </nav>
+
+  <main class="shell">
+    <header class="hero">
+      <h1>Разложение на множители, решето Эратосфена и делители</h1>
+      <p>Тренажёр повышенного уровня для 5 класса: формула количества делителей, включения-исключения (2 и 3 делителя), делимость по разложению без умножения, сравнение делителей и обратная задача «наименьшее число по заданному числу делителей».</p>
+    </header>
+
+    <section class="panel controls-stack">
+      <div class="control-row" id="cat-filters">
+        <span class="control-label">Тема</span>
+      </div>
+      <div class="control-row">
+        <span class="control-label">Формат ответа</span>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" data-mode="choice">Выбор варианта</button>
+          <button type="button" class="mode-btn" data-mode="manual">Ручной ввод</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <button type="button" class="accordion-toggle" id="cheat-toggle">
+        <span>Шпаргалка: формулы и правила</span>
+        <span id="cheat-arrow">Показать</span>
+      </button>
+      <div class="accordion-body hidden" id="cheat-body">
+        <ul class="cheat-list">
+          <li><strong>Каноническое разложение:</strong> n = p₁<sup>a₁</sup> · p₂<sup>a₂</sup> · … · pₖ<sup>aₖ</sup>, где pᵢ — различные простые числа.</li>
+          <li><strong>Количество натуральных делителей:</strong> d(n) = (a₁ + 1)(a₂ + 1)…(aₖ + 1).</li>
+          <li><strong>Делимость без умножения:</strong> число A делится на B, если каждый простой множитель из B входит в A с показателем не меньшим, чем в B.</li>
+          <li><strong>Сколько чисел от 1 до L делится на a:</strong> ⌊L / a⌋ (целая часть от деления).</li>
+          <li><strong>Делится на a, но не на b:</strong> ⌊L/a⌋ − ⌊L/НОК(a,b)⌋.</li>
+          <li><strong>Ровно на одно из a или b (или a, b, но не НОК):</strong> ⌊L/a⌋ + ⌊L/b⌋ − 2·⌊L/НОК(a,b)⌋.</li>
+          <li><strong>Хотя бы на одно из a, b, c:</strong> |A| + |B| + |C| − |A∩B| − |A∩C| − |B∩C| + |A∩B∩C|.</li>
+          <li><strong>Наименьшее число с N делителями:</strong> разложи N в произведение множителей &gt; 1 и приписывай самые большие показатели к самым маленьким простым основаниям (2, 3, 5…).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <button type="button" class="accordion-toggle" id="sieve-toggle">
+        <span>Интерактивное решето Эратосфена (1–100)</span>
+        <span id="sieve-arrow">Показать</span>
+      </button>
+      <div class="accordion-body hidden" id="sieve-body">
+        <div class="sieve-controls">
+          <button type="button" class="chip" data-sieve="2">Вычеркнуть кратные 2</button>
+          <button type="button" class="chip" data-sieve="3">Кратные 3</button>
+          <button type="button" class="chip" data-sieve="5">Кратные 5</button>
+          <button type="button" class="chip" data-sieve="7">Кратные 7</button>
+          <button type="button" class="btn" id="sieve-reset" style="padding:6px 12px; font-size:12.5px;">Сбросить</button>
+        </div>
+        <div class="sieve-grid" id="sieve-grid"></div>
+        <div class="sieve-status" id="sieve-status">Нажимайте кнопки, чтобы вычёркивать составные числа.</div>
+      </div>
+    </section>
+
+    <section class="panel" id="quiz-stage">
+      <div class="status-bar">
+        <div class="badges">
+          <span class="badge level">Повышенный уровень</span>
+          <span class="badge" id="badge-cat">Тема</span>
+        </div>
+        <span class="badge" id="badge-score">Верно: 0 / 0</span>
+      </div>
+
+      <div class="question-box" id="question-box">Загрузка задачи…</div>
+
+      <div class="options-grid" id="options-grid"></div>
+
+      <div class="manual-row hidden" id="manual-row">
+        <input type="text" id="manual-input" class="manual-input" inputmode="numeric" placeholder="Введите число" />
+        <button type="button" class="btn btn-accent" id="btn-check-manual">Проверить</button>
+      </div>
+
+      <div class="hint-box hidden" id="hint-box"></div>
+
+      <div class="feedback-box hidden" id="feedback-box">
+        <div class="feedback-title" id="feedback-title"></div>
+        <ul class="steps-list" id="steps-list"></ul>
+      </div>
+
+      <div class="card-actions">
+        <button type="button" class="btn" id="btn-hint">Подсказка (H)</button>
+        <span class="kbd-hint">Клавиши: 1–4 выбор · Enter далее</span>
+        <button type="button" class="btn btn-primary" id="btn-next">Следующая задача →</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/math_theme_toggle.js"></script>
+  <script src="../js/divisors_advanced_5_trainer.js"></script>
+  <script src="../js/trainer_rank_tracker.js"></script>
+  <script src="../js/auth_sync.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const API = window.DivisorsAdvanced5Trainer;
+      if (!API) return;
+
+      const state = {
+        category: 'divadv_all',
+        mode: 'choice', // choice | manual
+        task: null,
+        answered: false,
+        correct: 0,
+        total: 0,
+        streak: 0,
+        sievedPrimes: new Set()
+      };
+
+      const el = {
+        streakPill: document.getElementById('streak-pill'),
+        catFilters: document.getElementById('cat-filters'),
+        modeBtns: Array.from(document.querySelectorAll('.mode-btn')),
+        cheatToggle: document.getElementById('cheat-toggle'),
+        cheatArrow: document.getElementById('cheat-arrow'),
+        cheatBody: document.getElementById('cheat-body'),
+        sieveToggle: document.getElementById('sieve-toggle'),
+        sieveArrow: document.getElementById('sieve-arrow'),
+        sieveBody: document.getElementById('sieve-body'),
+        sieveGrid: document.getElementById('sieve-grid'),
+        sieveStatus: document.getElementById('sieve-status'),
+        sieveReset: document.getElementById('sieve-reset'),
+        badgeCat: document.getElementById('badge-cat'),
+        badgeScore: document.getElementById('badge-score'),
+        questionBox: document.getElementById('question-box'),
+        optionsGrid: document.getElementById('options-grid'),
+        manualRow: document.getElementById('manual-row'),
+        manualInput: document.getElementById('manual-input'),
+        btnCheckManual: document.getElementById('btn-check-manual'),
+        hintBox: document.getElementById('hint-box'),
+        feedbackBox: document.getElementById('feedback-box'),
+        feedbackTitle: document.getElementById('feedback-title'),
+        stepsList: document.getElementById('steps-list'),
+        btnHint: document.getElementById('btn-hint'),
+        btnNext: document.getElementById('btn-next')
+      };
+
+      // Build category chips
+      API.CATEGORIES.forEach((c) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (c.id === state.category ? ' active' : '');
+        btn.dataset.cat = c.id;
+        btn.textContent = c.title;
+        btn.addEventListener('click', () => {
+          state.category = c.id;
+          Array.from(el.catFilters.querySelectorAll('.chip')).forEach((x) => {
+            x.classList.toggle('active', x.dataset.cat === state.category);
+          });
+          nextTask();
+        });
+        el.catFilters.appendChild(btn);
+      });
+
+      // Build Sieve of Eratosthenes (1..100)
+      function renderSieve() {
+        el.sieveGrid.innerHTML = '';
+        let remainingPrimes = 0;
+        let crossedCount = 0;
+        for (let n = 1; n <= 100; n++) {
+          const cell = document.createElement('div');
+          cell.className = 'sieve-cell';
+          cell.textContent = String(n);
+          if (n === 1) {
+            cell.classList.add('is-one');
+          } else {
+            let isCrossed = false;
+            for (const p of state.sievedPrimes) {
+              if (n > p && n % p === 0) {
+                isCrossed = true;
+                break;
+              }
+            }
+            if (isCrossed) {
+              cell.classList.add('crossed');
+              crossedCount++;
+            } else if (state.sievedPrimes.has(n)) {
+              cell.classList.add('is-prime');
+              remainingPrimes++;
+            } else if (state.sievedPrimes.size === 4) {
+              cell.classList.add('is-prime');
+              remainingPrimes++;
+            }
+          }
+          el.sieveGrid.appendChild(cell);
+        }
+        el.sieveStatus.textContent = state.sievedPrimes.size === 0
+          ? 'Нажимайте кнопки, чтобы вычёркивать составные числа.'
+          : 'Вычеркнуто составных: ' + crossedCount + '. Выделено простых: ' + remainingPrimes + (state.sievedPrimes.size === 4 ? ' (это все 25 простых чисел до 100!).' : '.');
+        Array.from(document.querySelectorAll('[data-sieve]')).forEach((b) => {
+          b.classList.toggle('active', state.sievedPrimes.has(Number(b.dataset.sieve)));
+        });
+      }
+
+      Array.from(document.querySelectorAll('[data-sieve]')).forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = Number(b.dataset.sieve);
+          if (state.sievedPrimes.has(p)) state.sievedPrimes.delete(p);
+          else state.sievedPrimes.add(p);
+          renderSieve();
+        });
+      });
+      el.sieveReset.addEventListener('click', () => {
+        state.sievedPrimes.clear();
+        renderSieve();
+      });
+
+      function recordTracker(ok) {
+        try {
+          if (window.TrainerTracker && typeof window.TrainerTracker.recordAnswer === 'function') {
+            window.TrainerTracker.recordAnswer('divisors_advanced_5', ok);
+          }
+        } catch (e) {}
+      }
+
+      function showFeedback(ok) {
+        const t = state.task;
+        el.feedbackBox.classList.remove('hidden', 'ok', 'bad');
+        el.feedbackBox.classList.add(ok ? 'ok' : 'bad');
+        el.feedbackTitle.textContent = ok
+          ? 'Верно! Ответ: ' + t.displayAnswer
+          : 'Неверно. Правильный ответ: ' + t.displayAnswer;
+        el.stepsList.innerHTML = '';
+        (t.solutionSteps || []).forEach((s) => {
+          const li = document.createElement('li');
+          li.innerHTML = s;
+          el.stepsList.appendChild(li);
+        });
+      }
+
+      function finishAttempt(ok, selectedIdx) {
+        if (state.answered) return;
+        state.answered = true;
+        state.total++;
+        if (ok) {
+          state.correct++;
+          state.streak++;
+        } else {
+          state.streak = 0;
+        }
+        recordTracker(ok);
+        el.badgeScore.textContent = 'Верно: ' + state.correct + ' / ' + state.total;
+        el.streakPill.textContent = 'Серия: ' + state.streak;
+
+        const btns = Array.from(el.optionsGrid.querySelectorAll('.option-btn'));
+        btns.forEach((b, i) => {
+          b.disabled = true;
+          if (i === state.task.correctOptionIndex) b.classList.add('correct');
+          else if (i === selectedIdx && !ok) b.classList.add('wrong');
+        });
+        el.manualInput.disabled = true;
+        el.btnCheckManual.disabled = true;
+        showFeedback(ok);
+      }
+
+      function renderAnswerUI() {
+        const t = state.task;
+        const useChoice = state.mode === 'choice' || t.forceChoice;
+        el.optionsGrid.classList.toggle('hidden', !useChoice);
+        el.manualRow.classList.toggle('hidden', useChoice);
+
+        if (useChoice) {
+          el.optionsGrid.innerHTML = '';
+          (t.options || []).forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            const k = document.createElement('span');
+            k.className = 'option-key';
+            k.textContent = String(idx + 1);
+            const txt = document.createElement('span');
+            txt.textContent = optText;
+            btn.append(k, txt);
+            btn.addEventListener('click', () => {
+              finishAttempt(idx === t.correctOptionIndex, idx);
+            });
+            el.optionsGrid.appendChild(btn);
+          });
+        } else {
+          el.manualInput.value = '';
+          el.manualInput.disabled = false;
+          el.btnCheckManual.disabled = false;
+          el.manualInput.focus();
+        }
+      }
+
+      function nextTask() {
+        state.task = API.generateTask(state.category);
+        state.answered = false;
+        el.badgeCat.textContent = state.task.catName;
+        el.badgeScore.textContent = 'Верно: ' + state.correct + ' / ' + state.total;
+        el.streakPill.textContent = 'Серия: ' + state.streak;
+        el.questionBox.innerHTML = state.task.questionHtml;
+        el.hintBox.classList.add('hidden');
+        el.hintBox.textContent = '';
+        el.feedbackBox.classList.add('hidden');
+        renderAnswerUI();
+      }
+
+      el.btnCheckManual.addEventListener('click', () => {
+        if (state.answered || !state.task) return;
+        const val = el.manualInput.value.trim();
+        if (!val) return;
+        finishAttempt(API.checkAnswer(state.task, val), -1);
+      });
+
+      el.manualInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          if (!state.answered) el.btnCheckManual.click();
+          else nextTask();
+        }
+      });
+
+      el.modeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          state.mode = b.dataset.mode;
+          el.modeBtns.forEach((x) => x.classList.toggle('active', x === b));
+          if (state.task && !state.answered) renderAnswerUI();
+        });
+      });
+
+      el.cheatToggle.addEventListener('click', () => {
+        const h = el.cheatBody.classList.toggle('hidden');
+        el.cheatArrow.textContent = h ? 'Показать' : 'Скрыть';
+      });
+      el.sieveToggle.addEventListener('click', () => {
+        const h = el.sieveBody.classList.toggle('hidden');
+        el.sieveArrow.textContent = h ? 'Показать' : 'Скрыть';
+      });
+      el.btnHint.addEventListener('click', () => {
+        if (!state.task) return;
+        el.hintBox.textContent = 'Подсказка: ' + state.task.hint;
+        el.hintBox.classList.toggle('hidden');
+      });
+      el.btnNext.addEventListener('click', nextTask);
+
+      document.addEventListener('keydown', (e) => {
+        if (document.activeElement === el.manualInput) return;
+        if (['1', '2', '3', '4'].includes(e.key) && !state.answered && (state.mode === 'choice' || (state.task && state.task.forceChoice))) {
+          const idx = parseInt(e.key, 10) - 1;
+          const btns = el.optionsGrid.querySelectorAll('.option-btn');
+          if (btns[idx]) btns[idx].click();
+        } else if ((e.key === 'Enter' || e.key === ' ') && state.answered) {
+          e.preventDefault();
+          nextTask();
+        } else if (e.key === 'h' || e.key === 'H' || e.key === 'р' || e.key === 'Р') {
+          el.btnHint.click();
+        }
+      });
+
+      renderSieve();
+      nextTask();
+    })();
+  </script>
+</body>
+</html>
