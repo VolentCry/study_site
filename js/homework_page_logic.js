@@ -216,12 +216,65 @@
             descEl.style.display = 'block';
         }
 
-        const conspectUrl = (hwData.conspectUrl || hwData.conspect_url || '').trim();
+        const rawConspect = hwData.conspectUrls || hwData.conspect_urls || hwData.conspectUrl || hwData.conspect_url || '';
+        const conspectUrls = (() => {
+            if (Array.isArray(rawConspect)) return rawConspect.map(u => String(u || '').trim()).filter(Boolean);
+            const str = String(rawConspect).trim();
+            if (!str) return [];
+            if (str.startsWith('[')) {
+                try {
+                    const parsed = JSON.parse(str);
+                    if (Array.isArray(parsed)) return parsed.map(u => String(u || '').trim()).filter(Boolean);
+                } catch (_) { /* fallback to single string */ }
+            }
+            return [str];
+        })();
         const conspectWrap = document.getElementById('hw-conspect-wrap');
-        const conspectLink = document.getElementById('hw-conspect-link');
-        if (conspectUrl && conspectWrap && conspectLink) {
-            conspectLink.href = conspectUrl.startsWith('/') ? conspectUrl : `/${conspectUrl}`;
-            conspectWrap.style.display = 'block';
+        if (conspectUrls.length > 0 && conspectWrap) {
+            const conspectLabels = {
+                'pages/maths/math_4_equations_lesson.html': '4 кл. — Уравнения',
+                'pages/maths/math_4_fractions_lesson.html': '4 кл. — Дроби',
+                'pages/maths/math_4_mult_lesson.html': '4 кл. — Умножение и деление',
+                'pages/maths/math_5_complex_fractions_lesson.html': '5 кл. — Сложные дроби',
+                'pages/maths/math_5_divisibility_lesson.html': '5 кл. — Признаки делимости',
+                'pages/maths/math_5_divisors_multiples_lesson.html': '5 кл. — Делители, кратные и разложение на простые',
+                'pages/maths/math_5_mixed_lesson.html': '5 кл. — Смешанные числа',
+                'pages/maths/math_5_parallelepiped_lesson.html': '5 кл. — Параллелепипед',
+                'pages/maths/math_5_sets_lesson.html': '5 кл. — Множества',
+                'pages/maths/math_6_negatives_lesson.html': '6 кл. — Отрицательные числа',
+                'pages/maths/math_6_proportions_lesson.html': '6 кл. — Пропорции',
+                'pages/maths/math_7_fsu_lesson.html': '7 кл. — Формулы сокращённого умножения',
+                'pages/maths/math_7_linear_lesson.html': '7 кл. — Линейная функция',
+                'pages/maths/math_7_monomials_lesson.html': '7 кл. — Одночлены',
+                'pages/maths/math_7_polynomials_lesson.html': '7 кл. — Многочлены',
+                'pages/maths/math_7_powers_lesson.html': '7 кл. — Степени',
+                'pages/maths/math_7_triangle_congruence_lesson.html': '7 кл. — Равенство треугольников',
+                'pages/maths/math_7_triangle_lines_lesson.html': '7 кл. — Замечательные линии треугольника',
+                'pages/maths/math_8_inequalities_lesson.html': '8 кл. — Неравенства',
+                'pages/maths/math_8_quadratic_lesson.html': '8 кл. — Квадратные уравнения',
+                'pages/maths/math_8_roots_lesson.html': '8 кл. — Квадратные корни',
+                'pages/maths/math_9_geometry_traps_lesson.html': '9 кл. — Ловушки геометрии ОГЭ',
+                'pages/maths/math_9_graphs_param_lesson.html': '9 кл. — Графики с параметром',
+                'pages/maths/math_9_intervals_lesson.html': '9 кл. — Метод интервалов',
+                'pages/maths/math_9_probability_lesson.html': '9 кл. — Теория вероятностей',
+                'pages/physics.html': 'Физика — теория и симуляции',
+                'pages/physics/all_simulations.html': 'Физика — все симуляции'
+            };
+            conspectWrap.style.display = 'flex';
+            conspectWrap.style.flexWrap = 'wrap';
+            conspectWrap.style.gap = '8px';
+            conspectWrap.innerHTML = '';
+            conspectUrls.forEach((url, idx) => {
+                const a = document.createElement('a');
+                a.href = url.startsWith('/') ? url : `/${url}`;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'btn btn-secondary';
+                a.style.cssText = 'display: inline-flex; align-items: center; gap: 6px; text-decoration: none;';
+                const label = conspectLabels[url] || `Конспект #${idx + 1}`;
+                a.textContent = conspectUrls.length === 1 ? '📖 Открыть конспект темы' : `📖 ${label}`;
+                conspectWrap.appendChild(a);
+            });
         }
 
         const rawCreated = hwData.created_at || hwData.createdAt;

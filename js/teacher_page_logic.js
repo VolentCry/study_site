@@ -3887,6 +3887,78 @@
     const hwInputDeadline = document.getElementById('hw-input-deadline');
     const hwInputDesc = document.getElementById('hw-input-desc');
     const hwInputConspect = document.getElementById('hw-input-conspect');
+    const btnAddConspect = document.getElementById('btn-add-conspect');
+    const hwConspectsList = document.getElementById('hw-conspects-list');
+    let selectedConspectUrls = [];
+
+    function parseConspectUrls(raw) {
+        if (Array.isArray(raw)) {
+            return raw.map(u => String(u || '').trim()).filter(Boolean);
+        }
+        const str = String(raw || '').trim();
+        if (!str) return [];
+        if (str.startsWith('[')) {
+            try {
+                const parsed = JSON.parse(str);
+                if (Array.isArray(parsed)) {
+                    return parsed.map(u => String(u || '').trim()).filter(Boolean);
+                }
+            } catch (_) { /* fallback to single string */ }
+        }
+        return [str];
+    }
+
+    function serializeConspectUrls(urls) {
+        const clean = (Array.isArray(urls) ? urls : []).map(u => String(u || '').trim()).filter(Boolean);
+        if (clean.length === 0) return '';
+        if (clean.length === 1) return clean[0];
+        return JSON.stringify(clean);
+    }
+
+    function getConspectLabel(url) {
+        if (hwInputConspect) {
+            const opt = Array.from(hwInputConspect.options).find(o => o.value === url);
+            if (opt) return opt.textContent.trim();
+        }
+        return url.split('/').pop() || url;
+    }
+
+    function renderSelectedConspects() {
+        if (!hwConspectsList) return;
+        hwConspectsList.innerHTML = selectedConspectUrls.map((url, idx) => `
+            <span class="conspect-chip" style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:9999px; font-size:0.82rem; font-weight:600; background:rgba(16, 185, 129, 0.14); color:#10b981; border:1px solid rgba(16, 185, 129, 0.32);">
+                <span>📖 ${escapeHtml(getConspectLabel(url))}</span>
+                <button type="button" data-remove-conspect="${idx}" title="Убрать конспект" style="background:transparent; border:none; color:inherit; cursor:pointer; font-size:1rem; line-height:1; padding:0 2px;">×</button>
+            </span>
+        `).join('');
+        hwConspectsList.querySelectorAll('[data-remove-conspect]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-remove-conspect'), 10);
+                if (!isNaN(idx)) {
+                    selectedConspectUrls.splice(idx, 1);
+                    renderSelectedConspects();
+                }
+            });
+        });
+    }
+
+    function addConspectFromSelect() {
+        if (!hwInputConspect) return;
+        const val = hwInputConspect.value.trim();
+        if (!val) return;
+        if (!selectedConspectUrls.includes(val)) {
+            selectedConspectUrls.push(val);
+            renderSelectedConspects();
+        }
+        hwInputConspect.value = '';
+    }
+
+    if (hwInputConspect) {
+        hwInputConspect.addEventListener('change', addConspectFromSelect);
+    }
+    if (btnAddConspect) {
+        btnAddConspect.addEventListener('click', addConspectFromSelect);
+    }
     const genTrainerType = document.getElementById('gen-trainer-type');
     const genFilterSubject = document.getElementById('gen-filter-subject');
     const genFilterGrade = document.getElementById('gen-filter-grade');
@@ -4253,7 +4325,9 @@
                 hwInputDeadline.value = dl ? dl.slice(0, 16) : '';
             }
             if (hwInputDesc) hwInputDesc.value = hw.description || '';
-            if (hwInputConspect) hwInputConspect.value = hw.conspectUrl || hw.conspect_url || '';
+            selectedConspectUrls = parseConspectUrls(hw.conspectUrls || hw.conspect_urls || hw.conspectUrl || hw.conspect_url || '');
+            if (hwInputConspect) hwInputConspect.value = '';
+            renderSelectedConspects();
             setConstructorHwType(hw.hwType || hw.hw_type || 'homework', hw.passThreshold ?? hw.pass_threshold ?? 70);
 
             constructorDraftTasks = Array.isArray(hw.tasks) ? JSON.parse(JSON.stringify(hw.tasks)) : [];
@@ -4278,7 +4352,9 @@
         setConstructorHwType('homework', 70);
         if (hwInputTitle) hwInputTitle.value = '';
         if (hwInputDesc) hwInputDesc.value = '';
+        selectedConspectUrls = [];
         if (hwInputConspect) hwInputConspect.value = '';
+        renderSelectedConspects();
         if (hwTargetClass) hwTargetClass.value = '';
         if (hwTargetStudent) hwTargetStudent.innerHTML = '<option value="">👥 Всему классу (все ученики)</option>';
         syncFullBankLink();
@@ -5349,7 +5425,8 @@
             const subject = hwInputSubject.value.trim() || 'Математика';
             const deadline = hwInputDeadline.value || null;
             const desc = hwInputDesc.value.trim();
-            const conspectUrl = hwInputConspect ? hwInputConspect.value.trim() : '';
+            if (hwInputConspect && hwInputConspect.value.trim()) addConspectFromSelect();
+            const conspectUrl = serializeConspectUrls(selectedConspectUrls);
             const hwType = selectedHwType || 'homework';
             const passThreshold = hwType === 'checkpoint'
                 ? Math.max(0, Math.min(100, parseInt(hwInputPassThreshold?.value || '70', 10) || 70))
@@ -5431,7 +5508,9 @@
                         saveDraftToStorage();
                         hwInputTitle.value = '';
                         hwInputDesc.value = '';
+                        selectedConspectUrls = [];
                         if (hwInputConspect) hwInputConspect.value = '';
+                        renderSelectedConspects();
                         setConstructorHwType('homework', 70);
                         if (hwTargetStudent) {
                             hwTargetStudent.innerHTML = '<option value="">👥 Всему классу (все ученики)</option>';
