@@ -1602,10 +1602,7 @@
                 <div class="plan-section-header">
                     <div>
                         <h3 class="plan-section-title">Расписание по месяцам</h3>
-                        <div style="font-size:0.8rem; color:var(--muted);">
-                            Темы каждого урока и отметки о проведении [x]
-                            ${p.scheduleSynced ? '<span class="plan-tag-badge" style="background:rgba(16, 185, 129, 0.14); color:#10b981; margin-left:8px;">🔄 Синхронизировано с расписанием</span>' : ''}
-                        </div>
+                        ${p.scheduleSynced ? '<div style="font-size:0.8rem; color:var(--muted); margin-top:4px;"><span class="plan-tag-badge" style="background:rgba(16, 185, 129, 0.14); color:#10b981;">🔄 Синхронизировано с расписанием</span></div>' : ''}
                     </div>
                 </div>
 
