@@ -99,6 +99,26 @@
             ]
         },
         {
+            id: 'phys_oge_task_3',
+            name: 'ОГЭ Физика · Задание №3 (физические явления)',
+            shortName: 'ОГЭ Физика №3',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_3_trainer.html',
+            profileUrl: 'pages/physics/oge_task_3_trainer.html',
+            icon: '⚡',
+            description: 'Распознавание проявлений физических явлений (56 уникальных заданий из файлов 3_1, 3_2, 3_3): теплота и МКТ, механика и давление, электромагнетизм, оптика и излучения.',
+            rankTiers: [
+                { min: 40, title: 'Мастер явлений 👑' },
+                { min: 25, title: 'Эксперт физики 🧙' },
+                { min: 15, title: 'Исследователь 💎' },
+                { min: 10, title: 'Отличник 🥇' },
+                { min: 5,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'phys_oge_task_1',
             name: 'ОГЭ Физика · Задание №1 (соответствие)',
             shortName: 'ОГЭ Физика №1',
@@ -1235,6 +1255,7 @@
                 else if (path.includes('divisors_advanced_5')) trainerId = 'divisors_advanced_5';
                 else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
                 else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
+                else if (path.includes('oge_task_3_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_3';
 
                 if (!trainerId) return;
 
