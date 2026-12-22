@@ -27,7 +27,6 @@
         'studyClaimedTrainerGifts',
         'study_boosts_inventory',
         'study_buff_double_xp_until',
-        'study_hw_pass_usage_history',
         'study_last_free_spin_ts',
         'study_tower_state',
         'profileAvatarFrame',

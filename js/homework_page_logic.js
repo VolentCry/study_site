@@ -336,19 +336,7 @@
             bottomBar.style.display = 'none';
         }
 
-        if (status === 'waived') {
-            statusBadge.className = 'badge badge-status status-checked';
-            statusBadge.textContent = 'Освобождён бустом прокачки 📜';
-            if (scoreLabel) scoreLabel.textContent = 'Оценка:';
-            scoreWrap.style.display = 'block';
-            scoreEl.style.color = 'var(--accent-emerald)';
-            const maxScore = (sub.max_score != null && sub.max_score > 0) ? sub.max_score : ((sub.maxScore != null && sub.maxScore > 0) ? sub.maxScore : baseMaxScore);
-            scoreEl.textContent = `${sub.score || maxScore} / ${maxScore} (100%)`;
-            feedbackBanner.style.display = 'flex';
-            feedbackText.textContent = sub.teacher_feedback || 'Официально освобождён от выполнения по игровому бусту «Отказ от Д/З» 📜';
-            if (pendingBanner) pendingBanner.style.display = 'none';
-            bottomBar.style.display = 'none';
-        } else if (status === 'checked') {
+        if (status === 'checked') {
             statusBadge.className = 'badge badge-status status-checked';
             const maxScore = (sub.max_score != null && sub.max_score > 0) ? sub.max_score : ((sub.maxScore != null && sub.maxScore > 0) ? sub.maxScore : baseMaxScore);
             const curSc = sub.score || 0;

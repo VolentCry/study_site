@@ -1696,23 +1696,6 @@ def api_student_submit_homework(homework_id: int):
         return jsonify({'success': False, 'error': 'Ошибка сервера при отправке домашней работы.'}), 500
 
 
-@app.route('/api/student/homeworks/<int:homework_id>/waive', methods=['POST'])
-@app.route('/api/homework/<int:homework_id>/waive', methods=['POST'])
-def api_student_waive_homework(homework_id: int):
-    """Использование буста «Отказ от Д/З» для авто-зачёта домашней работы со 100% оценкой."""
-    user_id = session.get('user_id')
-    if not user_id:
-        return jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401
-
-    try:
-        res = db.waive_homework_submission(homework_id, user_id, tz_offset_minutes=parse_tz_offset())
-        return jsonify({'success': True, 'submission': res})
-    except ValueError as e:
-        return jsonify({'success': False, 'error': str(e)}), 400
-    except Exception as e:
-        return jsonify({'success': False, 'error': 'Ошибка при списании домашнего задания: ' + str(e)}), 500
-
-
 # Простой in-memory ограничитель частоты отправки публичных заявок (защита от спама)
 _DIAG_LEAD_RATE_BUCKET = {}
 

@@ -1018,12 +1018,6 @@ def save_user_data(user_id: int, payload: Dict[str, Any]) -> str:
     claimed_gifts_json = json.dumps(claimed_gifts if isinstance(claimed_gifts, dict) else {}, ensure_ascii=False)
 
     boosts_inventory = payload.get('boostsInventory') or payload.get('boosts_inventory') or {}
-    if isinstance(boosts_inventory, dict) and 'hw_pass' in boosts_inventory:
-        try:
-            if int(boosts_inventory.get('hw_pass', 0) or 0) > 1:
-                boosts_inventory['hw_pass'] = 1
-        except Exception:
-            pass
     boosts_inventory_json = json.dumps(boosts_inventory if isinstance(boosts_inventory, dict) else {}, ensure_ascii=False)
 
     tower_stats = payload.get('towerStats') or payload.get('tower_stats') or {}
@@ -2250,10 +2244,7 @@ def get_student_bank_task_history(
                             ans_rec = hw_answers[str(ck)]
                             break
 
-                if sub_status == 'waived':
-                    occ_attempted = True
-                    occ_solved = True
-                elif sub_status in ('submitted', 'checked'):
+                if sub_status in ('submitted', 'checked'):
                     occ_attempted = True
                     occ_solved = bool(ans_rec.get('isCorrect')) if isinstance(ans_rec, dict) else False
                 else:
@@ -2716,102 +2707,6 @@ def _student_has_homework_access(cursor: sqlite3.Cursor, hw_row: sqlite3.Row, st
     return cursor.fetchone() is not None
 
 
-def waive_homework_submission(
-    homework_id: int,
-    student_id: int,
-    tz_offset_minutes: Optional[int] = None
-) -> Dict[str, Any]:
-    """Отмечает домашнее задание как освобождённое по бусту прокачки «Отказ от Д/З» (100% зачёт)."""
-    now_iso = now_utc_iso()
-    conn = get_db_connection()
-    try:
-        cursor = conn.cursor()
-        with conn:
-            cursor.execute(
-                "SELECT id, class_id, student_id, tasks_json, COALESCE(hw_type, 'homework') as hw_type FROM homeworks WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
-                (homework_id,)
-            )
-            hw = cursor.fetchone()
-            if not hw or not _student_has_homework_access(cursor, hw, student_id):
-                raise ValueError("Домашнее задание не найдено.")
-            if hw['hw_type'] == 'checkpoint':
-                raise ValueError("Контрольную точку нельзя пропустить с помощью буста «Отказ от Д/З».")
-            try:
-                tasks = json.loads(hw['tasks_json'] or '[]')
-            except Exception:
-                tasks = []
-            mandatory_count, _ = _split_homework_tasks_counts(tasks)
-            max_score = mandatory_count if mandatory_count > 0 else len(tasks)
-
-            cursor.execute(
-                "SELECT id, status FROM homework_submissions WHERE homework_id = ? AND student_id = ?",
-                (homework_id, student_id)
-            )
-            sub = cursor.fetchone()
-
-            # Если задание уже освобождено по бусту, возвращаем его статус без списания лимита
-            if sub and sub['status'] == 'waived':
-                return {
-                    'id': sub['id'],
-                    'homeworkId': homework_id,
-                    'studentId': student_id,
-                    'status': 'waived',
-                    'score': max_score,
-                    'maxScore': max_score
-                }
-
-            # Проверка лимита: не более 2 раз в календарный месяц (по локальному времени)
-            month_prefix = now_app_local(tz_offset_minutes).strftime('%Y-%m')
-            cursor.execute(
-                """
-                SELECT COUNT(*) as cnt FROM homework_submissions
-                WHERE student_id = ? AND status = 'waived' AND (
-                    (submitted_at IS NOT NULL AND submitted_at LIKE ?) OR
-                    (submitted_at IS NULL AND created_at LIKE ?)
-                ) AND homework_id != ?
-                """,
-                (student_id, f"{month_prefix}%", f"{month_prefix}%", homework_id)
-            )
-            cnt_row = cursor.fetchone()
-            waived_in_month = cnt_row['cnt'] if cnt_row else 0
-            if waived_in_month >= 2:
-                raise ValueError("Лимит применения «Академического зачёта» исчерпан (максимум 2 раза в месяц).")
-
-            feedback_text = 'Официально освобождён от выполнения (буст «Отказ от Д/З» 📜)'
-            if sub:
-                cursor.execute(
-                    """
-                    UPDATE homework_submissions
-                    SET status = 'waived', score = ?, max_score = ?, teacher_feedback = ?, submitted_at = ?
-                    WHERE id = ?
-                    """,
-                    (max_score, max_score, feedback_text, now_iso, sub['id'])
-                )
-                sub_id = sub['id']
-            else:
-                cursor.execute(
-                    """
-                    INSERT INTO homework_submissions (
-                        homework_id, student_id, status, answers_json, score, max_score, teacher_feedback, submitted_at, created_at
-                    )
-                    VALUES (?, ?, 'waived', '{}', ?, ?, ?, ?, ?)
-                    """,
-                    (homework_id, student_id, max_score, max_score, feedback_text, now_iso, now_iso)
-                )
-                sub_id = cursor.lastrowid
-
-            return {
-                'id': sub_id,
-                'homeworkId': homework_id,
-                'studentId': student_id,
-                'status': 'waived',
-                'score': max_score,
-                'maxScore': max_score
-            }
-    finally:
-        conn.close()
-
-
 def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: str = 'student') -> Optional[Dict[str, Any]]:
     """
     Получает информацию о домашнем задании.
@@ -3197,7 +3092,7 @@ def save_homework_draft(homework_id: int, student_id: int, answers: Dict[str, An
                 (homework_id, student_id)
             )
             existing = cursor.fetchone()
-            if existing and existing['status'] in ('submitted', 'checked', 'waived'):
+            if existing and existing['status'] in ('submitted', 'checked'):
                 return {'success': False, 'error': 'Работа уже сдана и заблокирована для редактирования.'}
 
             cursor.execute(
@@ -3240,7 +3135,7 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
             (homework_id, student_id)
         )
         existing_sub = cursor.fetchone()
-        if existing_sub and existing_sub['status'] in ('submitted', 'checked', 'waived'):
+        if existing_sub and existing_sub['status'] in ('submitted', 'checked'):
             raise ValueError("Домашнее задание уже сдано или проверено и не может быть отправлено повторно.")
 
         tasks = json.loads(hw_row['tasks_json']) if hw_row['tasks_json'] else []

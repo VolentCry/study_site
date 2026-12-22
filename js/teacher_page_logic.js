@@ -6489,9 +6489,7 @@
 
             let statusBadge = '';
             let rowClass = '';
-            if (s.status === 'waived') {
-                statusBadge = `<span class="badge" style="background:rgba(255, 119, 40, 0.15); color:var(--accent); font-weight:700;">📜 Освобождён</span>`;
-            } else if (s.status === 'checked') {
+            if (s.status === 'checked') {
                 statusBadge = `<span class="badge badge-status status-checked">✓ Проверено</span>`;
                 rowClass = 'sub-row-checked';
             } else if (s.status === 'submitted') {
@@ -6514,7 +6512,7 @@
                 const passed = (s.passed !== undefined) ? s.passed : (pct >= (hw.passThreshold ?? hw.pass_threshold ?? 70));
                 cpVerdictHtml = ` <span class="badge" style="margin-left:4px; font-weight:800; background:${passed ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)'}; color:${passed ? 'var(--accent-emerald)' : '#ef4444'};">${passed ? '✓ Зачёт' : '✕ Незачёт'} (${pct}%, оц. ${grade})</span>`;
             }
-            const scoreDisplay = (s.status === 'checked' || s.status === 'waived')
+            const scoreDisplay = s.status === 'checked'
                 ? `<strong style="color:var(--accent-emerald); font-size:1rem;">${s.score}</strong> / ${maxSc}${bonusScoreTag}${cpVerdictHtml}`
                 : (s.status === 'submitted' ? `<span style="color:var(--accent-gold); font-weight:700;">${s.score} / ${maxSc}${bonusScoreTag}</span> (авто)${cpVerdictHtml}` : '—');
             const submitTime = (s.submittedAt || s.submitted_at) ? formatDateTime(s.submittedAt || s.submitted_at) : '—';
