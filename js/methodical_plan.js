@@ -1461,7 +1461,6 @@
             <!-- 1. HERO IDENTITY -->
             <div class="plan-hero-card">
                 <div class="plan-tags-row">
-                    ${tags.map(t => `<span class="plan-tag-badge">${escapeHtml(t)}</span>`).join('')}
                     <span class="plan-tag-badge" style="background:rgba(16, 185, 129, 0.12); color:#10b981;">Предмет: ${escapeHtml(p.subject || 'Математика')}</span>
                 </div>
 
