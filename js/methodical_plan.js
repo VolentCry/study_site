@@ -206,6 +206,23 @@
                 background: rgba(168, 85, 247, 0.15) !important;
                 border-color: rgba(168, 85, 247, 0.35) !important;
             }
+            .topic-item-row.topic-done {
+                opacity: 0.72;
+                border-color: rgba(16, 185, 129, 0.35);
+            }
+            .topic-item-row.topic-done .topic-title-input,
+            .topic-item-row.topic-done .topic-title-text {
+                text-decoration: line-through;
+                color: var(--muted, #94a3b8);
+            }
+            .topic-done-checkbox {
+                width: 17px;
+                height: 17px;
+                flex-shrink: 0;
+                cursor: pointer;
+                accent-color: #10b981;
+                margin: 0;
+            }
             .topic-idx {
                 font-weight: 700;
                 font-size: 0.85rem;
@@ -1317,14 +1334,17 @@
         document.querySelectorAll('.topic-item-row').forEach((row, idx) => {
             const titleInput = row.querySelector('.topic-title-input');
             const hoursInput = row.querySelector('.topic-hours-input');
+            const doneCheckbox = row.querySelector('.topic-done-checkbox');
             const isPart2 = row.classList.contains('part2-highlight');
+            const isDone = doneCheckbox ? doneCheckbox.checked : row.classList.contains('topic-done');
             if (titleInput) {
                 topics.push({
                     id: idx + 1,
                     num: idx + 1,
                     title: titleInput.value.trim(),
                     hours: hoursInput ? hoursInput.value.trim() : '1 занятие',
-                    isPart2: isPart2
+                    isPart2: isPart2,
+                    isDone: isDone
                 });
             }
         });
@@ -1473,7 +1493,7 @@
                 <div style="margin-top:14px;">
                     <div style="font-size:0.85rem; font-weight:700; margin-bottom:4px; text-transform:uppercase; color:var(--muted);">Цели:</div>
                     ${canEdit ? `
-                        <textarea id="plan-input-goals" class="form-textarea" rows="2" style="font-size:0.9rem; padding:6px 10px;" placeholder="Цели подготовки...">${escapeHtml(p.goals || '')}</textarea>
+                        <textarea id="plan-input-goals" class="form-textarea" rows="6" style="font-size:0.9rem; padding:10px 12px; min-height:130px; line-height:1.5; resize:vertical;" placeholder="Цели подготовки...">${escapeHtml(p.goals || '')}</textarea>
                     ` : `
                         <p style="font-size:0.92rem; margin:0; line-height:1.5;">${escapeHtml(p.goals || 'Цели не указаны')}</p>
                     `}
@@ -1516,8 +1536,9 @@
 
                 <div id="topics-list-container">
                     ${(p.topics && p.topics.length) ? p.topics.map((t, idx) => `
-                        <div class="topic-item-row ${showExamParts && t.isPart2 ? 'part2-highlight' : ''}" data-idx="${idx}">
+                        <div class="topic-item-row ${showExamParts && t.isPart2 ? 'part2-highlight' : ''} ${t.isDone ? 'topic-done' : ''}" data-idx="${idx}">
                             ${canEdit ? '<span class="plan-drag-handle no-print" title="Перетащите для изменения порядка">⋮⋮</span>' : ''}
+                            <input type="checkbox" class="topic-done-checkbox" ${t.isDone ? 'checked' : ''} ${canEdit ? '' : 'disabled'} title="Отметить тему как пройденную">
                             <span class="topic-idx">${idx + 1}.</span>
                             ${canEdit ? `
                                 <input type="text" class="topic-title-input" value="${escapeHtml(t.title || '')}" placeholder="Название темы...">
@@ -1529,7 +1550,7 @@
                                 ` : ''}
                                 <button type="button" class="btn-delete-topic no-print" style="background:transparent; border:none; color:var(--muted); cursor:pointer; padding:4px;" title="Удалить тему">🗑️</button>
                             ` : `
-                                <span style="flex:1; font-size:0.9rem;">${escapeHtml(t.title || '')}</span>
+                                <span class="topic-title-text" style="flex:1; font-size:0.9rem;">${escapeHtml(t.title || '')}</span>
                                 <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">— ${escapeHtml(t.hours || '1 занятие')}</span>
                                 ${showExamParts && t.isPart2 ? '<span style="font-size:0.75rem; background:#8b5cf6; color:#fff; padding:2px 8px; border-radius:4px; font-weight:700;">2-я часть</span>' : ''}
                             `}
@@ -1783,6 +1804,7 @@
             const showExamParts = shouldShowExamParts(currentPlan);
             row.innerHTML = `
                 <span class="plan-drag-handle no-print" title="Перетащите для изменения порядка">⋮⋮</span>
+                <input type="checkbox" class="topic-done-checkbox" title="Отметить тему как пройденную">
                 <span class="topic-idx">${newIdx + 1}.</span>
                 <input type="text" class="topic-title-input" placeholder="Название новой темы...">
                 <input type="text" class="topic-hours-input" value="1 занятие" placeholder="Часы">
@@ -2018,6 +2040,12 @@
             });
         });
 
+        const doneCheckbox = row.querySelector('.topic-done-checkbox');
+        if (doneCheckbox) {
+            doneCheckbox.addEventListener('change', () => {
+                row.classList.toggle('topic-done', doneCheckbox.checked);
+            });
+        }
         const toggleBtn = row.querySelector('.topic-part-toggle');
         if (toggleBtn) {
             toggleBtn.addEventListener('click', () => {
