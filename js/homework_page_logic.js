@@ -59,8 +59,535 @@
 
     let hwData = null;
     let currentAnswers = {};
+    let errorWorkMap = {};
     let isSavingDraft = false;
     let draftDebounceTimer = null;
+    const loadedTrainerScripts = new Set();
+
+    function loadScriptOnce(src) {
+        if (loadedTrainerScripts.has(src)) return Promise.resolve();
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+            loadedTrainerScripts.add(src);
+            return Promise.resolve();
+        }
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = () => { loadedTrainerScripts.add(src); resolve(); };
+            s.onerror = () => reject(new Error(`Не удалось загрузить ${src}`));
+            document.head.appendChild(s);
+        });
+    }
+
+    function parseErrorWorkNum(raw) {
+        if (raw === null || raw === undefined) return NaN;
+        const norm = String(raw).trim().replace(/\s+/g, '').replace(/−|—/g, '-').replace(',', '.');
+        if (!norm || !/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(norm)) return NaN;
+        return parseFloat(norm);
+    }
+
+    function diagnoseTaskError(studentVal, task) {
+        if (!task || !Array.isArray(task.commonErrors) || !task.commonErrors.length) return null;
+        const parsed = parseErrorWorkNum(studentVal);
+        if (isNaN(parsed)) return null;
+        for (const err of task.commonErrors) {
+            if (err && typeof err.value === 'number' && Math.abs(parsed - err.value) < 0.0001) {
+                return err;
+            }
+        }
+        return null;
+    }
+
+    function checkParallelTaskAnswer(userRaw, pTask, engine) {
+        if (!userRaw || !String(userRaw).trim()) return false;
+        const val = String(userRaw).trim();
+        if (engine && typeof engine.checkAnswer === 'function') {
+            try {
+                if (engine.checkAnswer(val, pTask.answer)) return true;
+            } catch (e) {}
+        }
+        const norm = s => String(s || '').trim().replace(/\s+/g, '').replace(/−|—/g, '-').replace(',', '.').toLowerCase();
+        const target = pTask.answer !== undefined && pTask.answer !== null ? String(pTask.answer) : String(pTask.displayAnswer || '');
+        if (norm(val) === norm(target)) return true;
+        const uNum = parseErrorWorkNum(val);
+        const cNum = parseErrorWorkNum(target);
+        if (!isNaN(uNum) && !isNaN(cNum) && Math.abs(uNum - cNum) < 0.0001) return true;
+        const accepted = pTask.acceptedAnswers || pTask.accepted_answers;
+        if (Array.isArray(accepted)) {
+            if (accepted.some(a => norm(a) === norm(val))) return true;
+        }
+        return false;
+    }
+
+    function resolveTrainerGeneratorSpec(task) {
+        if (!task) return null;
+        const tt = String(task.trainerType || '');
+        const tid = String(task.taskId || task.id || '');
+        const subType = String(task.subType || '');
+        const cat = String(task.category || '');
+
+        // OGE Task 9 (supports exact subType consolidation + full inner-loop!)
+        const oge9SubTypes = new Set([
+            'linear_simple', 'linear_brackets_simple', 'linear_brackets_minus', 'linear_brackets_both',
+            'linear_fractions', 'quad_incomplete_c', 'quad_incomplete_b', 'quad_full',
+            'quad_brackets_diff', 'quad_brackets_sq', 'rational_simple', 'rational_proportion',
+            'system_linear', 'system_diff_sq'
+        ]);
+        if (tt.startsWith('oge9_') || tid.startsWith('oge9_') || oge9SubTypes.has(subType) ||
+            ['linear_equations', 'quadratic_equations', 'rational_equations', 'equation_systems'].includes(cat)) {
+            const catMap = {
+                'oge9_all': 'mixed_all', 'oge9_linear': 'linear_equations',
+                'oge9_quadratic': 'quadratic_equations', 'oge9_rational': 'rational_equations',
+                'oge9_systems': 'equation_systems'
+            };
+            return {
+                script: 'js/oge_task_9_trainer.js',
+                globalName: 'OgeTask9Trainer',
+                generate: (eng) => subType && typeof eng.generateTaskBySubType === 'function'
+                    ? eng.generateTaskBySubType(subType)
+                    : eng.generateTask(catMap[tt] || cat || 'mixed_all')
+            };
+        }
+
+        // Standard OGE math trainers (6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18)
+        const ogeNumMatch = (tt || tid).match(/^oge(\d+)_/);
+        if (ogeNumMatch) {
+            const num = parseInt(ogeNumMatch[1], 10);
+            if ([6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(num)) {
+                return {
+                    script: `js/oge_task_${num}_trainer.js`,
+                    globalName: `OgeTask${num}Trainer`,
+                    generate: (eng) => eng.generateTask(cat || 'mixed_all')
+                };
+            }
+        }
+
+        // Other popular school trainers
+        const prefixSpecs = [
+            ['fsu_', 'js/fsu_trainer.js', 'FsuTrainer'],
+            ['monomials_', 'js/monomials_trainer.js', 'MonomialsTrainer'],
+            ['polynomials_', 'js/polynomials_trainer.js', 'PolynomialsTrainer'],
+            ['linear_', 'js/linear_function_trainer.js', 'LinearFunctionTrainer'],
+            ['triangle_lines_', 'js/triangle_lines_trainer.js', 'TriangleLinesTrainer'],
+            ['tc_', 'js/triangle_congruence_trainer.js', 'TriangleCongruenceTrainer'],
+            ['powers_', 'js/powers_trainer.js', 'PowersTrainer'],
+            ['units14_', 'js/units_conversion_1_4_trainer.js', 'UnitsConversion14Trainer'],
+            ['units_', 'js/units_conversion_trainer.js', 'UnitsConversionTrainer'],
+            ['divisibility_', 'js/divisibility_trainer.js', 'DivisibilityTrainer'],
+            ['divadv_', 'js/divisors_advanced_5_trainer.js', 'DivisorsAdvanced5Trainer'],
+            ['extract_whole_', 'js/extract_whole_advanced_trainer.js', 'ExtractWholeAdvancedTrainer'],
+            ['sets5_', 'js/sets_5_trainer.js', 'Sets5Trainer']
+        ];
+        for (const [pref, script, globalName] of prefixSpecs) {
+            if (tt.startsWith(pref)) {
+                return {
+                    script,
+                    globalName,
+                    generate: (eng) => eng.generateTask(tt)
+                };
+            }
+        }
+        return null;
+    }
+
+    function updateErrorWorkSummaryBanner() {
+        const banner = document.getElementById('hw-error-work-banner');
+        if (!banner || !hwData) return;
+
+        const sub = hwData.submission || {};
+        const isTeacher = Boolean(window.isTeacher || hwData.isTeacherView);
+        if (sub.status !== 'checked') {
+            banner.style.display = 'none';
+            return;
+        }
+
+        const allTasks = Array.isArray(hwData.tasks) ? hwData.tasks : [];
+        const wrongIndices = [];
+        allTasks.forEach((task, idx) => {
+            const isBonus = Boolean(task && (task.isBonus || task.is_bonus));
+            const isCorrect = (task.is_correct === true || task.isCorrect === true);
+            const studentVal = String(task.studentAnswer || currentAnswers[idx] || '').trim();
+            const isSkippedBonus = isBonus && !isCorrect && !studentVal;
+            if (!isCorrect && !isSkippedBonus) {
+                wrongIndices.push(idx);
+            }
+        });
+
+        if (wrongIndices.length === 0) {
+            banner.style.display = 'none';
+            return;
+        }
+
+        const resolvedCount = wrongIndices.filter(idx => {
+            const entry = errorWorkMap[String(idx)];
+            return entry && entry.status === 'done';
+        }).length;
+        const pct = Math.round((resolvedCount / wrongIndices.length) * 100);
+        const isDone = resolvedCount >= wrongIndices.length;
+
+        banner.style.display = 'flex';
+        banner.classList.toggle('is-complete', isDone);
+
+        const iconEl = document.getElementById('hw-ew-icon');
+        const titleEl = document.getElementById('hw-ew-title');
+        const subEl = document.getElementById('hw-ew-sub');
+        const counterEl = document.getElementById('hw-ew-counter');
+        const fillEl = document.getElementById('hw-ew-bar-fill');
+
+        if (iconEl) iconEl.textContent = isDone ? '🎉' : '🛠️';
+        if (counterEl) counterEl.textContent = `${resolvedCount} / ${wrongIndices.length}`;
+        if (fillEl) fillEl.style.width = `${pct}%`;
+
+        if (isTeacher) {
+            if (titleEl) titleEl.textContent = isDone ? 'Ученик отработал все ошибки' : 'Прогресс работы над ошибками ученика';
+            if (subEl) subEl.textContent = isDone
+                ? `Отработаны все ${wrongIndices.length} ошибочных задания. Исходный балл за работу сохранён без изменений.`
+                : `Ученик отработал ${resolvedCount} из ${wrongIndices.length} неверных заданий.`;
+        } else {
+            if (titleEl) titleEl.textContent = isDone ? 'Все ошибки отработаны!' : 'Работа над ошибками';
+            if (subEl) subEl.textContent = isDone
+                ? 'Отличная работа: ты разобрал и закрепил каждый ошибочный номер. При желании можно потренировать ещё.'
+                : 'Нажми «Отработать ошибку» в неверных карточках ниже и реши похожий пример — исходная оценка не изменится, но пробел будет закрыт.';
+        }
+    }
+
+    async function saveErrorWorkProgress(taskIndex, payload) {
+        const res = await fetch(`/api/student/homeworks/${encodeURIComponent(homeworkId)}/error-work`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ taskIndex }, payload || {}))
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Не удалось сохранить прогресс работы над ошибками.');
+        }
+        if (data.errorWork && typeof data.errorWork === 'object') {
+            errorWorkMap = data.errorWork;
+            if (hwData && hwData.submission) {
+                hwData.submission.errorWork = errorWorkMap;
+            }
+        }
+        updateErrorWorkSummaryBanner();
+        return data;
+    }
+
+    function markCardErrorWorkDone(card, index) {
+        const headerLeft = card.querySelector('.task-header-left');
+        if (headerLeft && !headerLeft.querySelector('.ew-done-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'ew-done-badge';
+            badge.textContent = '✓ Ошибка отработана';
+            headerLeft.appendChild(badge);
+        }
+        const launchBtn = card.querySelector(`.ew-launch-btn[data-index="${index}"]`);
+        if (launchBtn) {
+            launchBtn.classList.add('is-done');
+            launchBtn.innerHTML = '<span>🔁</span> <span>Потренировать ещё похожую</span>';
+        }
+    }
+
+    async function openErrorWorkPanel(card, task, index) {
+        const panel = card.querySelector(`#ew-panel-${index}`);
+        if (!panel) return;
+
+        if (panel.classList.contains('active')) {
+            panel.classList.remove('active');
+            return;
+        }
+        panel.classList.add('active');
+        panel.innerHTML = '<div style="font-size:0.9rem; color:var(--muted);">Готовим похожую задачу для отработки...</div>';
+
+        const spec = resolveTrainerGeneratorSpec(task);
+        let engine = null;
+        let parallelTask = null;
+
+        if (spec) {
+            try {
+                await loadScriptOnce(spec.script);
+                engine = window[spec.globalName];
+                if (engine && typeof spec.generate === 'function') {
+                    for (let attempt = 0; attempt < 8; attempt++) {
+                        const cand = spec.generate(engine);
+                        if (!cand) break;
+                        parallelTask = cand;
+                        if (cand.questionHtml && cand.questionHtml !== task.questionHtml) break;
+                    }
+                }
+            } catch (e) {
+                parallelTask = null;
+            }
+        }
+
+        const renderMath = (el) => {
+            if (el && window.StudyMath && typeof window.StudyMath.renderMathInElement === 'function') {
+                window.StudyMath.renderMathInElement(el);
+            }
+        };
+
+        // --- РЕЖИМ A: Свежая похожая задача из генератора (с inner-loop подсказками, если есть) ---
+        if (parallelTask && (parallelTask.questionHtml || parallelTask.text)) {
+            let ewAttempts = 0;
+            let ewHintsUsed = 0;
+            let ewSolved = false;
+            let lastErrorTag = '';
+            const ladder = Array.isArray(parallelTask.hintLadder) ? parallelTask.hintLadder : [];
+
+            panel.innerHTML = `
+                <div class="ew-panel-header">
+                    <span class="ew-panel-title">🔁 Похожая задача для отработки ошибки</span>
+                    <button type="button" class="ew-panel-close">Свернуть</button>
+                </div>
+                <div class="ew-problem-box">${parallelTask.questionHtml ? formatMathHtml(parallelTask.questionHtml) : formatMathHtml(escapeHtml(parallelTask.text || ''))}</div>
+                <div class="ew-input-row">
+                    <input type="text" class="ew-input" placeholder="Введите ответ..." autocomplete="off">
+                    <button type="button" class="ew-btn-primary ew-check-btn">Проверить</button>
+                </div>
+                <div class="ew-feedback"></div>
+                <div class="ew-hints-list"></div>
+                <div class="ew-tools-row">
+                    ${ladder.length > 0
+                        ? `<button type="button" class="ew-btn-secondary ew-hint-btn">🧭 Подсказка (0/${ladder.length})</button>`
+                        : (parallelTask.hint ? `<button type="button" class="ew-btn-secondary ew-hint-btn">🧭 Подсказка</button>` : '')}
+                    ${Array.isArray(parallelTask.solutionSteps) && parallelTask.solutionSteps.length
+                        ? `<button type="button" class="ew-btn-secondary ew-sol-btn">💡 Разбор</button>`
+                        : ''}
+                    <button type="button" class="ew-btn-secondary ew-regen-btn">🔄 Другой пример</button>
+                </div>
+                <div class="ew-solution-box" style="display:none;"></div>
+            `;
+            renderMath(panel);
+
+            const inputEl = panel.querySelector('.ew-input');
+            const checkBtn = panel.querySelector('.ew-check-btn');
+            const fbEl = panel.querySelector('.ew-feedback');
+            const hintsListEl = panel.querySelector('.ew-hints-list');
+            const hintBtn = panel.querySelector('.ew-hint-btn');
+            const solBtn = panel.querySelector('.ew-sol-btn');
+            const solBox = panel.querySelector('.ew-solution-box');
+            const regenBtn = panel.querySelector('.ew-regen-btn');
+            const closeBtn = panel.querySelector('.ew-panel-close');
+
+            closeBtn.addEventListener('click', () => panel.classList.remove('active'));
+            regenBtn.addEventListener('click', () => {
+                panel.classList.remove('active');
+                openErrorWorkPanel(card, task, index);
+            });
+
+            if (hintBtn) {
+                hintBtn.addEventListener('click', () => {
+                    if (ladder.length > 0) {
+                        if (ewHintsUsed >= ladder.length) return;
+                        const h = ladder[ewHintsUsed];
+                        ewHintsUsed++;
+                        const cardEl = document.createElement('div');
+                        cardEl.className = 'ew-hint-card';
+                        const metaText = `Уровень ${h.level} · ${h.title || 'Подсказка'}`;
+                        if (h.type === 'step_check' && Array.isArray(h.options)) {
+                            cardEl.innerHTML = `<div class="ew-hint-meta">🪜 ${escapeHtml(metaText)}</div><div>${h.prompt}</div><div class="ew-step-opts"></div><div class="ew-feedback" style="margin-top:8px;"></div>`;
+                            const optsWrap = cardEl.querySelector('.ew-step-opts');
+                            const stepFb = cardEl.querySelector('.ew-feedback');
+                            h.options.forEach(optText => {
+                                const b = document.createElement('button');
+                                b.type = 'button';
+                                b.className = 'ew-opt-btn';
+                                b.innerHTML = optText;
+                                b.addEventListener('click', () => {
+                                    if (optText === h.correctOption) {
+                                        b.classList.add('is-correct');
+                                        optsWrap.querySelectorAll('.ew-opt-btn').forEach(x => { x.disabled = true; });
+                                        stepFb.className = 'ew-feedback show ok';
+                                        stepFb.innerHTML = `✓ ${h.afterSuccess}`;
+                                        inputEl.focus();
+                                    } else {
+                                        b.classList.add('is-wrong');
+                                        b.disabled = true;
+                                        stepFb.className = 'ew-feedback show diag';
+                                        stepFb.innerHTML = `↺ ${h.wrongFeedback || 'Попробуй другой вариант.'}`;
+                                    }
+                                    renderMath(stepFb);
+                                });
+                                optsWrap.appendChild(b);
+                            });
+                        } else {
+                            cardEl.innerHTML = `<div class="ew-hint-meta">🧭 ${escapeHtml(metaText)}</div><div>${h.text}</div>`;
+                        }
+                        hintsListEl.appendChild(cardEl);
+                        renderMath(cardEl);
+                        if (ewHintsUsed >= ladder.length) {
+                            hintBtn.textContent = `🧭 Все подсказки (${ewHintsUsed}/${ladder.length})`;
+                            hintBtn.disabled = true;
+                        } else {
+                            hintBtn.textContent = `🧭 Подсказка (${ewHintsUsed}/${ladder.length})`;
+                        }
+                    } else if (parallelTask.hint && ewHintsUsed === 0) {
+                        ewHintsUsed = 1;
+                        const cardEl = document.createElement('div');
+                        cardEl.className = 'ew-hint-card';
+                        cardEl.innerHTML = `<div class="ew-hint-meta">🧭 Подсказка</div><div>${formatMathHtml(escapeHtml(parallelTask.hint))}</div>`;
+                        hintsListEl.appendChild(cardEl);
+                        renderMath(cardEl);
+                        hintBtn.disabled = true;
+                    }
+                });
+            }
+
+            if (solBtn && solBox) {
+                solBtn.addEventListener('click', () => {
+                    if (solBox.style.display === 'none') {
+                        const stepsLi = parallelTask.solutionSteps.map(s => `<li>${formatSolutionStep(s)}</li>`).join('');
+                        solBox.innerHTML = `<div class="solution-steps" style="margin-top:4px;"><ol>${stepsLi}</ol></div>`;
+                        solBox.style.display = 'block';
+                        renderMath(solBox);
+                    } else {
+                        solBox.style.display = 'none';
+                    }
+                });
+            }
+
+            const doCheck = async () => {
+                if (ewSolved) return;
+                const val = inputEl.value.trim();
+                if (!val) { inputEl.focus(); return; }
+                ewAttempts++;
+
+                if (checkParallelTaskAnswer(val, parallelTask, engine)) {
+                    ewSolved = true;
+                    inputEl.disabled = true;
+                    checkBtn.disabled = true;
+                    fbEl.className = 'ew-feedback show ok';
+                    const strat = parallelTask.successStrategy ? ` ${parallelTask.successStrategy}` : '';
+                    fbEl.innerHTML = `<strong>✓ Верно! Ошибка отработана.</strong>${strat}`;
+                    try {
+                        await saveErrorWorkProgress(index, {
+                            mode: 'parallel',
+                            attempts: ewAttempts,
+                            hintsUsed: ewHintsUsed,
+                            errorTag: lastErrorTag
+                        });
+                        markCardErrorWorkDone(card, index);
+                        showToast('✓ Ошибка отработана и сохранена!');
+                    } catch (err) {
+                        showToast(err.message || 'Ответ верный, но не удалось сохранить статус.');
+                    }
+                    return;
+                }
+
+                // Неверный ответ — пробуем адресную диагностику!
+                const diag = (engine && typeof engine.diagnoseError === 'function')
+                    ? engine.diagnoseError(val, parallelTask)
+                    : diagnoseTaskError(val, parallelTask);
+                if (diag && diag.feedback) {
+                    lastErrorTag = diag.tag || lastErrorTag;
+                    fbEl.className = 'ew-feedback show diag';
+                    fbEl.innerHTML = `<strong>🔍 ${escapeHtml(diag.label || 'Обрати внимание')}:</strong> ${diag.feedback} Попробуй исправить и проверить снова.`;
+                } else {
+                    fbEl.className = 'ew-feedback show err';
+                    fbEl.innerHTML = `Пока неверно (попытка ${ewAttempts}). ${hintBtn && !hintBtn.disabled ? 'Нажми «Подсказка», чтобы разобрать следующий шаг.' : 'Проверь вычисления или посмотри разбор и попробуй другой пример.'}`;
+                }
+                renderMath(fbEl);
+                inputEl.select();
+                inputEl.focus();
+            };
+
+            checkBtn.addEventListener('click', doCheck);
+            inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') doCheck(); });
+            inputEl.focus();
+            return;
+        }
+
+        // --- РЕЖИМ B (фолбэк для ручных задач и задач из банка без генератора): осознанный разбор + причина ошибки ---
+        const rc = task.reflectionCheck;
+        if (rc && Array.isArray(rc.options) && rc.options.length >= 2) {
+            panel.innerHTML = `
+                <div class="ew-panel-header">
+                    <span class="ew-panel-title">🧠 Закрепление принципа (проверка понимания)</span>
+                    <button type="button" class="ew-panel-close">Свернуть</button>
+                </div>
+                <div class="ew-problem-box">${rc.prompt}</div>
+                <div class="ew-step-opts"></div>
+                <div class="ew-feedback"></div>
+            `;
+            renderMath(panel);
+            panel.querySelector('.ew-panel-close').addEventListener('click', () => panel.classList.remove('active'));
+            const optsWrap = panel.querySelector('.ew-step-opts');
+            const fbEl = panel.querySelector('.ew-feedback');
+            let tries = 0;
+            rc.options.forEach(optText => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'ew-opt-btn';
+                b.innerHTML = optText;
+                b.addEventListener('click', async () => {
+                    tries++;
+                    if (optText === rc.correctOption) {
+                        b.classList.add('is-correct');
+                        optsWrap.querySelectorAll('.ew-opt-btn').forEach(x => { x.disabled = true; });
+                        fbEl.className = 'ew-feedback show ok';
+                        fbEl.innerHTML = `✓ Верно! ${rc.explanation || ''}`;
+                        try {
+                            await saveErrorWorkProgress(index, { mode: 'reflection', attempts: tries, hintsUsed: 0 });
+                            markCardErrorWorkDone(card, index);
+                            showToast('✓ Ошибка отработана!');
+                        } catch (err) {}
+                    } else {
+                        b.classList.add('is-wrong');
+                        b.disabled = true;
+                        fbEl.className = 'ew-feedback show diag';
+                        fbEl.innerHTML = '↺ Не совсем — перечитай разбор выше и выбери другой вариант.';
+                    }
+                    renderMath(fbEl);
+                });
+                optsWrap.appendChild(b);
+            });
+            return;
+        }
+
+        let chosenReason = '';
+        panel.innerHTML = `
+            <div class="ew-panel-header">
+                <span class="ew-panel-title">📝 Осознанный разбор ошибки</span>
+                <button type="button" class="ew-panel-close">Свернуть</button>
+            </div>
+            <div style="font-size:0.9rem; color:var(--muted-bright); line-height:1.5;">
+                Открой «Разбор и ход решения задачи» выше, сравни со своим решением и отметь, что именно вызвало ошибку:
+            </div>
+            <div class="ew-step-opts">
+                <button type="button" class="ew-opt-btn" data-reason="calc_slip">Вычислительная описка / знак</button>
+                <button type="button" class="ew-opt-btn" data-reason="formula_rule">Перепутал формулу или правило</button>
+                <button type="button" class="ew-opt-btn" data-reason="misread_condition">Невнимательно прочитал условие</button>
+            </div>
+            <div class="ew-tools-row">
+                <button type="button" class="ew-btn-primary ew-confirm-review-btn" disabled>✓ Разобрал решение и понял ошибку</button>
+            </div>
+            <div class="ew-feedback"></div>
+        `;
+        panel.querySelector('.ew-panel-close').addEventListener('click', () => panel.classList.remove('active'));
+        const confirmBtn = panel.querySelector('.ew-confirm-review-btn');
+        const fbEl = panel.querySelector('.ew-feedback');
+        panel.querySelectorAll('.ew-opt-btn[data-reason]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                panel.querySelectorAll('.ew-opt-btn[data-reason]').forEach(b => b.classList.remove('is-selected'));
+                btn.classList.add('is-selected');
+                chosenReason = btn.dataset.reason || '';
+                confirmBtn.disabled = false;
+            });
+        });
+        confirmBtn.addEventListener('click', async () => {
+            confirmBtn.disabled = true;
+            try {
+                await saveErrorWorkProgress(index, { mode: 'review', attempts: 1, hintsUsed: 0, errorTag: chosenReason });
+                markCardErrorWorkDone(card, index);
+                fbEl.className = 'ew-feedback show ok';
+                fbEl.innerHTML = '✓ Отлично! Причина ошибки зафиксирована, задание отмечено как отработанное.';
+                showToast('✓ Ошибка отработана!');
+            } catch (err) {
+                confirmBtn.disabled = false;
+                fbEl.className = 'ew-feedback show err';
+                fbEl.textContent = err.message || 'Не удалось сохранить.';
+            }
+        });
+    }
 
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
@@ -157,6 +684,7 @@
             window.userRole = data.userRole || (hwData && hwData.viewerRole) || 'student';
             window.isTeacher = Boolean(data.isTeacher || (hwData && hwData.isTeacherView) || window.userRole === 'teacher' || window.userRole === 'admin');
             currentAnswers = {};
+            errorWorkMap = (hwData.submission && (hwData.submission.errorWork || hwData.submission.error_work)) || {};
             if (hwData.submission && hwData.submission.answers) {
                 const raw = hwData.submission.answers;
                 Object.keys(raw).forEach(k => {
@@ -548,11 +1076,31 @@
             } else if (status === 'checked') {
                 const isCorrect = (task.is_correct === true || task.isCorrect === true);
                 const isSkippedBonus = isBonus && !isCorrect && !studentVal;
+                const ewEntry = errorWorkMap[String(index)] || task.errorWork || null;
+                const isEwDone = Boolean(ewEntry && ewEntry.status === 'done');
                 if (isCorrect) {
                     card.classList.add('is-correct');
                 } else if (!isSkippedBonus) {
                     card.classList.add('is-incorrect');
                 }
+
+                const diagMatch = (!isCorrect && !isSkippedBonus && studentVal)
+                    ? diagnoseTaskError(studentVal, task)
+                    : null;
+                const diagCalloutHtml = diagMatch
+                    ? `<div class="ew-diag-callout"><strong class="ew-diag-head">🔍 Вероятная причина ошибки (${escapeHtml(diagMatch.label || 'ловушка')}):</strong>${diagMatch.feedback}</div>`
+                    : '';
+
+                const ewControlsHtml = (!isCorrect && !isSkippedBonus && !isTeacher)
+                    ? `
+                        <div class="ew-action-row">
+                            <button type="button" class="ew-launch-btn${isEwDone ? ' is-done' : ''}" data-index="${index}">
+                                <span>🔁</span> <span>${isEwDone ? 'Потренировать ещё похожую' : 'Отработать ошибку'}</span>
+                            </button>
+                        </div>
+                        <div class="ew-panel" id="ew-panel-${index}"></div>
+                    `
+                    : '';
 
                 answerUiHtml = `
                     <div class="answer-box">
@@ -568,6 +1116,8 @@
                                     : `✗ Неверно (Правильный ответ: <strong>${correctAnsDisplay}</strong>)`)}
                         </span>
                     </div>
+                    ${diagCalloutHtml}
+                    ${ewControlsHtml}
                 `;
 
                 // Solution steps if available
@@ -808,12 +1358,15 @@
             }
 
             const categoryName = task.catName || task.category || 'Задание';
+            const ewEntryForHeader = (status === 'checked') ? (errorWorkMap[String(index)] || task.errorWork || null) : null;
+            const isEwDoneHeader = Boolean(ewEntryForHeader && ewEntryForHeader.status === 'done');
 
             card.innerHTML = `
                 <div class="task-header">
-                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <div class="task-header-left" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span class="task-number">Задание №${index + 1}</span>
                         ${isBonus ? '<span class="task-bonus-badge">⭐ На доп. балл</span>' : ''}
+                        ${isEwDoneHeader ? '<span class="ew-done-badge">✓ Ошибка отработана</span>' : ''}
                     </div>
                     <span class="task-cat">${escapeHtml(categoryName)}</span>
                 </div>
@@ -825,6 +1378,11 @@
             `;
 
             tasksContainer.appendChild(card);
+
+            const ewLaunchBtn = card.querySelector(`.ew-launch-btn[data-index="${index}"]`);
+            if (ewLaunchBtn) {
+                ewLaunchBtn.addEventListener('click', () => openErrorWorkPanel(card, task, index));
+            }
 
             // Render KaTeX within card if available
             if (window.StudyMath && typeof window.StudyMath.renderMathInElement === 'function') {
@@ -921,6 +1479,8 @@
         } else {
             indexedTasks.forEach(renderTaskEntry);
         }
+
+        updateErrorWorkSummaryBanner();
     }
 
     function triggerAutoSaveDraft() {

@@ -435,6 +435,12 @@ def init_db() -> None:
                 CREATE INDEX IF NOT EXISTS idx_submissions_student ON homework_submissions(student_id);
             ''')
 
+            # Миграция: error_work_json в homework_submissions для учёта работы над ошибками
+            cursor.execute('PRAGMA table_info(homework_submissions);')
+            sub_cols = [row['name'] for row in cursor.fetchall()]
+            if 'error_work_json' not in sub_cols:
+                conn.execute("ALTER TABLE homework_submissions ADD COLUMN error_work_json TEXT DEFAULT '{}';")
+
             # Миграция: is_completed в lessons для учёта проведённых занятий
             cursor.execute('PRAGMA table_info(lessons);')
             lesson_cols = [row['name'] for row in cursor.fetchall()]
@@ -2888,10 +2894,20 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
             sub_row = cursor.fetchone()
             if sub_row:
                 raw_answers = json.loads(sub_row['answers_json']) if sub_row['answers_json'] else {}
+                raw_error_work = {}
+                if 'error_work_json' in sub_row.keys() and sub_row['error_work_json']:
+                    try:
+                        parsed_ew = json.loads(sub_row['error_work_json'])
+                        if isinstance(parsed_ew, dict):
+                            raw_error_work = parsed_ew
+                    except Exception:
+                        raw_error_work = {}
                 submission = {
                     'id': sub_row['id'],
                     'status': sub_row['status'],
                     'answers': raw_answers,
+                    'errorWork': raw_error_work,
+                    'error_work': raw_error_work,
                     'score': sub_row['score'],
                     'maxScore': sub_row['max_score'],
                     'max_score': sub_row['max_score'],
@@ -2977,6 +2993,10 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
             else:
                 t_copy['is_correct'] = is_correct
                 t_copy['isCorrect'] = is_correct
+                if submission and isinstance(submission.get('errorWork'), dict):
+                    ew_entry = submission['errorWork'].get(str(idx))
+                    if ew_entry:
+                        t_copy['errorWork'] = ew_entry
                 if is_correct is True:
                     if is_bonus:
                         bonus_correct += 1
@@ -3775,6 +3795,113 @@ def grade_submission(
                 )
                 return True
             return False
+    finally:
+        conn.close()
+
+
+def save_homework_error_work(
+    homework_id: int,
+    student_id: int,
+    task_index: int,
+    details: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """Сохраняет результат отработки ошибки по конкретному номеру проверенного Д/З (не изменяя исходную оценку)."""
+    now_iso = now_utc_iso()
+    details = details if isinstance(details, dict) else {}
+
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT class_id, student_id, tasks_json FROM homeworks WHERE id = ? AND COALESCE(is_deleted, 0) = 0",
+            (homework_id,)
+        )
+        hw_row = cursor.fetchone()
+        if not hw_row or not _student_has_homework_access(cursor, hw_row, student_id):
+            raise ValueError("Домашнее задание не найдено.")
+
+        tasks = json.loads(hw_row['tasks_json']) if hw_row['tasks_json'] else []
+        if not isinstance(task_index, int) or task_index < 0 or task_index >= len(tasks):
+            raise ValueError("Некорректный номер задания.")
+
+        cursor.execute(
+            "SELECT id, status, answers_json, error_work_json FROM homework_submissions WHERE homework_id = ? AND student_id = ?",
+            (homework_id, student_id)
+        )
+        sub_row = cursor.fetchone()
+        if not sub_row or sub_row['status'] != 'checked':
+            raise ValueError("Работа над ошибками доступна только после проверки задания.")
+
+        raw_answers = json.loads(sub_row['answers_json']) if sub_row['answers_json'] else {}
+        existing_ew: Dict[str, Any] = {}
+        if 'error_work_json' in sub_row.keys() and sub_row['error_work_json']:
+            try:
+                parsed = json.loads(sub_row['error_work_json'])
+                if isinstance(parsed, dict):
+                    existing_ew = parsed
+            except Exception:
+                existing_ew = {}
+
+        # Вычисляем список ошибочных обязательных/решённых номеров
+        wrong_indices = set()
+        for idx, t in enumerate(tasks):
+            t_id = t.get('taskId') or t.get('id') or f"task_{idx + 1}"
+            is_bonus = _is_bonus_task(t)
+            raw_item = None
+            for k in (str(idx), idx, t_id, f"task_{idx + 1}", t.get('taskId'), t.get('id')):
+                if k is not None and k in raw_answers:
+                    raw_item = raw_answers[k]
+                    break
+            student_ans = ''
+            is_correct = False
+            if isinstance(raw_item, dict):
+                student_ans = str(raw_item.get('answer', '')).strip()
+                is_correct = bool(raw_item.get('isCorrect'))
+            elif raw_item is not None:
+                student_ans = str(raw_item).strip()
+            is_skipped_bonus = is_bonus and not is_correct and not student_ans
+            if not is_correct and not is_skipped_bonus:
+                wrong_indices.add(idx)
+
+        if task_index not in wrong_indices:
+            raise ValueError("Это задание уже решено верно и не требует работы над ошибками.")
+
+        mode_raw = str(details.get('mode') or 'parallel').strip()[:32]
+        error_tag_raw = str(details.get('errorTag') or details.get('error_tag') or '').strip()[:64]
+        try:
+            attempts_val = max(1, min(99, int(details.get('attempts') or 1)))
+        except (ValueError, TypeError):
+            attempts_val = 1
+        try:
+            hints_val = max(0, min(20, int(details.get('hintsUsed') or details.get('hints_used') or 0)))
+        except (ValueError, TypeError):
+            hints_val = 0
+
+        existing_ew[str(task_index)] = {
+            'status': 'done',
+            'mode': mode_raw,
+            'attempts': attempts_val,
+            'hintsUsed': hints_val,
+            'errorTag': error_tag_raw,
+            'completedAt': now_iso
+        }
+
+        with conn:
+            conn.execute(
+                "UPDATE homework_submissions SET error_work_json = ? WHERE id = ?",
+                (json.dumps(existing_ew, ensure_ascii=False), sub_row['id'])
+            )
+
+        resolved_count = sum(
+            1 for idx in wrong_indices
+            if isinstance(existing_ew.get(str(idx)), dict) and existing_ew[str(idx)].get('status') == 'done'
+        )
+        return {
+            'success': True,
+            'errorWork': existing_ew,
+            'resolvedCount': resolved_count,
+            'totalWrongCount': len(wrong_indices)
+        }
     finally:
         conn.close()
 

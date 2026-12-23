@@ -1758,6 +1758,29 @@ def api_student_submit_homework(homework_id: int):
         return jsonify({'success': False, 'error': 'Ошибка сервера при отправке домашней работы.'}), 500
 
 
+@app.route('/api/student/homeworks/<int:homework_id>/error-work', methods=['POST'])
+def api_student_homework_error_work(homework_id: int):
+    """Фиксация отработки ошибки учеником по конкретному номеру проверенного Д/З."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401
+
+    payload = request.get_json(silent=True) or {}
+    raw_idx = payload.get('taskIndex', payload.get('task_index'))
+    try:
+        task_index = int(raw_idx)
+    except (ValueError, TypeError):
+        return jsonify({'success': False, 'error': 'Не указан номер задания.'}), 400
+
+    try:
+        res = db.save_homework_error_work(homework_id, user_id, task_index, payload)
+        return jsonify(res)
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+    except Exception:
+        return jsonify({'success': False, 'error': 'Ошибка сервера при сохранении работы над ошибками.'}), 500
+
+
 # Простой in-memory ограничитель частоты отправки публичных заявок (защита от спама)
 _DIAG_LEAD_RATE_BUCKET = {}
 

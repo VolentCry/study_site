@@ -5303,6 +5303,9 @@
                 if (!t.taskId) {
                     t.taskId = (type.startsWith('oge') ? type.split('_')[0] : 'task') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 5);
                 }
+                if (!t.trainerType) {
+                    t.trainerType = type;
+                }
                 generated.push(t);
             }
         }
