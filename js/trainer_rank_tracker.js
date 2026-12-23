@@ -99,6 +99,26 @@
             ]
         },
         {
+            id: 'phys_oge_task_5',
+            name: 'ОГЭ Физика · Задание №5 (объяснение явлений)',
+            shortName: 'ОГЭ Физика №5',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_5_trainer.html',
+            profileUrl: 'pages/physics/oge_task_5_trainer.html',
+            icon: '🔬',
+            description: 'Объяснение особенностей протекания явлений (123 уникальных задания из файлов 5.1–5.4): атом и ядро, механика и сила Архимеда, тепловые явления, электричество, магнетизм и оптика.',
+            rankTiers: [
+                { min: 50, title: 'Мастер качественных задач 👑' },
+                { min: 30, title: 'Физик-теоретик 🧙' },
+                { min: 18, title: 'Исследователь 💎' },
+                { min: 10, title: 'Отличник 🥇' },
+                { min: 5,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'phys_oge_task_3',
             name: 'ОГЭ Физика · Задание №3 (физические явления)',
             shortName: 'ОГЭ Физика №3',
@@ -1256,6 +1276,7 @@
                 else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
                 else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
                 else if (path.includes('oge_task_3_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_3';
+                else if (path.includes('oge_task_5_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_5';
 
                 if (!trainerId) return;
 
