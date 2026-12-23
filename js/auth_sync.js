@@ -39,10 +39,7 @@
         'physics_test_results',
         'bank_solved_tasks',
         'study_oge_roadmap_studied',
-        'teacher_hw_draft_tasks',
-        'genshin_guaranteed_won',
-        'genshin_pity_count',
-        'genshin_primogems'
+        'teacher_hw_draft_tasks'
     ];
     let syncTimer = null;
     let currentUser = null;
