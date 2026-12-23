@@ -2948,14 +2948,32 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
             t_copy['studentAnswer'] = student_answer
 
             if not is_teacher_or_admin and not is_checked:
-                # Скрываем ответы, подсказки с решением и поштучную правильность до проверки учителем
+                # Скрываем ответы, подсказки, диагностику ошибок и поштучную правильность до проверки учителем
                 t_copy['is_correct'] = None
                 t_copy['isCorrect'] = None
-                t_copy.pop('answer', None)
-                t_copy.pop('displayAnswer', None)
-                t_copy.pop('solutionSteps', None)
-                t_copy.pop('acceptedAnswers', None)
-                t_copy.pop('accepted_answers', None)
+                for secret_key in (
+                    'answer',
+                    'displayAnswer',
+                    'solutionSteps',
+                    'acceptedAnswers',
+                    'accepted_answers',
+                    'expectedAnswer',
+                    'canonicalAnswerStr',
+                    'correctIndices',
+                    'correctOption',
+                    'correct_option',
+                    'hint',
+                    'hints',
+                    'hintLadder',
+                    'hint_ladder',
+                    'commonErrors',
+                    'common_errors',
+                    'reflectionCheck',
+                    'reflection_check',
+                    'successStrategy',
+                    'success_strategy',
+                ):
+                    t_copy.pop(secret_key, None)
             else:
                 t_copy['is_correct'] = is_correct
                 t_copy['isCorrect'] = is_correct
