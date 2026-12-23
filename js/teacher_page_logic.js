@@ -235,6 +235,56 @@
         });
     }
 
+    function getCurrentTariff() {
+        if (currentTeacher && currentTeacher.role === 'admin') {
+            return { tier: 'full', isUnlimited: true, maxClasses: null, maxStudentsPerClass: null, label: 'Безлимит (Админ)' };
+        }
+        if (currentTeacher && currentTeacher.tariff && typeof currentTeacher.tariff === 'object') {
+            return currentTeacher.tariff;
+        }
+        const rawTier = (currentTeacher && currentTeacher.teacherTier) || 'basic';
+        if (rawTier === 'full') {
+            return { tier: 'full', isUnlimited: true, maxClasses: null, maxStudentsPerClass: null, label: 'Полный' };
+        }
+        return { tier: 'basic', isUnlimited: false, maxClasses: 2, maxStudentsPerClass: 5, label: 'Базовый' };
+    }
+
+    function updateTariffUI(classesCount) {
+        const tariff = getCurrentTariff();
+        const isAdmin = Boolean(currentTeacher && currentTeacher.role === 'admin');
+        const tierPill = document.getElementById('teacher-tier-pill');
+        if (tierPill) {
+            if (isAdmin) {
+                tierPill.classList.add('hidden');
+            } else if (tariff.isUnlimited) {
+                tierPill.textContent = '⭐ Полный тариф';
+                tierPill.className = 'badge badge-tier-full';
+                tierPill.title = 'Без ограничений по числу классов и учеников';
+            } else {
+                tierPill.textContent = `Базовый тариф: до ${tariff.maxClasses} кл. · до ${tariff.maxStudentsPerClass} уч./кл.`;
+                tierPill.className = 'badge badge-tier-basic';
+                tierPill.title = 'Для снятия ограничений обратитесь к администратору';
+            }
+        }
+
+        const count = typeof classesCount === 'number' ? classesCount : currentClasses.length;
+        const hudClasses = document.getElementById('hud-my-classes');
+        if (hudClasses) {
+            hudClasses.textContent = (!tariff.isUnlimited && tariff.maxClasses)
+                ? `${count} / ${tariff.maxClasses}`
+                : String(count);
+        }
+
+        const createBtn = document.getElementById('open-create-class-modal-btn');
+        if (createBtn) {
+            const atClassLimit = !tariff.isUnlimited && tariff.maxClasses && count >= tariff.maxClasses;
+            createBtn.classList.toggle('btn-limit-reached', Boolean(atClassLimit));
+            createBtn.title = atClassLimit
+                ? `Достигнут лимит базового тарифа (${tariff.maxClasses} класса). Обратитесь к администратору для перехода на полный тариф.`
+                : '';
+        }
+    }
+
     function showDashboard(stats, siteSettings) {
         document.getElementById('gate-guest').classList.add('hidden');
         document.getElementById('gate-student').classList.add('hidden');
@@ -246,7 +296,7 @@
         }
 
         if (stats) {
-            document.getElementById('hud-my-classes').textContent = stats.totalTeacherClasses || 0;
+            updateTariffUI(stats.totalTeacherClasses || 0);
             document.getElementById('hud-students-count').textContent = stats.totalStudentsInClasses || 0;
             document.getElementById('hud-total-users').textContent = stats.totalPlatformUsers || 0;
             document.getElementById('hud-tasks-solved').textContent = stats.totalTasksSolved || 0;
@@ -330,6 +380,7 @@
             const data = await res.json();
             if (!data.success) return;
             currentClasses = data.classes || [];
+            updateTariffUI(currentClasses.length);
             updateUsersClassFilterOptions();
             renderClassesGrid(currentClasses);
         } catch(err) {
@@ -355,11 +406,16 @@
             return;
         }
 
+        const tariff = getCurrentTariff();
+        const studentLimitSuffix = (!tariff.isUnlimited && tariff.maxStudentsPerClass)
+            ? ` / ${tariff.maxStudentsPerClass}`
+            : '';
+
         container.innerHTML = classes.map(c => `
             <div class="class-card" data-class-id="${c.id}">
                 <div class="class-head">
                     <h3 class="class-name">${escapeHtml(c.name)}</h3>
-                    <span class="badge badge-student">${c.studentCount} уч.</span>
+                    <span class="badge badge-student">${c.studentCount}${studentLimitSuffix} уч.</span>
                 </div>
                 <p class="class-desc">${escapeHtml(c.description || 'Без описания')}</p>
                 <div class="class-meta-row">
@@ -453,8 +509,21 @@
 
             const c = data.class;
             activeClassData = c;
+            const tariff = getCurrentTariff();
+            const stuCount = Array.isArray(c.students) ? c.students.length : (c.studentCount || 0);
+            const descBase = c.description || 'Учебный класс';
             document.getElementById('single-class-title').textContent = c.name;
-            document.getElementById('single-class-desc').textContent = c.description || 'Учебный класс';
+            document.getElementById('single-class-desc').textContent = (!tariff.isUnlimited && tariff.maxStudentsPerClass)
+                ? `${descBase} · Учеников: ${stuCount} / ${tariff.maxStudentsPerClass}`
+                : descBase;
+            const addBtn = document.getElementById('btn-add-student-to-open-class');
+            if (addBtn) {
+                const atStuLimit = !tariff.isUnlimited && tariff.maxStudentsPerClass && stuCount >= tariff.maxStudentsPerClass;
+                addBtn.classList.toggle('btn-limit-reached', Boolean(atStuLimit));
+                addBtn.title = atStuLimit
+                    ? `Достигнут лимит базового тарифа (${tariff.maxStudentsPerClass} учеников в классе).`
+                    : '';
+            }
             
             const tbody = document.getElementById('single-class-students-tbody');
             if (!c.students || !c.students.length) {
@@ -735,6 +804,11 @@
     // Create Class Modal & Form
     const modalCreateClass = document.getElementById('modal-create-class');
     document.getElementById('open-create-class-modal-btn')?.addEventListener('click', () => {
+        const tariff = getCurrentTariff();
+        if (!tariff.isUnlimited && tariff.maxClasses && currentClasses.length >= tariff.maxClasses) {
+            alert(`На базовом тарифе можно создать не более ${tariff.maxClasses} классов. Для перехода на полный тариф обратитесь к администратору.`);
+            return;
+        }
         document.getElementById('input-class-name').value = '';
         document.getElementById('input-class-desc').value = '';
         modalCreateClass.showModal();
@@ -784,8 +858,16 @@
     let targetAddClassId = null;
 
     async function openAddStudentModal(classId) {
-        targetAddClassId = classId;
         const cls = currentClasses.find(c => c.id === classId);
+        const tariff = getCurrentTariff();
+        const curCount = (activeClassData && activeClassData.id === classId && Array.isArray(activeClassData.students))
+            ? activeClassData.students.length
+            : (cls ? Number(cls.studentCount || 0) : 0);
+        if (!tariff.isUnlimited && tariff.maxStudentsPerClass && curCount >= tariff.maxStudentsPerClass) {
+            alert(`На базовом тарифе в одном классе может быть не более ${tariff.maxStudentsPerClass} учеников. Для перехода на полный тариф обратитесь к администратору.`);
+            return;
+        }
+        targetAddClassId = classId;
         const title = document.getElementById('modal-add-student-title');
         if (title && cls) title.textContent = `Добавить ученика в «${cls.name}»`;
 
@@ -1076,6 +1158,14 @@
             const classesNames = u.classes && u.classes.length ? u.classes.map(c => escapeHtml(c.className)).join(', ') : '—';
             const isSelf = currentTeacher && currentTeacher.id === u.id;
             const isParent = role === 'parent';
+            const isAdminViewer = Boolean(currentTeacher && currentTeacher.role === 'admin');
+            const isTeacherRow = role === 'teacher';
+            const teacherTier = u.teacherTier || 'basic';
+            const tierBadgeHtml = isTeacherRow
+                ? (teacherTier === 'full'
+                    ? '<span class="badge badge-tier-full" title="Полный тариф: без ограничений">⭐ Полный</span>'
+                    : '<span class="badge badge-tier-basic" title="Базовый тариф: до 2 классов и до 5 учеников в классе">Базовый 2×5</span>')
+                : '';
 
             return `
                 <tr id="user-row-${u.id}">
@@ -1088,7 +1178,12 @@
                             </div>
                         </div>
                     </td>
-                    <td><span class="badge ${roleBadgeClass}">${roleLabel}</span></td>
+                    <td>
+                        <span class="role-cell-stack">
+                            <span class="badge ${roleBadgeClass}">${roleLabel}</span>
+                            ${tierBadgeHtml}
+                        </span>
+                    </td>
                     <td><strong style="color:var(--accent);">${u.userXP || 0} XP</strong></td>
                     <td><strong style="color:var(--accent-cyan);">${u.totalSolved || 0}</strong></td>
                     <td style="font-size:0.8rem; color:var(--muted); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${classesNames}">
@@ -1104,6 +1199,11 @@
                             ➕ В класс
                         </button>
                         `}
+                        ${(isAdminViewer && isTeacherRow) ? `
+                        <button type="button" class="btn btn-sm ${teacherTier === 'full' ? 'btn-secondary' : 'btn-tier-upgrade'} btn-toggle-tier" data-user-id="${u.id}" data-next-tier="${teacherTier === 'full' ? 'basic' : 'full'}" data-name="${escapeHtml(u.displayName || u.username)}" title="${teacherTier === 'full' ? 'Понизить до базового тарифа' : 'Повысить до полного тарифа'}">
+                            ${teacherTier === 'full' ? '↩ Базовый' : '⭐ Полный'}
+                        </button>
+                        ` : ''}
                         <button type="button" class="btn btn-secondary btn-sm btn-toggle-role" data-user-id="${u.id}" data-role="${role}" title="Сменить роль">
                             👑
                         </button>
@@ -1135,6 +1235,14 @@
         });
         tbody.querySelectorAll('.btn-toggle-role').forEach(b => {
             b.addEventListener('click', () => toggleUserRole(parseInt(b.getAttribute('data-user-id')), b.getAttribute('data-role')));
+        });
+        tbody.querySelectorAll('.btn-toggle-tier').forEach(b => {
+            b.addEventListener('click', () => {
+                const uid = parseInt(b.getAttribute('data-user-id'), 10);
+                const nextTier = b.getAttribute('data-next-tier') || 'full';
+                const name = b.getAttribute('data-name') || '';
+                toggleUserTeacherTier(uid, nextTier, name);
+            });
         });
         tbody.querySelectorAll('.btn-delete-user').forEach(b => {
             b.addEventListener('click', async () => {
@@ -1296,6 +1404,11 @@
             return;
         }
 
+        const tariff = getCurrentTariff();
+        const studentLimitSuffix = (!tariff.isUnlimited && tariff.maxStudentsPerClass)
+            ? ` / ${tariff.maxStudentsPerClass}`
+            : '';
+
         container.innerHTML = `
             <div style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
                 Выберите класс для зачисления ученика:
@@ -1308,7 +1421,7 @@
                                 ${escapeHtml(c.name)}
                             </div>
                             <div style="font-size:0.75rem; color:var(--muted);">
-                                Учеников: ${c.studentCount || 0} ${c.description ? '· ' + escapeHtml(c.description) : ''}
+                                Учеников: ${c.studentCount || 0}${studentLimitSuffix} ${c.description ? '· ' + escapeHtml(c.description) : ''}
                             </div>
                         </div>
                         <button type="button" class="btn btn-emerald btn-sm btn-enroll-action" data-class-id="${c.id}" data-class-name="${escapeHtml(c.name)}">
@@ -1411,6 +1524,32 @@
             feedback.className = 'badge-wrong';
             feedback.style.display = 'block';
             feedback.textContent = 'Ошибка: ' + err.message;
+        }
+    }
+
+    async function toggleUserTeacherTier(userId, nextTier, displayName) {
+        if (!currentTeacher || currentTeacher.role !== 'admin') {
+            alert('Изменять тариф учителя может только администратор.');
+            return;
+        }
+        const label = displayName ? ` «${displayName}»` : '';
+        const msg = nextTier === 'full'
+            ? `Повысить учителя${label} до полного тарифа (без ограничений по классам и ученикам)?`
+            : `Понизить учителя${label} до базового тарифа (до 2 классов и до 5 учеников в классе)?`;
+        if (!confirm(msg)) return;
+
+        try {
+            const res = await fetch(`/api/admin/users/${userId}/tier`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tier: nextTier })
+            });
+            const d = await safeParseJsonResponse(res);
+            if (!res.ok || !d.success) throw new Error(d.error || 'Не удалось изменить тариф');
+            showToast(nextTier === 'full' ? `Учитель${label} переведён на полный тариф` : `Учитель${label} переведён на базовый тариф`);
+            loadAllUsers();
+        } catch(e) {
+            alert('Ошибка изменения тарифа: ' + e.message);
         }
     }
 

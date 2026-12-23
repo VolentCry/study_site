@@ -188,16 +188,20 @@ def api_auth_me():
         return jsonify({'loggedIn': False})
 
     role = user.get('role', 'student')
+    tariff = db.get_teacher_tariff(user) if role in ('teacher', 'admin') else None
     user_resp = {
         'id': user['id'],
         'username': user['username'],
         'displayName': user['display_name'],
         'role': role,
+        'teacherTier': user.get('teacher_tier') or user.get('teacherTier') or 'basic',
         'createdAt': user['created_at'],
         'lastLogin': user['last_login'],
         'parentCode': user.get('parent_code') or user.get('parentCode'),
         'schoolGrade': user.get('school_grade') or user.get('schoolGrade') or ''
     }
+    if tariff is not None:
+        user_resp['tariff'] = tariff
     if role == 'parent':
         user_resp['linkedStudents'] = db.get_linked_students_for_parent(user['id'])
 
@@ -295,9 +299,12 @@ def api_auth_login():
         'username': user['username'],
         'displayName': user['display_name'],
         'role': role,
+        'teacherTier': user.get('teacher_tier') or user.get('teacherTier') or 'basic',
         'parentCode': user.get('parent_code') or user.get('parentCode'),
         'schoolGrade': user.get('school_grade') or user.get('schoolGrade') or ''
     }
+    if role in ('teacher', 'admin'):
+        user_resp['tariff'] = db.get_teacher_tariff(user)
     if role == 'parent':
         user_resp['linkedStudents'] = db.get_linked_students_for_parent(user['id'])
 
@@ -384,13 +391,16 @@ def api_teacher_become():
     db.set_user_role(user_id, 'teacher')
     session['role'] = 'teacher'
     user = db.get_user_by_id(user_id)
+    tariff = db.get_teacher_tariff(user)
     return jsonify({
         'success': True,
         'user': {
             'id': user['id'],
             'username': user['username'],
             'displayName': user['display_name'],
-            'role': 'teacher'
+            'role': 'teacher',
+            'teacherTier': tariff['tier'],
+            'tariff': tariff
         }
     })
 
@@ -435,6 +445,7 @@ def api_teacher_dashboard():
         return err
 
     stats = db.get_teacher_dashboard_stats(teacher['id'])
+    tariff = db.get_teacher_tariff(teacher)
     resp_data = {
         'success': True,
         'stats': stats,
@@ -442,7 +453,9 @@ def api_teacher_dashboard():
             'id': teacher['id'],
             'username': teacher['username'],
             'displayName': teacher['display_name'],
-            'role': teacher.get('role', 'teacher')
+            'role': teacher.get('role', 'teacher'),
+            'teacherTier': tariff['tier'],
+            'tariff': tariff
         }
     }
     if teacher.get('role') == 'admin':
@@ -473,8 +486,15 @@ def api_teacher_create_class():
     description = str(payload.get('description', '')).strip()
 
     try:
-        new_class = db.create_class(teacher['id'], name, description)
+        new_class = db.create_class(
+            teacher['id'],
+            name,
+            description,
+            enforce_limits=(teacher.get('role') != 'admin')
+        )
         return jsonify({'success': True, 'class': new_class})
+    except db.TariffLimitError as e:
+        return jsonify({'success': False, 'error': str(e), 'code': e.code}), 403
     except ValueError as e:
         return jsonify({'success': False, 'error': str(e)}), 400
 
@@ -541,7 +561,14 @@ def api_teacher_add_student(class_id: int):
     if not student:
         return jsonify({'success': False, 'error': 'Ученик не найден в базе данных.'}), 404
 
-    ok = db.add_student_to_class(class_id, int(student_id))
+    try:
+        ok = db.add_student_to_class(
+            class_id,
+            int(student_id),
+            enforce_limits=(teacher.get('role') != 'admin')
+        )
+    except db.TariffLimitError as e:
+        return jsonify({'success': False, 'error': str(e), 'code': e.code}), 403
     return jsonify({'success': True, 'added': ok, 'student': student})
 
 
@@ -599,6 +626,41 @@ def api_teacher_set_user_role(user_id: int):
         if not ok:
             return jsonify({'success': False, 'error': 'Пользователь не найден.'}), 404
         return jsonify({'success': True, 'userId': user_id, 'newRole': new_role})
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+
+
+@app.route('/api/admin/users/<int:user_id>/tier', methods=['POST', 'PUT'])
+def api_admin_set_user_tier(user_id: int):
+    """Повышение или понижение тарифа учителя ('basic' / 'full'). Доступно только администратору."""
+    admin, err = check_admin_auth()
+    if err:
+        return err
+
+    target_user = db.get_user_by_id(user_id)
+    if not target_user:
+        return jsonify({'success': False, 'error': 'Пользователь не найден.'}), 404
+
+    if target_user.get('role') != 'teacher':
+        return jsonify({'success': False, 'error': 'Изменить тариф можно только пользователю с ролью учителя.'}), 400
+
+    payload = request.get_json(silent=True) or {}
+    new_tier = str(payload.get('tier') or '').strip().lower()
+    if new_tier not in db.TEACHER_TIERS:
+        return jsonify({'success': False, 'error': 'Укажите корректный тариф: basic или full.'}), 400
+
+    try:
+        ok = db.set_user_teacher_tier(user_id, new_tier)
+        if not ok:
+            return jsonify({'success': False, 'error': 'Пользователь не найден.'}), 404
+        updated = db.get_user_by_id(user_id)
+        tariff = db.get_teacher_tariff(updated)
+        return jsonify({
+            'success': True,
+            'userId': user_id,
+            'teacherTier': tariff['tier'],
+            'tariff': tariff
+        })
     except ValueError as e:
         return jsonify({'success': False, 'error': str(e)}), 400
 

@@ -29,6 +29,48 @@ DB_PATH = BASE_DIR / 'study_site.db'
 # Символы для генерации индивидуального кода ученика для родителей (без легко путаемых O/0, I/1/L)
 PARENT_CODE_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 
+# Тарификация учителей по умолчанию (кроме администраторов и учителей на полном тарифе)
+TEACHER_TIERS = ('basic', 'full')
+TEACHER_BASIC_MAX_CLASSES = 2
+TEACHER_BASIC_MAX_STUDENTS_PER_CLASS = 5
+
+
+class TariffLimitError(ValueError):
+    """Исключение при превышении лимита базового тарифа учителя."""
+
+    def __init__(self, message: str, code: str = 'TARIFF_LIMIT_REACHED'):
+        super().__init__(message)
+        self.code = code
+
+
+def get_teacher_tariff(user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Возвращает нормализованную информацию о тарифе и лимитах учителя/админа."""
+    role = (user or {}).get('role') or 'student'
+    raw_tier = ((user or {}).get('teacher_tier') or (user or {}).get('teacherTier') or 'basic').strip().lower()
+    if role == 'admin':
+        return {
+            'tier': 'full',
+            'isUnlimited': True,
+            'maxClasses': None,
+            'maxStudentsPerClass': None,
+            'label': 'Безлимит (Админ)'
+        }
+    if role == 'teacher' and raw_tier == 'full':
+        return {
+            'tier': 'full',
+            'isUnlimited': True,
+            'maxClasses': None,
+            'maxStudentsPerClass': None,
+            'label': 'Полный'
+        }
+    return {
+        'tier': 'basic',
+        'isUnlimited': False,
+        'maxClasses': TEACHER_BASIC_MAX_CLASSES,
+        'maxStudentsPerClass': TEACHER_BASIC_MAX_STUDENTS_PER_CLASS,
+        'label': 'Базовый'
+    }
+
 STUDENT_LESSONS_JOIN_WHERE = """
     LEFT JOIN class_members cm ON l.class_id = cm.class_id AND cm.student_id = ?
     WHERE (l.student_id = ? OR (l.student_id IS NULL AND cm.student_id IS NOT NULL))
@@ -185,6 +227,13 @@ def init_db() -> None:
             # Миграция: school_grade (класс обучения в школе: 1..11)
             if 'school_grade' not in cols:
                 conn.execute("ALTER TABLE users ADD COLUMN school_grade TEXT DEFAULT '';")
+
+            # Миграция: teacher_tier (тариф учителя: 'basic' по умолчанию, 'full' — полный)
+            if 'teacher_tier' not in cols:
+                conn.execute("ALTER TABLE users ADD COLUMN teacher_tier TEXT DEFAULT 'basic';")
+            conn.execute(
+                "UPDATE users SET teacher_tier = 'basic' WHERE teacher_tier IS NULL OR teacher_tier = '' OR teacher_tier NOT IN ('basic', 'full');"
+            )
 
             # Заполняем parent_code для существующих учеников без кода
             cursor.execute("SELECT id FROM users WHERE (role = 'student' OR role IS NULL) AND (parent_code IS NULL OR parent_code = '');")
@@ -656,12 +705,13 @@ def create_user(
             if clean_role == 'student':
                 parent_code = generate_unique_parent_code(cursor)
 
+            teacher_tier = 'full' if clean_role == 'admin' else 'basic'
             cursor.execute(
                 '''
-                INSERT INTO users (username, display_name, password_hash, created_at, last_login, role, parent_code)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO users (username, display_name, password_hash, created_at, last_login, role, parent_code, teacher_tier)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ''',
-                (username_clean, display_name_clean, password_hash, now_iso, now_iso, clean_role, parent_code)
+                (username_clean, display_name_clean, password_hash, now_iso, now_iso, clean_role, parent_code, teacher_tier)
             )
             user_id = cursor.lastrowid
 
@@ -701,6 +751,8 @@ def create_user(
             'username': username_clean,
             'display_name': display_name_clean,
             'role': clean_role,
+            'teacher_tier': teacher_tier,
+            'teacherTier': teacher_tier,
             'parent_code': parent_code,
             'parentCode': parent_code,
             'created_at': now_iso,
@@ -742,7 +794,7 @@ def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
     try:
         cursor = conn.cursor()
         cursor.execute(
-            'SELECT id, username, display_name, password_hash, created_at, last_login, role, parent_code, school_grade FROM users WHERE username = ? COLLATE NOCASE',
+            'SELECT id, username, display_name, password_hash, created_at, last_login, role, parent_code, school_grade, teacher_tier FROM users WHERE username = ? COLLATE NOCASE',
             (username_clean,)
         )
         row = cursor.fetchone()
@@ -757,11 +809,15 @@ def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
         with conn:
             conn.execute('UPDATE users SET last_login = ? WHERE id = ?', (now_iso, row['id']))
 
+        role_val = row['role'] or 'student'
+        tier_val = 'full' if role_val == 'admin' else (row['teacher_tier'] or 'basic')
         return {
             'id': row['id'],
             'username': row['username'],
             'display_name': row['display_name'],
-            'role': row['role'] or 'student',
+            'role': role_val,
+            'teacher_tier': tier_val,
+            'teacherTier': tier_val,
             'parent_code': row['parent_code'],
             'school_grade': row['school_grade'] or '',
             'parentCode': row['parent_code'],
@@ -778,7 +834,7 @@ def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
     try:
         cursor = conn.cursor()
         cursor.execute(
-            'SELECT id, username, display_name, created_at, last_login, role, parent_code, school_grade FROM users WHERE id = ?',
+            'SELECT id, username, display_name, created_at, last_login, role, parent_code, school_grade, teacher_tier FROM users WHERE id = ?',
             (user_id,)
         )
         row = cursor.fetchone()
@@ -787,6 +843,9 @@ def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
         res = dict(row)
         if not res.get('role'):
             res['role'] = 'student'
+        tier_val = 'full' if res['role'] == 'admin' else (res.get('teacher_tier') or 'basic')
+        res['teacher_tier'] = tier_val
+        res['teacherTier'] = tier_val
         res['parentCode'] = res.get('parent_code')
         res['schoolGrade'] = res.get('school_grade') or ''
         return res
@@ -802,7 +861,7 @@ def get_user_by_username(username: str) -> Optional[Dict[str, Any]]:
     try:
         cursor = conn.cursor()
         cursor.execute(
-            'SELECT id, username, display_name, created_at, last_login, role, parent_code FROM users WHERE username = ? COLLATE NOCASE',
+            'SELECT id, username, display_name, created_at, last_login, role, parent_code, teacher_tier FROM users WHERE username = ? COLLATE NOCASE',
             (username.strip(),)
         )
         row = cursor.fetchone()
@@ -811,6 +870,9 @@ def get_user_by_username(username: str) -> Optional[Dict[str, Any]]:
         res = dict(row)
         if not res.get('role'):
             res['role'] = 'student'
+        tier_val = 'full' if res['role'] == 'admin' else (res.get('teacher_tier') or 'basic')
+        res['teacher_tier'] = tier_val
+        res['teacherTier'] = tier_val
         res['parentCode'] = res.get('parent_code')
         return res
     finally:
@@ -846,6 +908,24 @@ def set_user_role_by_username(username: str, role: str) -> bool:
     if not user:
         return False
     return set_user_role(user['id'], role)
+
+
+def set_user_teacher_tier(user_id: int, tier: str) -> bool:
+    """Устанавливает тариф учителя ('basic' или 'full')."""
+    clean_tier = (tier or '').strip().lower()
+    if clean_tier not in TEACHER_TIERS:
+        raise ValueError("Некорректный тариф учителя. Допустимые значения: basic, full.")
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        with conn:
+            cursor.execute(
+                'UPDATE users SET teacher_tier = ? WHERE id = ?',
+                (clean_tier, user_id)
+            )
+            return cursor.rowcount > 0
+    finally:
+        conn.close()
 
 
 def delete_user(user_id: int) -> bool:
@@ -1076,8 +1156,8 @@ def save_user_data(user_id: int, payload: Dict[str, Any]) -> str:
 # ФУНКЦИИ УПРАВЛЕНИЯ КЛАССАМИ И АДМИН-ПАНЕЛЬЮ УЧИТЕЛЯ
 # ============================================================================
 
-def create_class(teacher_id: int, name: str, description: str = '') -> Dict[str, Any]:
-    """Создаёт новый класс учителя."""
+def create_class(teacher_id: int, name: str, description: str = '', enforce_limits: bool = True) -> Dict[str, Any]:
+    """Создаёт новый класс учителя с проверкой лимита тарифа."""
     clean_name = (name or '').strip()
     if not clean_name:
         raise ValueError("Название класса не может быть пустым.")
@@ -1092,6 +1172,20 @@ def create_class(teacher_id: int, name: str, description: str = '') -> Dict[str,
         cursor = conn.cursor()
         with conn:
             cursor = conn.cursor()
+            if enforce_limits:
+                cursor.execute('SELECT role, teacher_tier FROM users WHERE id = ?', (teacher_id,))
+                owner = cursor.fetchone()
+                owner_role = (owner['role'] if owner else 'teacher') or 'teacher'
+                owner_tier = (owner['teacher_tier'] if owner else 'basic') or 'basic'
+                if owner_role != 'admin' and owner_tier != 'full':
+                    cursor.execute('SELECT COUNT(*) AS cnt FROM classes WHERE teacher_id = ?', (teacher_id,))
+                    current_count = int(cursor.fetchone()['cnt'] or 0)
+                    if current_count >= TEACHER_BASIC_MAX_CLASSES:
+                        raise TariffLimitError(
+                            f"На базовом тарифе можно создать не более {TEACHER_BASIC_MAX_CLASSES} классов. "
+                            f"Для перехода на полный тариф обратитесь к администратору.",
+                            code='CLASS_LIMIT_REACHED'
+                        )
             cursor.execute(
                 '''
                 INSERT INTO classes (teacher_id, name, description, created_at)
@@ -1236,14 +1330,44 @@ def get_class_details(
         conn.close()
 
 
-def add_student_to_class(class_id: int, student_id: int) -> bool:
-    """Добавляет ученика в класс."""
+def add_student_to_class(class_id: int, student_id: int, enforce_limits: bool = True) -> bool:
+    """Добавляет ученика в класс с проверкой лимита тарифа."""
     now_iso = datetime.now(timezone.utc).isoformat()
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
         with conn:
             cursor = conn.cursor()
+            cursor.execute(
+                'SELECT 1 FROM class_members WHERE class_id = ? AND student_id = ?',
+                (class_id, student_id)
+            )
+            if cursor.fetchone():
+                return False
+
+            if enforce_limits:
+                cursor.execute(
+                    '''
+                    SELECT u.role, u.teacher_tier
+                    FROM classes c
+                    JOIN users u ON c.teacher_id = u.id
+                    WHERE c.id = ?
+                    ''',
+                    (class_id,)
+                )
+                owner = cursor.fetchone()
+                owner_role = (owner['role'] if owner else 'teacher') or 'teacher'
+                owner_tier = (owner['teacher_tier'] if owner else 'basic') or 'basic'
+                if owner_role != 'admin' and owner_tier != 'full':
+                    cursor.execute('SELECT COUNT(*) AS cnt FROM class_members WHERE class_id = ?', (class_id,))
+                    current_count = int(cursor.fetchone()['cnt'] or 0)
+                    if current_count >= TEACHER_BASIC_MAX_STUDENTS_PER_CLASS:
+                        raise TariffLimitError(
+                            f"На базовом тарифе в одном классе может быть не более {TEACHER_BASIC_MAX_STUDENTS_PER_CLASS} учеников. "
+                            f"Для перехода на полный тариф обратитесь к администратору.",
+                            code='STUDENT_LIMIT_REACHED'
+                        )
+
             cursor.execute(
                 '''
                 INSERT OR IGNORE INTO class_members (class_id, student_id, joined_at)
@@ -1286,7 +1410,7 @@ def get_all_users_for_teacher(
         cursor = conn.cursor()
         aliases = get_teacher_student_aliases(teacher_id, conn=conn) if teacher_id is not None else {}
         query = '''
-            SELECT u.id, u.username, u.display_name, u.role, u.created_at, u.last_login,
+            SELECT u.id, u.username, u.display_name, u.role, u.teacher_tier, u.created_at, u.last_login,
                    d.avatar_frame, d.user_xp, d.bonus_xp, d.total_solved, d.metrics_json, d.updated_at
             FROM users u
             LEFT JOIN user_data d ON u.id = d.user_id
@@ -1340,13 +1464,16 @@ def get_all_users_for_teacher(
             final_solved = max(int(r['total_solved'] or 0), calc_solved)
 
             custom_name = aliases.get(uid)
+            role_val = r['role'] or 'student'
+            tier_val = 'full' if role_val == 'admin' else (r['teacher_tier'] or 'basic')
             users.append({
                 'id': uid,
                 'username': r['username'],
                 'displayName': custom_name or r['display_name'],
                 'originalDisplayName': r['display_name'],
                 'teacherCustomName': custom_name or '',
-                'role': r['role'] or 'student',
+                'role': role_val,
+                'teacherTier': tier_val,
                 'createdAt': r['created_at'],
                 'lastLogin': r['last_login'],
                 'avatarFrame': r['avatar_frame'] or 'orbit',
