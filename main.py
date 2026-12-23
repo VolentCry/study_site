@@ -1962,6 +1962,51 @@ def serve_file(subpath: str):
     abort(404)
 
 
+YANDEX_METRIKA_COUNTER_ID = 115456479
+YANDEX_METRIKA_SNIPPET = """
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115456479', 'ym');
+
+    ym(115456479, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115456479" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+"""
+
+
+@app.after_request
+def inject_yandex_metrika(response):
+    """Подключает счётчик Яндекс Метрики ко всем HTML-страницам в одном месте."""
+    if request.method not in ('GET', 'HEAD') or request.path.startswith('/api/'):
+        return response
+    if response.status_code != 200 or not (response.content_type or '').startswith('text/html'):
+        return response
+    host = (request.host or '').split(':', 1)[0].lower()
+    if host in ('localhost', '127.0.0.1'):
+        return response
+
+    response.direct_passthrough = False
+    html = response.get_data(as_text=True)
+    if 'mc.yandex.ru/metrika/tag.js' in html:
+        return response
+
+    if '</head>' in html:
+        html = html.replace('</head>', f'{YANDEX_METRIKA_SNIPPET}</head>', 1)
+    elif '</body>' in html:
+        html = html.replace('</body>', f'{YANDEX_METRIKA_SNIPPET}</body>', 1)
+    else:
+        return response
+
+    response.set_data(html)
+    return response
+
+
 @app.errorhandler(404)
 def page_not_found(e):
     """Для API всегда возвращаем JSON, для страниц — 404.html."""
