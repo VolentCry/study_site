@@ -61,6 +61,345 @@
         box-shadow: none;
       }
 
+      #inf-code-stage {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .hero-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+        align-items: center;
+        gap: clamp(2rem, 4.5vw, 4.5rem);
+        max-width: 1280px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 2;
+      }
+
+      .hero-split .hero-content {
+        margin-left: 0;
+        max-width: 640px;
+      }
+
+      .hero-code-panel {
+        position: relative;
+        z-index: 3;
+        perspective: 1100px;
+        justify-self: end;
+        width: 100%;
+        max-width: 470px;
+      }
+
+      .code-window {
+        position: relative;
+        border-radius: 20px;
+        background: rgba(11, 20, 19, 0.84);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(142, 232, 197, 0.28);
+        box-shadow:
+          0 28px 64px rgba(0, 0, 0, 0.45),
+          0 0 0 1px rgba(142, 232, 197, 0.06) inset,
+          0 0 48px rgba(142, 232, 197, 0.08);
+        overflow: hidden;
+        transform-style: preserve-3d;
+        transition: transform 0.28s var(--ease-out), border-color 0.25s, box-shadow 0.25s;
+      }
+
+      .code-window:hover {
+        border-color: rgba(142, 232, 197, 0.48);
+        box-shadow:
+          0 32px 72px rgba(0, 0, 0, 0.52),
+          0 0 60px rgba(142, 232, 197, 0.14);
+      }
+
+      [data-theme="light"] .code-window {
+        background: rgba(255, 255, 255, 0.86);
+        border-color: rgba(30, 67, 58, 0.2);
+        box-shadow:
+          0 24px 60px rgba(30, 67, 58, 0.13),
+          0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      }
+
+      [data-theme="light"] .code-window:hover {
+        border-color: rgba(30, 67, 58, 0.36);
+        box-shadow:
+          0 28px 66px rgba(30, 67, 58, 0.18),
+          0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+      }
+
+      .code-window-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid rgba(142, 232, 197, 0.14);
+        background: rgba(30, 67, 58, 0.22);
+      }
+
+      [data-theme="light"] .code-window-bar {
+        border-bottom-color: rgba(30, 67, 58, 0.1);
+        background: rgba(30, 67, 58, 0.04);
+      }
+
+      .code-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .code-dots span {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: rgba(142, 232, 197, 0.28);
+      }
+      .code-dots span:nth-child(1) { background: rgba(248, 113, 113, 0.75); }
+      .code-dots span:nth-child(2) { background: rgba(251, 191, 36, 0.75); }
+      .code-dots span:nth-child(3) { background: rgba(52, 211, 153, 0.85); }
+
+      .code-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+      }
+
+      .code-tab {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: rgba(226, 232, 240, 0.65);
+        font-family: var(--f-mono);
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.24rem 0.58rem;
+        border-radius: 7px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.18s, color 0.18s, border-color 0.18s;
+      }
+
+      .code-tab:hover {
+        color: #e6fff6;
+        background: rgba(142, 232, 197, 0.08);
+      }
+
+      .code-tab.is-active {
+        color: #8ee8c5;
+        background: rgba(142, 232, 197, 0.14);
+        border-color: rgba(142, 232, 197, 0.32);
+      }
+
+      [data-theme="light"] .code-tab {
+        color: rgba(30, 67, 58, 0.62);
+      }
+      [data-theme="light"] .code-tab:hover {
+        color: #1e433a;
+        background: rgba(30, 67, 58, 0.06);
+      }
+      [data-theme="light"] .code-tab.is-active {
+        color: #1e433a;
+        background: rgba(142, 232, 197, 0.35);
+        border-color: rgba(30, 67, 58, 0.24);
+      }
+
+      .code-body {
+        padding: 1.15rem 1.2rem 1.1rem;
+        font-family: var(--f-mono);
+        font-size: 0.81rem;
+        line-height: 1.72;
+        min-height: 186px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+      }
+
+      .code-line {
+        display: flex;
+        align-items: baseline;
+        gap: 0.85rem;
+        white-space: pre;
+        min-height: 1.72em;
+      }
+
+      .code-ln {
+        width: 1.2em;
+        text-align: right;
+        color: rgba(142, 232, 197, 0.28);
+        user-select: none;
+        flex-shrink: 0;
+        font-size: 0.74rem;
+      }
+
+      [data-theme="light"] .code-ln {
+        color: rgba(30, 67, 58, 0.3);
+      }
+
+      .code-txt {
+        color: #e2e8f0;
+        overflow: hidden;
+      }
+
+      [data-theme="light"] .code-txt {
+        color: #1e293b;
+      }
+
+      /* Subtle Observatory mint/pine syntax tokens */
+      .tok-com { color: rgba(148, 163, 184, 0.72); font-style: italic; }
+      .tok-kw  { color: #8ee8c5; font-weight: 600; }
+      .tok-fn  { color: #7dd3fc; }
+      .tok-str { color: #fde68a; }
+      .tok-num { color: #f9a8d4; }
+      .tok-op  { color: #94a3b8; }
+
+      [data-theme="light"] .tok-com { color: #64748b; }
+      [data-theme="light"] .tok-kw  { color: #1e433a; font-weight: 700; }
+      [data-theme="light"] .tok-fn  { color: #0369a1; }
+      [data-theme="light"] .tok-str { color: #0f766e; }
+      [data-theme="light"] .tok-num { color: #9d174d; }
+      [data-theme="light"] .tok-op  { color: #475569; }
+
+      .code-cursor {
+        display: inline-block;
+        width: 7px;
+        height: 1.05em;
+        vertical-align: -0.15em;
+        margin-left: 2px;
+        background: #8ee8c5;
+        border-radius: 1px;
+        animation: infCursorBlink 1s steps(1) infinite;
+      }
+      [data-theme="light"] .code-cursor {
+        background: #1e433a;
+      }
+
+      @keyframes infCursorBlink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+
+      .code-output-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.78rem 1.2rem;
+        border-top: 1px solid rgba(142, 232, 197, 0.14);
+        background: rgba(30, 67, 58, 0.24);
+        font-family: var(--f-mono);
+        font-size: 0.76rem;
+      }
+
+      [data-theme="light"] .code-output-bar {
+        border-top-color: rgba(30, 67, 58, 0.1);
+        background: rgba(30, 67, 58, 0.045);
+      }
+
+      .code-output-text {
+        color: #8ee8c5;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      [data-theme="light"] .code-output-text {
+        color: #1e433a;
+      }
+
+      .code-run-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.68rem;
+        border-radius: 999px;
+        border: 1px solid rgba(142, 232, 197, 0.34);
+        background: rgba(142, 232, 197, 0.1);
+        color: #e6fff6;
+        font-family: var(--f-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.18s, border-color 0.18s, transform 0.18s;
+      }
+
+      .code-run-btn:hover {
+        background: rgba(142, 232, 197, 0.2);
+        border-color: rgba(142, 232, 197, 0.6);
+        transform: translateY(-1px);
+      }
+
+      [data-theme="light"] .code-run-btn {
+        border-color: rgba(30, 67, 58, 0.26);
+        background: rgba(30, 67, 58, 0.08);
+        color: #1e433a;
+      }
+
+      [data-theme="light"] .code-run-btn:hover {
+        background: rgba(30, 67, 58, 0.15);
+      }
+
+      .code-chip-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        margin-top: 0.8rem;
+        flex-wrap: wrap;
+      }
+
+      .code-meta-chip {
+        font-family: var(--f-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        padding: 0.22rem 0.62rem;
+        border-radius: var(--r-pill);
+        border: 1px solid rgba(142, 232, 197, 0.24);
+        background: rgba(11, 20, 19, 0.55);
+        color: #8ee8c5;
+        backdrop-filter: blur(8px);
+      }
+
+      [data-theme="light"] .code-meta-chip {
+        border-color: rgba(30, 67, 58, 0.16);
+        background: rgba(255, 255, 255, 0.78);
+        color: #1e433a;
+      }
+
+      @media (max-width: 1024px) {
+        .hero-split {
+          grid-template-columns: 1fr;
+          gap: 2.25rem;
+        }
+        .hero-code-panel {
+          justify-self: start;
+          max-width: 520px;
+        }
+        .code-chip-row {
+          justify-content: flex-start;
+        }
+      }
+
+      @media (max-width: 540px) {
+        .code-body {
+          font-size: 0.72rem;
+          padding: 0.95rem 0.9rem;
+          min-height: 165px;
+        }
+        .code-output-bar {
+          padding: 0.68rem 0.9rem;
+          font-size: 0.7rem;
+        }
+      }
+
       .hero-section {
         background:
           radial-gradient(ellipse 68% 60% at 14% 22%, rgba(142, 232, 197, 0.14), transparent 70%),
@@ -498,49 +837,74 @@
       <!-- HERO SECTION -->
       <section class="hero-section" aria-labelledby="hub-title">
         <div class="canvas-container" aria-hidden="true">
-          <canvas id="cosmic-stage" data-palette="informatics" width="1200" height="700"></canvas>
+          <canvas id="inf-code-stage" width="1200" height="700"></canvas>
         </div>
 
         <div class="shell">
-          <div class="hero-content">
-            <div class="hero-badge">
-              <span>✦</span> Информатика · ОГЭ 9 класс · Часть 1
+          <div class="hero-split">
+            <div class="hero-content">
+              <div class="hero-badge">
+                <span>✦</span> Информатика · ОГЭ 9 класс · Часть 1
+              </div>
+
+              <h1 id="hub-title" class="hero-title">
+                Информатика <br />
+                <span class="title-gradient">ОГЭ №1–10</span>
+              </h1>
+
+              <p class="hero-lead">
+                Десять интерактивных тренажёров с генерацией прототипов Части 1 по спецификации ФИПИ: кодирование, алгебра логики, графы, алгоритмы и системы счисления с разбором каждого шага.
+              </p>
+
+              <div class="hero-actions">
+                <a href="#oge-trainers" class="btn btn-primary">
+                  <span>Перейти к тренажёрам (№1–10) ↓</span>
+                </a>
+                <a href="#cheatsheets" class="btn btn-secondary">
+                  <span>Шпаргалки и формулы</span>
+                </a>
+              </div>
+
+              <div class="hero-metrics" aria-label="Твой прогресс по ОГЭ Информатика">
+                <div>
+                  <div class="metric-value" id="hub-stat-active">0 / 10</div>
+                  <div class="metric-label">Освоено заданий ОГЭ</div>
+                </div>
+                <div>
+                  <div class="metric-value" id="hub-stat-solved">0</div>
+                  <div class="metric-label">Решено задач</div>
+                </div>
+                <div>
+                  <div class="metric-value" id="hub-stat-streak">0 🔥</div>
+                  <div class="metric-label">Лучшая серия</div>
+                </div>
+                <div>
+                  <div class="metric-value">10</div>
+                  <div class="metric-label">Баллов в Части 1</div>
+                </div>
+              </div>
             </div>
 
-            <h1 id="hub-title" class="hero-title">
-              Информатика <br />
-              <span class="title-gradient">ОГЭ №1–10</span>
-            </h1>
-
-            <p class="hero-lead">
-              Десять интерактивных тренажёров с генерацией прототипов Части 1 по спецификации ФИПИ: кодирование, алгебра логики, графы, алгоритмы и системы счисления с разбором каждого шага.
-            </p>
-
-            <div class="hero-actions">
-              <a href="#oge-trainers" class="btn btn-primary">
-                <span>Перейти к тренажёрам (№1–10) ↓</span>
-              </a>
-              <a href="#cheatsheets" class="btn btn-secondary">
-                <span>Шпаргалки и формулы</span>
-              </a>
-            </div>
-
-            <div class="hero-metrics" aria-label="Твой прогресс по ОГЭ Информатика">
-              <div>
-                <div class="metric-value" id="hub-stat-active">0 / 10</div>
-                <div class="metric-label">Освоено заданий ОГЭ</div>
+            <!-- Interactive Code Terminal Visual -->
+            <div class="hero-code-panel" aria-label="Пример интерактивного кода к заданиям ОГЭ">
+              <div class="code-window" id="inf-code-window">
+                <div class="code-window-bar">
+                  <div class="code-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <div class="code-tabs" role="tablist" aria-label="Примеры программ ОГЭ">
+                    <button type="button" class="code-tab is-active" data-snippet="logic" role="tab" aria-selected="true">logic.py</button>
+                    <button type="button" class="code-tab" data-snippet="paths" role="tab" aria-selected="false">paths.py</button>
+                    <button type="button" class="code-tab" data-snippet="radix" role="tab" aria-selected="false">radix.py</button>
+                  </div>
+                </div>
+                <div class="code-body" id="inf-code-body" aria-live="off"></div>
+                <div class="code-output-bar">
+                  <span class="code-output-text" id="inf-code-output">&gt;&gt;&gt; ожидание запуска...</span>
+                  <button type="button" class="code-run-btn" id="inf-code-run" title="Запустить пример заново">▶ Run</button>
+                </div>
               </div>
-              <div>
-                <div class="metric-value" id="hub-stat-solved">0</div>
-                <div class="metric-label">Решено задач</div>
-              </div>
-              <div>
-                <div class="metric-value" id="hub-stat-streak">0 🔥</div>
-                <div class="metric-label">Лучшая серия</div>
-              </div>
-              <div>
-                <div class="metric-value">10</div>
-                <div class="metric-label">Баллов в Части 1</div>
+              <div class="code-chip-row" aria-hidden="true">
+                <span class="code-meta-chip" id="inf-code-tag">ОГЭ №3 · Логика</span>
+                <span class="code-meta-chip">Python 3</span>
               </div>
             </div>
           </div>
@@ -801,6 +1165,308 @@ I = K · i</code>
         if (activeEl) activeEl.textContent = `${activeCount} / 10`;
         if (solvedEl) solvedEl.textContent = String(totalSolved);
         if (streakEl) streakEl.textContent = `${bestStreak} 🔥`;
+
+        // --- INTERACTIVE CODE TERMINAL & SUBTLE BINARY CANVAS ---
+        const SNIPPETS = {
+          logic: {
+            tag: 'ОГЭ №3 · Логика',
+            output: '>>> 6   # наименьшее целое x',
+            lines: [
+              [{ t: '# НЕ (x < 6) И (x чётное)', c: 'tok-com' }],
+              [{ t: 'for', c: 'tok-kw' }, { t: ' x ' }, { t: 'in', c: 'tok-kw' }, { t: ' ' }, { t: 'range', c: 'tok-fn' }, { t: '(' }, { t: '1', c: 'tok-num' }, { t: ', ' }, { t: '20', c: 'tok-num' }, { t: '):' }],
+              [{ t: '    ' }, { t: 'if', c: 'tok-kw' }, { t: ' ' }, { t: 'not', c: 'tok-kw' }, { t: ' (x < ' }, { t: '6', c: 'tok-num' }, { t: ') ' }, { t: 'and', c: 'tok-kw' }, { t: ' x % ' }, { t: '2', c: 'tok-num' }, { t: ' == ' }, { t: '0', c: 'tok-num' }, { t: ':' }],
+              [{ t: '        ' }, { t: 'print', c: 'tok-fn' }, { t: '(x)' }],
+              [{ t: '        ' }, { t: 'break', c: 'tok-kw' }]
+            ]
+          },
+          paths: {
+            tag: 'ОГЭ №9 · Графы',
+            output: '>>> 5   # маршрутов из A в E',
+            lines: [
+              [{ t: '# Число путей из A в E', c: 'tok-com' }],
+              [{ t: 'ways = {' }, { t: "'A'", c: 'tok-str' }, { t: ': ' }, { t: '1', c: 'tok-num' }, { t: '}' }],
+              [{ t: 'g = {' }, { t: "'B'", c: 'tok-str' }, { t: ': ' }, { t: "'A'", c: 'tok-str' }, { t: ', ' }, { t: "'C'", c: 'tok-str' }, { t: ': ' }, { t: "'AB'", c: 'tok-str' }, { t: ',' }],
+              [{ t: '     ' }, { t: "'D'", c: 'tok-str' }, { t: ': ' }, { t: "'BC'", c: 'tok-str' }, { t: ', ' }, { t: "'E'", c: 'tok-str' }, { t: ': ' }, { t: "'CD'", c: 'tok-str' }, { t: '}' }],
+              [{ t: 'for', c: 'tok-kw' }, { t: ' v, p ' }, { t: 'in', c: 'tok-kw' }, { t: ' g.items():' }],
+              [{ t: '    ways[v] = ' }, { t: 'sum', c: 'tok-fn' }, { t: '(ways[k] ' }, { t: 'for', c: 'tok-kw' }, { t: ' k ' }, { t: 'in', c: 'tok-kw' }, { t: ' p)' }],
+              [{ t: 'print', c: 'tok-fn' }, { t: '(ways[' }, { t: "'E'", c: 'tok-str' }, { t: '])' }]
+            ]
+          },
+          radix: {
+            tag: 'ОГЭ №10 · Системы счисления',
+            output: '>>> 2: 101010 · 8: 52 · 16: 2A',
+            lines: [
+              [{ t: '# Перевод 42 в 2, 8 и 16 СС', c: 'tok-com' }],
+              [{ t: 'n = ' }, { t: '42', c: 'tok-num' }],
+              [{ t: 'print', c: 'tok-fn' }, { t: '(f' }, { t: '"2:  {n:b}"', c: 'tok-str' }, { t: ')' }],
+              [{ t: 'print', c: 'tok-fn' }, { t: '(f' }, { t: '"8:  {n:o}"', c: 'tok-str' }, { t: ')' }],
+              [{ t: 'print', c: 'tok-fn' }, { t: '(f' }, { t: '"16: {n:X}"', c: 'tok-str' }, { t: ')' }]
+            ]
+          }
+        };
+
+        const codeBody = document.getElementById('inf-code-body');
+        const codeOutput = document.getElementById('inf-code-output');
+        const codeTag = document.getElementById('inf-code-tag');
+        const runBtn = document.getElementById('inf-code-run');
+        const codeWin = document.getElementById('inf-code-window');
+        const tabs = document.querySelectorAll('.code-tab');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let currentKey = 'logic';
+        let typeTimer = null;
+
+        function escapeHtml(s) {
+          return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function renderLineHtml(tokens, maxChars) {
+          let left = maxChars;
+          let out = '';
+          for (let i = 0; i < tokens.length; i++) {
+            if (left <= 0) break;
+            const tok = tokens[i];
+            const slice = tok.t.slice(0, left);
+            left -= slice.length;
+            out += tok.c ? `<span class="${tok.c}">${escapeHtml(slice)}</span>` : escapeHtml(slice);
+          }
+          return out;
+        }
+
+        function playSnippet(key) {
+          if (!codeBody || !SNIPPETS[key]) return;
+          currentKey = key;
+          if (typeTimer) clearInterval(typeTimer);
+          const sn = SNIPPETS[key];
+          if (codeTag) codeTag.textContent = sn.tag;
+
+          tabs.forEach((btn) => {
+            const active = btn.dataset.snippet === key;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+
+          const totalChars = sn.lines.reduce((acc, ln) => acc + ln.reduce((a, t) => a + t.t.length, 0), 0);
+
+          function drawAt(count, done) {
+            let rem = count;
+            let html = '';
+            for (let i = 0; i < sn.lines.length; i++) {
+              const line = sn.lines[i];
+              const lineLen = line.reduce((a, t) => a + t.t.length, 0);
+              const show = Math.max(0, Math.min(rem, lineLen));
+              const isCursorHere = (!done && rem >= 0 && rem <= lineLen) || (done && i === sn.lines.length - 1);
+              rem -= lineLen;
+              html += `<div class="code-line"><span class="code-ln">${i + 1}</span><span class="code-txt">${renderLineHtml(line, show)}${isCursorHere ? '<span class="code-cursor" aria-hidden="true"></span>' : ''}</span></div>`;
+            }
+            codeBody.innerHTML = html;
+            if (codeOutput) {
+              codeOutput.textContent = done ? sn.output : '>>> выполнение...';
+            }
+          }
+
+          if (reducedMotion) {
+            drawAt(totalChars, true);
+            return;
+          }
+
+          let cursor = 0;
+          drawAt(0, false);
+          typeTimer = setInterval(() => {
+            cursor += 3;
+            if (cursor >= totalChars) {
+              clearInterval(typeTimer);
+              typeTimer = null;
+              drawAt(totalChars, true);
+            } else {
+              drawAt(cursor, false);
+            }
+          }, 26);
+        }
+
+        tabs.forEach((btn) => {
+          btn.addEventListener('click', () => playSnippet(btn.dataset.snippet));
+        });
+        if (runBtn) {
+          runBtn.addEventListener('click', () => playSnippet(currentKey));
+        }
+
+        // Gentle 3D tilt on hover for the floating code window
+        if (codeWin && !reducedMotion) {
+          codeWin.addEventListener('pointermove', (e) => {
+            const r = codeWin.getBoundingClientRect();
+            const nx = (e.clientX - r.left) / r.width - 0.5;
+            const ny = (e.clientY - r.top) / r.height - 0.5;
+            codeWin.style.transform = `rotateY(${(nx * 6).toFixed(2)}deg) rotateX(${(-ny * 6).toFixed(2)}deg) translateY(-2px)`;
+          });
+          codeWin.addEventListener('pointerleave', () => {
+            codeWin.style.transform = '';
+          });
+        }
+
+        playSnippet('logic');
+
+        // Subtle binary / code-token network canvas behind hero
+        (function () {
+          const canvas = document.getElementById('inf-code-stage');
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          const GLYPHS = ['0', '1', '0', '1', '{}', '[]', '=>', '//', '!=', '&&', '0x'];
+          let W = 0;
+          let H = 0;
+          let canvasRect = { left: 0, top: 0 };
+          let animId = null;
+          let isVisible = true;
+          let nodes = [];
+          const pointer = { x: -9999, y: -9999, active: false };
+
+          function isLight() {
+            return (document.documentElement.dataset.theme || 'light') === 'light';
+          }
+
+          function updateRect() {
+            canvasRect = canvas.getBoundingClientRect();
+          }
+
+          function seedNodes() {
+            const count = Math.min(Math.max(26, Math.floor((W * H) / 26000)), 52);
+            nodes = Array.from({ length: count }, () => ({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              vx: (Math.random() - 0.35) * 0.28,
+              vy: -Math.random() * 0.28 - 0.08,
+              glyph: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
+              size: Math.random() > 0.72 ? 13 : 11,
+              baseAlpha: Math.random() * 0.32 + 0.16
+            }));
+          }
+
+          function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            W = canvas.parentElement.offsetWidth || window.innerWidth;
+            H = canvas.parentElement.offsetHeight || window.innerHeight;
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            updateRect();
+            seedNodes();
+            if (reducedMotion) render();
+          }
+
+          window.addEventListener('resize', resize, { passive: true });
+          window.addEventListener('scroll', updateRect, { passive: true });
+
+          const heroEl = canvas.closest('.hero-section') || window;
+          heroEl.addEventListener('pointermove', (e) => {
+            pointer.x = e.clientX - canvasRect.left;
+            pointer.y = e.clientY - canvasRect.top;
+            pointer.active = pointer.x >= 0 && pointer.x <= W && pointer.y >= 0 && pointer.y <= H;
+          }, { passive: true });
+          heroEl.addEventListener('pointerleave', () => { pointer.active = false; });
+
+          function render() {
+            ctx.clearRect(0, 0, W, H);
+            const light = isLight();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Update positions
+            if (!reducedMotion) {
+              for (let i = 0; i < nodes.length; i++) {
+                const n = nodes[i];
+                n.x += n.vx;
+                n.y += n.vy;
+                if (pointer.active) {
+                  const dx = n.x - pointer.x;
+                  const dy = n.y - pointer.y;
+                  const d2 = dx * dx + dy * dy;
+                  if (d2 < 22500 && d2 > 4) {
+                    const d = Math.sqrt(d2);
+                    const push = (150 - d) / 150 * 0.45;
+                    n.x += (dx / d) * push;
+                    n.y += (dy / d) * push;
+                  }
+                }
+                if (n.y < -20) { n.y = H + 20; n.x = Math.random() * W; }
+                if (n.x < -20) n.x = W + 20;
+                if (n.x > W + 20) n.x = -20;
+              }
+            }
+
+            // Orthogonal circuit-like links between nearby nodes
+            ctx.lineWidth = 0.8;
+            for (let i = 0; i < nodes.length; i++) {
+              const a = nodes[i];
+              if (W > 900 && a.x < W * 0.34) continue;
+              for (let j = i + 1; j < nodes.length; j++) {
+                const b = nodes[j];
+                if (W > 900 && b.x < W * 0.34) continue;
+                const dx = a.x - b.x;
+                const dy = a.y - b.y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < 19600) {
+                  const distFade = 1 - Math.sqrt(d2) / 140;
+                  const leftFade = W > 900 ? Math.min(1, (Math.min(a.x, b.x) - W * 0.34) / (W * 0.16)) : 0.45;
+                  const alpha = distFade * leftFade * (light ? 0.15 : 0.16);
+                  if (alpha < 0.015) continue;
+                  ctx.strokeStyle = light ? `rgba(30, 67, 58, ${alpha})` : `rgba(142, 232, 197, ${alpha})`;
+                  ctx.beginPath();
+                  ctx.moveTo(a.x, a.y);
+                  ctx.lineTo(b.x, a.y);
+                  ctx.lineTo(b.x, b.y);
+                  ctx.stroke();
+                }
+              }
+            }
+
+            // Draw binary/code glyphs
+            for (let i = 0; i < nodes.length; i++) {
+              const n = nodes[i];
+              const leftFade = W > 900 ? Math.min(1, Math.max(0, (n.x - W * 0.3) / (W * 0.2))) : 0.38;
+              const alpha = n.baseAlpha * leftFade * (light ? 0.9 : 1);
+              if (alpha < 0.03) continue;
+              ctx.font = `600 ${n.size}px "JetBrains Mono", monospace`;
+              ctx.fillStyle = light ? `rgba(30, 67, 58, ${alpha})` : `rgba(142, 232, 197, ${alpha})`;
+              ctx.fillText(n.glyph, n.x, n.y);
+            }
+
+            if (isVisible && !reducedMotion && !document.hidden) {
+              animId = requestAnimationFrame(render);
+            } else {
+              animId = null;
+            }
+          }
+
+          window.addEventListener('study-theme-changed', () => {
+            if (reducedMotion && isVisible) render();
+          });
+
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && isVisible && !reducedMotion && !animId) {
+              animId = requestAnimationFrame(render);
+            } else if (document.hidden && animId) {
+              cancelAnimationFrame(animId);
+              animId = null;
+            }
+          });
+
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              isVisible = entry.isIntersecting;
+              if (isVisible && !reducedMotion && !document.hidden && !animId) {
+                animId = requestAnimationFrame(render);
+              } else if (!isVisible && animId) {
+                cancelAnimationFrame(animId);
+                animId = null;
+              }
+            });
+          }, { threshold: 0.05 });
+
+          resize();
+          io.observe(canvas);
+          render();
+        })();
       });
     </script>
   </body>
