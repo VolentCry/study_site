@@ -22,7 +22,7 @@
         --inf-grad-dark-btn: linear-gradient(135deg, #1e433a 0%, #2b6254 100%);
       }
 
-      [data-theme="light"] {
+      html[data-theme="light"] {
         --accent: #1e433a;
         --accent-2: #2b6254;
         --accent-glow: rgba(30, 67, 58, 0.16);
@@ -651,17 +651,19 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
         gap: 1rem;
+        align-items: start;
       }
 
       .cheat-details {
         border-radius: var(--r-md);
         background: var(--surface);
         border: 1px solid var(--line);
-        transition: border-color 0.2s, box-shadow 0.2s;
+        overflow: hidden;
+        transition: border-color 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), background-color 0.28s;
       }
-      .cheat-details[open] {
+      .cheat-details[open]:not(.is-closing) {
         border-color: var(--accent);
-        box-shadow: 0 10px 26px rgba(31, 64, 55, 0.14);
+        box-shadow: 0 12px 28px rgba(31, 64, 55, 0.14);
       }
       .cheat-details summary {
         list-style: none;
@@ -676,7 +678,12 @@
         font-size: 0.94rem;
         font-weight: 700;
         color: var(--ink);
-        transition: color 0.2s, background 0.2s;
+        border-radius: var(--r-md);
+        transition: color 0.22s var(--ease-out), background 0.22s var(--ease-out);
+      }
+      .cheat-details summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -3px;
       }
       .cheat-details summary:hover {
         color: var(--accent-cyan);
@@ -688,12 +695,20 @@
       .cheat-details summary::after {
         content: "+";
         font-family: var(--f-mono);
-        font-size: 1.15rem;
+        font-size: 1.2rem;
+        line-height: 1;
         color: var(--accent-cyan);
         flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        transform: rotate(0deg);
+        transition: transform 0.28s var(--ease-out), color 0.22s;
       }
-      .cheat-details[open] summary::after {
-        content: "−";
+      .cheat-details[open]:not(.is-closing) summary::after {
+        transform: rotate(45deg);
       }
       .cheat-details summary::-webkit-details-marker { display: none; }
 
@@ -703,6 +718,7 @@
         font-size: 0.9rem;
         line-height: 1.6;
         color: var(--muted-bright);
+        transition: opacity 0.24s var(--ease-out), transform 0.28s var(--ease-out);
       }
       .cheat-body p { margin-top: 0.75rem; }
       .cheat-code {
@@ -1304,6 +1320,77 @@ I = K · i</code>
         }
 
         playSnippet('logic');
+
+        // Smooth accordion animation for cheatsheet <details> blocks
+        document.querySelectorAll('.cheat-details').forEach((details) => {
+          const summary = details.querySelector('summary');
+          const body = details.querySelector('.cheat-body');
+          if (!summary || !body) return;
+
+          let anim = null;
+          let bodyAnim = null;
+
+          summary.addEventListener('click', (e) => {
+            if (reducedMotion) return;
+            e.preventDefault();
+
+            if (anim) { anim.cancel(); anim = null; }
+            if (bodyAnim) { bodyAnim.cancel(); bodyAnim = null; }
+
+            const isClosing = details.open && !details.classList.contains('is-closing');
+            const borderOffset = details.offsetHeight - details.clientHeight;
+            const startHeight = details.offsetHeight;
+
+            if (isClosing) {
+              const endHeight = summary.offsetHeight + borderOffset;
+              details.classList.add('is-closing');
+              details.style.height = startHeight + 'px';
+
+              anim = details.animate(
+                [{ height: startHeight + 'px' }, { height: endHeight + 'px' }],
+                { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+              );
+              bodyAnim = body.animate(
+                [
+                  { opacity: 1, transform: 'translateY(0)' },
+                  { opacity: 0, transform: 'translateY(-6px)' }
+                ],
+                { duration: 180, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+              );
+
+              anim.onfinish = () => {
+                details.open = false;
+                details.classList.remove('is-closing');
+                details.style.height = '';
+                if (bodyAnim) { bodyAnim.cancel(); bodyAnim = null; }
+                anim = null;
+              };
+            } else {
+              details.classList.remove('is-closing');
+              details.style.height = startHeight + 'px';
+              details.open = true;
+              const endHeight = details.scrollHeight + borderOffset;
+
+              anim = details.animate(
+                [{ height: startHeight + 'px' }, { height: endHeight + 'px' }],
+                { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+              );
+              bodyAnim = body.animate(
+                [
+                  { opacity: 0, transform: 'translateY(-8px)' },
+                  { opacity: 1, transform: 'translateY(0)' }
+                ],
+                { duration: 300, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+              );
+
+              anim.onfinish = () => {
+                details.style.height = '';
+                bodyAnim = null;
+                anim = null;
+              };
+            }
+          });
+        });
 
         // Subtle binary / code-token network canvas behind hero
         (function () {
