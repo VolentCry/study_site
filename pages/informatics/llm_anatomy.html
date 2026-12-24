@@ -1,1220 +1,1653 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Анатомия LLM: Нейроны, Модели, Токены</title>
-  <link rel="stylesheet" href="../../assets/fonts/gf_202afd513e.css" />
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <style>
-    :root {
-      --bg: #0a0a0f;
-      --surface: #111118;
-      --surface2: #1a1a25;
-      --border: #2a2a3a;
-      --accent: #7c6aff;
-      --accent2: #ff6a9e;
-      --accent3: #00e5b0;
-      --text: #e8e8f0;
-      --muted: #888899;
-      --mono: 'IBM Plex Mono', monospace;
-      --display: 'Syne', sans-serif;
-      --body: 'Vollkorn', serif;
-    }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--body);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
+    <title>Анатомия LLM: Нейроны, Модели, Токены — НЕШкола</title>
+    <meta name="description" content="Интерактивный спецкурс НЕШколы: как устроены нейроны, механизм внимания, архитектуры LLM и токенизация текста." />
+    <link rel="canonical" href="https://neshkola.ru/pages/informatics/llm_anatomy.html" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><defs><linearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%2232%22 y2=%2232%22 gradientUnits=%22userSpaceOnUse%22><stop stop-color=%22%238ee8c5%22/><stop offset=%221%22 stop-color=%22%231e433a%22/></linearGradient></defs><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22url(%23g)%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
+    <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="../../css/main_index_style.css?v=8" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      /* --- INFORMATICS PALETTE OVER OBSERVATORY DESIGN SYSTEM --- */
+      :root {
+        --accent: #8ee8c5;
+        --accent-2: #1e433a;
+        --accent-glow: rgba(142, 232, 197, 0.28);
+        --accent-cyan: #8ee8c5;
+        --accent-cyan-glow: rgba(142, 232, 197, 0.22);
+        --accent-teal: #5eead4;
+        --accent-rose: #fb7185;
+        --accent-amber: #fbbf24;
+        --inf-grad: linear-gradient(135deg, #8ee8c5 0%, #1e433a 100%);
+        --inf-grad-btn: linear-gradient(135deg, #1e433a 0%, #2b6254 100%);
+      }
 
-    /* HEADER */
-    .header {
-      padding: 3rem 2rem 2rem;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .header::before {
-      content: '';
-      position: absolute;
-      top: -100px; left: 50%; transform: translateX(-50%);
-      width: 600px; height: 300px;
-      background: radial-gradient(ellipse, rgba(124,106,255,0.2) 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .header-eyebrow {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--accent);
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-    }
-    .header h1 {
-      font-family: var(--display);
-      font-size: clamp(2.2rem, 6vw, 4rem);
-      font-weight: 800;
-      line-height: 1.05;
-      background: linear-gradient(135deg, #e8e8f0 30%, var(--accent) 70%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 1rem;
-    }
-    .header p {
-      font-size: 1.1rem;
-      color: var(--muted);
-      max-width: 540px;
-      margin: 0 auto;
-      line-height: 1.7;
-    }
+      html[data-theme="light"] {
+        --accent: #1e433a;
+        --accent-2: #2b6254;
+        --accent-glow: rgba(30, 67, 58, 0.16);
+        --accent-cyan: #1e433a;
+        --accent-cyan-glow: rgba(30, 67, 58, 0.16);
+        --accent-teal: #0f766e;
+        --accent-rose: #be123c;
+        --accent-amber: #b45309;
+      }
 
-    /* NAV TABS */
-    .nav {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 1.5rem 2rem;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      font-family: var(--display);
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      padding: 0.6rem 1.4rem;
-      border-radius: 2px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.2s;
-      text-transform: uppercase;
-    }
-    .tab-btn:hover { border-color: var(--accent); color: var(--text); }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: white;
-    }
+      .brand-beacon {
+        background: var(--inf-grad);
+        box-shadow: 0 0 22px rgba(142, 232, 197, 0.35);
+      }
+      .brand-beacon::after {
+        border-color: rgba(142, 232, 197, 0.55);
+      }
+      .brand:hover .brand-beacon {
+        box-shadow: 0 0 26px rgba(142, 232, 197, 0.55);
+      }
 
-    /* MAIN CONTENT */
-    .content {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 2rem 1.5rem 6rem;
-    }
+      .brand-status {
+        background: rgba(30, 67, 58, 0.35);
+        border-color: rgba(142, 232, 197, 0.4);
+        color: #8ee8c5;
+      }
+      .status-dot {
+        background: #8ee8c5;
+        box-shadow: 0 0 8px #8ee8c5;
+      }
 
-    /* SECTION CARD */
-    .section-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 2rem;
-      margin-bottom: 1.5rem;
-      position: relative;
-    }
-    .section-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 3px; height: 100%;
-      background: var(--accent);
-      border-radius: 4px 0 0 4px;
-    }
-    .section-card.green::before { background: var(--accent3); }
-    .section-card.pink::before { background: var(--accent2); }
+      [data-theme="light"] .brand-status {
+        background: rgba(30, 67, 58, 0.1);
+        border-color: rgba(30, 67, 58, 0.28);
+        color: #1e433a;
+      }
+      [data-theme="light"] .status-dot {
+        background: #1e433a;
+        box-shadow: none;
+      }
 
-    .section-tag {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--accent);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      margin-bottom: 0.5rem;
-    }
-    .section-tag.green { color: var(--accent3); }
-    .section-tag.pink { color: var(--accent2); }
+      .ambient-grid {
+        background-image:
+          radial-gradient(rgba(142, 232, 197, 0.08) 1px, transparent 1px),
+          radial-gradient(ellipse 80% 50% at 50% -20%, rgba(30, 67, 58, 0.36), transparent);
+        background-size: 32px 32px, 100% 100%;
+      }
+      html[data-theme="light"] .ambient-grid {
+        background-image:
+          radial-gradient(rgba(30, 67, 58, 0.09) 1px, transparent 1px),
+          radial-gradient(ellipse 80% 50% at 50% -20%, rgba(142, 232, 197, 0.24), transparent);
+        background-size: 32px 32px, 100% 100%;
+      }
 
-    .section-title {
-      font-family: var(--display);
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 0.8rem;
-    }
-    .section-body {
-      font-size: 1.05rem;
-      line-height: 1.75;
-      color: #b8b8cc;
-    }
-    .section-body strong { color: var(--text); }
+      /* --- LLM HERO --- */
+      .llm-hero {
+        position: relative;
+        padding: clamp(2.5rem, 5vw, 4rem) 0 1.5rem;
+        text-align: center;
+        z-index: 2;
+      }
+      .llm-breadcrumbs {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--f-mono);
+        font-size: 0.76rem;
+        color: var(--muted);
+        margin-bottom: 1.25rem;
+      }
+      .llm-breadcrumbs a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .llm-breadcrumbs a:hover {
+        text-decoration: underline;
+      }
 
-    /* FORMULA BOX */
-    .formula-box {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 1rem 1.5rem;
-      font-family: var(--mono);
-      font-size: 0.9rem;
-      color: var(--accent3);
-      margin: 1.2rem 0;
-      overflow-x: auto;
-    }
+      .llm-hero .hero-badge {
+        border-color: rgba(142, 232, 197, 0.35);
+        background: linear-gradient(135deg, rgba(30, 67, 58, 0.65), rgba(30, 67, 58, 0.35));
+        color: #e6fff6;
+        margin-bottom: 1.15rem;
+      }
+      [data-theme="light"] .llm-hero .hero-badge {
+        border-color: rgba(30, 67, 58, 0.28);
+        background: linear-gradient(135deg, rgba(142, 232, 197, 0.32), rgba(30, 67, 58, 0.1));
+        color: #1e433a;
+      }
 
-    /* CANVAS wrapper */
-    .canvas-wrap {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1rem;
-      margin: 1.2rem 0;
-      text-align: center;
-    }
-    canvas { max-width: 100%; }
+      .llm-hero .hero-title {
+        font-size: clamp(2.1rem, 5vw, 3.6rem);
+        margin-bottom: 1rem;
+      }
+      .llm-hero .title-gradient {
+        background: var(--inf-grad);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      html[data-theme="light"] .llm-hero .title-gradient {
+        background: linear-gradient(135deg, #1e433a 0%, #347a68 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
 
-    /* NEURON DEMO */
-    .neuron-interactive {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      margin: 1.5rem 0;
-    }
-    @media(max-width:600px) { .neuron-interactive { grid-template-columns: 1fr; } }
+      .llm-hero-lead {
+        font-size: clamp(1rem, 1.3vw, 1.15rem);
+        color: var(--muted);
+        max-width: 620px;
+        margin: 0 auto;
+        line-height: 1.65;
+      }
 
-    .neuron-box {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1.2rem;
-    }
-    .neuron-box h4 {
-      font-family: var(--display);
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
+      /* --- TABS --- */
+      .llm-tabs {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        padding: 1.75rem 0 0.5rem;
+        position: relative;
+        z-index: 2;
+      }
+      .llm-tab-btn {
+        font-family: var(--f-body);
+        font-size: 0.88rem;
+        font-weight: 700;
+        padding: 0.68rem 1.35rem;
+        border-radius: var(--r-pill);
+        border: 1px solid var(--line-active);
+        background: var(--surface);
+        color: var(--muted-bright);
+        cursor: pointer;
+        transition: transform 0.2s var(--ease-out), border-color 0.2s, background-color 0.2s, color 0.2s, box-shadow 0.2s;
+      }
+      .llm-tab-btn:hover {
+        border-color: var(--accent);
+        color: var(--ink);
+        transform: translateY(-2px);
+      }
+      .llm-tab-btn.active {
+        background: var(--inf-grad-btn);
+        border-color: rgba(142, 232, 197, 0.45);
+        color: #ffffff;
+        box-shadow: 0 8px 24px rgba(30, 67, 58, 0.28);
+      }
+      [data-theme="light"] .llm-tab-btn {
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      }
+      [data-theme="light"] .llm-tab-btn.active {
+        box-shadow: 0 10px 24px rgba(30, 67, 58, 0.22);
+      }
 
-    /* SLIDER ROW */
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-      margin-bottom: 0.6rem;
-    }
-    .slider-label {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-      width: 80px;
-      flex-shrink: 0;
-    }
-    input[type=range] {
-      flex: 1;
-      accent-color: var(--accent);
-      height: 3px;
-    }
-    .slider-val {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--accent3);
-      width: 38px;
-      text-align: right;
-    }
+      /* --- CONTENT WRAP --- */
+      .llm-content {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 1.75rem clamp(1rem, 3vw, 2rem) 5rem;
+        position: relative;
+        z-index: 2;
+      }
 
-    /* OUTPUT BAR */
-    .output-bar-wrap {
-      margin-top: 1rem;
-    }
-    .output-bar-label {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 0.4rem;
-    }
-    .output-bar {
-      height: 28px;
-      background: var(--border);
-      border-radius: 2px;
-      overflow: hidden;
-      position: relative;
-    }
-    .output-bar-fill {
-      height: 100%;
-      transition: width 0.3s ease;
-      display: flex;
-      align-items: center;
-      padding-left: 0.5rem;
-    }
-    .output-bar-fill span {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: white;
-      white-space: nowrap;
-    }
+      .llm-tab-panel {
+        animation: llmFadeSlide 0.3s var(--ease-out);
+      }
+      @keyframes llmFadeSlide {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
 
-    /* TOKENIZER */
-    .token-input-area {
-      width: 100%;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 0.8rem 1rem;
-      font-family: var(--mono);
-      font-size: 0.9rem;
-      color: var(--text);
-      outline: none;
-      resize: none;
-      transition: border-color 0.2s;
-      margin-bottom: 0.8rem;
-    }
-    .token-input-area:focus { border-color: var(--accent); }
+      /* --- SECTION CARDS --- */
+      .llm-card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--r-lg);
+        padding: clamp(1.35rem, 2.8vw, 2rem);
+        margin-bottom: 1.35rem;
+        overflow: hidden;
+        transition: border-color 0.25s, box-shadow 0.25s;
+      }
+      .llm-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--inf-grad);
+        opacity: 0.9;
+      }
+      .llm-card.teal::before {
+        background: linear-gradient(90deg, #14b8a6 0%, #8ee8c5 100%);
+      }
+      .llm-card.rose::before {
+        background: linear-gradient(90deg, #fb7185 0%, #f59e0b 100%);
+      }
+      [data-theme="light"] .llm-card {
+        box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+      }
 
-    .token-display {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      min-height: 48px;
-      margin-bottom: 1rem;
-      padding: 0.5rem;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-    }
-    .token-chip {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      padding: 0.25rem 0.5rem;
-      border-radius: 2px;
-      cursor: default;
-      transition: transform 0.15s;
-      animation: chipIn 0.2s ease;
-    }
-    .token-chip:hover { transform: translateY(-2px); }
-    @keyframes chipIn {
-      from { opacity: 0; transform: scale(0.8); }
-      to   { opacity: 1; transform: scale(1); }
-    }
+      .llm-card-tag {
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--f-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: rgba(142, 232, 197, 0.12);
+        border: 1px solid rgba(142, 232, 197, 0.28);
+        padding: 0.22rem 0.65rem;
+        border-radius: var(--r-pill);
+        margin-bottom: 0.85rem;
+      }
+      html[data-theme="light"] .llm-card-tag {
+        background: rgba(30, 67, 58, 0.08);
+        border-color: rgba(30, 67, 58, 0.22);
+      }
+      .llm-card-tag.teal {
+        color: var(--accent-teal);
+        background: rgba(20, 184, 166, 0.12);
+        border-color: rgba(20, 184, 166, 0.3);
+      }
+      .llm-card-tag.rose {
+        color: var(--accent-rose);
+        background: rgba(251, 113, 133, 0.12);
+        border-color: rgba(251, 113, 133, 0.3);
+      }
 
-    .token-stats {
-      display: flex;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-    }
-    .stat-item {
-      text-align: center;
-    }
-    .stat-val {
-      font-family: var(--display);
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--accent);
-    }
-    .stat-label {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
+      .llm-card-title {
+        font-family: var(--f-display);
+        font-size: clamp(1.18rem, 2.2vw, 1.5rem);
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.25;
+        margin-bottom: 0.8rem;
+      }
+      .llm-card-body {
+        font-size: 0.98rem;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+      .llm-card-body strong {
+        color: var(--ink);
+      }
 
-    /* LANG COMPARE */
-    .lang-compare {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-    @media(max-width:600px) { .lang-compare { grid-template-columns: 1fr; } }
-    .lang-block {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1rem;
-    }
-    .lang-block h4 {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 0.6rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-    .lang-tokens {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.3rem;
-    }
+      /* --- FORMULA BOX --- */
+      .formula-box {
+        background: rgba(11, 20, 19, 0.72);
+        border: 1px solid rgba(142, 232, 197, 0.28);
+        border-radius: var(--r-md);
+        padding: 1rem 1.25rem;
+        font-family: var(--f-mono);
+        font-size: 0.86rem;
+        line-height: 1.65;
+        color: #a7f3d0;
+        margin: 1.15rem 0;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      html[data-theme="light"] .formula-box {
+        background: #f1f5f9;
+        border-color: rgba(30, 67, 58, 0.22);
+        color: #1e433a;
+      }
 
-    /* MODEL CARDS */
-    .model-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1rem;
-      margin-top: 1.5rem;
-    }
-    .model-card {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1.3rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      position: relative;
-      overflow: hidden;
-    }
-    .model-card::after {
-      content: '';
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 2px;
-      background: var(--color, var(--accent));
-      transform: scaleX(0);
-      transition: transform 0.2s;
-    }
-    .model-card:hover { border-color: var(--color, var(--accent)); transform: translateY(-2px); }
-    .model-card:hover::after { transform: scaleX(1); }
-    .model-card.active { border-color: var(--color, var(--accent)); }
-    .model-card.active::after { transform: scaleX(1); }
+      /* --- NEURON INTERACTIVE --- */
+      .neuron-interactive {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        margin-top: 1.15rem;
+        align-items: stretch;
+      }
+      @media (max-width: 720px) {
+        .neuron-interactive { grid-template-columns: 1fr; }
+      }
 
-    .model-icon {
-      font-size: 2rem;
-      margin-bottom: 0.8rem;
-    }
-    .model-name {
-      font-family: var(--display);
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 0.4rem;
-    }
-    .model-short {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+      .neuron-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--line);
+        border-radius: var(--r-md);
+        padding: 1.25rem;
+      }
+      html[data-theme="light"] .neuron-box {
+        background: #f8fafc;
+      }
+      .neuron-box.canvas-box {
+        padding: 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .neuron-box h4 {
+        font-family: var(--f-mono);
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
 
-    .model-detail {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1.5rem;
-      margin-top: 1rem;
-      animation: fadeSlide 0.25s ease;
-    }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .model-detail h3 {
-      font-family: var(--display);
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-bottom: 0.8rem;
-    }
-    .model-detail p {
-      font-size: 1rem;
-      line-height: 1.7;
-      color: #b8b8cc;
-      margin-bottom: 0.8rem;
-    }
-    .model-examples {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.8rem;
-    }
-    .example-tag {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      padding: 0.3rem 0.6rem;
-      border-radius: 2px;
-      border: 1px solid;
-    }
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.65rem;
+      }
+      .slider-label {
+        font-family: var(--f-mono);
+        font-size: 0.76rem;
+        color: var(--muted-bright);
+        width: 48px;
+        flex-shrink: 0;
+        font-weight: 600;
+      }
+      .llm-content input[type="range"] {
+        flex: 1;
+        -webkit-appearance: none;
+        appearance: none;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(142, 232, 197, 0.25);
+        outline: none;
+        cursor: pointer;
+      }
+      html[data-theme="light"] .llm-content input[type="range"] {
+        background: rgba(30, 67, 58, 0.18);
+      }
+      .llm-content input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 2px solid var(--surface);
+        cursor: pointer;
+      }
+      .llm-content input[type="range"]::-moz-range-thumb {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 2px solid var(--surface);
+        cursor: pointer;
+      }
+      .slider-val {
+        font-family: var(--f-mono);
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--accent);
+        width: 38px;
+        text-align: right;
+      }
 
-    /* ATTENTION VIZ */
-    .attention-grid {
-      display: grid;
-      gap: 4px;
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      overflow-x: auto;
-      margin: 1rem 0;
-    }
-    .attention-row { display: flex; gap: 4px; align-items: center; }
-    .attention-cell {
-      width: 48px; height: 32px;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 2px;
-      font-size: 0.65rem;
-      transition: all 0.3s;
-    }
-    .attention-word {
-      width: 72px;
-      color: var(--muted);
-      text-align: right;
-      padding-right: 6px;
-      flex-shrink: 0;
-    }
+      .act-radio {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.42rem;
+        cursor: pointer;
+        font-family: var(--f-mono);
+        font-size: 0.78rem;
+        color: var(--muted);
+        transition: color 0.15s;
+      }
+      .act-radio.is-active {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .act-radio input {
+        accent-color: var(--accent);
+      }
 
-    /* BTN */
-    .btn {
-      font-family: var(--display);
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 0.65rem 1.4rem;
-      border-radius: 2px;
-      border: none;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: white;
-    }
-    .btn-primary:hover { background: #9580ff; transform: translateY(-1px); }
-    .btn-secondary {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
+      .output-bar-wrap {
+        margin-top: 1.1rem;
+      }
+      .output-bar-label {
+        font-family: var(--f-mono);
+        font-size: 0.74rem;
+        color: var(--muted-bright);
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+      }
+      .output-bar {
+        height: 28px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--line);
+        border-radius: var(--r-pill);
+        overflow: hidden;
+      }
+      html[data-theme="light"] .output-bar {
+        background: rgba(15, 23, 42, 0.06);
+      }
+      .output-bar-fill {
+        height: 100%;
+        min-width: 54px;
+        background: var(--inf-grad-btn);
+        transition: width 0.25s var(--ease-out);
+        display: flex;
+        align-items: center;
+        padding-left: 0.75rem;
+      }
+      .output-bar-fill span {
+        font-family: var(--f-mono);
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #ffffff;
+        white-space: nowrap;
+      }
 
-    /* PROGRESS */
-    .step-progress {
-      display: flex;
-      gap: 0.4rem;
-      margin-bottom: 1.5rem;
-    }
-    .step-dot {
-      height: 3px;
-      flex: 1;
-      border-radius: 2px;
-      background: var(--border);
-      transition: background 0.3s;
-    }
-    .step-dot.done { background: var(--accent); }
-    .step-dot.active { background: var(--accent2); }
+      /* --- FACTS --- */
+      .fact-row {
+        display: flex;
+        gap: 0.85rem;
+        margin-bottom: 0.75rem;
+        align-items: flex-start;
+      }
+      .fact-icon {
+        font-family: var(--f-mono);
+        font-size: 0.82rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .fact-text {
+        font-size: 0.94rem;
+        line-height: 1.6;
+        color: var(--muted-bright);
+      }
 
-    /* TOOLTIP */
-    .tooltip-wrap { position: relative; display: inline; }
-    .tooltip-trigger {
-      border-bottom: 1px dashed var(--accent);
-      cursor: help;
-      color: inherit;
-    }
-    .tooltip-box {
-      display: none;
-      position: absolute;
-      bottom: calc(100% + 6px);
-      left: 0;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.6rem 0.9rem;
-      font-family: var(--body);
-      font-size: 0.85rem;
-      color: var(--text);
-      line-height: 1.5;
-      white-space: normal;
-      min-width: 200px;
-      max-width: 260px;
-      z-index: 10;
-      pointer-events: none;
-    }
-    .tooltip-wrap:hover .tooltip-box { display: block; }
+      /* --- ATTENTION VIZ --- */
+      .attention-grid {
+        display: inline-grid;
+        gap: 6px;
+        font-family: var(--f-mono);
+        font-size: 0.78rem;
+        overflow-x: auto;
+        max-width: 100%;
+        margin: 0.5rem 0 0.25rem;
+      }
+      .attention-row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .attention-cell {
+        width: 64px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--r-sm);
+        font-size: 0.76rem;
+        font-weight: 600;
+        transition: transform 0.18s var(--ease-out), box-shadow 0.18s;
+      }
+      .attention-cell.is-data:hover {
+        transform: scale(1.06);
+      }
+      .attention-word {
+        width: 78px;
+        color: var(--muted-bright);
+        text-align: right;
+        padding-right: 8px;
+        flex-shrink: 0;
+        font-weight: 700;
+      }
 
-    /* FACTS */
-    .fact-row {
-      display: flex;
-      gap: 0.8rem;
-      margin-bottom: 0.8rem;
-      align-items: flex-start;
-    }
-    .fact-icon {
-      font-size: 1.2rem;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    .fact-text {
-      font-size: 0.95rem;
-      line-height: 1.6;
-      color: #b8b8cc;
-    }
-  </style>
-</head>
-<body>
-<div id="root"></div>
+      /* --- MODEL CARDS --- */
+      .model-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+      }
+      .model-card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--r-lg);
+        padding: 1.35rem;
+        cursor: pointer;
+        overflow: hidden;
+        transition: transform 0.22s var(--ease-out), border-color 0.22s, box-shadow 0.22s, background-color 0.22s;
+      }
+      .model-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--color, var(--accent));
+        opacity: 0.45;
+        transition: opacity 0.22s;
+      }
+      .model-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--color, var(--accent));
+        background: var(--surface-hover);
+      }
+      .model-card:hover::before,
+      .model-card.active::before {
+        opacity: 1;
+      }
+      .model-card.active {
+        border-color: var(--color, var(--accent));
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      }
+      html[data-theme="light"] .model-card {
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      }
+      html[data-theme="light"] .model-card.active {
+        box-shadow: 0 14px 30px rgba(30, 67, 58, 0.12);
+      }
 
-<script type="text/babel">
-const { useState, useEffect, useRef, useCallback } = React;
+      .model-icon {
+        font-size: 1.75rem;
+        margin-bottom: 0.7rem;
+        line-height: 1;
+      }
+      .model-name {
+        font-family: var(--f-display);
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 0.4rem;
+      }
+      .model-short {
+        font-size: 0.88rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
 
-// ─────────────── TOKENIZER LOGIC ───────────────
-// Simplified BPE-like tokenizer for demo purposes
-const tokenColors = [
-  { bg: 'rgba(124,106,255,0.25)', border: 'rgba(124,106,255,0.6)', text: '#c5bcff' },
-  { bg: 'rgba(255,106,158,0.25)', border: 'rgba(255,106,158,0.6)', text: '#ffb3d1' },
-  { bg: 'rgba(0,229,176,0.25)',   border: 'rgba(0,229,176,0.6)',   text: '#7fffd4' },
-  { bg: 'rgba(255,180,0,0.2)',    border: 'rgba(255,180,0,0.5)',   text: '#ffd580' },
-  { bg: 'rgba(100,200,255,0.2)',  border: 'rgba(100,200,255,0.5)', text: '#a0dcff' },
-];
+      .model-detail {
+        background: var(--surface);
+        border: 1px solid var(--line-active);
+        border-radius: var(--r-lg);
+        padding: clamp(1.35rem, 2.5vw, 1.85rem);
+        margin-bottom: 1.25rem;
+        animation: llmFadeSlide 0.25s var(--ease-out);
+      }
+      .model-detail h3 {
+        font-family: var(--f-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.8rem;
+      }
+      .model-detail p {
+        font-size: 0.96rem;
+        line-height: 1.7;
+        color: var(--muted);
+        margin-bottom: 0.8rem;
+      }
+      .model-detail p strong {
+        color: var(--ink);
+      }
+      .model-examples {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-top: 0.5rem;
+      }
+      .example-tag {
+        font-family: var(--f-mono);
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 0.28rem 0.65rem;
+        border-radius: var(--r-pill);
+        border: 1px solid;
+      }
+      .pros-cons-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        margin-top: 1.25rem;
+      }
+      @media (max-width: 600px) {
+        .pros-cons-grid { grid-template-columns: 1fr; }
+      }
 
-function naiveTokenize(text) {
-  if (!text.trim()) return [];
-  // Rough simulation: split cyrillic differently from latin
-  const tokens = [];
-  let i = 0;
-  while (i < text.length) {
-    const ch = text[i];
-    if (/[а-яёА-ЯЁ]/.test(ch)) {
-      // Cyrillic: shorter chunks (simulate less efficient tokenization)
-      const len = Math.random() < 0.5 ? 2 : 3;
-      const chunk = text.slice(i, i + len);
-      if (chunk.trim()) tokens.push({ text: chunk, lang: 'ru' });
-      i += len;
-    } else if (/[a-zA-Z]/.test(ch)) {
-      // Latin: larger chunks
-      const len = Math.floor(Math.random() * 3) + 3;
-      const chunk = text.slice(i, i + len);
-      if (chunk.trim()) tokens.push({ text: chunk, lang: 'en' });
-      i += len;
-    } else if (ch === ' ') {
-      i++;
-    } else {
-      tokens.push({ text: ch, lang: 'sym' });
-      i++;
-    }
-  }
-  return tokens;
-}
+      /* --- TOKENIZER --- */
+      .token-input-area {
+        width: 100%;
+        background: rgba(11, 20, 19, 0.55);
+        border: 1px solid var(--line-active);
+        border-radius: var(--r-md);
+        padding: 0.9rem 1.05rem;
+        font-family: var(--f-mono);
+        font-size: 0.9rem;
+        color: var(--ink);
+        outline: none;
+        resize: vertical;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        margin-bottom: 0.9rem;
+      }
+      html[data-theme="light"] .token-input-area {
+        background: #f8fafc;
+      }
+      .token-input-area:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+      }
 
-// Deterministic tokenize by word boundaries for comparison panel
-function tokenizeEN(text) {
-  return text.split(/(\s+)/).filter(t => t.trim()).map(w => {
-    if (w.length > 5) return [w.slice(0, Math.ceil(w.length/2)), w.slice(Math.ceil(w.length/2))];
-    return [w];
-  }).flat().map(t => ({ text: t }));
-}
-function tokenizeRU(text) {
-  return text.split(/(\s+)/).filter(t => t.trim()).map(w => {
-    // Cyrillic words tokenize into smaller pieces (avg 2-3 chars per token)
-    const chunks = [];
-    let i = 0;
-    while(i < w.length) {
-      const sz = w.length - i <= 2 ? w.length - i : (Math.random() < 0.4 ? 2 : 3);
-      chunks.push(w.slice(i, i+sz));
-      i += sz;
-    }
-    return chunks;
-  }).flat().map(t => ({ text: t }));
-}
+      .token-display {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        min-height: 54px;
+        margin-bottom: 1.15rem;
+        padding: 0.75rem;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid var(--line);
+        border-radius: var(--r-md);
+      }
+      html[data-theme="light"] .token-display {
+        background: #f8fafc;
+      }
 
-// ─────────────── NEURON CANVAS ───────────────
-function NeuronCanvas({ inputs, bias, activation }) {
-  const canvasRef = useRef(null);
-  const animRef = useRef(null);
+      .token-chip {
+        font-family: var(--f-mono);
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.25rem 0.55rem;
+        border-radius: 6px;
+        cursor: default;
+        transition: transform 0.15s;
+        animation: chipIn 0.2s var(--ease-out);
+      }
+      .token-chip:hover {
+        transform: translateY(-2px);
+      }
+      @keyframes chipIn {
+        from { opacity: 0; transform: scale(0.85); }
+        to   { opacity: 1; transform: scale(1); }
+      }
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width = 420;
-    const H = canvas.height = 240;
+      .token-stats {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+      .stat-val {
+        font-family: var(--f-display);
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--accent);
+        line-height: 1.1;
+      }
+      .stat-label {
+        font-family: var(--f-mono);
+        font-size: 0.7rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-top: 0.25rem;
+      }
 
-    const inputNodes = inputs.map((inp, i) => ({
-      x: 60, y: 50 + i * 46, val: inp
-    }));
-    const neuron = { x: 220, y: H/2 };
-    const output = { x: 370, y: H/2 };
+      /* --- LANG COMPARE --- */
+      .lang-compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      @media (max-width: 640px) {
+        .lang-compare { grid-template-columns: 1fr; }
+      }
+      .lang-block {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--line);
+        border-radius: var(--r-md);
+        padding: 1rem 1.1rem;
+      }
+      html[data-theme="light"] .lang-block {
+        background: #f8fafc;
+      }
+      .lang-block h4 {
+        font-family: var(--f-mono);
+        font-size: 0.76rem;
+        font-weight: 700;
+        margin-bottom: 0.55rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .lang-tokens {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
 
-    let frame = 0;
-    const draw = () => {
-      ctx.clearRect(0, 0, W, H);
+      .llm-back-wrap {
+        display: flex;
+        justify-content: center;
+        margin-top: 1.5rem;
+      }
+    </style>
+  </head>
 
-      // Weighted sum
-      const weightedSum = inputs.reduce((s, v) => s + v, 0) + bias;
-      let out = 0;
-      if (activation === 'relu') out = Math.max(0, weightedSum / inputs.length);
-      else if (activation === 'sigmoid') out = 1 / (1 + Math.exp(-weightedSum / inputs.length));
-      else out = Math.tanh(weightedSum / inputs.length);
-      out = Math.max(0, Math.min(1, out));
+  <body>
+    <a href="#main" class="skip-link">Перейти к содержанию</a>
+    <div class="ambient-grid" aria-hidden="true"></div>
 
-      // Draw connections
-      inputNodes.forEach((node, i) => {
-        const w = inputs[i] / 100;
-        const alpha = 0.2 + Math.abs(w) * 0.7;
-        const pulse = Math.sin(frame * 0.08 - i * 0.8) * 0.5 + 0.5;
-        ctx.strokeStyle = w > 0
-          ? `rgba(124,106,255,${alpha * pulse})`
-          : `rgba(255,106,158,${alpha * pulse})`;
-        ctx.lineWidth = 1 + Math.abs(w) * 3;
-        ctx.beginPath();
-        ctx.moveTo(node.x + 18, node.y);
-        ctx.lineTo(neuron.x - 22, neuron.y);
-        ctx.stroke();
-      });
+    <!-- SITE NAVIGATION HEADER (UNIFIED WITH INDEX & INFORMATICS) -->
+    <header class="site-header" role="banner">
+      <div class="shell header-inner">
+        <a href="../../index.html" class="brand">
+          <div class="brand-beacon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" fill="rgba(255,255,255,0.2)"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/>
+            </svg>
+          </div>
+          <span>НЕШКОЛА</span>
+          <span class="brand-status">
+            <span class="status-dot"></span>
+            ИИ · LLM
+          </span>
+        </a>
 
-      // Output line
-      ctx.strokeStyle = `rgba(0,229,176,${0.3 + out * 0.6})`;
-      ctx.lineWidth = 1 + out * 4;
-      ctx.beginPath();
-      ctx.moveTo(neuron.x + 22, neuron.y);
-      ctx.lineTo(output.x - 18, output.y);
-      ctx.stroke();
+        <nav class="site-nav" aria-label="Навигация">
+          <ul class="nav-links">
+            <li class="nav-item"><a href="../informatics.html">Информатика</a></li>
+            <li class="nav-item"><a href="../informatics.html#oge-trainers">Тренажёры №1–10</a></li>
+            <li class="nav-item"><a href="../informatics.html#cheatsheets">Шпаргалки</a></li>
+            <li class="nav-item"><a href="../../bank_tasks.html">Банк задач</a></li>
+            <li class="nav-item"><a href="../../index.html">На главную</a></li>
+          </ul>
+        </nav>
 
-      // Input nodes
-      inputNodes.forEach((node, i) => {
-        const v = inputs[i] / 100;
-        const g = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, 18);
-        g.addColorStop(0, v > 0 ? 'rgba(124,106,255,0.8)' : 'rgba(255,106,158,0.6)');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(node.x, node.y, 18, 0, Math.PI*2); ctx.fill();
-        ctx.strokeStyle = v > 0 ? 'rgba(124,106,255,0.9)' : 'rgba(255,106,158,0.7)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(node.x, node.y, 16, 0, Math.PI*2); ctx.stroke();
-        ctx.fillStyle = '#e8e8f0'; ctx.font = 'bold 11px IBM Plex Mono';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(`x${i+1}`, node.x, node.y);
-        ctx.fillStyle = '#888899'; ctx.font = '9px IBM Plex Mono';
-        ctx.fillText(`${inputs[i]}%`, node.x, node.y + 24);
-      });
-
-      // Neuron body
-      const pulse2 = Math.sin(frame * 0.06) * 3;
-      const ng = ctx.createRadialGradient(neuron.x, neuron.y, 0, neuron.x, neuron.y, 24 + pulse2);
-      ng.addColorStop(0, `rgba(255,180,0,${0.4 + out * 0.4})`);
-      ng.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = ng;
-      ctx.beginPath(); ctx.arc(neuron.x, neuron.y, 24 + pulse2, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = `rgba(255,180,0,${0.6 + out * 0.3})`;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(neuron.x, neuron.y, 22, 0, Math.PI*2); ctx.stroke();
-      ctx.fillStyle = '#e8e8f0'; ctx.font = 'bold 10px IBM Plex Mono';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('Σ + f', neuron.x, neuron.y);
-
-      // Output node
-      const og = ctx.createRadialGradient(output.x, output.y, 0, output.x, output.y, 18);
-      og.addColorStop(0, `rgba(0,229,176,${0.3 + out * 0.6})`);
-      og.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = og;
-      ctx.beginPath(); ctx.arc(output.x, output.y, 18, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = `rgba(0,229,176,${0.5 + out * 0.4})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(output.x, output.y, 16, 0, Math.PI*2); ctx.stroke();
-      ctx.fillStyle = '#e8e8f0'; ctx.font = 'bold 11px IBM Plex Mono';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(out.toFixed(2), output.x, output.y);
-
-      // Labels
-      ctx.fillStyle = '#555566'; ctx.font = '10px IBM Plex Mono'; ctx.textAlign = 'center';
-      ctx.fillText('входы', 60, H - 16);
-      ctx.fillText('нейрон', 220, H - 16);
-      ctx.fillText('выход', 370, H - 16);
-
-      frame++;
-      animRef.current = requestAnimationFrame(draw);
-    };
-    animRef.current = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(animRef.current);
-  }, [inputs, bias, activation]);
-
-  return <canvas ref={canvasRef} style={{ width: '100%', borderRadius: 4 }} />;
-}
-
-// ─────────────── ATTENTION VIZ ───────────────
-function AttentionViz({ tokens, weights }) {
-  const maxW = Math.max(...weights.flat());
-  return (
-    <div className="attention-grid">
-      <div className="attention-row">
-        <div className="attention-word" />
-        {tokens.map((t, i) => (
-          <div key={i} className="attention-cell" style={{ color: '#888899', fontWeight: 700 }}>{t}</div>
-        ))}
-      </div>
-      {tokens.map((t, i) => (
-        <div key={i} className="attention-row">
-          <div className="attention-word">{t}</div>
-          {tokens.map((_, j) => {
-            const w = weights[i][j];
-            const intensity = w / maxW;
-            return (
-              <div key={j} className="attention-cell" style={{
-                background: `rgba(124,106,255,${intensity * 0.85})`,
-                color: intensity > 0.5 ? '#ffffff' : '#888899',
-                border: `1px solid rgba(124,106,255,${intensity * 0.4})`
-              }}>{w.toFixed(1)}</div>
-            );
-          })}
+        <div class="nav-actions">
+          <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Переключить тему" aria-label="Переключить тему">🌙</button>
+          <a href="../../profile.html" class="profile-cta unified-auth-btn" id="header-profile-link" title="Войти в профиль">
+            <span class="profile-cta-inner">
+              <svg class="profile-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span class="profile-cta-text">Войти</span>
+            </span>
+            <span class="xp-badge" id="header-xp-badge">XP +0</span>
+          </a>
         </div>
-      ))}
-    </div>
-  );
-}
+      </div>
+    </header>
 
-// ─────────────── MODEL DATA ───────────────
-const modelTypes = [
-  {
-    id: 'decoder',
-    icon: '🔮',
-    name: 'Decoder-only',
-    short: 'Генерация текста слева направо',
-    color: '#7c6aff',
-    detail: `Архитектура «только декодер» — основа большинства современных чат-ботов. Модель предсказывает следующий токен, опираясь только на предыдущие. Это позволяет генерировать тексты произвольной длины.`,
-    howItWorks: `Каждый токен видит только токены до него (маскированное внимание). Нет «понимания» — только вероятностное предсказание следующего слова, основанное на паттернах из обучающих данных.`,
-    examples: ['GPT-4', 'Claude', 'LLaMA', 'Gemini', 'Mistral'],
-    pros: ['Отлично генерирует', 'Масштабируется хорошо', 'Универсальный'],
-    cons: ['Нет «понимания» двунаправленного контекста', 'Галлюцинации'],
-  },
-  {
-    id: 'encoder',
-    icon: '🔬',
-    name: 'Encoder-only',
-    short: 'Понимание и классификация текста',
-    color: '#00e5b0',
-    detail: `Encoder-only модели читают весь текст целиком и строят его «понимание» в виде векторов. Они не генерируют — они понимают. Идеальны для задач классификации, поиска похожих текстов, анализа тональности.`,
-    howItWorks: `Двунаправленное внимание: каждый токен видит все остальные. Выход — числовой вектор для каждого токена или для всего текста, который можно использовать в классификаторе.`,
-    examples: ['BERT', 'RoBERTa', 'ELECTRA', 'ruBERT'],
-    pros: ['Глубокое понимание контекста', 'Точность в классификации', 'Компактные'],
-    cons: ['Не генерирует текст', 'Нужен fine-tuning под задачу'],
-  },
-  {
-    id: 'seq2seq',
-    icon: '🔄',
-    name: 'Encoder-Decoder',
-    short: 'Перевод, суммаризация, вопросы-ответы',
-    color: '#ff6a9e',
-    detail: `Классическая трансформерная архитектура: энкодер «читает» входной текст и создаёт его представление, декодер «пишет» выходной текст, используя это представление. Хороши для задач преобразования одного текста в другой.`,
-    howItWorks: `Энкодер обрабатывает всю входную последовательность. Декодер генерирует выход и через механизм cross-attention обращается к кодированию энкодера — это позволяет «помнить» исходный текст при генерации.`,
-    examples: ['T5', 'BART', 'mT5', 'MarianMT'],
-    pros: ['Отличный перевод', 'Суммаризация', 'Структурированный выход'],
-    cons: ['Сложнее масштабировать', 'Decoder-only догнал по качеству'],
-  },
-  {
-    id: 'moe',
-    icon: '🧩',
-    name: 'Mixture of Experts',
-    short: 'Огромные модели с умным распределением нагрузки',
-    color: '#ffd580',
-    detail: `MoE — способ сделать модель в 10x больше, не увеличивая вычисления в 10x. Вместо одного большого FFN-слоя — много «экспертов», из которых для каждого токена активируются лишь несколько.`,
-    howItWorks: `Router (маршрутизатор) для каждого токена выбирает Top-K экспертов из N. Каждый эксперт — это обычная FFN-сеть. Итоговый выход — взвешенная сумма выходов выбранных экспертов. Это даёт разреженные вычисления.`,
-    examples: ['Mixtral 8x7B', 'GPT-4 (предположительно)', 'Switch Transformer', 'DeepSeek'],
-    pros: ['Огромная ёмкость', 'Меньше FLOPs', 'Специализация экспертов'],
-    cons: ['Сложная балансировка нагрузки', 'Труднее обучать', 'Много памяти'],
-  },
-  {
-    id: 'multimodal',
-    icon: '👁',
-    name: 'Мультимодальные',
-    short: 'Текст + изображения + аудио',
-    color: '#a0dcff',
-    detail: `Модели, работающие с несколькими типами данных одновременно. Изображения кодируются Vision Encoder'ом в токены, которые смешиваются с текстовыми токенами. Модель «видит» и «читает» одновременно.`,
-    howItWorks: `Vision Encoder (например CLIP или ViT) разбивает изображение на патчи и кодирует их в векторы — «визуальные токены». Они конкатенируются с текстовыми и обрабатываются стандартным трансформером.`,
-    examples: ['GPT-4o', 'Claude Sonnet', 'Gemini', 'LLaVA', 'Qwen-VL'],
-    pros: ['Работает с изображениями', 'Мощные возможности', 'Один интерфейс'],
-    cons: ['Дорого обучать', 'Много данных нужно', 'Выровнять модальности сложно'],
-  },
-];
+    <!-- MOBILE NAVIGATION DOCK -->
+    <nav class="mobile-nav-dock" aria-label="Мобильная навигация">
+      <a href="../informatics.html" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="16 18 22 12 16 6"/>
+          <polyline points="8 6 2 12 8 18"/>
+        </svg>
+        <span>Информ.</span>
+      </a>
+      <a href="../informatics.html#oge-trainers" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>№1–10</span>
+      </a>
+      <a href="../../bank_tasks.html" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+        <span>Банк</span>
+      </a>
+      <a href="../../profile.html" class="mobile-dock-item">
+        <svg class="mobile-dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Профиль</span>
+      </a>
+    </nav>
 
-// ─────────────── TABS ───────────────
-const tabs = [
-  { id: 'neuron',    label: '🧠 Нейрон' },
-  { id: 'attention', label: '👁 Внимание' },
-  { id: 'models',    label: '🗂 Виды LLM' },
-  { id: 'tokenizer', label: '✂️ Токенизация' },
-];
+    <div id="root"></div>
 
-// ─────────────── APP ───────────────
-function App() {
-  const [activeTab, setActiveTab] = useState('neuron');
-  const [inputs, setInputs] = useState([75, 40, 60]);
-  const [bias, setBias] = useState(10);
-  const [activation, setActivation] = useState('relu');
-  const [tokenizerText, setTokenizerText] = useState('Нейронная сеть — это мощный инструмент');
-  const [activeModel, setActiveModel] = useState(null);
-  const [attTokens] = useState(['кот', 'сидит', 'на', 'крыше']);
-  const [attWeights] = useState([
-    [8.2, 3.1, 1.4, 2.8],
-    [2.9, 7.4, 2.1, 5.6],
-    [1.1, 1.8, 4.3, 6.2],
-    [3.5, 5.9, 5.1, 8.7],
-  ]);
+    <!-- FOOTER (UNIFIED WITH INDEX & INFORMATICS) -->
+    <footer class="site-footer" role="contentinfo">
+      <div class="shell">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <h2>НЕШКОЛА</h2>
+            <p>
+              Интерактивная образовательная платформа. Математика, информатика и физика в осязаемом и понятном формате.
+            </p>
+          </div>
 
-  const tokens = React.useMemo(() => naiveTokenize(tokenizerText), [tokenizerText]);
+          <div class="footer-col">
+            <h3>Дисциплины</h3>
+            <ul>
+              <li><a href="../maths/math_4.html">Математика 4-8 класс</a></li>
+              <li><a href="../maths/math_9.html">Математика 9 класс (ОГЭ)</a></li>
+              <li><a href="../informatics.html">Информатика (ОГЭ)</a></li>
+              <li><a href="../physics.html">Физика</a></li>
+            </ul>
+          </div>
 
-  const ruTokens = React.useMemo(() => tokenizeRU('Нейронная сеть'), []);
-  const enTokens = React.useMemo(() => tokenizeEN('Neural network'), []);
-  const ruCode   = React.useMemo(() => tokenizeRU('передвижение'), []);
-  const enCode   = React.useMemo(() => tokenizeEN('movement'), []);
+          <div class="footer-col">
+            <h3>Платформа</h3>
+            <ul>
+              <li><a href="../../diagnostic.html">Бесплатная диагностика</a></li>
+              <li><a href="../../about.html">О нас и подходе</a></li>
+              <li><a href="../maths/oge_marathon_line.html">Марафон для подготовки ОГЭ</a></li>
+              <li><a href="../../bank_tasks.html">Банк задач</a></li>
+              <li><a href="../../profile.html">Ваш профиль</a></li>
+            </ul>
+          </div>
+        </div>
 
-  const colorFor = (i) => tokenColors[i % tokenColors.length];
-
-  const weightedSum = inputs.reduce((s,v) => s+v, 0) + bias;
-  const norm = weightedSum / (inputs.length * 100 + 100);
-  let outVal = 0;
-  if (activation === 'relu')    outVal = Math.max(0, norm);
-  else if (activation === 'sigmoid') outVal = 1/(1+Math.exp(-weightedSum/inputs.length/10));
-  else outVal = Math.tanh(weightedSum/inputs.length/10);
-  outVal = Math.max(0, Math.min(1, outVal));
-
-  return (
-    <div>
-      <header className="header">
-        <div className="header-eyebrow">Интерактивный учебник</div>
-        <h1>Анатомия LLM</h1>
-        <p>Разберём «нейроны», механизм внимания, виды языковых моделей и токенизацию — на живых интерактивных примерах.</p>
-      </header>
-
-      <nav className="nav">
-        {tabs.map(t => (
-          <button key={t.id} className={`tab-btn ${activeTab===t.id?'active':''}`} onClick={() => setActiveTab(t.id)}>
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
-      <main className="content">
-
-        {/* ── NEURON TAB ── */}
-        {activeTab === 'neuron' && (
+        <div class="footer-bottom">
           <div>
-            <div className="section-card">
-              <div className="section-tag">01 / Основы</div>
-              <div className="section-title">Что такое «нейрон» в LLM?</div>
-              <div className="section-body">
-                В биологии нейрон получает сигналы через дендриты, суммирует их и, если сумма превышает порог, «стреляет» по аксону. В LLM каждый нейрон — это просто <strong>математическая функция</strong>: берём входы x₁…xₙ, умножаем каждый на вес w, складываем, прибавляем смещение b и пропускаем через нелинейную функцию активации f.
+            © 2026 НЕШкола. Раздел информатики · Спецкурс по LLM.
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <a href="../../teacher.html" class="footer-teacher-btn" title="Панель преподавателя: классы и статистика">
+              Для учителей
+            </a>
+            <button class="back-to-top" id="btn-back-to-top" aria-label="Вернуться наверх">
+              ↑ Наверх
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="../../js/auth_sync.js?v=1.3" defer></script>
+    <script src="../../js/main_index_logic.js?v=4" defer></script>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef, useMemo } = React;
+
+      // Live theme hook synced with site header toggle
+      function useSiteTheme() {
+        const read = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+        const [theme, setTheme] = useState(read);
+        useEffect(() => {
+          const onCustom = (e) => setTheme(e.detail === 'dark' ? 'dark' : 'light');
+          const onStorage = (e) => {
+            if (e.key === 'profileTheme' || e.key === 'site_theme') setTheme(read());
+          };
+          window.addEventListener('study-theme-changed', onCustom);
+          window.addEventListener('storage', onStorage);
+          const mo = new MutationObserver(() => setTheme(read()));
+          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+          return () => {
+            window.removeEventListener('study-theme-changed', onCustom);
+            window.removeEventListener('storage', onStorage);
+            mo.disconnect();
+          };
+        }, []);
+        return theme;
+      }
+
+      // Theme-aware high-contrast token chip palettes
+      const tokenColorsDark = [
+        { bg: 'rgba(142,232,197,0.18)', border: 'rgba(142,232,197,0.45)', text: '#a7f3d0' },
+        { bg: 'rgba(56,189,248,0.18)',  border: 'rgba(56,189,248,0.45)',  text: '#bae6fd' },
+        { bg: 'rgba(251,191,36,0.18)',  border: 'rgba(251,191,36,0.45)',  text: '#fde68a' },
+        { bg: 'rgba(251,113,133,0.18)', border: 'rgba(251,113,133,0.45)', text: '#fecdd3' },
+        { bg: 'rgba(167,139,250,0.20)', border: 'rgba(167,139,250,0.45)', text: '#ddd6fe' },
+      ];
+      const tokenColorsLight = [
+        { bg: 'rgba(30,67,58,0.10)',   border: 'rgba(30,67,58,0.32)',   text: '#1e433a' },
+        { bg: 'rgba(2,132,199,0.10)',  border: 'rgba(2,132,199,0.32)',  text: '#0369a1' },
+        { bg: 'rgba(180,83,9,0.10)',   border: 'rgba(180,83,9,0.30)',   text: '#92400e' },
+        { bg: 'rgba(190,18,60,0.09)',  border: 'rgba(190,18,60,0.28)',  text: '#9f1239' },
+        { bg: 'rgba(91,33,182,0.09)',  border: 'rgba(91,33,182,0.28)',  text: '#5b21b6' },
+      ];
+
+      function naiveTokenize(text) {
+        if (!text.trim()) return [];
+        const tokens = [];
+        let i = 0;
+        while (i < text.length) {
+          const ch = text[i];
+          if (/[а-яёА-ЯЁ]/.test(ch)) {
+            const len = (i + ch.charCodeAt(0)) % 2 === 0 ? 2 : 3;
+            const chunk = text.slice(i, i + len);
+            if (chunk.trim()) tokens.push({ text: chunk, lang: 'ru' });
+            i += len;
+          } else if (/[a-zA-Z]/.test(ch)) {
+            const len = 3 + ((i + ch.charCodeAt(0)) % 3);
+            const chunk = text.slice(i, i + len);
+            if (chunk.trim()) tokens.push({ text: chunk, lang: 'en' });
+            i += len;
+          } else if (ch === ' ') {
+            i++;
+          } else {
+            tokens.push({ text: ch, lang: 'sym' });
+            i++;
+          }
+        }
+        return tokens;
+      }
+
+      function tokenizeEN(text) {
+        return text.split(/(\s+)/).filter(t => t.trim()).map(w => {
+          if (w.length > 5) return [w.slice(0, Math.ceil(w.length / 2)), w.slice(Math.ceil(w.length / 2))];
+          return [w];
+        }).flat().map(t => ({ text: t }));
+      }
+      function tokenizeRU(text) {
+        return text.split(/(\s+)/).filter(t => t.trim()).map(w => {
+          const chunks = [];
+          let i = 0;
+          while (i < w.length) {
+            const sz = w.length - i <= 2 ? w.length - i : ((i % 2 === 0) ? 2 : 3);
+            chunks.push(w.slice(i, i + sz));
+            i += sz;
+          }
+          return chunks;
+        }).flat().map(t => ({ text: t }));
+      }
+
+      // ─────────────── NEURON CANVAS (THEME-AWARE + DPR) ───────────────
+      function NeuronCanvas({ inputs, bias, activation, theme }) {
+        const canvasRef = useRef(null);
+        const animRef = useRef(null);
+
+        useEffect(() => {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          const light = theme === 'light';
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const W = 420;
+          const H = 250;
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const inputNodes = inputs.map((inp, i) => ({ x: 64, y: 56 + i * 64, val: inp }));
+          const neuron = { x: 215, y: 120 };
+          const output = { x: 358, y: 120 };
+
+          let frame = 0;
+          const draw = () => {
+            ctx.clearRect(0, 0, W, H);
+
+            const weightedSum = inputs.reduce((s, v) => s + v, 0) + bias;
+            let out = 0;
+            if (activation === 'relu') out = Math.max(0, weightedSum / (inputs.length * 100 + 100));
+            else if (activation === 'sigmoid') out = 1 / (1 + Math.exp(-weightedSum / inputs.length / 10));
+            else out = Math.tanh(weightedSum / inputs.length / 10);
+            out = Math.max(0, Math.min(1, out));
+
+            // Connections
+            inputNodes.forEach((node, i) => {
+              const w = inputs[i] / 100;
+              const alpha = 0.28 + Math.abs(w) * 0.65;
+              const pulse = Math.sin(frame * 0.08 - i * 0.9) * 0.35 + 0.65;
+              if (w >= 0) {
+                ctx.strokeStyle = light
+                  ? `rgba(30, 67, 58, ${alpha * pulse})`
+                  : `rgba(142, 232, 197, ${alpha * pulse})`;
+              } else {
+                ctx.strokeStyle = light
+                  ? `rgba(190, 18, 60, ${alpha * pulse})`
+                  : `rgba(251, 113, 133, ${alpha * pulse})`;
+              }
+              ctx.lineWidth = 1.2 + Math.abs(w) * 3;
+              ctx.beginPath();
+              ctx.moveTo(node.x + 19, node.y);
+              ctx.lineTo(neuron.x - 24, neuron.y);
+              ctx.stroke();
+            });
+
+            // Output link
+            ctx.strokeStyle = light
+              ? `rgba(15, 118, 110, ${0.35 + out * 0.55})`
+              : `rgba(94, 234, 212, ${0.35 + out * 0.55})`;
+            ctx.lineWidth = 1.5 + out * 3.8;
+            ctx.beginPath();
+            ctx.moveTo(neuron.x + 24, neuron.y);
+            ctx.lineTo(output.x - 19, output.y);
+            ctx.stroke();
+
+            // Input nodes
+            inputNodes.forEach((node, i) => {
+              const v = inputs[i] / 100;
+              const fillStroke = v >= 0
+                ? (light ? '#1e433a' : '#8ee8c5')
+                : (light ? '#be123c' : '#fb7185');
+              const glowRgb = v >= 0
+                ? (light ? '30,67,58' : '142,232,197')
+                : (light ? '190,18,60' : '251,113,133');
+
+              const g = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, 24);
+              g.addColorStop(0, `rgba(${glowRgb},${light ? 0.2 : 0.35})`);
+              g.addColorStop(1, `rgba(${glowRgb},0)`);
+              ctx.fillStyle = g;
+              ctx.beginPath(); ctx.arc(node.x, node.y, 24, 0, Math.PI * 2); ctx.fill();
+
+              ctx.fillStyle = light ? '#ffffff' : '#101b1a';
+              ctx.strokeStyle = fillStroke;
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(node.x, node.y, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+              ctx.fillStyle = light ? '#0f172a' : '#f1f5f9';
+              ctx.font = '700 11px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(`x${i + 1}`, node.x, node.y);
+
+              ctx.fillStyle = light ? '#475569' : '#94a3b8';
+              ctx.font = '600 10px "JetBrains Mono", monospace';
+              ctx.fillText(`${inputs[i]}`, node.x, node.y + 26);
+            });
+
+            // Central neuron
+            const pulse2 = Math.sin(frame * 0.06) * 2.5;
+            const nRgb = light ? '180,83,9' : '251,191,36';
+            const ng = ctx.createRadialGradient(neuron.x, neuron.y, 0, neuron.x, neuron.y, 32 + pulse2);
+            ng.addColorStop(0, `rgba(${nRgb},${light ? 0.22 : 0.32 + out * 0.2})`);
+            ng.addColorStop(1, `rgba(${nRgb},0)`);
+            ctx.fillStyle = ng;
+            ctx.beginPath(); ctx.arc(neuron.x, neuron.y, 32 + pulse2, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = light ? '#fffbeb' : '#191d1b';
+            ctx.strokeStyle = light ? '#b45309' : '#fbbf24';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(neuron.x, neuron.y, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = light ? '#92400e' : '#fde68a';
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('Σ + f', neuron.x, neuron.y);
+
+            // Output node
+            const oRgb = light ? '15,118,110' : '94,234,212';
+            const og = ctx.createRadialGradient(output.x, output.y, 0, output.x, output.y, 26);
+            og.addColorStop(0, `rgba(${oRgb},${0.2 + out * 0.28})`);
+            og.addColorStop(1, `rgba(${oRgb},0)`);
+            ctx.fillStyle = og;
+            ctx.beginPath(); ctx.arc(output.x, output.y, 26, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = light ? '#f0fdfa' : '#0f1f1e';
+            ctx.strokeStyle = light ? '#0f766e' : '#5eead4';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(output.x, output.y, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = light ? '#0f172a' : '#e6fff6';
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(out.toFixed(2), output.x, output.y);
+
+            // Labels
+            ctx.fillStyle = light ? '#475569' : '#94a3b8';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('входы', 64, H - 14);
+            ctx.fillText('нейрон', 215, H - 14);
+            ctx.fillText('выход', 358, H - 14);
+
+            frame++;
+            animRef.current = requestAnimationFrame(draw);
+          };
+          animRef.current = requestAnimationFrame(draw);
+          return () => cancelAnimationFrame(animRef.current);
+        }, [inputs, bias, activation, theme]);
+
+        return <canvas ref={canvasRef} style={{ width: '100%', maxWidth: 420, height: 'auto', display: 'block' }} />;
+      }
+
+      // ─────────────── ATTENTION VIZ (THEME-AWARE) ───────────────
+      function AttentionViz({ tokens, weights, theme }) {
+        const light = theme === 'light';
+        const maxW = Math.max(...weights.flat());
+        return (
+          <div style={{ overflowX: 'auto' }}>
+            <div className="attention-grid">
+              <div className="attention-row">
+                <div className="attention-word" />
+                {tokens.map((t, i) => (
+                  <div key={i} className="attention-cell" style={{ color: 'var(--muted-bright)', fontWeight: 700 }}>{t}</div>
+                ))}
               </div>
-              <div className="formula-box">
-                output = f( w₁·x₁ + w₂·x₂ + ... + wₙ·xₙ + b )
-              </div>
-              <div className="section-body">
-                В GPT-4 (~1.8 трлн параметров) таких нейронов — сотни миллиардов. Магия возникает не в одном нейроне, а в их совокупном взаимодействии через <strong>миллиарды обучаемых весов</strong>.
-              </div>
-            </div>
-
-            <div className="section-card green">
-              <div className="section-tag green">Интерактив</div>
-              <div className="section-title">Поиграй с нейроном</div>
-              <div className="section-body" style={{marginBottom:'1rem'}}>
-                Измени входные сигналы, смещение и функцию активации — наблюдай, как меняется выход нейрона на анимации.
-              </div>
-
-              <div className="neuron-interactive">
-                <div className="neuron-box">
-                  <h4>Входные сигналы (x₁, x₂, x₃)</h4>
-                  {inputs.map((val, i) => (
-                    <div key={i} className="slider-row">
-                      <span className="slider-label">x{i+1}</span>
-                      <input type="range" min={-100} max={100} value={val}
-                        onChange={e => setInputs(prev => prev.map((v,j) => j===i ? +e.target.value : v))} />
-                      <span className="slider-val">{val}</span>
-                    </div>
-                  ))}
-
-                  <h4 style={{marginTop:'1rem'}}>Смещение (b)</h4>
-                  <div className="slider-row">
-                    <span className="slider-label">bias</span>
-                    <input type="range" min={-100} max={100} value={bias}
-                      onChange={e => setBias(+e.target.value)} />
-                    <span className="slider-val">{bias}</span>
-                  </div>
-
-                  <h4 style={{marginTop:'1rem'}}>Функция активации</h4>
-                  {['relu','sigmoid','tanh'].map(a => (
-                    <label key={a} style={{display:'block',marginBottom:'0.3rem',cursor:'pointer',fontFamily:'IBM Plex Mono',fontSize:'0.82rem',color: activation===a ? 'var(--accent3)' : 'var(--muted)'}}>
-                      <input type="radio" checked={activation===a} onChange={() => setActivation(a)} style={{marginRight:'0.4rem'}} />
-                      {a === 'relu' ? 'ReLU — обнуляет отрицательное' : a === 'sigmoid' ? 'Sigmoid — сжимает в [0, 1]' : 'Tanh — сжимает в [-1, 1]'}
-                    </label>
-                  ))}
-
-                  <div className="output-bar-wrap">
-                    <div className="output-bar-label">Выход нейрона</div>
-                    <div className="output-bar">
-                      <div className="output-bar-fill" style={{
-                        width: `${outVal * 100}%`,
-                        background: `linear-gradient(90deg, rgba(0,229,176,0.7), rgba(0,229,176,1))`
-                      }}>
-                        <span>{outVal.toFixed(3)}</span>
+              {tokens.map((t, i) => (
+                <div key={i} className="attention-row">
+                  <div className="attention-word">{t}</div>
+                  {tokens.map((_, j) => {
+                    const w = weights[i][j];
+                    const intensity = w / maxW;
+                    const bg = light
+                      ? `rgba(30, 67, 58, ${(0.08 + intensity * 0.78).toFixed(2)})`
+                      : `rgba(142, 232, 197, ${(0.08 + intensity * 0.72).toFixed(2)})`;
+                    const color = light
+                      ? (intensity > 0.5 ? '#ffffff' : '#1e293b')
+                      : (intensity > 0.52 ? '#08231c' : '#e2e8f0');
+                    const border = light
+                      ? `1px solid rgba(30, 67, 58, ${(0.15 + intensity * 0.4).toFixed(2)})`
+                      : `1px solid rgba(142, 232, 197, ${(0.14 + intensity * 0.45).toFixed(2)})`;
+                    return (
+                      <div key={j} className="attention-cell is-data" style={{ background: bg, color, border }}>
+                        {w.toFixed(1)}
                       </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="neuron-box" style={{padding:0, overflow:'hidden'}}>
-                  <div className="canvas-wrap" style={{margin:0,border:'none',background:'var(--surface2)'}}>
-                    <NeuronCanvas inputs={inputs} bias={bias} activation={activation} />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="section-card pink">
-              <div className="section-tag pink">Важно понять</div>
-              <div className="section-title">Функции активации — почему они нужны?</div>
-              <div className="section-body">
-                Без нелинейных функций активации стек из 100 слоёв линейных нейронов был бы эквивалентен <strong>одному слою</strong> — вся сеть схлопнулась бы в линейное преобразование. Активации добавляют нелинейность, позволяя модели учить сложные зависимости.
-              </div>
-              <div style={{marginTop:'1rem'}}>
-                {[
-                  { fn: 'ReLU(x)', desc: 'max(0, x). Быстро, экономно. Стандарт для FFN слоёв в трансформерах.', color: 'var(--accent)' },
-                  { fn: 'GELU(x)', desc: 'Плавная версия ReLU. Используется в BERT, GPT и большинстве современных LLM.', color: 'var(--accent3)' },
-                  { fn: 'SwiGLU', desc: 'Gated variant. Применяется в LLaMA, Mistral — улучшает качество генерации.', color: 'var(--accent2)' },
-                ].map(item => (
-                  <div key={item.fn} className="fact-row">
-                    <span className="fact-icon" style={{color: item.color, fontFamily:'IBM Plex Mono', fontSize:'0.8rem', minWidth:'70px'}}>{item.fn}</span>
-                    <span className="fact-text">{item.desc}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── ATTENTION TAB ── */}
-        {activeTab === 'attention' && (
-          <div>
-            <div className="section-card">
-              <div className="section-tag">02 / Архитектура</div>
-              <div className="section-title">Self-Attention: нейроны «смотрят» друг на друга</div>
-              <div className="section-body">
-                Механизм внимания (Attention) — ключевая инновация трансформеров. Каждый токен формирует три вектора: <strong>Query (Q)</strong> — «что ищу», <strong>Key (K)</strong> — «что предлагаю», <strong>Value (V)</strong> — «что даю». Скалярное произведение Q·K определяет, насколько токены «смотрят» друг на друга.
-              </div>
-              <div className="formula-box">
-                Attention(Q,K,V) = softmax( Q·Kᵀ / √dₖ ) · V
-              </div>
-              <div className="section-body">
-                Деление на √dₖ стабилизирует градиенты. Softmax нормализует веса в сумму 1. Итог — каждый токен получает взвешенную смесь значений V всех остальных токенов.
-              </div>
-            </div>
-
-            <div className="section-card green">
-              <div className="section-tag green">Визуализация</div>
-              <div className="section-title">Матрица внимания: «кот сидит на крыше»</div>
-              <div className="section-body" style={{marginBottom:'1rem'}}>
-                Каждая ячейка — вес внимания от токена (строка) к токену (столбец). Чем ярче — тем сильнее связь. Обратите внимание: «сидит» сильно смотрит на «крыше» (5.6) — глагол связан с местом действия. «Кот» и «сидит» — субъект и предикат.
-              </div>
-              <AttentionViz tokens={attTokens} weights={attWeights} />
-            </div>
-
-            <div className="section-card pink">
-              <div className="section-tag pink">Multi-Head</div>
-              <div className="section-title">Многоголовое внимание</div>
-              <div className="section-body">
-                Один механизм внимания — один «взгляд» на текст. В реальных LLM используют <strong>h голов параллельно</strong> (в GPT-3: 96 голов). Каждая голова обучается замечать разные типы связей:
-              </div>
-              <div style={{marginTop:'1rem'}}>
-                {[
-                  { icon: '📌', text: 'Голова №1 — синтаксические зависимости (подлежащее → сказуемое)' },
-                  { icon: '📌', text: 'Голова №2 — кореференции (местоимение → существительное)' },
-                  { icon: '📌', text: 'Голова №3 — позиционные паттерны (токены рядом)' },
-                  { icon: '📌', text: 'Голова №N — что-то ещё, что сеть обнаружила полезным' },
-                ].map((f, i) => (
-                  <div key={i} className="fact-row">
-                    <span className="fact-icon">{f.icon}</span>
-                    <span className="fact-text">{f.text}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="section-body" style={{marginTop:'0.8rem'}}>
-                Выходы всех голов конкатенируются и проецируются обратно — модель получает богатое многоаспектное представление каждого токена.
-              </div>
-            </div>
-
-            <div className="section-card">
-              <div className="section-tag">KV-Cache</div>
-              <div className="section-title">Кэширование ключей и значений</div>
-              <div className="section-body">
-                При генерации каждого нового токена нет смысла пересчитывать K и V для уже обработанных токенов. <strong>KV-Cache</strong> хранит их в памяти. Это ускоряет генерацию в сотни раз, но требует много GPU-памяти — именно поэтому длинный контекст дороже короткого.
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── MODELS TAB ── */}
-        {activeTab === 'models' && (
-          <div>
-            <div className="section-card">
-              <div className="section-tag">03 / Зоопарк</div>
-              <div className="section-title">Виды архитектур LLM</div>
-              <div className="section-body">
-                «LLM» — зонтичный термин. За ним скрываются очень разные архитектуры, оптимизированные под разные задачи. Нажми на карточку, чтобы узнать подробности.
-              </div>
-            </div>
-
-            <div className="model-grid">
-              {modelTypes.map(m => (
-                <div key={m.id}
-                  className={`model-card ${activeModel===m.id?'active':''}`}
-                  style={{'--color': m.color}}
-                  onClick={() => setActiveModel(activeModel===m.id ? null : m.id)}>
-                  <div className="model-icon">{m.icon}</div>
-                  <div className="model-name">{m.name}</div>
-                  <div className="model-short">{m.short}</div>
+                    );
+                  })}
                 </div>
               ))}
             </div>
-
-            {activeModel && (() => {
-              const m = modelTypes.find(x => x.id === activeModel);
-              return (
-                <div className="model-detail" style={{ borderColor: m.color + '55' }}>
-                  <h3 style={{ color: m.color }}>{m.icon} {m.name}</h3>
-                  <p>{m.detail}</p>
-                  <p><strong style={{color:'var(--text)'}}>Как работает:</strong> {m.howItWorks}</p>
-                  <div style={{marginTop:'1rem'}}>
-                    <div style={{fontFamily:'IBM Plex Mono',fontSize:'0.72rem',color:'var(--muted)',marginBottom:'0.5rem',textTransform:'uppercase',letterSpacing:'0.1em'}}>Примеры моделей</div>
-                    <div className="model-examples">
-                      {m.examples.map(e => (
-                        <span key={e} className="example-tag" style={{ borderColor: m.color + '77', color: m.color, background: m.color + '15' }}>{e}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'1rem',marginTop:'1.2rem'}}>
-                    <div>
-                      <div style={{fontFamily:'IBM Plex Mono',fontSize:'0.7rem',color:'var(--accent3)',marginBottom:'0.4rem',textTransform:'uppercase'}}>✅ Плюсы</div>
-                      {m.pros.map(p => <div key={p} className="fact-row"><span className="fact-icon">+</span><span className="fact-text">{p}</span></div>)}
-                    </div>
-                    <div>
-                      <div style={{fontFamily:'IBM Plex Mono',fontSize:'0.7rem',color:'var(--accent2)',marginBottom:'0.4rem',textTransform:'uppercase'}}>❌ Минусы</div>
-                      {m.cons.map(c => <div key={c} className="fact-row"><span className="fact-icon">−</span><span className="fact-text">{c}</span></div>)}
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
           </div>
-        )}
+        );
+      }
 
-        {/* ── TOKENIZER TAB ── */}
-        {activeTab === 'tokenizer' && (
-          <div>
-            <div className="section-card">
-              <div className="section-tag">04 / Токенизация</div>
-              <div className="section-title">Как LLM «видит» текст</div>
-              <div className="section-body">
-                LLM не читают символы и не читают слова — они читают <strong>токены</strong>. Токен — это кусочек текста, определённый алгоритмом BPE (Byte-Pair Encoding). Один токен ≈ 4 символа на латинице, но <strong>2–3 символа на кириллице</strong> — и это важно!
-              </div>
-            </div>
+      // ─────────────── MODEL DATA ───────────────
+      const modelTypes = [
+        {
+          id: 'decoder',
+          icon: '🔮',
+          name: 'Decoder-only',
+          short: 'Генерация текста слева направо',
+          color: '#38bdf8',
+          detail: 'Архитектура «только декодер» — основа большинства современных чат-ботов. Модель предсказывает следующий токен, опираясь только на предыдущие. Это позволяет генерировать тексты произвольной длины.',
+          howItWorks: 'Каждый токен видит только токены до него (маскированное внимание). Нет «понимания» — только вероятностное предсказание следующего слова, основанное на паттернах из обучающих данных.',
+          examples: ['GPT-4', 'Claude', 'LLaMA', 'Gemini', 'Mistral'],
+          pros: ['Отлично генерирует', 'Хорошо масштабируется', 'Универсальная'],
+          cons: ['Нет двунаправленного контекста', 'Возможны галлюцинации'],
+        },
+        {
+          id: 'encoder',
+          icon: '🔬',
+          name: 'Encoder-only',
+          short: 'Понимание и классификация текста',
+          color: '#10b981',
+          detail: 'Encoder-only модели читают весь текст целиком и строят его представление в виде векторов. Они не генерируют — они анализируют. Идеальны для классификации, поиска похожих текстов и анализа тональности.',
+          howItWorks: 'Двунаправленное внимание: каждый токен видит все остальные. Выход — числовой вектор для каждого токена или всего текста.',
+          examples: ['BERT', 'RoBERTa', 'ELECTRA', 'ruBERT'],
+          pros: ['Глубокий контекст', 'Высокая точность в классификации', 'Компактность'],
+          cons: ['Не генерирует текст', 'Нужен fine-tuning под задачу'],
+        },
+        {
+          id: 'seq2seq',
+          icon: '🔄',
+          name: 'Encoder-Decoder',
+          short: 'Перевод, суммаризация, вопросы-ответы',
+          color: '#f43f5e',
+          detail: 'Классическая трансформерная архитектура: энкодер «читает» входной текст и создаёт его представление, декодер «пишет» выходной текст, используя это представление.',
+          howItWorks: 'Энкодер обрабатывает всю входную последовательность, а декодер через cross-attention обращается к ней при генерации ответа.',
+          examples: ['T5', 'BART', 'mT5', 'MarianMT'],
+          pros: ['Отличный перевод', 'Суммаризация', 'Структурированный выход'],
+          cons: ['Сложнее масштабировать', 'Decoder-only догнал по качеству'],
+        },
+        {
+          id: 'moe',
+          icon: '🧩',
+          name: 'Mixture of Experts',
+          short: 'Огромные модели с умным распределением нагрузки',
+          color: '#d97706',
+          detail: 'MoE — способ сделать модель в 10× больше, не увеличивая вычисления в 10×. Вместо одного большого FFN-слоя — много «экспертов», из которых для каждого токена активируются лишь несколько.',
+          howItWorks: 'Router (маршрутизатор) для каждого токена выбирает Top-K экспертов из N. Итоговый выход — взвешенная сумма выходов выбранных экспертов.',
+          examples: ['Mixtral 8x7B', 'Switch Transformer', 'DeepSeek'],
+          pros: ['Огромная ёмкость', 'Меньше FLOPs', 'Специализация экспертов'],
+          cons: ['Сложная балансировка нагрузки', 'Труднее обучать', 'Требует много памяти'],
+        },
+        {
+          id: 'multimodal',
+          icon: '👁',
+          name: 'Мультимодальные',
+          short: 'Текст + изображения + аудио',
+          color: '#6366f1',
+          detail: 'Модели, работающие с несколькими типами данных одновременно. Изображения кодируются Vision Encoder’ом в токены, которые смешиваются с текстовыми токенами.',
+          howItWorks: 'Vision Encoder (например, CLIP или ViT) разбивает изображение на патчи и превращает их в «визуальные токены» для трансформера.',
+          examples: ['GPT-4o', 'Claude', 'Gemini', 'LLaVA', 'Qwen-VL'],
+          pros: ['Работает с изображениями', 'Широкие возможности', 'Единый интерфейс'],
+          cons: ['Дорого обучать', 'Нужно много данных', 'Сложно выравнивать модальности'],
+        },
+      ];
 
-            <div className="section-card green">
-              <div className="section-tag green">Интерактив</div>
-              <div className="section-title">Введи любой текст — увидишь токены</div>
-              <div className="section-body" style={{marginBottom:'0.8rem'}}>
-                Это упрощённая симуляция. Настоящий BPE использует словарь из 100k+ пар — здесь показан принцип.
-              </div>
-              <textarea
-                className="token-input-area"
-                rows={3}
-                value={tokenizerText}
-                onChange={e => setTokenizerText(e.target.value)}
-                placeholder="Введи текст на русском или английском..."
-              />
-              <div className="token-display">
-                {tokens.length === 0 && <span style={{color:'var(--muted)',fontFamily:'IBM Plex Mono',fontSize:'0.8rem'}}>токены появятся здесь...</span>}
-                {tokens.map((t, i) => {
-                  const c = colorFor(i);
-                  return (
-                    <span key={i} className="token-chip" style={{
-                      background: c.bg, border: `1px solid ${c.border}`, color: c.text
-                    }}>
-                      {t.text === ' ' ? '·' : t.text}
-                    </span>
-                  );
-                })}
-              </div>
-              <div className="token-stats">
-                <div className="stat-item">
-                  <div className="stat-val">{tokens.length}</div>
-                  <div className="stat-label">Токенов</div>
+      const tabs = [
+        { id: 'neuron',    label: 'Нейрон' },
+        { id: 'attention', label: 'Внимание' },
+        { id: 'models',    label: 'Виды LLM' },
+        { id: 'tokenizer', label: 'Токенизация' },
+      ];
+
+      function App() {
+        const theme = useSiteTheme();
+        const [activeTab, setActiveTab] = useState('neuron');
+        const [inputs, setInputs] = useState([75, 40, 60]);
+        const [bias, setBias] = useState(10);
+        const [activation, setActivation] = useState('relu');
+        const [tokenizerText, setTokenizerText] = useState('Нейронная сеть — это мощный инструмент');
+        const [activeModel, setActiveModel] = useState('decoder');
+        const [attTokens] = useState(['кот', 'сидит', 'на', 'крыше']);
+        const [attWeights] = useState([
+          [8.2, 3.1, 1.4, 2.8],
+          [2.9, 7.4, 2.1, 5.6],
+          [1.1, 1.8, 4.3, 6.2],
+          [3.5, 5.9, 5.1, 8.7],
+        ]);
+
+        const tokens = useMemo(() => naiveTokenize(tokenizerText), [tokenizerText]);
+        const ruTokens = useMemo(() => tokenizeRU('Нейронная сеть'), []);
+        const enTokens = useMemo(() => tokenizeEN('Neural network'), []);
+        const ruCode   = useMemo(() => tokenizeRU('передвижение'), []);
+        const enCode   = useMemo(() => tokenizeEN('movement'), []);
+
+        const palette = theme === 'light' ? tokenColorsLight : tokenColorsDark;
+        const colorFor = (i) => palette[i % palette.length];
+
+        const weightedSum = inputs.reduce((s, v) => s + v, 0) + bias;
+        const norm = weightedSum / (inputs.length * 100 + 100);
+        let outVal = 0;
+        if (activation === 'relu') outVal = Math.max(0, norm);
+        else if (activation === 'sigmoid') outVal = 1 / (1 + Math.exp(-weightedSum / inputs.length / 10));
+        else outVal = Math.tanh(weightedSum / inputs.length / 10);
+        outVal = Math.max(0, Math.min(1, outVal));
+
+        return (
+          <main id="main">
+            <section className="llm-hero">
+              <div className="shell">
+                <div className="llm-breadcrumbs" aria-label="Хлебные крошки">
+                  <a href="../informatics.html">Информатика</a>
+                  <span aria-hidden="true">/</span>
+                  <span>Анатомия LLM</span>
                 </div>
-                <div className="stat-item">
-                  <div className="stat-val" style={{color:'var(--accent2)'}}>{tokenizerText.length}</div>
-                  <div className="stat-label">Символов</div>
+                <div>
+                  <div className="hero-badge"><span>✦</span> Спецкурс · Информатика и ИИ</div>
                 </div>
-                <div className="stat-item">
-                  <div className="stat-val" style={{color:'var(--accent3)'}}>
-                    {tokens.length > 0 ? (tokenizerText.length / tokens.length).toFixed(1) : '—'}
+                <h1 className="hero-title">
+                  Анатомия <span className="title-gradient">LLM</span>
+                </h1>
+                <p className="llm-hero-lead">
+                  Разберём искусственные нейроны, механизм внимания, архитектуры языковых моделей и токенизацию — на живых интерактивных примерах.
+                </p>
+
+                <div className="llm-tabs" role="tablist" aria-label="Разделы курса">
+                  {tabs.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === t.id}
+                      className={`llm-tab-btn ${activeTab === t.id ? 'active' : ''}`}
+                      onClick={() => setActiveTab(t.id)}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <div className="llm-content">
+              {/* ── NEURON TAB ── */}
+              {activeTab === 'neuron' && (
+                <div className="llm-tab-panel" key="neuron">
+                  <article className="llm-card">
+                    <div className="llm-card-tag">01 // Основы</div>
+                    <h2 className="llm-card-title">Что такое «нейрон» в LLM?</h2>
+                    <p className="llm-card-body">
+                      В биологии нейрон получает сигналы через дендриты, суммирует их и, если сумма превышает порог, передаёт импульс по аксону. В LLM каждый нейрон — это <strong>математическая функция</strong>: берём входы x₁…xₙ, умножаем каждый на вес w, складываем, прибавляем смещение b и пропускаем через нелинейную функцию активации f.
+                    </p>
+                    <div className="formula-box">output = f( w₁·x₁ + w₂·x₂ + ... + wₙ·xₙ + b )</div>
+                    <p className="llm-card-body">
+                      В крупных языковых моделях таких нейронов — сотни миллиардов. Качество ответов возникает не из одного нейрона, а из их совместной работы через <strong>миллиарды обучаемых весов</strong>.
+                    </p>
+                  </article>
+
+                  <article className="llm-card teal">
+                    <div className="llm-card-tag teal">Интерактив</div>
+                    <h2 className="llm-card-title">Поиграй с нейроном</h2>
+                    <p className="llm-card-body">
+                      Измени входные сигналы, смещение и функцию активации — наблюдай, как меняется выход нейрона на анимации.
+                    </p>
+
+                    <div className="neuron-interactive">
+                      <div className="neuron-box">
+                        <h4>Входные сигналы (x₁, x₂, x₃)</h4>
+                        {inputs.map((val, i) => (
+                          <div key={i} className="slider-row">
+                            <span className="slider-label">x{i + 1}</span>
+                            <input
+                              type="range"
+                              min={-100}
+                              max={100}
+                              value={val}
+                              onChange={(e) => setInputs((prev) => prev.map((v, j) => (j === i ? +e.target.value : v)))}
+                            />
+                            <span className="slider-val">{val}</span>
+                          </div>
+                        ))}
+
+                        <h4 style={{ marginTop: '1rem' }}>Смещение (b)</h4>
+                        <div className="slider-row">
+                          <span className="slider-label">bias</span>
+                          <input type="range" min={-100} max={100} value={bias} onChange={(e) => setBias(+e.target.value)} />
+                          <span className="slider-val">{bias}</span>
+                        </div>
+
+                        <h4 style={{ marginTop: '1rem' }}>Функция активации</h4>
+                        {['relu', 'sigmoid', 'tanh'].map((a) => (
+                          <label key={a} className={`act-radio ${activation === a ? 'is-active' : ''}`}>
+                            <input type="radio" name="activation" checked={activation === a} onChange={() => setActivation(a)} />
+                            {a === 'relu'
+                              ? 'ReLU — обнуляет отрицательное'
+                              : a === 'sigmoid'
+                                ? 'Sigmoid — сжимает в [0, 1]'
+                                : 'Tanh — сжимает в [-1, 1]'}
+                          </label>
+                        ))}
+
+                        <div className="output-bar-wrap">
+                          <div className="output-bar-label">Выход нейрона</div>
+                          <div className="output-bar">
+                            <div className="output-bar-fill" style={{ width: `${Math.max(8, outVal * 100)}%` }}>
+                              <span>{outVal.toFixed(3)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="neuron-box canvas-box">
+                        <NeuronCanvas inputs={inputs} bias={bias} activation={activation} theme={theme} />
+                      </div>
+                    </div>
+                  </article>
+
+                  <article className="llm-card rose">
+                    <div className="llm-card-tag rose">Важно понять</div>
+                    <h2 className="llm-card-title">Зачем нужны функции активации?</h2>
+                    <p className="llm-card-body" style={{ marginBottom: '1rem' }}>
+                      Без нелинейных функций активации стек из 100 слоёв линейных нейронов был бы эквивалентен <strong>одному слою</strong> — вся сеть схлопнулась бы в линейное преобразование. Активации позволяют модели учить сложные зависимости.
+                    </p>
+                    {[
+                      { fn: 'ReLU(x)', desc: 'max(0, x). Быстрая и простая. Классика для FFN-слоёв в нейронных сетях.', color: 'var(--accent)' },
+                      { fn: 'GELU(x)', desc: 'Плавная версия ReLU. Используется в BERT, GPT и большинстве современных LLM.', color: 'var(--accent-teal)' },
+                      { fn: 'SwiGLU', desc: 'Управляемый (gated) вариант. Применяется в LLaMA и Mistral для лучшего качества.', color: 'var(--accent-rose)' },
+                    ].map((item) => (
+                      <div key={item.fn} className="fact-row">
+                        <span className="fact-icon" style={{ color: item.color, minWidth: '72px' }}>{item.fn}</span>
+                        <span className="fact-text">{item.desc}</span>
+                      </div>
+                    ))}
+                  </article>
+                </div>
+              )}
+
+              {/* ── ATTENTION TAB ── */}
+              {activeTab === 'attention' && (
+                <div className="llm-tab-panel" key="attention">
+                  <article className="llm-card">
+                    <div className="llm-card-tag">02 // Архитектура</div>
+                    <h2 className="llm-card-title">Self-Attention: токены «смотрят» друг на друга</h2>
+                    <p className="llm-card-body">
+                      Механизм внимания (Attention) — ключевая идея трансформеров. Каждый токен формирует три вектора: <strong>Query (Q)</strong> — «что ищу», <strong>Key (K)</strong> — «что предлагаю», <strong>Value (V)</strong> — «что передаю». Скалярное произведение Q·K определяет силу связи между токенами.
+                    </p>
+                    <div className="formula-box">Attention(Q, K, V) = softmax( Q·Kᵀ / √dₖ ) · V</div>
+                    <p className="llm-card-body">
+                      Деление на √dₖ стабилизирует градиенты. Softmax нормализует веса в сумму 1. В итоге каждый токен получает взвешенную смесь значений V остальных токенов.
+                    </p>
+                  </article>
+
+                  <article className="llm-card teal">
+                    <div className="llm-card-tag teal">Визуализация</div>
+                    <h2 className="llm-card-title">Матрица внимания: «кот сидит на крыше»</h2>
+                    <p className="llm-card-body" style={{ marginBottom: '1rem' }}>
+                      Каждая ячейка показывает вес внимания от токена в строке к токену в столбце. Чем насыщеннее цвет — тем сильнее связь. Например, «сидит» активно обращается к «крыше» (5.6) — глагол связан с местом действия.
+                    </p>
+                    <AttentionViz tokens={attTokens} weights={attWeights} theme={theme} />
+                  </article>
+
+                  <article className="llm-card rose">
+                    <div className="llm-card-tag rose">Multi-Head</div>
+                    <h2 className="llm-card-title">Многоголовое внимание</h2>
+                    <p className="llm-card-body" style={{ marginBottom: '1rem' }}>
+                      Один механизм внимания — один «взгляд» на текст. В реальных LLM работают <strong>h голов параллельно</strong> (в GPT-3 — 96 голов). Каждая голова обучается замечать свой тип связей:
+                    </p>
+                    {[
+                      'Голова №1 — синтаксические зависимости (подлежащее → сказуемое)',
+                      'Голова №2 — кореференции (местоимение → существительное)',
+                      'Голова №3 — позиционные паттерны (соседние токены)',
+                      'Голова №N — скрытые закономерности, найденные сетью при обучении',
+                    ].map((txt, i) => (
+                      <div key={i} className="fact-row">
+                        <span className="fact-icon" style={{ color: 'var(--accent)' }}>0{i + 1}</span>
+                        <span className="fact-text">{txt}</span>
+                      </div>
+                    ))}
+                  </article>
+
+                  <article className="llm-card">
+                    <div className="llm-card-tag">KV-Cache</div>
+                    <h2 className="llm-card-title">Кэширование ключей и значений</h2>
+                    <p className="llm-card-body">
+                      При генерации каждого нового токена нет смысла заново вычислять K и V для уже обработанных токенов. <strong>KV-Cache</strong> хранит их в видеопамяти: это ускоряет генерацию в десятки и сотни раз, но требует много памяти на длинном контексте.
+                    </p>
+                  </article>
+                </div>
+              )}
+
+              {/* ── MODELS TAB ── */}
+              {activeTab === 'models' && (
+                <div className="llm-tab-panel" key="models">
+                  <article className="llm-card">
+                    <div className="llm-card-tag">03 // Архитектуры</div>
+                    <h2 className="llm-card-title">Виды архитектур LLM</h2>
+                    <p className="llm-card-body">
+                      «LLM» — зонтичный термин. За ним скрываются разные архитектуры, оптимизированные под конкретные задачи. Нажмите на карточку ниже, чтобы открыть разбор.
+                    </p>
+                  </article>
+
+                  <div className="model-grid">
+                    {modelTypes.map((m) => (
+                      <div
+                        key={m.id}
+                        role="button"
+                        tabIndex={0}
+                        className={`model-card ${activeModel === m.id ? 'active' : ''}`}
+                        style={{ '--color': m.color }}
+                        onClick={() => setActiveModel(activeModel === m.id ? null : m.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setActiveModel(activeModel === m.id ? null : m.id);
+                          }
+                        }}
+                      >
+                        <div className="model-icon">{m.icon}</div>
+                        <div className="model-name">{m.name}</div>
+                        <div className="model-short">{m.short}</div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="stat-label">Симв / токен</div>
-                </div>
-              </div>
-            </div>
 
-            <div className="section-card pink">
-              <div className="section-tag pink">Русский vs Английский</div>
-              <div className="section-title">Почему кириллица «дороже»?</div>
-              <div className="section-body">
-                Большинство LLM обучены на данных, где <strong>80–95% — английский</strong>. BPE словарь содержит больше длинных английских токенов. Для кириллицы приходится использовать более короткие — одно и то же слово занимает в 1.5–3× больше токенов.
-              </div>
-              <div className="lang-compare">
-                {[
-                  { title: '🇷🇺 Русский', word: 'Нейронная сеть', tokens: ruTokens, color: 'var(--accent2)' },
-                  { title: '🇬🇧 English', word: 'Neural network', tokens: enTokens, color: 'var(--accent3)' },
-                  { title: '🇷🇺 передвижение (9 симв.)', word: '', tokens: ruCode, color: 'var(--accent2)' },
-                  { title: '🇬🇧 movement (8 chars)', word: '', tokens: enCode, color: 'var(--accent3)' },
-                ].map((row, ri) => (
-                  <div key={ri} className="lang-block">
-                    <h4 style={{color: row.color}}>{row.title}</h4>
-                    {row.word && <div style={{fontFamily:'IBM Plex Mono',fontSize:'0.8rem',color:'var(--muted)',marginBottom:'0.5rem'}}>«{row.word}»</div>}
-                    <div className="lang-tokens">
-                      {row.tokens.map((t, i) => {
+                  {activeModel && (() => {
+                    const m = modelTypes.find((x) => x.id === activeModel);
+                    if (!m) return null;
+                    return (
+                      <article className="model-detail" style={{ borderColor: m.color }}>
+                        <h3 style={{ color: m.color }}>{m.icon} {m.name}</h3>
+                        <p>{m.detail}</p>
+                        <p><strong>Как работает:</strong> {m.howItWorks}</p>
+                        <div style={{ marginTop: '1rem' }}>
+                          <div style={{ fontFamily: 'var(--f-mono)', fontSize: '0.72rem', color: 'var(--muted)', marginBottom: '0.45rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                            Примеры моделей
+                          </div>
+                          <div className="model-examples">
+                            {m.examples.map((ex) => (
+                              <span key={ex} className="example-tag" style={{ borderColor: m.color, color: m.color }}>
+                                {ex}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="pros-cons-grid">
+                          <div>
+                            <div style={{ fontFamily: 'var(--f-mono)', fontSize: '0.72rem', color: 'var(--accent-teal)', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: 700 }}>
+                              Плюсы
+                            </div>
+                            {m.pros.map((p) => (
+                              <div key={p} className="fact-row">
+                                <span className="fact-icon" style={{ color: 'var(--accent-teal)' }}>+</span>
+                                <span className="fact-text">{p}</span>
+                              </div>
+                            ))}
+                          </div>
+                          <div>
+                            <div style={{ fontFamily: 'var(--f-mono)', fontSize: '0.72rem', color: 'var(--accent-rose)', marginBottom: '0.5rem', textTransform: 'uppercase', fontWeight: 700 }}>
+                              Минусы
+                            </div>
+                            {m.cons.map((c) => (
+                              <div key={c} className="fact-row">
+                                <span className="fact-icon" style={{ color: 'var(--accent-rose)' }}>−</span>
+                                <span className="fact-text">{c}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {/* ── TOKENIZER TAB ── */}
+              {activeTab === 'tokenizer' && (
+                <div className="llm-tab-panel" key="tokenizer">
+                  <article className="llm-card">
+                    <div className="llm-card-tag">04 // Токенизация</div>
+                    <h2 className="llm-card-title">Как LLM «видит» текст</h2>
+                    <p className="llm-card-body">
+                      LLM не читают отдельные буквы и не всегда читают целые слова — они работают с <strong>токенами</strong>, выделенными алгоритмом BPE (Byte-Pair Encoding). Один токен в среднем равен ~4 символам на латинице, но лишь <strong>2–3 символам на кириллице</strong>.
+                    </p>
+                  </article>
+
+                  <article className="llm-card teal">
+                    <div className="llm-card-tag teal">Интерактив</div>
+                    <h2 className="llm-card-title">Введите любой текст — увидите токены</h2>
+                    <p className="llm-card-body" style={{ marginBottom: '0.9rem' }}>
+                      Это упрощённая демонстрация принципа разбиения. Настоящие BPE-словари содержат 100 000+ токенов.
+                    </p>
+                    <textarea
+                      className="token-input-area"
+                      rows={3}
+                      value={tokenizerText}
+                      onChange={(e) => setTokenizerText(e.target.value)}
+                      placeholder="Введите текст на русском или английском..."
+                    />
+                    <div className="token-display">
+                      {tokens.length === 0 && (
+                        <span style={{ color: 'var(--muted)', fontFamily: 'var(--f-mono)', fontSize: '0.82rem' }}>
+                          токены появятся здесь...
+                        </span>
+                      )}
+                      {tokens.map((t, i) => {
                         const c = colorFor(i);
                         return (
-                          <span key={i} className="token-chip" style={{
-                            background: c.bg, border: `1px solid ${c.border}`, color: c.text
-                          }}>{t.text}</span>
+                          <span
+                            key={`${i}-${t.text}`}
+                            className="token-chip"
+                            style={{ background: c.bg, border: `1px solid ${c.border}`, color: c.text }}
+                          >
+                            {t.text === ' ' ? '·' : t.text}
+                          </span>
                         );
                       })}
                     </div>
-                    <div style={{fontFamily:'IBM Plex Mono',fontSize:'0.75rem',color:'var(--muted)',marginTop:'0.5rem'}}>
-                      {row.tokens.length} токен{row.tokens.length===1?'':'ов'}
+                    <div className="token-stats">
+                      <div>
+                        <div className="stat-val">{tokens.length}</div>
+                        <div className="stat-label">Токенов</div>
+                      </div>
+                      <div>
+                        <div className="stat-val" style={{ color: 'var(--accent-rose)' }}>{tokenizerText.length}</div>
+                        <div className="stat-label">Символов</div>
+                      </div>
+                      <div>
+                        <div className="stat-val" style={{ color: 'var(--accent-teal)' }}>
+                          {tokens.length > 0 ? (tokenizerText.length / tokens.length).toFixed(1) : '—'}
+                        </div>
+                        <div className="stat-label">Симв / токен</div>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-              <div className="section-body" style={{marginTop:'1rem'}}>
-                Это означает, что <strong>запрос на русском дороже</strong> (больше токенов → дороже API), а длинный контекст «заполняется» быстрее. Именно поэтому создают специализированные русскоязычные модели с расширенными словарями.
-              </div>
-            </div>
+                  </article>
 
-            <div className="section-card">
-              <div className="section-tag">BPE алгоритм</div>
-              <div className="section-title">Как строится словарь токенов?</div>
-              <div className="section-body">
-                Byte-Pair Encoding начинает с отдельных байт/символов и итеративно объединяет <strong>самые частые пары</strong> в новый токен. После ~50 000 итераций получается словарь, оптимальный для обучающего корпуса.
-              </div>
-              <div className="formula-box">
-{`Шаг 0: [н][е][й][р][о][н][н][а][я]
+                  <article className="llm-card rose">
+                    <div className="llm-card-tag rose">Русский vs Английский</div>
+                    <h2 className="llm-card-title">Почему кириллица «дороже»?</h2>
+                    <p className="llm-card-body">
+                      Во многих корпусах обучения <strong>80–95% текста — английский</strong>, поэтому в словаре BPE больше длинных английских токенов. Для кириллицы слова дробятся сильнее — на 1.5–3× больше токенов.
+                    </p>
+                    <div className="lang-compare">
+                      {[
+                        { title: '🇷🇺 Русский', word: 'Нейронная сеть', tokens: ruTokens, color: 'var(--accent-rose)' },
+                        { title: '🇬🇧 English', word: 'Neural network', tokens: enTokens, color: 'var(--accent-teal)' },
+                        { title: '🇷🇺 передвижение (12 симв.)', word: '', tokens: ruCode, color: 'var(--accent-rose)' },
+                        { title: '🇬🇧 movement (8 chars)', word: '', tokens: enCode, color: 'var(--accent-teal)' },
+                      ].map((row, ri) => (
+                        <div key={ri} className="lang-block">
+                          <h4 style={{ color: row.color }}>{row.title}</h4>
+                          {row.word && (
+                            <div style={{ fontFamily: 'var(--f-mono)', fontSize: '0.8rem', color: 'var(--muted)', marginBottom: '0.5rem' }}>
+                              «{row.word}»
+                            </div>
+                          )}
+                          <div className="lang-tokens">
+                            {row.tokens.map((t, i) => {
+                              const c = colorFor(i);
+                              return (
+                                <span
+                                  key={i}
+                                  className="token-chip"
+                                  style={{ background: c.bg, border: `1px solid ${c.border}`, color: c.text }}
+                                >
+                                  {t.text}
+                                </span>
+                              );
+                            })}
+                          </div>
+                          <div style={{ fontFamily: 'var(--f-mono)', fontSize: '0.74rem', color: 'var(--muted)', marginTop: '0.55rem' }}>
+                            {row.tokens.length} токен{row.tokens.length === 1 ? '' : (row.tokens.length >= 2 && row.tokens.length <= 4 ? 'а' : 'ов')}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </article>
+
+                  <article className="llm-card">
+                    <div className="llm-card-tag">BPE алгоритм</div>
+                    <h2 className="llm-card-title">Как строится словарь токенов?</h2>
+                    <p className="llm-card-body">
+                      Byte-Pair Encoding начинает с отдельных байтов и символов, а затем шаг за шагом объединяет <strong>самые частые соседние пары</strong> в новый токен.
+                    </p>
+                    <div className="formula-box">{`Шаг 0: [н][е][й][р][о][н][н][а][я]
 Шаг 1: [не][й][р][он][н][а][я]   ← "не" — частая пара
 Шаг 2: [не][й][р][он][на][я]     ← "на" объединяется
 Шаг 3: [ней][р][он][на][я]       ← продолжаем...
 ...
-Итог:  [нейрон][ная]              ← финальные токены`}
+Итог:  [нейрон][ная]             ← финальные токены`}</div>
+                  </article>
+                </div>
+              )}
+
+              <div className="llm-back-wrap">
+                <a href="../informatics.html" className="btn btn-secondary">
+                  ← Вернуться в раздел Информатика
+                </a>
               </div>
             </div>
-          </div>
-        )}
+          </main>
+        );
+      }
 
-      </main>
-    </div>
-  );
-}
-
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-</script>
-</body>
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
 </html>
