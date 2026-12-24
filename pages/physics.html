@@ -78,6 +78,12 @@
         background-size: 32px 32px, 100% 100%;
       }
 
+      #physics-field-stage {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
       .hero-section {
         background:
           radial-gradient(ellipse 68% 60% at 14% 22%, rgba(56, 189, 248, 0.13), transparent 70%),
@@ -713,7 +719,7 @@
       <!-- HERO SECTION -->
       <section class="hero-section" aria-labelledby="hub-title">
         <div class="canvas-container" aria-hidden="true">
-          <canvas id="cosmic-stage" data-palette="physics" width="1200" height="700"></canvas>
+          <canvas id="physics-field-stage" width="1200" height="700"></canvas>
         </div>
 
         <div class="shell">
@@ -754,7 +760,7 @@
               </div>
               <div class="metric-item">
                 <div class="metric-value">276</div>
-                <div class="metric-label">Заданий ОГЭ (№1–3, 5)</div>
+                <div class="metric-label">Заданий ОГЭ (№1–3,&nbsp;5)</div>
               </div>
               <div class="metric-item">
                 <div class="metric-value">100<span>%</span></div>
@@ -1278,6 +1284,425 @@
             return true;
           }
         }
+
+        // Hero interactive electric dipole field (RK2 field lines + charge pulses + vector ticks)
+        (function () {
+          const canvas = document.getElementById('physics-field-stage');
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          let W = 0;
+          let H = 0;
+          let canvasRect = { left: 0, top: 0 };
+          let animId = null;
+          let isVisible = true;
+          let phase = 0;
+
+          const pointer = { x: -9999, y: -9999, active: false };
+          const probe = { x: 0, y: 0, strength: 0 };
+
+          function updateRect() {
+            canvasRect = canvas.getBoundingClientRect();
+          }
+
+          function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            W = canvas.parentElement.offsetWidth || window.innerWidth;
+            H = canvas.parentElement.offsetHeight || window.innerHeight;
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            updateRect();
+            if (reducedMotion) render();
+          }
+
+          window.addEventListener('resize', resize, { passive: true });
+          window.addEventListener('scroll', updateRect, { passive: true });
+
+          const heroEl = canvas.closest('.hero-section') || window;
+          heroEl.addEventListener('pointermove', function (e) {
+            const x = e.clientX - canvasRect.left;
+            const y = e.clientY - canvasRect.top;
+            pointer.x = x;
+            pointer.y = y;
+            pointer.active = x >= 0 && x <= W && y >= 0 && y <= H;
+            if (probe.strength < 0.01) {
+              probe.x = x;
+              probe.y = y;
+            }
+          }, { passive: true });
+
+          heroEl.addEventListener('pointerleave', function () {
+            pointer.active = false;
+          });
+
+          function computeField(x, y, charges) {
+            let ex = 0;
+            let ey = 0;
+            const eps2 = 160;
+            for (let i = 0; i < charges.length; i++) {
+              const c = charges[i];
+              if (Math.abs(c.q) < 0.001) continue;
+              const dx = x - c.x;
+              const dy = y - c.y;
+              const r2 = dx * dx + dy * dy + eps2;
+              const invR3 = c.q / (r2 * Math.sqrt(r2));
+              ex += dx * invR3;
+              ey += dy * invR3;
+            }
+            return { x: ex, y: ey };
+          }
+
+          function traceFieldLine(startX, startY, dir, charges, sinkX, sinkY, maxSteps, stepSize, sinkR2) {
+            const pts = [{ x: startX, y: startY }];
+            let x = startX;
+            let y = startY;
+            let closed = false;
+            const pad = 160;
+
+            for (let s = 0; s < maxSteps; s++) {
+              const e1 = computeField(x, y, charges);
+              const m1 = Math.hypot(e1.x, e1.y);
+              if (m1 < 1e-12) break;
+              const k1x = (e1.x / m1) * dir;
+              const k1y = (e1.y / m1) * dir;
+
+              const mx = x + k1x * stepSize * 0.5;
+              const my = y + k1y * stepSize * 0.5;
+              const e2 = computeField(mx, my, charges);
+              const m2 = Math.hypot(e2.x, e2.y);
+              if (m2 < 1e-12) break;
+              const k2x = (e2.x / m2) * dir;
+              const k2y = (e2.y / m2) * dir;
+
+              x += k2x * stepSize;
+              y += k2y * stepSize;
+              pts.push({ x: x, y: y });
+
+              const ddx = x - sinkX;
+              const ddy = y - sinkY;
+              if (ddx * ddx + ddy * ddy < sinkR2) {
+                closed = true;
+                break;
+              }
+
+              if (x < -pad || x > W + pad || y < -pad || y > H + pad) break;
+            }
+            return { pts: pts, closed: closed };
+          }
+
+          function render() {
+            ctx.clearRect(0, 0, W, H);
+            const light = isLightTheme();
+            const isNarrow = W < 900;
+
+            // Ease cursor test charge
+            const targetStrength = (!isNarrow && pointer.active) ? 0.42 : 0;
+            probe.strength += (targetStrength - probe.strength) * 0.08;
+            if (pointer.active) {
+              probe.x += (pointer.x - probe.x) * 0.14;
+              probe.y += (pointer.y - probe.y) * 0.14;
+            }
+
+            // Dipole geometry gently breathing in the right half of hero
+            const cx = isNarrow ? W * 0.5 : W * 0.685;
+            const cy = isNarrow ? H * 0.55 : H * 0.48;
+            const sep = Math.min(isNarrow ? W * 0.18 : W * 0.095, H * 0.2, 118);
+            const tilt = -0.46 + Math.sin(phase * 0.45) * 0.14;
+            const cosT = Math.cos(tilt);
+            const sinT = Math.sin(tilt);
+
+            const pPlus = { x: cx - cosT * sep, y: cy - sinT * sep, q: 1 };
+            const pMinus = { x: cx + cosT * sep, y: cy + sinT * sep, q: -1 };
+            const charges = probe.strength > 0.01
+              ? [pPlus, pMinus, { x: probe.x, y: probe.y, q: probe.strength }]
+              : [pPlus, pMinus];
+
+            ctx.save();
+            if (isNarrow) ctx.globalAlpha = 0.28;
+
+            // Soft aura behind dipole center
+            const auraR = sep * 2.75;
+            const aura = ctx.createRadialGradient(cx, cy, 0, cx, cy, auraR);
+            if (light) {
+              aura.addColorStop(0, 'rgba(56, 189, 248, 0.13)');
+              aura.addColorStop(0.5, 'rgba(79, 70, 229, 0.07)');
+              aura.addColorStop(1, 'transparent');
+            } else {
+              aura.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+              aura.addColorStop(0.5, 'rgba(129, 140, 248, 0.09)');
+              aura.addColorStop(1, 'transparent');
+            }
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle aligned vector-field needles in an elliptical zone
+            const gridStep = isNarrow ? 56 : 50;
+            const zoneRx = sep * 2.85;
+            const zoneRy = sep * 2.25;
+            ctx.lineWidth = 1;
+            const startGX = Math.floor((cx - zoneRx) / gridStep) * gridStep;
+            const endGX = cx + zoneRx;
+            const startGY = Math.floor((cy - zoneRy) / gridStep) * gridStep;
+            const endGY = cy + zoneRy;
+
+            for (let gx = startGX; gx <= endGX; gx += gridStep) {
+              for (let gy = startGY; gy <= endGY; gy += gridStep) {
+                const ndx = (gx - cx) / zoneRx;
+                const ndy = (gy - cy) / zoneRy;
+                const distNorm = Math.hypot(ndx, ndy);
+                if (distNorm > 1) continue;
+
+                // Keep away from poles themselves
+                if (Math.hypot(gx - pPlus.x, gy - pPlus.y) < 34) continue;
+                if (Math.hypot(gx - pMinus.x, gy - pMinus.y) < 34) continue;
+
+                const e = computeField(gx, gy, charges);
+                const em = Math.hypot(e.x, e.y);
+                if (em < 1e-12) continue;
+                const ux = e.x / em;
+                const uy = e.y / em;
+
+                // Fade gently toward edges and left hero copy
+                const edgeFade = Math.max(0, 1 - distNorm * distNorm);
+                const leftFade = isNarrow ? 1 : Math.min(1, Math.max(0, (gx - W * 0.36) / (W * 0.14)));
+                const alpha = edgeFade * leftFade * (light ? 0.24 : 0.22);
+                if (alpha < 0.02) continue;
+
+                const halfLen = 7;
+                ctx.strokeStyle = light ? `rgba(3, 105, 161, ${alpha})` : `rgba(125, 211, 252, ${alpha})`;
+                ctx.beginPath();
+                ctx.moveTo(gx - ux * halfLen, gy - uy * halfLen);
+                ctx.lineTo(gx + ux * halfLen, gy + uy * halfLen);
+                ctx.stroke();
+
+                // Tiny arrowhead dot at +E tip
+                ctx.fillStyle = light ? `rgba(79, 70, 229, ${alpha * 1.35})` : `rgba(165, 180, 252, ${alpha * 1.35})`;
+                ctx.beginPath();
+                ctx.arc(gx + ux * halfLen, gy + uy * halfLen, 1.3, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // Trace and draw dipole field lines from + pole toward - pole
+            const numLines = 14;
+            const startR = 19;
+            const sinkR2 = 18 * 18;
+            const stepSize = 8.5;
+            const maxSteps = 115;
+
+            for (let i = 0; i < numLines; i++) {
+              const a = (i / numLines) * Math.PI * 2 + tilt;
+              const sx = pPlus.x + Math.cos(a) * startR;
+              const sy = pPlus.y + Math.sin(a) * startR;
+              const traced = traceFieldLine(sx, sy, 1, charges, pMinus.x, pMinus.y, maxSteps, stepSize, sinkR2);
+              const pts = traced.pts;
+              if (pts.length < 4) continue;
+
+              let strokeStyle;
+              if (traced.closed) {
+                const grad = ctx.createLinearGradient(pPlus.x, pPlus.y, pMinus.x, pMinus.y);
+                if (light) {
+                  grad.addColorStop(0, 'rgba(2, 132, 199, 0.46)');
+                  grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.26)');
+                  grad.addColorStop(1, 'rgba(79, 70, 229, 0.46)');
+                } else {
+                  grad.addColorStop(0, 'rgba(56, 189, 248, 0.48)');
+                  grad.addColorStop(0.5, 'rgba(99, 102, 241, 0.26)');
+                  grad.addColorStop(1, 'rgba(129, 140, 248, 0.48)');
+                }
+                strokeStyle = grad;
+              } else {
+                const endPt = pts[pts.length - 1];
+                const grad = ctx.createLinearGradient(pPlus.x, pPlus.y, endPt.x, endPt.y);
+                if (light) {
+                  grad.addColorStop(0, 'rgba(2, 132, 199, 0.34)');
+                  grad.addColorStop(0.65, 'rgba(14, 165, 233, 0.14)');
+                  grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+                } else {
+                  grad.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+                  grad.addColorStop(0.65, 'rgba(99, 102, 241, 0.14)');
+                  grad.addColorStop(1, 'rgba(99, 102, 241, 0)');
+                }
+                strokeStyle = grad;
+              }
+
+              ctx.beginPath();
+              ctx.moveTo(pts[0].x, pts[0].y);
+              for (let k = 1; k < pts.length; k++) {
+                ctx.lineTo(pts[k].x, pts[k].y);
+              }
+              ctx.strokeStyle = strokeStyle;
+              ctx.lineWidth = i % 2 === 0 ? 1.35 : 0.95;
+              ctx.stroke();
+
+              // Animated energy pulse gliding along closed loops from + to -
+              if (!reducedMotion && traced.closed && pts.length > 10) {
+                const speed = 0.24 + (i % 3) * 0.05;
+                const posFloat = ((phase * 38 * speed + i * 11) % (pts.length - 1));
+                const idx = Math.floor(posFloat);
+                const frac = posFloat - idx;
+                const p0 = pts[idx];
+                const p1 = pts[idx + 1];
+                const px = p0.x + (p1.x - p0.x) * frac;
+                const py = p0.y + (p1.y - p0.y) * frac;
+
+                ctx.fillStyle = light ? 'rgba(2, 132, 199, 0.18)' : 'rgba(56, 189, 248, 0.26)';
+                ctx.beginPath();
+                ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = light ? '#0284c7' : '#7dd3fc';
+                ctx.beginPath();
+                ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // Also draw subtle symmetry lines entering the - pole from the far side
+            const farAngles = [0.22, -0.22, 0.52, -0.52];
+            for (let j = 0; j < farAngles.length; j++) {
+              const a = tilt + farAngles[j];
+              const sx = pMinus.x + Math.cos(a) * startR;
+              const sy = pMinus.y + Math.sin(a) * startR;
+              const tracedFar = traceFieldLine(sx, sy, -1, charges, pPlus.x, pPlus.y, 44, 8, sinkR2);
+              const pts = tracedFar.pts;
+              if (pts.length < 4 || tracedFar.closed) continue;
+              const endPt = pts[pts.length - 1];
+              const grad = ctx.createLinearGradient(pMinus.x, pMinus.y, endPt.x, endPt.y);
+              if (light) {
+                grad.addColorStop(0, 'rgba(79, 70, 229, 0.28)');
+                grad.addColorStop(1, 'rgba(79, 70, 229, 0)');
+              } else {
+                grad.addColorStop(0, 'rgba(129, 140, 248, 0.3)');
+                grad.addColorStop(1, 'rgba(129, 140, 248, 0)');
+              }
+              ctx.beginPath();
+              ctx.moveTo(pts[0].x, pts[0].y);
+              for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+              ctx.strokeStyle = grad;
+              ctx.lineWidth = 0.95;
+              ctx.stroke();
+            }
+
+            // Draw dipole poles (+ sky-blue, - indigo)
+            function drawPole(x, y, isPlus) {
+              const outerR = 32 + Math.sin(phase * 1.4 + (isPlus ? 0 : Math.PI)) * 3;
+              const halo = ctx.createRadialGradient(x, y, 4, x, y, outerR);
+              if (isPlus) {
+                halo.addColorStop(0, light ? 'rgba(2, 132, 199, 0.36)' : 'rgba(56, 189, 248, 0.45)');
+                halo.addColorStop(1, 'transparent');
+              } else {
+                halo.addColorStop(0, light ? 'rgba(79, 70, 229, 0.34)' : 'rgba(129, 140, 248, 0.45)');
+                halo.addColorStop(1, 'transparent');
+              }
+              ctx.fillStyle = halo;
+              ctx.beginPath();
+              ctx.arc(x, y, outerR, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Crisp core ring
+              const coreGrad = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, 16);
+              if (isPlus) {
+                coreGrad.addColorStop(0, light ? '#38bdf8' : '#bae6fd');
+                coreGrad.addColorStop(1, light ? '#0284c7' : '#0284c7');
+              } else {
+                coreGrad.addColorStop(0, light ? '#818cf8' : '#c7d2fe');
+                coreGrad.addColorStop(1, light ? '#4f46e5' : '#4338ca');
+              }
+              ctx.fillStyle = coreGrad;
+              ctx.beginPath();
+              ctx.arc(x, y, 14.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.strokeStyle = light ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.55)';
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+
+              // Crisp + / - symbol
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.2;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(x - 5.5, y);
+              ctx.lineTo(x + 5.5, y);
+              if (isPlus) {
+                ctx.moveTo(x, y - 5.5);
+                ctx.lineTo(x, y + 5.5);
+              }
+              ctx.stroke();
+            }
+
+            drawPole(pPlus.x, pPlus.y, true);
+            drawPole(pMinus.x, pMinus.y, false);
+
+            // Soft ring for interactive cursor test charge (when hovering right side)
+            if (probe.strength > 0.08 && probe.x > W * 0.36) {
+              const prAlpha = Math.min(1, probe.strength / 0.42);
+              ctx.strokeStyle = light
+                ? `rgba(2, 132, 199, ${0.35 * prAlpha})`
+                : `rgba(56, 189, 248, ${0.42 * prAlpha})`;
+              ctx.lineWidth = 1.25;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.arc(probe.x, probe.y, 18, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.fillStyle = light
+                ? `rgba(2, 132, 199, ${0.14 * prAlpha})`
+                : `rgba(56, 189, 248, ${0.18 * prAlpha})`;
+              ctx.beginPath();
+              ctx.arc(probe.x, probe.y, 7, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.restore();
+          }
+
+          function loop() {
+            phase += 0.016;
+            render();
+            if (isVisible && !reducedMotion && !document.hidden) {
+              animId = requestAnimationFrame(loop);
+            } else {
+              animId = null;
+            }
+          }
+
+          window.addEventListener('study-theme-changed', function () {
+            if (reducedMotion && isVisible) render();
+          });
+
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && isVisible && !reducedMotion && !animId) {
+              animId = requestAnimationFrame(loop);
+            } else if (document.hidden && animId) {
+              cancelAnimationFrame(animId);
+              animId = null;
+            }
+          });
+
+          const io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              isVisible = entry.isIntersecting;
+              if (isVisible && !reducedMotion && !document.hidden && !animId) {
+                animId = requestAnimationFrame(loop);
+              } else if (!isVisible && animId) {
+                cancelAnimationFrame(animId);
+                animId = null;
+              }
+            });
+          }, { threshold: 0.05 });
+
+          resize();
+          io.observe(canvas);
+          loop();
+        })();
 
         // Mouse spotlight on cards (same feel as index.html & informatics.html)
         document.querySelectorAll('.obs-card').forEach(function (card) {
