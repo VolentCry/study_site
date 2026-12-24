@@ -108,9 +108,9 @@ let animationId = null;
 let isVisible = true;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const isInfPalette = canvas.dataset.palette === 'informatics';
-const ORBIT_PALETTES = isInfPalette
-    ? {
+const stagePalette = canvas.dataset.palette || 'default';
+const ORBIT_PALETTES_MAP = {
+    informatics: {
         light: [
             { r: 120, color: 'rgba(30, 67, 58, 0.16)', node: '#1e433a', speed: 0.8 },
             { r: 230, color: 'rgba(43, 98, 84, 0.22)', node: '#2b6254', speed: 0.5 },
@@ -123,8 +123,22 @@ const ORBIT_PALETTES = isInfPalette
             { r: 360, color: 'rgba(142, 232, 197, 0.12)', node: '#8ee8c5', speed: 0.35 },
             { r: 500, color: 'rgba(30, 67, 58, 0.28)', node: '#1e433a', speed: 0.2 }
         ]
-    }
-    : {
+    },
+    physics: {
+        light: [
+            { r: 120, color: 'rgba(2, 132, 199, 0.16)', node: '#0284c7', speed: 0.8 },
+            { r: 230, color: 'rgba(79, 70, 229, 0.22)', node: '#4f46e5', speed: 0.5 },
+            { r: 360, color: 'rgba(2, 132, 199, 0.14)', node: '#0ea5e9', speed: 0.35 },
+            { r: 500, color: 'rgba(79, 70, 229, 0.09)', node: '#4f46e5', speed: 0.2 }
+        ],
+        dark: [
+            { r: 120, color: 'rgba(56, 189, 248, 0.16)', node: '#38bdf8', speed: 0.8 },
+            { r: 230, color: 'rgba(129, 140, 248, 0.28)', node: '#818cf8', speed: 0.5 },
+            { r: 360, color: 'rgba(56, 189, 248, 0.12)', node: '#38bdf8', speed: 0.35 },
+            { r: 500, color: 'rgba(129, 140, 248, 0.10)', node: '#a5b4fc', speed: 0.2 }
+        ]
+    },
+    default: {
         light: [
             { r: 120, color: 'rgba(15, 23, 42, 0.08)', node: '#4a6fb8', speed: 0.8 },
             { r: 230, color: 'rgba(115, 83, 186, 0.24)', node: '#7353BA', speed: 0.5 },
@@ -137,19 +151,45 @@ const ORBIT_PALETTES = isInfPalette
             { r: 360, color: 'rgba(140, 166, 219, 0.12)', node: '#8CA6DB', speed: 0.35 },
             { r: 500, color: 'rgba(255, 255, 255, 0.03)', node: '#d6bcf0', speed: 0.2 }
         ]
-    };
+    }
+};
+const STAGE_COLORS_MAP = {
+    informatics: {
+        particleLight: ['#1e433a', '#2b6254'],
+        particleDark: ['#8ee8c5', '#3d8a76'],
+        lineLight: 'rgba(30, 67, 58, 0.16)',
+        lineDark: 'rgba(142, 232, 197, 0.16)',
+        nearLight: 'rgba(30, 67, 58, 0.24)',
+        nearDark: 'rgba(142, 232, 197, 0.24)',
+        core: ['rgba(31, 64, 55, 0.30)', 'rgba(73, 50, 64, 0.22)']
+    },
+    physics: {
+        particleLight: ['#0284c7', '#4f46e5'],
+        particleDark: ['#38bdf8', '#818cf8'],
+        lineLight: 'rgba(2, 132, 199, 0.15)',
+        lineDark: 'rgba(56, 189, 248, 0.15)',
+        nearLight: 'rgba(79, 70, 229, 0.22)',
+        nearDark: 'rgba(129, 140, 248, 0.22)',
+        core: ['rgba(56, 189, 248, 0.26)', 'rgba(129, 140, 248, 0.14)']
+    },
+    default: {
+        particleLight: ['#7353BA', '#4a6fb8'],
+        particleDark: ['#B993D6', '#8CA6DB'],
+        lineLight: 'rgba(115, 83, 186, 0.14)',
+        lineDark: 'rgba(185, 147, 214, 0.11)',
+        nearLight: 'rgba(115, 83, 186, 0.22)',
+        nearDark: 'rgba(185, 147, 214, 0.18)',
+        core: ['rgba(185, 147, 214, 0.22)', 'rgba(140, 166, 219, 0.11)']
+    }
+};
+const ORBIT_PALETTES = ORBIT_PALETTES_MAP[stagePalette] || ORBIT_PALETTES_MAP.default;
+const STAGE_COLORS = STAGE_COLORS_MAP[stagePalette] || STAGE_COLORS_MAP.default;
 
 // Reusable radial gradient centered at (0, 0)
 const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 95);
-if (isInfPalette) {
-    coreGrad.addColorStop(0, 'rgba(31, 64, 55, 0.30)');
-    coreGrad.addColorStop(0.55, 'rgba(73, 50, 64, 0.22)');
-    coreGrad.addColorStop(1, 'transparent');
-} else {
-    coreGrad.addColorStop(0, 'rgba(185, 147, 214, 0.22)');
-    coreGrad.addColorStop(0.5, 'rgba(140, 166, 219, 0.11)');
-    coreGrad.addColorStop(1, 'transparent');
-}
+coreGrad.addColorStop(0, STAGE_COLORS.core[0]);
+coreGrad.addColorStop(0.55, STAGE_COLORS.core[1]);
+coreGrad.addColorStop(1, 'transparent');
 
 function updateCanvasRect() {
     canvasRect = canvas.getBoundingClientRect();
@@ -226,9 +266,8 @@ class CelestialBody {
         ctx.globalAlpha = isLight
             ? Math.min(0.85, this.alpha * this.scale * 1.15)
             : this.alpha * this.scale;
-        ctx.fillStyle = isInfPalette
-            ? (isLight ? (this.isPrimary ? '#1e433a' : '#2b6254') : (this.isPrimary ? '#8ee8c5' : '#3d8a76'))
-            : (isLight ? (this.isPrimary ? '#7353BA' : '#4a6fb8') : (this.isPrimary ? '#B993D6' : '#8CA6DB'));
+        const pColors = isLight ? STAGE_COLORS.particleLight : STAGE_COLORS.particleDark;
+        ctx.fillStyle = this.isPrimary ? pColors[0] : pColors[1];
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.baseSize * this.scale, 0, Math.PI * 2);
         ctx.fill();
@@ -316,9 +355,7 @@ function renderScene() {
 
     // Batch neighbouring particle energy vectors into 2 draw calls (no Math.sqrt)
     ctx.lineWidth = 0.5;
-    ctx.strokeStyle = isInfPalette
-        ? (isLight ? 'rgba(30, 67, 58, 0.16)' : 'rgba(142, 232, 197, 0.16)')
-        : (isLight ? 'rgba(115, 83, 186, 0.14)' : 'rgba(185, 147, 214, 0.11)');
+    ctx.strokeStyle = isLight ? STAGE_COLORS.lineLight : STAGE_COLORS.lineDark;
     ctx.beginPath();
     const nearPath = [];
     for (let i = 0; i < particles.length; i++) {
@@ -339,9 +376,7 @@ function renderScene() {
     ctx.stroke();
 
     if (nearPath.length) {
-        ctx.strokeStyle = isInfPalette
-            ? (isLight ? 'rgba(30, 67, 58, 0.24)' : 'rgba(142, 232, 197, 0.24)')
-            : (isLight ? 'rgba(115, 83, 186, 0.22)' : 'rgba(185, 147, 214, 0.18)');
+        ctx.strokeStyle = isLight ? STAGE_COLORS.nearLight : STAGE_COLORS.nearDark;
         ctx.beginPath();
         for (let k = 0; k < nearPath.length; k += 4) {
             ctx.moveTo(nearPath[k], nearPath[k + 1]);
