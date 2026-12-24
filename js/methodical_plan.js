@@ -194,7 +194,8 @@
             .topic-item-row {
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                flex-wrap: wrap;
+                gap: 8px 10px;
                 padding: 8px 10px;
                 border-radius: 8px;
                 margin-bottom: 6px;
@@ -207,8 +208,8 @@
                 border-color: rgba(168, 85, 247, 0.35) !important;
             }
             .topic-item-row.topic-done {
-                opacity: 0.72;
                 border-color: rgba(16, 185, 129, 0.35);
+                background: rgba(16, 185, 129, 0.04);
             }
             .topic-item-row.topic-done .topic-title-input,
             .topic-item-row.topic-done .topic-title-text {
@@ -222,6 +223,99 @@
                 cursor: pointer;
                 accent-color: #10b981;
                 margin: 0;
+            }
+            .topic-review-controls {
+                display: none;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 6px;
+                width: 100%;
+                padding-left: 52px;
+                margin-top: 2px;
+            }
+            .topic-item-row.topic-done .topic-review-controls {
+                display: flex;
+            }
+            .topic-date-label {
+                font-size: 0.75rem;
+                color: var(--muted, #94a3b8);
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+            }
+            .topic-date-input {
+                background: rgba(255,255,255,0.05);
+                border: 1px solid var(--line, rgba(255,255,255,0.16));
+                border-radius: 6px;
+                color: var(--ink, #f1f5f9);
+                font-size: 0.76rem;
+                padding: 2px 6px;
+                font-family: inherit;
+            }
+            .topic-date-input:focus {
+                outline: none;
+                border-color: #10b981;
+            }
+            .topic-review-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font-size: 0.74rem;
+                font-weight: 600;
+                padding: 3px 9px;
+                border-radius: 9999px;
+                border: 1px solid var(--line, rgba(255,255,255,0.16));
+                background: rgba(255,255,255,0.04);
+                color: var(--muted, #94a3b8);
+                cursor: pointer;
+                user-select: none;
+                transition: all 0.15s ease;
+            }
+            .topic-review-pill:hover:not(:disabled) {
+                border-color: rgba(16, 185, 129, 0.55);
+                color: var(--ink, #fff);
+            }
+            .topic-review-pill:disabled {
+                cursor: default;
+                opacity: 0.9;
+            }
+            .topic-review-pill.is-due {
+                background: rgba(245, 158, 11, 0.16);
+                border-color: rgba(245, 158, 11, 0.55);
+                color: #fbbf24;
+            }
+            .topic-review-pill.is-soon {
+                background: rgba(59, 130, 246, 0.14);
+                border-color: rgba(59, 130, 246, 0.42);
+                color: #60a5fa;
+            }
+            .topic-review-pill.is-done {
+                background: rgba(16, 185, 129, 0.18);
+                border-color: rgba(16, 185, 129, 0.5);
+                color: #34d399;
+            }
+            .plan-reviews-banner {
+                background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(16, 185, 129, 0.06));
+                border: 1px solid rgba(245, 158, 11, 0.32);
+                border-radius: 12px;
+                padding: 14px 16px;
+                margin-bottom: 18px;
+            }
+            .plan-reviews-banner.all-clear {
+                background: rgba(16, 185, 129, 0.06);
+                border-color: rgba(16, 185, 129, 0.28);
+            }
+            .plan-reviews-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                flex-wrap: wrap;
+                padding: 8px 10px;
+                border-radius: 8px;
+                background: rgba(0, 0, 0, 0.18);
+                border: 1px solid var(--line, rgba(255,255,255,0.08));
+                margin-top: 6px;
             }
             .topic-idx {
                 font-weight: 700;
@@ -686,6 +780,47 @@
             [data-theme="light"] .topic-item-row.part2-highlight {
                 background: #faf5ff !important;
                 border-color: #d8b4fe !important;
+            }
+            [data-theme="light"] .topic-item-row.topic-done {
+                background: #f0fdf4 !important;
+                border-color: #86efac !important;
+            }
+            [data-theme="light"] .topic-date-input {
+                background: #ffffff !important;
+                border-color: rgba(15, 23, 42, 0.18) !important;
+                color: #0f172a !important;
+            }
+            [data-theme="light"] .topic-review-pill {
+                background: #ffffff !important;
+                border-color: rgba(15, 23, 42, 0.16) !important;
+                color: #475569 !important;
+            }
+            [data-theme="light"] .topic-review-pill.is-due {
+                background: #fef3c7 !important;
+                border-color: #f59e0b !important;
+                color: #b45309 !important;
+            }
+            [data-theme="light"] .topic-review-pill.is-soon {
+                background: #eff6ff !important;
+                border-color: #60a5fa !important;
+                color: #1d4ed8 !important;
+            }
+            [data-theme="light"] .topic-review-pill.is-done {
+                background: #dcfce7 !important;
+                border-color: #10b981 !important;
+                color: #047857 !important;
+            }
+            [data-theme="light"] .plan-reviews-banner {
+                background: linear-gradient(135deg, #fffbeb, #f0fdf4) !important;
+                border-color: #fbbf24 !important;
+            }
+            [data-theme="light"] .plan-reviews-banner.all-clear {
+                background: #f0fdf4 !important;
+                border-color: #86efac !important;
+            }
+            [data-theme="light"] .plan-reviews-item {
+                background: #ffffff !important;
+                border-color: rgba(15, 23, 42, 0.1) !important;
             }
             [data-theme="light"] .topic-title-input {
                 color: #0f172a !important;
@@ -1313,6 +1448,258 @@
         }
     }
 
+    // --- ИНТЕРВАЛЬНОЕ ПОВТОРЕНИЕ ТЕМ (+7 ДНЕЙ И +30 ДНЕЙ В ДЗ) ---
+    function getTodayIsoDate() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    function parseIsoLocalDate(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string') return null;
+        const m = isoStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return null;
+        const d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+        return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function addDaysToIso(isoStr, days) {
+        const d = parseIsoLocalDate(isoStr);
+        if (!d) return '';
+        d.setDate(d.getDate() + days);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    function diffIsoDays(targetIso, baseIso) {
+        const a = parseIsoLocalDate(targetIso);
+        const b = parseIsoLocalDate(baseIso || getTodayIsoDate());
+        if (!a || !b) return null;
+        return Math.round((a.getTime() - b.getTime()) / 86400000);
+    }
+
+    function formatShortRuDate(isoStr) {
+        const m = String(isoStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return '';
+        return `${m[3]}.${m[2]}`;
+    }
+
+    function formatFullRuDate(isoStr) {
+        const m = String(isoStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return '';
+        return `${m[3]}.${m[2]}.${m[1]}`;
+    }
+
+    function getTopicReviewMeta(completedAt, days, isDoneFlag) {
+        const dueIso = addDaysToIso(completedAt, days);
+        if (!dueIso) {
+            return { state: isDoneFlag ? 'done' : 'none', dueIso: '', shortDate: '', diffDays: null };
+        }
+        const diffDays = diffIsoDays(dueIso, getTodayIsoDate());
+        let state = 'upcoming';
+        if (isDoneFlag) state = 'done';
+        else if (diffDays !== null && diffDays <= 0) state = 'due';
+        else if (diffDays !== null && diffDays <= 7) state = 'soon';
+        return {
+            state,
+            dueIso,
+            shortDate: formatShortRuDate(dueIso),
+            fullDate: formatFullRuDate(dueIso),
+            diffDays
+        };
+    }
+
+    function buildReviewPillHtml(intervalDays, completedAt, isDoneFlag, canEdit) {
+        const meta = getTopicReviewMeta(completedAt, intervalDays, isDoneFlag);
+        const label = intervalDays === 7 ? '+7 дн' : '+30 дн';
+        const periodWord = intervalDays === 7 ? 'через неделю' : 'через месяц';
+        let cls = 'topic-review-pill';
+        let text = `${label}${meta.shortDate ? ' · ' + meta.shortDate : ''}`;
+        let title = `Повторение в ДЗ ${periodWord}`;
+
+        if (meta.state === 'done') {
+            cls += ' is-done';
+            text = `✓ ${label}${meta.shortDate ? ' · ' + meta.shortDate : ''}`;
+            title = `Повторение в ДЗ ${periodWord} выполнено${canEdit ? ' (нажмите для отмены)' : ''}`;
+        } else if (meta.state === 'due') {
+            cls += ' is-due';
+            text = `🔔 ${label} · ${meta.shortDate}`;
+            const overdue = meta.diffDays < 0 ? ` (просрочено на ${Math.abs(meta.diffDays)} дн.)` : ' (пора сегодня!)';
+            title = `Пора дать повторение в ДЗ ${periodWord}${overdue}${canEdit ? '. Нажмите, когда включите в ДЗ' : ''}`;
+        } else if (meta.state === 'soon') {
+            cls += ' is-soon';
+            text = `⏳ ${label} · ${meta.shortDate}`;
+            title = `Повторение в ДЗ ${periodWord} через ${meta.diffDays} дн.`;
+        } else if (meta.shortDate) {
+            title = `Повторение в ДЗ ${periodWord} запланировано на ${meta.fullDate}`;
+        }
+
+        return `<button type="button" class="${cls}" data-review-interval="${intervalDays}" data-review-done="${isDoneFlag ? '1' : '0'}" ${canEdit ? '' : 'disabled'} title="${escapeHtml(title)}">${text}</button>`;
+    }
+
+    function buildTopicReviewControlsHtml(t, canEdit) {
+        const completedAt = t.completedAt || '';
+        const r7 = Boolean(t.review7Done);
+        const r30 = Boolean(t.review30Done);
+        return `
+            <div class="topic-review-controls">
+                <label class="topic-date-label">
+                    <span>Пройдено:</span>
+                    ${canEdit
+                        ? `<input type="date" class="topic-date-input" value="${escapeHtml(completedAt)}" title="Дата прохождения темы">`
+                        : `<strong>${completedAt ? formatFullRuDate(completedAt) : 'дата не указана'}</strong>`
+                    }
+                </label>
+                ${buildReviewPillHtml(7, completedAt, r7, canEdit)}
+                ${buildReviewPillHtml(30, completedAt, r30, canEdit)}
+            </div>
+        `;
+    }
+
+    function getPlanReviewSummary(plan) {
+        const dueNow = [];
+        const upcomingSoon = [];
+        const topics = (plan && Array.isArray(plan.topics)) ? plan.topics : [];
+        topics.forEach((t, idx) => {
+            if (!t || !t.isDone || !t.completedAt) return;
+            [
+                { days: 7, key: 'review7Done', label: 'Через неделю (+7 дн.)' },
+                { days: 30, key: 'review30Done', label: 'Через месяц (+30 дн.)' }
+            ].forEach(cfg => {
+                if (t[cfg.key]) return;
+                const meta = getTopicReviewMeta(t.completedAt, cfg.days, false);
+                if (meta.state === 'due') {
+                    dueNow.push({
+                        topicIdx: idx,
+                        title: t.title || `Тема ${idx + 1}`,
+                        completedAt: t.completedAt,
+                        intervalDays: cfg.days,
+                        label: cfg.label,
+                        dueIso: meta.dueIso,
+                        shortDate: meta.shortDate,
+                        diffDays: meta.diffDays
+                    });
+                } else if (meta.state === 'soon') {
+                    upcomingSoon.push({
+                        topicIdx: idx,
+                        title: t.title || `Тема ${idx + 1}`,
+                        completedAt: t.completedAt,
+                        intervalDays: cfg.days,
+                        label: cfg.label,
+                        dueIso: meta.dueIso,
+                        shortDate: meta.shortDate,
+                        diffDays: meta.diffDays
+                    });
+                }
+            });
+        });
+        dueNow.sort((a, b) => (a.diffDays ?? 0) - (b.diffDays ?? 0));
+        upcomingSoon.sort((a, b) => (a.diffDays ?? 0) - (b.diffDays ?? 0));
+        return { dueNow, upcomingSoon };
+    }
+
+    function readTopicsFromDom() {
+        const list = [];
+        document.querySelectorAll('#topics-list-container .topic-item-row').forEach((row, idx) => {
+            const titleInput = row.querySelector('.topic-title-input');
+            const titleText = row.querySelector('.topic-title-text');
+            const doneCheckbox = row.querySelector('.topic-done-checkbox');
+            const dateInput = row.querySelector('.topic-date-input');
+            const pill7 = row.querySelector('.topic-review-pill[data-review-interval="7"]');
+            const pill30 = row.querySelector('.topic-review-pill[data-review-interval="30"]');
+            list.push({
+                id: idx + 1,
+                num: idx + 1,
+                title: titleInput ? titleInput.value.trim() : (titleText ? titleText.textContent.trim() : ''),
+                isDone: doneCheckbox ? doneCheckbox.checked : row.classList.contains('topic-done'),
+                completedAt: dateInput ? dateInput.value.trim() : (currentPlan?.topics?.[idx]?.completedAt || ''),
+                review7Done: pill7 ? pill7.getAttribute('data-review-done') === '1' : Boolean(currentPlan?.topics?.[idx]?.review7Done),
+                review30Done: pill30 ? pill30.getAttribute('data-review-done') === '1' : Boolean(currentPlan?.topics?.[idx]?.review30Done)
+            });
+        });
+        return list;
+    }
+
+    function renderSpacedReviewBanner(canEdit) {
+        const wrap = document.getElementById('plan-spaced-reviews-wrap');
+        if (!wrap || !currentPlan) return;
+        const domTopics = document.querySelectorAll('#topics-list-container .topic-item-row').length > 0
+            ? readTopicsFromDom()
+            : (currentPlan.topics || []);
+        const summary = getPlanReviewSummary({ topics: domTopics });
+
+        if (summary.dueNow.length === 0 && summary.upcomingSoon.length === 0) {
+            wrap.innerHTML = '';
+            return;
+        }
+
+        const isAllClear = summary.dueNow.length === 0;
+        wrap.innerHTML = `
+            <div class="plan-reviews-banner ${isAllClear ? 'all-clear' : ''}">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:${summary.dueNow.length ? '8px' : '4px'};">
+                    <div style="font-weight:800; font-size:0.95rem;">
+                        ${isAllClear ? '✅ Повторение в ДЗ под контролем' : `🔁 Пора повторить в ДЗ: ${summary.dueNow.length}`}
+                    </div>
+                    <div style="font-size:0.78rem; color:var(--muted);">Интервалы: через 7 дней и через 30 дней после прохождения</div>
+                </div>
+                ${summary.dueNow.length ? `
+                    <div>
+                        ${summary.dueNow.map(item => `
+                            <div class="plan-reviews-item">
+                                <div style="flex:1; min-width:200px;">
+                                    <div style="font-size:0.88rem; font-weight:700;">${escapeHtml(item.title)}</div>
+                                    <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">
+                                        Пройдено ${formatFullRuDate(item.completedAt)} ·
+                                        <span style="color:#f59e0b; font-weight:700;">${item.label}</span>
+                                        ${item.diffDays < 0 ? ` (просрочено на ${Math.abs(item.diffDays)} дн.)` : ' (сегодня)'}
+                                    </div>
+                                </div>
+                                ${canEdit ? `
+                                    <button type="button" class="btn btn-secondary btn-sm no-print btn-mark-review-banner"
+                                        data-topic-idx="${item.topicIdx}" data-interval="${item.intervalDays}"
+                                        style="white-space:nowrap; font-size:0.78rem; padding:5px 10px;">
+                                        ✓ Включено в ДЗ
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+                ${summary.upcomingSoon.length ? `
+                    <div style="margin-top:${summary.dueNow.length ? '10px' : '4px'}; font-size:0.8rem; color:var(--muted);">
+                        <div style="font-weight:700; margin-bottom:4px;">⏳ Ближайшие повторения (в течение 7 дней):</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            ${summary.upcomingSoon.map(item => `
+                                <span style="padding:3px 9px; border-radius:9999px; background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.3); font-size:0.76rem;">
+                                    ${escapeHtml(item.title)} · <strong>${item.intervalDays === 7 ? '+7д' : '+30д'} (${item.shortDate})</strong>
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+
+        if (canEdit) {
+            wrap.querySelectorAll('.btn-mark-review-banner').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tIdx = parseInt(btn.getAttribute('data-topic-idx'), 10);
+                    const interval = btn.getAttribute('data-interval');
+                    const rows = document.querySelectorAll('#topics-list-container .topic-item-row');
+                    const targetRow = rows[tIdx];
+                    if (targetRow) {
+                        const pill = targetRow.querySelector(`.topic-review-pill[data-review-interval="${interval}"]`);
+                        if (pill) pill.click();
+                    }
+                });
+            });
+        }
+    }
+
     // Сбор данных из формы перед сохранением
     function collectFormData() {
         if (!currentPlan) return;
@@ -1335,8 +1722,14 @@
             const titleInput = row.querySelector('.topic-title-input');
             const hoursInput = row.querySelector('.topic-hours-input');
             const doneCheckbox = row.querySelector('.topic-done-checkbox');
+            const dateInput = row.querySelector('.topic-date-input');
+            const pill7 = row.querySelector('.topic-review-pill[data-review-interval="7"]');
+            const pill30 = row.querySelector('.topic-review-pill[data-review-interval="30"]');
             const isPart2 = row.classList.contains('part2-highlight');
             const isDone = doneCheckbox ? doneCheckbox.checked : row.classList.contains('topic-done');
+            const completedAt = isDone && dateInput ? dateInput.value.trim() : '';
+            const review7Done = isDone && pill7 ? pill7.getAttribute('data-review-done') === '1' : false;
+            const review30Done = isDone && pill30 ? pill30.getAttribute('data-review-done') === '1' : false;
             if (titleInput) {
                 topics.push({
                     id: idx + 1,
@@ -1344,7 +1737,10 @@
                     title: titleInput.value.trim(),
                     hours: hoursInput ? hoursInput.value.trim() : '1 занятие',
                     isPart2: isPart2,
-                    isDone: isDone
+                    isDone: isDone,
+                    completedAt: completedAt,
+                    review7Done: review7Done,
+                    review30Done: review30Done
                 });
             }
         });
@@ -1519,12 +1915,16 @@
                 </div>
             </div>
 
+            <!-- 2.5. СВОДКА ИНТЕРВАЛЬНОГО ПОВТОРЕНИЯ В ДЗ -->
+            <div id="plan-spaced-reviews-wrap"></div>
+
             <!-- 3. СПИСОК ТЕМ -->
             <div class="plan-section">
                 <div class="plan-section-header">
                     <div>
                         <h3 class="plan-section-title">Список тем</h3>
-                        ${showExamParts ? '<div style="font-size:0.8rem; color:#c084fc; font-weight:600;">(Цветом выделены задания 2-ой части)</div>' : ''}
+                        <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Отметьте тему галочкой — проставится дата прохождения и даты повторения в ДЗ (+7 и +30 дней)</div>
+                        ${showExamParts ? '<div style="font-size:0.8rem; color:#c084fc; font-weight:600; margin-top:2px;">(Цветом выделены задания 2-ой части)</div>' : ''}
                     </div>
                     ${canEdit ? `
                         <button type="button" class="btn btn-secondary btn-sm no-print" id="btn-add-topic">
@@ -1553,6 +1953,7 @@
                                 <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">— ${escapeHtml(t.hours || '1 занятие')}</span>
                                 ${showExamParts && t.isPart2 ? '<span style="font-size:0.75rem; background:#8b5cf6; color:#fff; padding:2px 8px; border-radius:4px; font-weight:700;">2-я часть</span>' : ''}
                             `}
+                            ${buildTopicReviewControlsHtml(t, canEdit)}
                         </div>
                     `).join('') : `
                         <div style="text-align:center; padding:1.5rem; color:var(--muted); font-size:0.88rem;">Темы ещё не добавлены. Нажмите «⚡ Шаблон ОГЭ» или «➕ Добавить тему».</div>
@@ -1612,6 +2013,7 @@
             </div>
         `;
 
+        renderSpacedReviewBanner(canEdit);
         renderMonthlyScheduleBlocks(canEdit);
         attachPlanEventListeners(canEdit);
 
@@ -1810,6 +2212,7 @@
                     </button>
                 ` : ''}
                 <button type="button" class="btn-delete-topic no-print" style="background:transparent; border:none; color:var(--muted); cursor:pointer; padding:4px;" title="Удалить тему">🗑️</button>
+                ${buildTopicReviewControlsHtml({ completedAt: '', review7Done: false, review30Done: false }, true)}
             `;
             cont.appendChild(row);
             attachTopicRowListeners(row);
@@ -2036,10 +2439,58 @@
             });
         });
 
+        function refreshRowReviewPills() {
+            const dateInput = row.querySelector('.topic-date-input');
+            const completedAt = dateInput ? dateInput.value.trim() : '';
+            row.querySelectorAll('.topic-review-pill').forEach(pill => {
+                const interval = parseInt(pill.getAttribute('data-review-interval'), 10);
+                const isDoneFlag = pill.getAttribute('data-review-done') === '1';
+                const tmp = document.createElement('div');
+                tmp.innerHTML = buildReviewPillHtml(interval, completedAt, isDoneFlag, true);
+                const freshPill = tmp.firstElementChild;
+                if (freshPill) {
+                    pill.className = freshPill.className;
+                    pill.textContent = freshPill.textContent;
+                    pill.title = freshPill.title;
+                }
+            });
+            renderSpacedReviewBanner(true);
+        }
+
         const doneCheckbox = row.querySelector('.topic-done-checkbox');
         if (doneCheckbox) {
             doneCheckbox.addEventListener('change', () => {
-                row.classList.toggle('topic-done', doneCheckbox.checked);
+                const checked = doneCheckbox.checked;
+                row.classList.toggle('topic-done', checked);
+                const dateInput = row.querySelector('.topic-date-input');
+                if (checked) {
+                    if (dateInput && !dateInput.value) {
+                        dateInput.value = getTodayIsoDate();
+                    }
+                } else {
+                    if (dateInput) dateInput.value = '';
+                    row.querySelectorAll('.topic-review-pill').forEach(p => p.setAttribute('data-review-done', '0'));
+                }
+                refreshRowReviewPills();
+            });
+        }
+        const dateInput = row.querySelector('.topic-date-input');
+        if (dateInput) {
+            dateInput.addEventListener('change', () => {
+                refreshRowReviewPills();
+            });
+        }
+        row.querySelectorAll('.topic-review-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                const next = pill.getAttribute('data-review-done') === '1' ? '0' : '1';
+                pill.setAttribute('data-review-done', next);
+                refreshRowReviewPills();
+            });
+        });
+        const titleInputEl = row.querySelector('.topic-title-input');
+        if (titleInputEl) {
+            titleInputEl.addEventListener('change', () => {
+                if (row.classList.contains('topic-done')) renderSpacedReviewBanner(true);
             });
         }
         const toggleBtn = row.querySelector('.topic-part-toggle');
@@ -2412,7 +2863,8 @@
         openAttachModal: (studentId, studentName) => openAttachModal(studentId, studentName),
         openLinkModal: (studentId, studentName) => openAttachModal(studentId, studentName),
         attach: (studentId, studentName) => openAttachModal(studentId, studentName),
-        loadTemplate: getOgeMathTemplate
+        loadTemplate: getOgeMathTemplate,
+        getReviewSummary: getPlanReviewSummary
     };
 
     window.MethodicalPlan = methodicalPlanApi;

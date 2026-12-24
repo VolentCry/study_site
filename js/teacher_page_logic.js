@@ -4021,6 +4021,118 @@
     // =========================================================================
     const hwTargetClass = document.getElementById('hw-target-class');
     const hwTargetStudent = document.getElementById('hw-target-student');
+    const hwSpacedReviewBox = document.getElementById('hw-spaced-review-box');
+
+    async function loadStudentSpacedReviews(studentId) {
+        if (!hwSpacedReviewBox) return;
+        const sid = String(studentId || '').trim();
+        if (!sid) {
+            hwSpacedReviewBox.style.display = 'none';
+            hwSpacedReviewBox.innerHTML = '';
+            return;
+        }
+        try {
+            const res = await fetch(`/api/methodical-plans?student_id=${encodeURIComponent(sid)}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const plans = Array.isArray(data.plans) ? data.plans : [];
+            if (!plans.length || !window.MethodicalPlan || typeof window.MethodicalPlan.getReviewSummary !== 'function') {
+                hwSpacedReviewBox.style.display = 'none';
+                hwSpacedReviewBox.innerHTML = '';
+                return;
+            }
+            // Берём первый план ученика с невыполненными повторениями (или самый свежий)
+            let targetPlan = null;
+            let summary = null;
+            for (const p of plans) {
+                const s = window.MethodicalPlan.getReviewSummary(p);
+                if (s.dueNow.length > 0 || s.upcomingSoon.length > 0) {
+                    targetPlan = p;
+                    summary = s;
+                    break;
+                }
+            }
+            if (!targetPlan || !summary || (summary.dueNow.length === 0 && summary.upcomingSoon.length === 0)) {
+                hwSpacedReviewBox.style.display = 'none';
+                hwSpacedReviewBox.innerHTML = '';
+                return;
+            }
+            if (hwTargetStudent && String(hwTargetStudent.value || '').trim() !== sid) return;
+
+            const studentLabel = hwTargetStudent && hwTargetStudent.selectedOptions && hwTargetStudent.selectedOptions[0]
+                ? hwTargetStudent.selectedOptions[0].textContent.trim()
+                : (targetPlan.studentName || '');
+
+            hwSpacedReviewBox.style.display = 'block';
+            hwSpacedReviewBox.innerHTML = `
+                <div style="padding:12px 14px; border-radius:10px; border:1px solid ${summary.dueNow.length ? 'rgba(245, 158, 11, 0.45)' : 'rgba(59, 130, 246, 0.35)'}; background:${summary.dueNow.length ? 'rgba(245, 158, 11, 0.08)' : 'rgba(59, 130, 246, 0.06)'};">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                        <strong style="font-size:0.86rem;">
+                            ${summary.dueNow.length ? `🔁 Пора повторить в ДЗ (${summary.dueNow.length})` : '⏳ Скоро повторение в ДЗ'}
+                        </strong>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-hw-open-student-plan" style="font-size:0.75rem; padding:3px 9px;">
+                            📋 Открыть план
+                        </button>
+                    </div>
+                    ${summary.dueNow.map(item => `
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:6px 8px; border-radius:7px; background:rgba(128,128,128,0.08); margin-top:5px;">
+                            <div style="flex:1; min-width:180px;">
+                                <div style="font-size:0.84rem; font-weight:700;">${escapeHtml(item.title)}</div>
+                                <div style="font-size:0.74rem; color:var(--muted);">
+                                    ${item.label}${item.diffDays < 0 ? ` · просрочено на ${Math.abs(item.diffDays)} дн.` : ' · сегодня'}
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm btn-hw-mark-review"
+                                data-topic-idx="${item.topicIdx}" data-interval="${item.intervalDays}"
+                                style="font-size:0.74rem; padding:4px 9px; white-space:nowrap;">
+                                ✓ Включено в ДЗ
+                            </button>
+                        </div>
+                    `).join('')}
+                    ${summary.upcomingSoon.length ? `
+                        <div style="margin-top:8px; font-size:0.76rem; color:var(--muted);">
+                            Ближайшие: ${summary.upcomingSoon.map(i => `<strong>${escapeHtml(i.title)}</strong> (${i.intervalDays === 7 ? '+7д' : '+30д'} · ${i.shortDate})`).join(', ')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            hwSpacedReviewBox.querySelector('#btn-hw-open-student-plan')?.addEventListener('click', () => {
+                if (window.MethodicalPlan && typeof window.MethodicalPlan.openForStudent === 'function') {
+                    window.MethodicalPlan.openForStudent(sid, studentLabel);
+                }
+            });
+
+            hwSpacedReviewBox.querySelectorAll('.btn-hw-mark-review').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const tIdx = parseInt(btn.getAttribute('data-topic-idx'), 10);
+                    const interval = parseInt(btn.getAttribute('data-interval'), 10);
+                    if (!targetPlan || !targetPlan.id || !Array.isArray(targetPlan.topics) || !targetPlan.topics[tIdx]) return;
+                    btn.disabled = true;
+                    btn.textContent = 'Сохранение...';
+                    try {
+                        if (interval === 7) targetPlan.topics[tIdx].review7Done = true;
+                        if (interval === 30) targetPlan.topics[tIdx].review30Done = true;
+                        const putRes = await fetch(`/api/methodical-plans/${targetPlan.id}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(targetPlan)
+                        });
+                        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+                        showToast('Повторение отмечено в методическом плане!');
+                        await loadStudentSpacedReviews(sid);
+                    } catch (e) {
+                        btn.disabled = false;
+                        btn.textContent = '✓ Включено в ДЗ';
+                        alert('Не удалось обновить методический план: ' + e.message);
+                    }
+                });
+            });
+        } catch (err) {
+            hwSpacedReviewBox.style.display = 'none';
+            hwSpacedReviewBox.innerHTML = '';
+        }
+    }
     const hwInputTitle = document.getElementById('hw-input-title');
     const hwInputSubject = document.getElementById('hw-input-subject');
     const hwInputDeadline = document.getElementById('hw-input-deadline');
@@ -4517,8 +4629,9 @@
     const studentBankHistoryCache = new Map();
 
     function syncFullBankLink() {
-        if (!linkFullBankTasks) return;
         const sid = hwTargetStudent ? String(hwTargetStudent.value || '').trim() : '';
+        loadStudentSpacedReviews(sid);
+        if (!linkFullBankTasks) return;
         if (sid) {
             linkFullBankTasks.href = `bank_tasks.html?student_id=${encodeURIComponent(sid)}#catalog-section`;
             linkFullBankTasks.textContent = 'Весь Банк задач (с историей ученика) ↗';
