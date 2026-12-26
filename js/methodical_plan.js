@@ -560,18 +560,15 @@
                 border-color: #10b981;
                 color: #ffffff;
             }
-            .lesson-checkbox-btn.missed {
-                background: rgba(239, 68, 68, 0.14);
-                border-color: #ef4444;
-                color: #ef4444;
-            }
-            .lesson-checkbox-btn.missed:hover {
-                border-color: #dc2626;
-            }
+            .lesson-checkbox-btn.missed,
             .lesson-checkbox-btn.missed.checked {
                 background: #ef4444;
                 border-color: #ef4444;
                 color: #ffffff;
+            }
+            .lesson-checkbox-btn.missed:hover {
+                border-color: #dc2626;
+                background: #dc2626;
             }
             /* Mobile Responsive Styles */
             @media (max-width: 768px) {
@@ -920,11 +917,7 @@
                 border-color: #10b981 !important;
                 color: #ffffff !important;
             }
-            [data-theme="light"] .lesson-checkbox-btn.missed {
-                background: rgba(239, 68, 68, 0.12) !important;
-                border-color: #ef4444 !important;
-                color: #dc2626 !important;
-            }
+            [data-theme="light"] .lesson-checkbox-btn.missed,
             [data-theme="light"] .lesson-checkbox-btn.missed.checked {
                 background: #ef4444 !important;
                 border-color: #ef4444 !important;
