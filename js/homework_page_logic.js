@@ -199,7 +199,7 @@
         if (!banner || !hwData) return;
 
         const sub = hwData.submission || {};
-        const isTeacher = Boolean(window.isTeacher || hwData.isTeacherView);
+        const isTeacher = Boolean(window.isTeacher || (hwData && hwData.isTeacherView)) && !isTeacherSolveMode;
         if (sub.status !== 'checked') {
             banner.style.display = 'none';
             return;
@@ -692,6 +692,7 @@
             window.isTeacherSolveMode = isTeacherSolveMode;
             currentAnswers = {};
             if (isTeacherSolveMode) {
+                hwData.isTeacherView = false;
                 hwData.submission = null;
                 errorWorkMap = {};
             } else {
@@ -847,7 +848,7 @@
         const sub = hwData.submission || {};
         const status = sub.status || 'pending';
         const hasStudentSubmission = Boolean(sub.id && (sub.status === 'submitted' || sub.status === 'checked'));
-        const isTeacher = Boolean(window.isTeacher || (hwData && hwData.isTeacherView));
+        const isTeacher = Boolean(window.isTeacher || (hwData && hwData.isTeacherView)) && !isTeacherSolveMode;
         const isFinal = (status === 'submitted' || status === 'checked');
 
         const submittedWrap = document.getElementById('hw-submitted-wrap');
