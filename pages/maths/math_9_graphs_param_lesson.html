@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f5f2eb" />
-  <title>Интерактивный конспект: Графики с параметром (ОГЭ №11, №22) · 9 класс · НЕШкола</title>
-    <meta name="description" content="Интерактивный конспект: Графики с параметром (ОГЭ №11, №22) · 9 класс — подробный интерактивный конспект по математике в НЕШколе: понятные объяснения, примеры с разбором и переход к тренажёрам.">
-  
+  <title>Интерактивный конспект: Прямая, гипербола, парабола, кусочные функции и параметр (ОГЭ №11, №22) · 9 класс · НЕШкола</title>
+  <meta name="description" content="Полный интерактивный конспект по графикам функций для 9 класса и ОГЭ (№11, №22): линейная функция, гипербола, парабола, кусочно-заданные функции, выколотые точки и параметр y = m с живыми лабораториями." />
+
   <link rel="stylesheet" href="../../assets/fonts/gf_5193dee6bf.css" />
   <link rel="stylesheet" href="../../assets/katex/katex.min.css">
   <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();</script>
@@ -17,13 +17,24 @@
       --paper: #f5f2eb; --paper-light: #fbf9f4; --paper-card: #ffffff;
       --ink: #202a3a; --muted: #697383; --indigo: #263f61; --indigo-soft: #e5e9ee; --indigo-dark: #19273c;
       --vermilion: #b7464e; --vermilion-light: #fbf0f1; --vermilion-border: rgba(183, 70, 78, 0.25);
-      --gold: #c8956c; --gold-light: #fdf6ec; --green: #2e7d32; --green-light: #e8f5e9; --green-border: rgba(46, 125, 50, 0.28);
+      --gold: #c8956c; --gold-dark: #8a5a2b; --gold-light: #fdf6ec; --gold-border: rgba(200, 149, 108, 0.35);
+      --green: #2e7d32; --green-light: #e8f5e9; --green-border: rgba(46, 125, 50, 0.28);
       --line: rgba(38, 63, 97, 0.16); --shadow-sm: 0 2px 10px rgba(38, 63, 97, 0.06); --shadow-md: 0 10px 28px rgba(38, 63, 97, 0.09);
       --r-md: 14px; --r-lg: 20px;
     }
-    body { background-color: var(--paper); color: var(--ink); font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--paper); color: var(--ink);
+      font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column; line-height: 1.62;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(229, 181, 184, 0.14) 0%, transparent 32%),
+        radial-gradient(circle at 88% 82%, rgba(200, 149, 108, 0.12) 0%, transparent 36%);
+    }
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    /* NAV */
     .site-nav { position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(251, 249, 244, 0.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
     .brand { display: inline-flex; align-items: center; gap: 10px; }
     .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--vermilion); color: var(--vermilion); font: 700 17px 'Lora', serif; background: var(--paper-light); border-radius: 6px; }
@@ -59,39 +70,263 @@
     .theme-toggle-btn .icon-sun { display: none; }
     html[data-theme="dark"] .theme-toggle-btn .icon-moon { display: none; }
     html[data-theme="dark"] .theme-toggle-btn .icon-sun { display: block; }
+
+    /* LAYOUT */
     .lesson-shell { max-width: 1220px; width: 100%; margin: 0 auto; padding: 34px clamp(16px, 2.5vw, 28px) 72px; display: flex; flex-direction: column; gap: 28px; }
     .lesson-hero { background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 32px; box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
     .lesson-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--indigo), var(--vermilion), var(--gold)); }
     .eyebrow { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vermilion); background: var(--vermilion-light); padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
-    .lesson-hero h1 { font: 700 clamp(26px, 4vw, 35px)/1.2 'Lora', serif; color: var(--indigo-dark); margin-bottom: 10px; }
-    .lesson-hero p { color: var(--muted); font-size: 15.5px; max-width: 72ch; }
-    .concept-card { background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 28px 30px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 18px; }
+    .lesson-hero h1 { font: 700 clamp(26px, 4vw, 36px)/1.2 'Lora', serif; color: var(--indigo-dark); margin-bottom: 10px; }
+    .lesson-hero p { color: var(--muted); font-size: 15.5px; max-width: 78ch; }
+    .toc-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .toc-pill {
+      font-size: 12.5px; font-weight: 700; padding: 6px 13px; border-radius: 999px;
+      background: var(--paper-light); border: 1px solid var(--line); color: var(--indigo);
+      transition: all .18s ease;
+    }
+    .toc-pill:hover { border-color: var(--vermilion); color: var(--vermilion); background: var(--vermilion-light); transform: translateY(-1px); }
+
+    /* CONCEPT CARDS */
+    .concept-card {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg);
+      padding: 28px 30px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 18px;
+      scroll-margin-top: 84px;
+    }
+    @media (max-width: 600px) { .concept-card { padding: 20px 18px; } }
     .concept-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
     .concept-num { font-size: 12px; font-weight: 800; color: var(--vermilion); letter-spacing: 0.06em; text-transform: uppercase; }
-    .concept-head h2 { font: 700 clamp(20px, 2.8vw, 24px)/1.25 'Lora', serif; color: var(--indigo-dark); }
-    .intuition-box { background: var(--gold-light); border-left: 4px solid var(--gold); padding: 14px 18px; border-radius: 0 10px 10px 0; font-size: 14.5px; }
+    .concept-head h2 { font: 700 clamp(20px, 2.8vw, 25px)/1.25 'Lora', serif; color: var(--indigo-dark); }
+    .concept-tag { font-size: 12px; font-weight: 700; color: var(--indigo); background: var(--indigo-soft); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 
-    .graph-lab { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: center; background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px; }
-    @media (max-width: 720px) { .graph-lab { grid-template-columns: 1fr; } }
-    .svg-box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; justify-content: center; }
+    /* CALLOUTS & THEORY BLOCKS */
+    .intuition-box { background: var(--gold-light); border-left: 4px solid var(--gold); padding: 14px 18px; border-radius: 0 10px 10px 0; font-size: 14.5px; color: var(--ink); }
+    .intuition-box strong { color: var(--indigo-dark); }
+    .trap-box { background: var(--vermilion-light); border-left: 4px solid var(--vermilion); padding: 13px 16px; border-radius: 0 10px 10px 0; font-size: 14px; color: var(--ink); }
+    .trap-box strong { color: var(--vermilion); }
+    .good-box { background: var(--green-light); border-left: 4px solid var(--green); padding: 13px 16px; border-radius: 0 10px 10px 0; font-size: 14px; color: var(--ink); }
+    .good-box strong { color: var(--green); }
 
-    .quiz-item { border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px 20px; background: var(--paper-light); display: flex; flex-direction: column; gap: 12px; }
-    .quiz-q { font-weight: 700; font-size: 15.5px; color: var(--indigo-dark); }
-    .quiz-opts { display: flex; flex-wrap: wrap; gap: 10px; }
-    .quiz-opt { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; color: var(--indigo); }
+    .theory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .rule-card {
+      background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .rule-card h3 { font-size: 14.5px; font-weight: 800; color: var(--indigo-dark); display: flex; align-items: center; gap: 8px; }
+    .rule-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 24px; height: 24px; padding: 0 7px; border-radius: 6px;
+      background: var(--indigo-soft); color: var(--indigo); font-size: 12.5px; font-weight: 800;
+    }
+    .rule-badge.red { background: var(--vermilion-light); color: var(--vermilion); }
+    .rule-badge.gold { background: var(--gold-light); color: var(--gold-dark); border: 1px solid var(--gold-border); }
+    .rule-badge.green { background: var(--green-light); color: var(--green); }
+    .rule-card p, .rule-card li { font-size: 13.8px; color: var(--ink); line-height: 1.55; }
+    .rule-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+
+    .formula-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px;
+      background: var(--paper-light); border: 1px dashed var(--line); border-radius: var(--r-md);
+      padding: 14px 20px; font-size: 15px;
+    }
+    .formula-strip .f-item { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+    .formula-strip .f-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .formula-strip .f-val { font-size: 17px; color: var(--indigo-dark); }
+
+    .algo-steps { list-style: none; counter-reset: st; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .algo-steps li {
+      counter-increment: st; background: var(--paper-light); border: 1px solid var(--line);
+      border-radius: 12px; padding: 13px 14px 13px 44px; position: relative; font-size: 13.5px;
+    }
+    .algo-steps li::before {
+      content: counter(st); position: absolute; left: 12px; top: 12px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--indigo); color: #fff; font-size: 12px; font-weight: 800;
+      display: grid; place-items: center;
+    }
+
+    /* INTERACTIVE GRAPH LAB */
+    .graph-lab {
+      display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 22px; align-items: start;
+      background: var(--paper-light); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px;
+    }
+    @media (max-width: 860px) { .graph-lab { grid-template-columns: 1fr; } }
+    .svg-col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .svg-box {
+      background: #ffffff; border: 1px solid var(--line); border-radius: 12px; padding: 8px;
+      display: flex; justify-content: center; width: 100%; max-width: 376px;
+      box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .svg-box svg { width: 100%; height: auto; display: block; }
+    .svg-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; font-size: 12px; color: var(--muted); }
+    .leg-dot { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-swatch { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+    .leg-swatch.circle { width: 9px; height: 9px; border-radius: 50%; }
+    .leg-swatch.dashed { border-top: 2px dashed; height: 0; background: transparent !important; }
+
+    .lab-controls { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .formula-banner {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 13px 16px; text-align: center; font-size: 20px; font-weight: 700; color: var(--indigo-dark);
+      min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      overflow-x: auto; max-width: 100%;
+    }
+    .formula-sub { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+
+    .lab-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lab-tab {
+      padding: 7px 13px; border-radius: 9px; font-size: 12.8px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--paper-card); color: var(--indigo);
+      transition: all .16s ease;
+    }
+    .lab-tab:hover { border-color: var(--indigo); }
+    .lab-tab.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--paper-card); color: var(--indigo);
+      transition: all .15s ease;
+    }
+    .preset-btn:hover { border-color: var(--vermilion); color: var(--vermilion); }
+
+    .slider-group { display: flex; flex-direction: column; gap: 11px; }
+    .slider-item { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; font-weight: 700; }
+    .slider-val { font-weight: 800; color: var(--vermilion); font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+    .slider-item input[type="range"] { width: 100%; accent-color: var(--vermilion); cursor: pointer; }
+    .slider-item.indigo input[type="range"] { accent-color: var(--indigo); }
+    .slider-item.gold input[type="range"] { accent-color: #b45309; }
+    .slider-item.green input[type="range"] { accent-color: var(--green); }
+    .slider-hint { font-size: 12px; color: var(--muted); }
+
+    .toggle-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+    .toggle-chip {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12.8px; font-weight: 600;
+      color: var(--ink); cursor: pointer; user-select: none;
+    }
+    .toggle-chip input { accent-color: var(--indigo); width: 15px; height: 15px; cursor: pointer; }
+
+    .readout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; }
+    .readout-card {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: 10px;
+      padding: 9px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .readout-card .r-k { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .readout-card .r-v { font-weight: 700; color: var(--indigo-dark); line-height: 1.38; }
+
+    .status-banner {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: 10px;
+      padding: 11px 14px; font-size: 13.8px; line-height: 1.5;
+    }
+    .status-banner.ok { border-color: var(--green-border); background: var(--green-light); }
+    .status-banner.warn { border-color: var(--vermilion-border); background: var(--vermilion-light); }
+    .status-banner.gold { border-color: var(--gold-border); background: var(--gold-light); }
+
+    /* SUMMARY TABLE */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
+    .summary-table { width: 100%; border-collapse: collapse; min-width: 720px; background: var(--paper-card); font-size: 13.5px; }
+    .summary-table th, .summary-table td { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    .summary-table thead th { background: var(--paper-light); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--indigo); }
+    .summary-table tbody tr:last-child td { border-bottom: none; }
+    .mini-svg { width: 58px; height: 48px; background: #ffffff; border: 1px solid var(--line); border-radius: 8px; display: block; flex-shrink: 0; }
+
+    /* QUIZ */
+    .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .quiz-item { border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px 20px; background: var(--paper-light); display: flex; flex-direction: column; gap: 11px; }
+    .quiz-q { font-weight: 700; font-size: 14.8px; color: var(--indigo-dark); line-height: 1.48; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper-card); font-size: 13.8px; font-weight: 600; color: var(--indigo); text-align: left; transition: all .15s ease; }
+    .quiz-opt:hover { border-color: var(--indigo); }
     .quiz-opt.correct { background: var(--green-light); border-color: var(--green); color: var(--green); }
     .quiz-opt.wrong { background: var(--vermilion-light); border-color: var(--vermilion); color: var(--vermilion); }
-    .quiz-feedback { display: none; font-size: 13.5px; padding: 10px 14px; border-radius: 8px; }
+    .quiz-feedback { display: none; font-size: 13.2px; padding: 10px 13px; border-radius: 8px; line-height: 1.48; }
     .quiz-feedback.show { display: block; }
     .quiz-feedback.ok { background: var(--green-light); color: #1b5e20; border: 1px solid var(--green-border); }
     .quiz-feedback.err { background: var(--vermilion-light); color: #8c262d; border: 1px solid var(--vermilion-border); }
 
+    /* CTA */
     .practice-cta { background: linear-gradient(135deg, var(--indigo-dark), var(--indigo)); color: #fff; border-radius: var(--r-lg); padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
     .practice-cta h3 { font: 700 22px 'Lora', serif; margin-bottom: 6px; }
-    .practice-cta p { font-size: 14px; opacity: 0.88; max-width: 52ch; }
+    .practice-cta p { font-size: 14px; opacity: 0.9; max-width: 54ch; }
     .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
-    .cta-btn { padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: #fff; color: var(--indigo-dark); }
-    .cta-btn.secondary { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .cta-btn { padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: #fff; color: var(--indigo-dark); transition: transform .15s ease; }
+    .cta-btn:hover { transform: translateY(-1px); }
+    .cta-btn.secondary { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.32); }
+
+    .tex-block { overflow-x: auto; padding: 2px 0; text-align: center; }
+
+    /* DARK THEME OVERRIDES (SVG stays crisp white!) */
+    html[data-theme="dark"] .rule-card,
+    html[data-theme="dark"] .formula-strip,
+    html[data-theme="dark"] .algo-steps li,
+    html[data-theme="dark"] .graph-lab,
+    html[data-theme="dark"] .table-wrap,
+    html[data-theme="dark"] .summary-table thead th {
+      background: var(--paper-light);
+      border-color: var(--line);
+    }
+    html[data-theme="dark"] .formula-banner,
+    html[data-theme="dark"] .readout-card,
+    html[data-theme="dark"] .status-banner,
+    html[data-theme="dark"] .lab-tab,
+    html[data-theme="dark"] .preset-btn,
+    html[data-theme="dark"] .summary-table {
+      background: var(--paper-card);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .lab-tab.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #0c1018;
+    }
+    html[data-theme="dark"] .preset-btn:hover,
+    html[data-theme="dark"] .lab-tab:hover {
+      background: #1e293b;
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+    }
+    html[data-theme="dark"] .intuition-box {
+      background: var(--gold-light);
+      border-left-color: var(--gold);
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .trap-box,
+    html[data-theme="dark"] .status-banner.warn {
+      background: var(--vermilion-light);
+      border-color: var(--vermilion-border);
+      border-left-color: var(--vermilion);
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .good-box,
+    html[data-theme="dark"] .status-banner.ok {
+      background: var(--green-light);
+      border-color: rgba(52, 211, 153, 0.35);
+      border-left-color: var(--green);
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .status-banner.gold {
+      background: var(--gold-light);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .quiz-feedback.ok { color: var(--green); }
+    html[data-theme="dark"] .quiz-feedback.err { color: var(--vermilion); }
+    html[data-theme="dark"] .rule-badge.gold { color: var(--gold); }
+    html[data-theme="dark"] .svg-box,
+    html[data-theme="dark"] .mini-svg {
+      background: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    html[data-theme="dark"] .algo-steps li::before {
+      background: var(--indigo);
+      color: #0c1018;
+    }
+    html[data-theme="dark"] .toc-pill:hover {
+      background: var(--vermilion-light);
+      color: var(--vermilion);
+      border-color: var(--vermilion);
+    }
   </style>
 </head>
 <body>
@@ -112,59 +347,665 @@
 
   <main class="lesson-shell">
     <header class="lesson-hero">
-      <span class="eyebrow">ОГЭ №11 и №22 · 9 класс · Интерактивный разбор</span>
-      <h1>Графики с параметром $y = m$ и выколотые точки</h1>
-      <p>Двигайте горизонтальную линейку $y = m$ по параболе с выколотой точкой и посмотрите своими глазами, в каких положениях получается ровно 1 общая точка.</p>
+      <span class="eyebrow">ОГЭ №11 и №22 · 9 класс · Полный интерактивный конспект</span>
+      <h1>Функции, графики и параметры: от прямой до кусочных функций</h1>
+      <p>Полная теория по четырём главным графикам экзамена: <strong>линейной функции</strong> ($y = kx + b$), <strong>гиперболе</strong> ($y = \frac{k}{x - m} + n$), <strong>параболе</strong> ($y = ax^2 + bx + c$) и <strong>кусочно-заданным функциям</strong> (склейки, разрывы, модуль). В каждом разделе есть живая лаборатория — двигайте ползунки и наблюдайте, за что отвечает каждый параметр.</p>
+      <nav class="toc-pills" aria-label="Разделы конспекта">
+        <a class="toc-pill" href="#sec-linear">1. Прямая</a>
+        <a class="toc-pill" href="#sec-hyperbola">2. Гипербола</a>
+        <a class="toc-pill" href="#sec-parabola">3. Парабола</a>
+        <a class="toc-pill" href="#sec-piecewise">4. Кусочные функции</a>
+        <a class="toc-pill" href="#sec-param">5. Параметр y = m и «дырки»</a>
+        <a class="toc-pill" href="#sec-cheatsheet">6. Шпаргалка ОГЭ №11</a>
+        <a class="toc-pill" href="#sec-quiz">7. Самопроверка</a>
+      </nav>
     </header>
 
-    <section class="concept-card">
+    <!-- ===================== 1. ЛИНЕЙНАЯ ФУНКЦИЯ ===================== -->
+    <section class="concept-card" id="sec-linear">
       <div class="concept-head">
         <div>
-          <span class="concept-num">Концепция 01</span>
-          <h2>Сканер пересечений: $y = x^2 - 2$ при $x \ne 2$ и прямая $y = m$</h2>
+          <span class="concept-num">Раздел 01 · Прямая</span>
+          <h2>Линейная функция $y = kx + b$</h2>
         </div>
+        <span class="concept-tag">2 точки для построения</span>
       </div>
+
+      <div class="formula-strip">
+        <div class="f-item"><span class="f-label">Общий вид</span><span class="f-val">$y = kx + b$</span></div>
+        <div class="f-item"><span class="f-label">Область определения</span><span class="f-val">$D(y) = \mathbb{R}$</span></div>
+        <div class="f-item"><span class="f-label">Пересечение с $Oy$</span><span class="f-val">$(0;\, b)$</span></div>
+        <div class="f-item"><span class="f-label">Пересечение с $Ox$ ($k \ne 0$)</span><span class="f-val">$\left(-\dfrac{b}{k};\, 0\right)$</span></div>
+        <div class="f-item"><span class="f-label">Угловой коэффициент</span><span class="f-val">$k = \dfrac{\Delta y}{\Delta x} = \operatorname{tg}\alpha$</span></div>
+      </div>
+
+      <div class="theory-grid">
+        <article class="rule-card">
+          <h3><span class="rule-badge red">k</span> Угловой коэффициент (наклон и рост)</h3>
+          <ul>
+            <li><strong>$k &gt; 0$</strong> — функция <strong>возрастает</strong>, прямая идёт «в гору» слева направо (острый угол с положительным направлением $Ox$).</li>
+            <li><strong>$k &lt; 0$</strong> — функция <strong>убывает</strong>, прямая идёт «под гору» (тупой угол с осью $Ox$).</li>
+            <li><strong>$k = 0$</strong> — горизонтальная прямая $y = b$ (константа, $E(y) = \{b\}$).</li>
+            <li><strong>$|k|$ (крутизна):</strong> чем больше $|k|$, тем круче прямая приближается к вертикали; при $0 &lt; |k| &lt; 1$ она пологая.</li>
+          </ul>
+        </article>
+
+        <article class="rule-card">
+          <h3><span class="rule-badge">b</span> Свободный член (сдвиг вверх/вниз)</h3>
+          <ul>
+            <li>При $x = 0$ получаем $y = b$, значит точка пересечения с осью ординат $Oy$ — ровно <strong>$(0;\, b)$</strong>.</li>
+            <li><strong>$b &gt; 0$</strong> — прямая пересекает $Oy$ выше начала координат.</li>
+            <li><strong>$b = 0$</strong> — <em>прямая пропорциональность</em> $y = kx$, проходит через $(0;\, 0)$.</li>
+            <li><strong>$b &lt; 0$</strong> — пересекает $Oy$ ниже оси $Ox$.</li>
+            <li>Изменение $b$ сдвигает прямую <strong>параллельно самой себе</strong>.</li>
+          </ul>
+        </article>
+
+        <article class="rule-card">
+          <h3><span class="rule-badge gold">⇄</span> Взаимное расположение двух прямых</h3>
+          <ul>
+            <li><strong>Параллельны:</strong> $k_1 = k_2$ и $b_1 \ne b_2$.</li>
+            <li><strong>Совпадают:</strong> $k_1 = k_2$ и $b_1 = b_2$.</li>
+            <li><strong>Пересекаются:</strong> $k_1 \ne k_2$ (ровно 1 общая точка).</li>
+            <li><strong>Перпендикулярны:</strong> $k_1 \cdot k_2 = -1$ (например, $y = 2x$ и $y = -\frac{1}{2}x$).</li>
+            <li><strong>Вертикальная прямая $x = c$:</strong> это <em>не функция</em>, для неё нет углового коэффициента $k$.</li>
+          </ul>
+        </article>
+      </div>
+
       <div class="intuition-box">
-        <strong>Главный секрет 22-го задания:</strong> у обычной параболы прямая $y = m$ имеет $1$ общую точку только в вершине ($m = -2$). Но если на ветке есть <strong>выколотая точка</strong> $(2; 2)$, то на высоте $m = 2$ одно из двух пересечений «проваливается в дырку» — и снова остаётся ровно <strong>1 общая точка</strong>!
+        <strong>Как быстро найти $k$ и $b$ по графику (для ОГЭ №11):</strong> сначала посмотрите, где прямая пересекает вертикальную ось $Oy$ — это сразу <strong>$b$</strong>. Затем найдите два чётких «узелка» сетки на прямой, сделайте шаг вправо $\Delta x$ и посчитайте, на сколько клеток прямая поднялась ($+$) или опустилась ($-$) — получите <strong>$k = \dfrac{\Delta y}{\Delta x}$</strong>.
       </div>
+
+      <!-- INTERACTIVE LAB 1: LINEAR -->
       <div class="graph-lab">
-        <div class="svg-box"><svg id="param-svg" width="280" height="280" viewBox="-140 -140 280 280"></svg></div>
-        <div style="display:flex; flex-direction:column; gap:14px;">
-          <div id="param-val-box" style="font-size:19px; font-weight:800; color:var(--indigo-dark); background:#fff; padding:12px; border-radius:10px; border:1px solid var(--line); text-align:center;"></div>
-          <div>
-            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:13.5px; margin-bottom:6px;">
-              <span>Высота прямой $y = m$:</span>
-              <span id="m-lbl" style="color:var(--vermilion); font-weight:800;">-2</span>
-            </div>
-            <input type="range" id="m-slider" min="-3" max="4" step="1" value="-2" style="width:100%; accent-color:var(--vermilion);">
+        <div class="svg-col">
+          <div class="svg-box"><svg id="linear-svg" viewBox="0 0 340 340" aria-label="Интерактивный график линейной функции"></svg></div>
+          <div class="svg-legend">
+            <span class="leg-dot"><span class="leg-swatch" style="background:#263f61;"></span>$y = kx + b$</span>
+            <span class="leg-dot"><span class="leg-swatch dashed" style="border-color:#94a3b8;"></span>$y = x$</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#b7464e;"></span>$(0;\, b)$</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#15803d;"></span>корень на $Ox$</span>
           </div>
-          <div id="param-status" style="background:#fff; border:1px solid var(--line); padding:12px 14px; border-radius:10px; font-size:14px;"></div>
+        </div>
+        <div class="lab-controls">
+          <div class="formula-banner">
+            <div id="lin-formula"></div>
+            <div class="formula-sub" id="lin-sub"></div>
+          </div>
+
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-lin="1,1">Обычная ($k=1, b=1$)</button>
+            <button type="button" class="preset-btn" data-lin="2,0">Через $(0;0)$ ($y=2x$)</button>
+            <button type="button" class="preset-btn" data-lin="0,2">Горизонталь ($y=2$)</button>
+            <button type="button" class="preset-btn" data-lin="-1.5,3">Убывающая</button>
+            <button type="button" class="preset-btn" data-lin="0.5,-2">Пологая</button>
+            <button type="button" class="preset-btn" data-lin="3,-1">Крутая ($k=3$)</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-item">
+              <div class="slider-head"><span>Угловой коэффициент $k$ (наклон и знак)</span><span class="slider-val" id="lin-k-lbl">1</span></div>
+              <input type="range" id="lin-k" min="-4" max="4" step="0.5" value="1">
+              <span class="slider-hint">Крутит прямую вокруг точки $(0;\, b)$. Знак задаёт рост или убывание.</span>
+            </div>
+            <div class="slider-item indigo">
+              <div class="slider-head"><span>Свободный член $b$ (высота на оси $Oy$)</span><span class="slider-val" id="lin-b-lbl">1</span></div>
+              <input type="range" id="lin-b" min="-4" max="4" step="0.5" value="1">
+              <span class="slider-hint">Поднимает или опускает прямую параллельно самой себе.</span>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle-chip"><input type="checkbox" id="lin-ghost" checked>Показать базовую $y = x$</label>
+            <label class="toggle-chip"><input type="checkbox" id="lin-tri" checked>Треугольник наклона ($\Delta x = 1,\; \Delta y = k$)</label>
+          </div>
+
+          <div class="readout-grid" id="lin-readouts"></div>
         </div>
       </div>
     </section>
 
-    <section class="concept-card">
-      <div class="concept-head"><div><span class="concept-num">Самопроверка</span><h2>Проверьте понимание в 2 вопросах</h2></div></div>
-      <div class="quiz-item" data-quiz="1">
-        <div class="quiz-q">1. Сколько общих точек имеет прямая $y = m$ с графиком параболы $y = |x^2 - 4|$ ровно на уровне $m = 4$?</div>
-        <div class="quiz-opts">
-          <button type="button" class="quiz-opt" data-ans="ok">$3$ общие точки (две на ветвях и одна в отражённой вершине $(0; 4)$)</button>
-          <button type="button" class="quiz-opt" data-ans="wrong1">$2$ общие точки</button>
+    <!-- ===================== 2. ГИПЕРБОЛА ===================== -->
+    <section class="concept-card" id="sec-hyperbola">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Раздел 02 · Гипербола</span>
+          <h2>Обратная пропорциональность $y = \dfrac{k}{x}$ и сдвиги $y = \dfrac{k}{x - m} + n$</h2>
         </div>
-        <div class="quiz-feedback" id="qf-1"></div>
+        <span class="concept-tag">2 ветви и 2 асимптоты</span>
       </div>
-      <div class="quiz-item" data-quiz="2">
-        <div class="quiz-q">2. Когда прямая $y = kx$ имеет с гиперболой с выколотой точкой ровно 1 общую точку?</div>
-        <div class="quiz-opts">
-          <button type="button" class="quiz-opt" data-ans="ok">Когда проходит прямо через выколотую точку (второе пересечение на другой ветке остаётся)</button>
-          <button type="button" class="quiz-opt" data-ans="wrong1">Никогда</button>
+
+      <div class="formula-strip">
+        <div class="f-item"><span class="f-label">Классический вид</span><span class="f-val">$y = \dfrac{k}{x}$ ($k \ne 0$)</span></div>
+        <div class="f-item"><span class="f-label">Со сдвигами</span><span class="f-val">$y = \dfrac{k}{x - m} + n$</span></div>
+        <div class="f-item"><span class="f-label">Асимптоты</span><span class="f-val">$x = m,\quad y = n$</span></div>
+        <div class="f-item"><span class="f-label">Область определения</span><span class="f-val">$x \ne m$</span></div>
+        <div class="f-item"><span class="f-label">Как найти $k$</span><span class="f-val">$k = x_0 \cdot y_0$</span></div>
+      </div>
+
+      <div class="theory-grid">
+        <article class="rule-card">
+          <h3><span class="rule-badge red">±k</span> Знак коэффициента $k$ (четверти)</h3>
+          <ul>
+            <li><strong>$k &gt; 0$</strong> — ветви лежат в <strong>I и III</strong> координатных четвертях (относительно центра $(m;\, n)$ — справа-сверху и слева-снизу). Функция <strong>убывает</strong> на каждом промежутке $(-\infty;\, m)$ и $(m;\, +\infty)$.</li>
+            <li><strong>$k &lt; 0$</strong> — ветви лежат во <strong>II и IV</strong> четвертях (слева-сверху и справа-снизу). Функция <strong>возрастает</strong> на каждом промежутке отдельно.</li>
+          </ul>
+        </article>
+
+        <article class="rule-card">
+          <h3><span class="rule-badge">|k|</span> Модуль $k$ (прижатие к осям)</h3>
+          <ul>
+            <li>Чем <strong>больше $|k|$</strong>, тем <strong>дальше</strong> ветви отходят от центра $(m;\, n)$ и асимптот (например, $y = \frac{6}{x}$).</li>
+            <li>При <strong>$0 &lt; |k| &lt; 1$</strong> (часто в ОГЭ записывают как $y = \frac{1}{2x}$ или $y = \frac{1}{4x}$!) ветви сильно <strong>прижимаются</strong> к осям координат.</li>
+            <li>Ближайшая точка ветви к центру находится на координатах $|x - m| = |y - n| = \sqrt{|k|}$.</li>
+          </ul>
+        </article>
+
+        <article class="rule-card">
+          <h3><span class="rule-badge gold">m, n</span> Асимптоты и сдвиги</h3>
+          <ul>
+            <li><strong>Асимптота</strong> — прямая, к которой ветвь гиперболы бесконечно приближается, но никогда не пересекает.</li>
+            <li><strong>$x = m$</strong> (вертикальная): <em>минус в знаменателе двигает вправо!</em> Например, $\frac{1}{x - 2}$ — сдвиг на $2$ вправо, а $\frac{1}{x + 2}$ — на $2$ влево.</li>
+            <li><strong>$y = n$</strong> (горизонтальная): $+n$ поднимает весь график вверх на $n$, $-n$ опускает вниз.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="trap-box">
+        <strong>Частая ловушка на экзамене:</strong> нельзя говорить, что $y = \frac{1}{x}$ убывает «на всей области определения». Возьмём $x_1 = -1$ ($y_1 = -1$) и $x_2 = 1$ ($y_2 = 1$): $x$ вырос — и $y$ тоже вырос! Правильная формулировка: функция убывает <strong>отдельно</strong> на $(-\infty;\, 0)$ и на $(0;\, +\infty)$. И ещё: формула $y = \frac{1}{3x}$ — это гипербола с коэффициентом $k = \frac{1}{3}$, а не $k = 3$!
+      </div>
+
+      <!-- INTERACTIVE LAB 2: HYPERBOLA -->
+      <div class="graph-lab">
+        <div class="svg-col">
+          <div class="svg-box"><svg id="hyp-svg" viewBox="0 0 340 340" aria-label="Интерактивный график гиперболы"></svg></div>
+          <div class="svg-legend">
+            <span class="leg-dot"><span class="leg-swatch" style="background:#263f61;"></span>гипербола</span>
+            <span class="leg-dot"><span class="leg-swatch dashed" style="border-color:#b7464e;"></span>асимптоты $x=m,\; y=n$</span>
+            <span class="leg-dot"><span class="leg-swatch dashed" style="border-color:#94a3b8;"></span>$y = 1/x$</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#b45309;"></span>точка $(m+1;\, n+k)$</span>
+          </div>
         </div>
-        <div class="quiz-feedback" id="qf-2"></div>
+        <div class="lab-controls">
+          <div class="formula-banner">
+            <div id="hyp-formula"></div>
+            <div class="formula-sub" id="hyp-sub"></div>
+          </div>
+
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-hyp="1,0,0">$y = 1/x$</button>
+            <button type="button" class="preset-btn" data-hyp="4,0,0">$y = 4/x$ (далеко)</button>
+            <button type="button" class="preset-btn" data-hyp="0.5,0,0">$y = 1/(2x)$ (близко)</button>
+            <button type="button" class="preset-btn" data-hyp="-2,0,0">$y = -2/x$ (II и IV)</button>
+            <button type="button" class="preset-btn" data-hyp="2,2,1">Сдвиг в $(2;\, 1)$</button>
+            <button type="button" class="preset-btn" data-hyp="-3,-1,2">Сдвиг в $(-1;\, 2)$</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-item">
+              <div class="slider-head"><span>Коэффициент $k$ (четверти и удаление ветвей)</span><span class="slider-val" id="hyp-k-lbl">2</span></div>
+              <input type="range" id="hyp-k" min="-6" max="6" step="0.5" value="2">
+              <span class="slider-hint">Поменяйте знак — ветви перепрыгнут в соседние четверти. Уменьшите $|k|$ — прижмутся к асимптотам.</span>
+            </div>
+            <div class="slider-item gold">
+              <div class="slider-head"><span>Горизонтальный сдвиг $m$ (знаменатель $x - m$)</span><span class="slider-val" id="hyp-m-lbl">0</span></div>
+              <input type="range" id="hyp-m" min="-3" max="3" step="0.5" value="0">
+              <span class="slider-hint">Задаёт вертикальную асимптоту $x = m$ (область $x \ne m$).</span>
+            </div>
+            <div class="slider-item indigo">
+              <div class="slider-head"><span>Вертикальный сдвиг $n$ (прибавка $+n$)</span><span class="slider-val" id="hyp-n-lbl">0</span></div>
+              <input type="range" id="hyp-n" min="-3" max="3" step="0.5" value="0">
+              <span class="slider-hint">Задаёт горизонтальную асимптоту $y = n$ (значение $y \ne n$).</span>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle-chip"><input type="checkbox" id="hyp-ghost" checked>Показать базовую $y = 1/x$</label>
+            <label class="toggle-chip"><input type="checkbox" id="hyp-asymp" checked>Показать асимптоты и центр $(m;\, n)$</label>
+          </div>
+
+          <div class="readout-grid" id="hyp-readouts"></div>
+          <div class="status-banner" id="hyp-status" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. ПАРАБОЛА ===================== -->
+    <section class="concept-card" id="sec-parabola">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Раздел 03 · Парабола</span>
+          <h2>Квадратичная функция $y = ax^2 + bx + c$</h2>
+        </div>
+        <span class="concept-tag">$a \ne 0$ · ось симметрии $x = x_0$</span>
+      </div>
+
+      <div class="formula-strip">
+        <div class="f-item"><span class="f-label">Общий вид</span><span class="f-val">$y = ax^2 + bx + c$</span></div>
+        <div class="f-item"><span class="f-label">Вершинная форма</span><span class="f-val">$y = a(x - x_0)^2 + y_0$</span></div>
+        <div class="f-item"><span class="f-label">Вершина $(x_0;\, y_0)$</span><span class="f-val">$x_0 = -\dfrac{b}{2a},\;\; y_0 = y(x_0)$</span></div>
+        <div class="f-item"><span class="f-label">Дискриминант</span><span class="f-val">$D = b^2 - 4ac$</span></div>
+        <div class="f-item"><span class="f-label">Точка на $Oy$</span><span class="f-val">$(0;\, c)$</span></div>
+      </div>
+
+      <div class="theory-grid">
+        <article class="rule-card">
+          <h3><span class="rule-badge red">a</span> Направление ветвей и «ширина»</h3>
+          <ul>
+            <li><strong>$a &gt; 0$</strong> — ветви направлены <strong>вверх</strong> (в вершине <em>минимум</em> $y_0$, $E(y) = [y_0;\, +\infty)$).</li>
+            <li><strong>$a &lt; 0$</strong> — ветви направлены <strong>вниз</strong> (в вершине <em>максимум</em> $y_0$, $E(y) = (-\infty;\, y_0]$).</li>
+            <li><strong>$|a| &gt; 1$</strong> — парабола <strong>узкая</strong> (крутые ветви).</li>
+            <li><strong>$0 &lt; |a| &lt; 1$</strong> — парабола <strong>широкая</strong> (пологая).</li>
+            <li>Шаг от вершины на $1$ вправо меняет высоту ровно на <strong>$a$</strong>: $y(x_0 + 1) - y_0 = a$.</li>
+          </ul>
+        </article>
+
+        <article class="rule-card">
+          <h3><span class="rule-badge gold">b</span> Положение вершины (правило знаков)</h3>
+          <p>Сам по себе $b$ не равен сдвигу: он работает в связке с $a$ через $x_0 = -\dfrac{b}{2a}$:</p>
+          <ul>
+            <li><strong>$a$ и $b$ одного знака</strong> ($ab &gt; 0$) $\Rightarrow x_0 &lt; 0$: вершина <strong>слева</strong> от оси $Oy$.</li>
+            <li><strong>$b = 0$</strong> $\Rightarrow x_0 = 0$: вершина <strong>ровно на оси $Oy$</strong> (функция чётная).</li>
+            <li><strong>$a$ и $b$ разных знаков</strong> ($ab &lt; 0$) $\Rightarrow x_0 &gt; 0$: вершина <strong>справа</strong> от оси $Oy$.</li>
+          </ul>
+        </article>
+
+        <article class="rule-card">
+          <h3><span class="rule-badge green">c, D</span> Ось $Oy$ и нули функции ($Ox$)</h3>
+          <ul>
+            <li><strong>$c$</strong> — высота точки пересечения с осью $Oy$: $(0;\, c)$. При $c = 0$ график проходит через $(0;\, 0)$.</li>
+            <li><strong>$D &gt; 0$</strong> — <strong>2 пересечения</strong> с осью $Ox$ (два действительных корня $x_1, x_2$).</li>
+            <li><strong>$D = 0$</strong> — <strong>1 касание</strong> оси $Ox$ (вершина лежит прямо на $Ox$).</li>
+            <li><strong>$D &lt; 0$</strong> — <strong>0 пересечений</strong> с осью $Ox$ (вся парабола строго выше при $a &gt; 0$ или ниже при $a &lt; 0$).</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="good-box">
+        <strong>Как за 10 секунд восстановить формулу параболы по графику:</strong> 1) найдите вершину $(x_0;\, y_0)$; 2) отступите от неё на $1$ клетку вправо и посмотрите, на сколько клеток изменился $y$ — это сразу <strong>$a$</strong>; 3) подставьте в $y = a(x - x_0)^2 + y_0$ и раскройте скобки (или сразу проверьте свободный член $c$ по пересечению с $Oy$!).
+      </div>
+
+      <!-- INTERACTIVE LAB 3: PARABOLA -->
+      <div class="graph-lab">
+        <div class="svg-col">
+          <div class="svg-box"><svg id="para-svg" viewBox="0 0 340 340" aria-label="Интерактивный график параболы"></svg></div>
+          <div class="svg-legend">
+            <span class="leg-dot"><span class="leg-swatch" style="background:#263f61;"></span>парабола</span>
+            <span class="leg-dot"><span class="leg-swatch dashed" style="border-color:#94a3b8;"></span>ось $x = x_0$ / $y=x^2$</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#b7464e;"></span>вершина $(x_0; y_0)$</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#b45309;"></span>$(0; c)$</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#15803d;"></span>корни</span>
+          </div>
+        </div>
+        <div class="lab-controls">
+          <div class="lab-tabs" role="tablist" aria-label="Форма записи параболы">
+            <button type="button" class="lab-tab active" data-para-mode="std">Общий вид: $ax^2 + bx + c$</button>
+            <button type="button" class="lab-tab" data-para-mode="vtx">Вершинная форма: $a(x - m)^2 + n$</button>
+          </div>
+
+          <div class="formula-banner">
+            <div id="para-formula"></div>
+            <div class="formula-sub" id="para-sub"></div>
+          </div>
+
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-para="1,0,0">$y = x^2$</button>
+            <button type="button" class="preset-btn" data-para="-1,2,3">Ветви вниз</button>
+            <button type="button" class="preset-btn" data-para="2,-4,1">Узкая ($a=2$)</button>
+            <button type="button" class="preset-btn" data-para="0.25,0,-2">Широкая ($a=0{,}25$)</button>
+            <button type="button" class="preset-btn" data-para="1,-4,4">$D = 0$ (касание)</button>
+            <button type="button" class="preset-btn" data-para="1,2,3">$D &lt; 0$ (без корней)</button>
+          </div>
+
+          <div class="slider-group" id="para-sliders-std">
+            <div class="slider-item">
+              <div class="slider-head"><span>Коэффициент $a$ (ветви и ширина)</span><span class="slider-val" id="para-a-lbl">1</span></div>
+              <input type="range" id="para-a" min="-3" max="3" step="0.25" value="1">
+            </div>
+            <div class="slider-item gold">
+              <div class="slider-head"><span>Коэффициент $b$ (вместе с $a$ двигает вершину)</span><span class="slider-val" id="para-b-lbl">-2</span></div>
+              <input type="range" id="para-b" min="-6" max="6" step="0.5" value="-2">
+            </div>
+            <div class="slider-item indigo">
+              <div class="slider-head"><span>Свободный член $c$ (пересечение с $Oy$)</span><span class="slider-val" id="para-c-lbl">-1</span></div>
+              <input type="range" id="para-c" min="-5" max="5" step="0.5" value="-1">
+            </div>
+          </div>
+
+          <div class="slider-group" id="para-sliders-vtx" style="display:none;">
+            <div class="slider-item">
+              <div class="slider-head"><span>Коэффициент $a$ (ветви и ширина)</span><span class="slider-val" id="para-va-lbl">1</span></div>
+              <input type="range" id="para-va" min="-3" max="3" step="0.25" value="1">
+            </div>
+            <div class="slider-item gold">
+              <div class="slider-head"><span>Сдвиг вершины $m = x_0$ (вправо/влево)</span><span class="slider-val" id="para-vm-lbl">1</span></div>
+              <input type="range" id="para-vm" min="-4" max="4" step="0.5" value="1">
+            </div>
+            <div class="slider-item indigo">
+              <div class="slider-head"><span>Высота вершины $n = y_0$ (вверх/вниз)</span><span class="slider-val" id="para-vn-lbl">-2</span></div>
+              <input type="range" id="para-vn" min="-4" max="4" step="0.5" value="-2">
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle-chip"><input type="checkbox" id="para-ghost" checked>Показать базовую $y = x^2$</label>
+            <label class="toggle-chip"><input type="checkbox" id="para-guides" checked>Ось симметрии, вершина и шаг $+1 \to +a$</label>
+          </div>
+
+          <div class="readout-grid" id="para-readouts"></div>
+          <div class="status-banner" id="para-status" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. КУСОЧНО-ЗАДАННЫЕ ФУНКЦИИ ===================== -->
+    <section class="concept-card" id="sec-piecewise">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Раздел 04 · Кусочно-заданные функции</span>
+          <h2>Склейки, разрывы, модуль и границы промежутков</h2>
+        </div>
+        <span class="concept-tag">Основа ОГЭ №22</span>
+      </div>
+
+      <div class="theory-grid">
+        <article class="rule-card">
+          <h3><span class="rule-badge">○●</span> Строгое и нестрогое неравенство</h3>
+          <ul>
+            <li>Если граница задана знаком <strong>$&lt;$</strong> или <strong>$&gt;$</strong> — точка на границе <strong>выколотая (○)</strong>: сама граница этому куску <em>не принадлежит</em>.</li>
+            <li>Если знак <strong>$\le$</strong> или <strong>$\ge$</strong> — точка <strong>закрашенная (●)</strong>: граница входит в график и <em>считается</em> при поиске пересечений с $y = m$.</li>
+            <li>В одной вертикальной границе не может быть <strong>двух</strong> закрашенных точек с разными $y$ (иначе это не функция!).</li>
+          </ul>
+        </article>
+
+        <article class="rule-card">
+          <h3><span class="rule-badge gold">⧖</span> Непрерывная склейка и разрыв</h3>
+          <p>Чтобы проверить, «срастаются» ли два куска в точке $x = s$, подставьте $s$ в <strong>обе</strong> формулы:</p>
+          <ul>
+            <li><strong>$f_{\text{лев}}(s) = f_{\text{прав}}(s)$</strong> — <strong>непрерывная склейка</strong> (график не прерывается; если одна ветвь с $\le$, а другая с $&gt;$, точка остаётся закрашенной!).</li>
+            <li><strong>$f_{\text{лев}}(s) \ne f_{\text{прав}}(s)$</strong> — <strong>разрыв (скачок)</strong>: одна ветвь заканчивается, другая начинается на другой высоте.</li>
+          </ul>
+        </article>
+
+        <article class="rule-card">
+          <h3><span class="rule-badge red">|x|</span> Модуль — это тоже кусочная функция</h3>
+          <p>Раскрытие модуля автоматически делит ось $Ox$ на две части:</p>
+          <div class="tex-block" data-tex="|x| = \begin{cases} x, & x \ge 0 \\ -x, & x < 0 \end{cases}"></div>
+          <p>Для $y = |f(x)|$: всё, что <strong>выше или на оси $Ox$</strong> ($f(x) \ge 0$), оставляем на месте, а всё, что <strong>ниже оси $Ox$</strong> ($f(x) &lt; 0$), зеркально отражаем вверх!</p>
+        </article>
+      </div>
+
+      <div>
+        <h3 style="font-size:15px; font-weight:800; color:var(--indigo-dark); margin-bottom:10px;">Алгоритм построения кусочной функции на ОГЭ №22 (5 шагов)</h3>
+        <ol class="algo-steps">
+          <li><strong>Разделите плоскость:</strong> проведите лёгким пунктиром вертикальные границы промежутков (например, $x = -1$).</li>
+          <li><strong>Посчитайте границу в обеих формулах:</strong> обязательно подставьте граничный $x$, даже если неравенство строгое!</li>
+          <li><strong>Поставьте правильные кружки:</strong> закрашенный <strong>●</strong> для $\le, \ge$ и пустой <strong>○</strong> для $&lt;, &gt;$.</li>
+          <li><strong>Постройте каждый кусок строго у себя:</strong> не рисуйте лишние «хвосты» за пределами разрешённого интервала.</li>
+          <li><strong>Проведите сканер $y = m$:</strong> медленно ведите линейку снизу вверх и фиксируйте все уровни, где меняется число общих точек (● — считаем, ○ — нет!).</li>
+        </ol>
+      </div>
+
+      <!-- INTERACTIVE LAB 4: PIECEWISE -->
+      <div class="graph-lab">
+        <div class="svg-col">
+          <div class="svg-box"><svg id="piece-svg" viewBox="0 0 340 340" aria-label="Интерактивный график кусочно-заданной функции"></svg></div>
+          <div class="svg-legend">
+            <span class="leg-dot"><span class="leg-swatch" style="background:#263f61;"></span>ветвь 1</span>
+            <span class="leg-dot"><span class="leg-swatch" style="background:#15803d;"></span>ветвь 2 / 3</span>
+            <span class="leg-dot"><span class="leg-swatch dashed" style="border-color:#b7464e;"></span>$y = m$</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#263f61;"></span>● включена</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#fff; border:2px solid #263f61;"></span>○ выколота</span>
+          </div>
+        </div>
+        <div class="lab-controls">
+          <div class="lab-tabs" role="tablist" aria-label="Примеры кусочных функций">
+            <button type="button" class="lab-tab active" data-piece-preset="0">1. Склейка / разрыв</button>
+            <button type="button" class="lab-tab" data-piece-preset="1">2. Гипербола + прямая</button>
+            <button type="button" class="lab-tab" data-piece-preset="2">3. Модуль $|x^2 - 4|$</button>
+            <button type="button" class="lab-tab" data-piece-preset="3">4. Ломаная (3 куска)</button>
+          </div>
+
+          <div class="formula-banner">
+            <div id="piece-formula"></div>
+            <div class="formula-sub" id="piece-sub"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-item gold" id="piece-s-wrap">
+              <div class="slider-head"><span>Граница склейки $s$ (сравните $f_{\text{лев}}(s)$ и $f_{\text{прав}}(s)$)</span><span class="slider-val" id="piece-s-lbl">0</span></div>
+              <input type="range" id="piece-s" min="-2" max="3" step="0.5" value="0">
+              <div class="preset-row" style="margin-top:4px;">
+                <button type="button" class="preset-btn" data-piece-s="0">Склейка при $s = 0$</button>
+                <button type="button" class="preset-btn" data-piece-s="1">Разрыв при $s = 1$</button>
+                <button type="button" class="preset-btn" data-piece-s="3">Склейка при $s = 3$</button>
+              </div>
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head"><span>Горизонтальная прямая-сканер $y = m$</span><span class="slider-val" id="piece-m-lbl">2</span></div>
+              <input type="range" id="piece-m" min="-2" max="6" step="0.5" value="2">
+              <span class="slider-hint">Посмотрите, как меняется число общих точек на границах и в точках разрыва!</span>
+            </div>
+          </div>
+
+          <div class="toggle-row" id="piece-abs-toggle-row" style="display:none;">
+            <label class="toggle-chip"><input type="checkbox" id="piece-show-orig" checked>Показать исходную часть $y = x^2 - 4$ под осью $Ox$ (пунктиром)</label>
+          </div>
+
+          <div class="status-banner" id="piece-joint-status"></div>
+          <div class="status-banner" id="piece-inter-status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. ПАРАМЕТР y = m И ВЫКОЛОТЫЕ ТОЧКИ ===================== -->
+    <section class="concept-card" id="sec-param">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Раздел 05 · ОГЭ №22</span>
+          <h2>Сканер пересечений: $y = x^2 - 2$ при $x \ne 2$ и прямая $y = m$</h2>
+        </div>
+        <span class="concept-tag">2 балла на экзамене</span>
+      </div>
+      <div class="intuition-box">
+        <strong>Главный секрет 22-го задания:</strong> у обычной параболы прямая $y = m$ имеет $1$ общую точку только в вершине ($m = -2$). Но если после сокращения дроби появилась <strong>выколотая точка</strong> $(2;\, 2)$, то на высоте $m = 2$ одно из двух пересечений «проваливается в дырку» — и снова остаётся ровно <strong>1 общая точка</strong>!
+      </div>
+      <div class="graph-lab">
+        <div class="svg-col">
+          <div class="svg-box"><svg id="param-svg" viewBox="0 0 340 340" aria-label="Сканер пересечений y = m с параболой и выколотой точкой"></svg></div>
+          <div class="svg-legend">
+            <span class="leg-dot"><span class="leg-swatch" style="background:#263f61;"></span>$y = x^2 - 2$ ($x \ne 2$)</span>
+            <span class="leg-dot"><span class="leg-swatch dashed" style="border-color:#b7464e;"></span>$y = m$</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#15803d;"></span>пересечение</span>
+            <span class="leg-dot"><span class="leg-swatch circle" style="background:#fff; border:2px solid #263f61;"></span>дырка $(2;2)$</span>
+          </div>
+        </div>
+        <div class="lab-controls">
+          <div class="formula-banner">
+            <div id="param-val-box"></div>
+            <div class="formula-sub">Пересечение с $y = x^2 - 2$, $x \ne 2$</div>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-param-m="-3">$m = -3$ (0 точек)</button>
+            <button type="button" class="preset-btn" data-param-m="-2">$m = -2$ (вершина → 1)</button>
+            <button type="button" class="preset-btn" data-param-m="0">$m = 0$ (2 точки)</button>
+            <button type="button" class="preset-btn" data-param-m="2">$m = 2$ (дырка → 1)</button>
+            <button type="button" class="preset-btn" data-param-m="4">$m = 4$ (2 точки)</button>
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>Высота прямой $y = m$:</span><span class="slider-val" id="m-lbl">-2</span></div>
+            <input type="range" id="m-slider" min="-3" max="4" step="0.5" value="-2">
+          </div>
+          <div class="status-banner" id="param-status"></div>
+          <div class="rule-card">
+            <h3><span class="rule-badge indigo">y = kx</span> А если прямая «крутится» вокруг нуля?</h3>
+            <p>В задачах на гиперболу часто спрашивают, при каких <strong>$k$</strong> прямая <strong>$y = kx$</strong> имеет с графиком (например, с дыркой $(x_0;\, y_0)$) ровно 1 общую точку. Прямая всегда проходит через $(0;\, 0)$: направьте её прямо в выколотую точку и подставьте координаты: $k = \dfrac{y_0}{x_0}$ — второе пересечение на другой ветви останется! А для параболы дополнительно проверяют <strong>касание</strong> через дискриминант $D = 0$.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 6. ШПАРГАЛКА ОГЭ №11 ===================== -->
+    <section class="concept-card" id="sec-cheatsheet">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Раздел 06 · Быстрая шпаргалка</span>
+          <h2>Сводная таблица всех графиков и знаков (ОГЭ №11)</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th style="width:74px;">Вид</th>
+              <th>Функция и график</th>
+              <th>Параметр наклона / формы</th>
+              <th>Параметр сдвига / точки</th>
+              <th>Главная примета на ОГЭ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <svg class="mini-svg" viewBox="0 0 60 50" aria-hidden="true">
+                  <line x1="6" y1="26" x2="54" y2="26" stroke="#94a3b8" stroke-width="1"/>
+                  <line x1="30" y1="4" x2="30" y2="46" stroke="#94a3b8" stroke-width="1"/>
+                  <line x1="10" y1="40" x2="50" y2="10" stroke="#263f61" stroke-width="2.4"/>
+                  <circle cx="30" cy="25" r="2.8" fill="#b7464e"/>
+                </svg>
+              </td>
+              <td><strong>Линейная</strong><br>$y = kx + b$<br><span style="color:var(--muted);font-size:12px;">Прямая</span></td>
+              <td>$k &gt; 0$ — вверх (↗)<br>$k &lt; 0$ — вниз (↘)<br>$k = 0$ — горизонталь</td>
+              <td>$b$ — точка $(0;\, b)$ на оси $Oy$</td>
+              <td>Найдите $b$ на $Oy$, затем шаг вправо на $1$: изменение $y$ даст $k$.</td>
+            </tr>
+            <tr>
+              <td>
+                <svg class="mini-svg" viewBox="0 0 60 50" aria-hidden="true">
+                  <line x1="6" y1="25" x2="54" y2="25" stroke="#94a3b8" stroke-width="1"/>
+                  <line x1="30" y1="4" x2="30" y2="46" stroke="#94a3b8" stroke-width="1"/>
+                  <path d="M33,6 Q34,21 54,22" fill="none" stroke="#263f61" stroke-width="2.2"/>
+                  <path d="M6,28 Q26,29 27,44" fill="none" stroke="#263f61" stroke-width="2.2"/>
+                </svg>
+              </td>
+              <td><strong>Гипербола</strong><br>$y = \dfrac{k}{x - m} + n$<br><span style="color:var(--muted);font-size:12px;">Две ветви</span></td>
+              <td>$k &gt; 0$ — I и III четв.<br>$k &lt; 0$ — II и IV четв.<br>$|k|$ меньше → ближе к осям</td>
+              <td>Асимптоты $x = m$, $y = n$;<br>центр $(m;\, n)$</td>
+              <td>Не путайте $y = \frac{1}{2x}$ ($k = 0{,}5$) и $y = \frac{2}{x}$ ($k = 2$). Подставьте точку $(1;\, y_1)$!</td>
+            </tr>
+            <tr>
+              <td>
+                <svg class="mini-svg" viewBox="0 0 60 50" aria-hidden="true">
+                  <line x1="6" y1="34" x2="54" y2="34" stroke="#94a3b8" stroke-width="1"/>
+                  <line x1="24" y1="4" x2="24" y2="46" stroke="#94a3b8" stroke-width="1"/>
+                  <path d="M12,6 Q32,58 52,6" fill="none" stroke="#263f61" stroke-width="2.3"/>
+                  <circle cx="32" cy="32" r="2.6" fill="#b7464e"/>
+                </svg>
+              </td>
+              <td><strong>Парабола</strong><br>$y = ax^2 + bx + c$<br><span style="color:var(--muted);font-size:12px;">Симметричная дуга</span></td>
+              <td>$a &gt; 0$ — вверх (∪)<br>$a &lt; 0$ — вниз (∩)<br>$ab &gt; 0$ → вершина слева</td>
+              <td>$c$ — точка $(0;\, c)$ на $Oy$;<br>$D$ — число корней на $Ox$</td>
+              <td>Сначала знак $a$ (ветви), потом $c$ (пересечение с $Oy$), затем $x_0 = -\frac{b}{2a}$!</td>
+            </tr>
+            <tr>
+              <td>
+                <svg class="mini-svg" viewBox="0 0 60 50" aria-hidden="true">
+                  <line x1="6" y1="36" x2="54" y2="36" stroke="#94a3b8" stroke-width="1"/>
+                  <line x1="30" y1="4" x2="30" y2="46" stroke="#94a3b8" stroke-width="1"/>
+                  <line x1="30" y1="4" x2="30" y2="46" stroke="#c8956c" stroke-width="1" stroke-dasharray="3 2"/>
+                  <line x1="8" y1="32" x2="30" y2="18" stroke="#263f61" stroke-width="2.2"/>
+                  <circle cx="30" cy="18" r="2.7" fill="#fff" stroke="#263f61" stroke-width="1.6"/>
+                  <path d="M30,28 Q42,26 52,10" fill="none" stroke="#15803d" stroke-width="2.2"/>
+                  <circle cx="30" cy="28" r="2.7" fill="#15803d"/>
+                </svg>
+              </td>
+              <td><strong>Кусочная</strong><br>$\begin{cases} f_1(x), & x &lt; s \\ f_2(x), & x \ge s \end{cases}$</td>
+              <td>Каждая формула рисуется <em>только</em> на своём интервале</td>
+              <td>$&lt;, &gt;$ → дырка ○<br>$\le, \ge$ → точка ●</td>
+              <td>Проверьте границу $s$ в обеих формулах: если $y$ совпал — склейка, нет — разрыв.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 7. САМОПРОВЕРКА ===================== -->
+    <section class="concept-card" id="sec-quiz">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Раздел 07 · Самопроверка</span>
+          <h2>Проверьте понимание в 6 вопросах</h2>
+        </div>
+      </div>
+
+      <div class="quiz-grid">
+        <div class="quiz-item" data-quiz="1">
+          <div class="quiz-q">1. Прямая $y = kx + b$ убывает и пересекает ось $Oy$ ниже нуля. Какие знаки у $k$ и $b$?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-ans="ok">$k &lt; 0,\; b &lt; 0$</button>
+            <button type="button" class="quiz-opt" data-ans="w1">$k &lt; 0,\; b &gt; 0$</button>
+            <button type="button" class="quiz-opt" data-ans="w2">$k &gt; 0,\; b &lt; 0$</button>
+          </div>
+          <div class="quiz-feedback" id="qf-1"></div>
+        </div>
+
+        <div class="quiz-item" data-quiz="2">
+          <div class="quiz-q">2. Чем график $y = \dfrac{1}{4x}$ отличается от $y = \dfrac{4}{x}$?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-ans="ok">Оба в I и III четвертях, но $y = \frac{1}{4x}$ намного ближе прижат к осям</button>
+            <button type="button" class="quiz-opt" data-ans="w1">$y = \frac{1}{4x}$ лежит во II и IV четвертях</button>
+            <button type="button" class="quiz-opt" data-ans="w2">Графики полностью совпадают</button>
+          </div>
+          <div class="quiz-feedback" id="qf-2"></div>
+        </div>
+
+        <div class="quiz-item" data-quiz="3">
+          <div class="quiz-q">3. У параболы $y = ax^2 + bx + c$ ветви вниз, вершина справа от оси $Oy$, пересекает $Oy$ выше нуля. Какие знаки у $a, b, c$?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-ans="ok">$a &lt; 0,\; b &gt; 0,\; c &gt; 0$</button>
+            <button type="button" class="quiz-opt" data-ans="w1">$a &lt; 0,\; b &lt; 0,\; c &gt; 0$</button>
+            <button type="button" class="quiz-opt" data-ans="w2">$a &gt; 0,\; b &lt; 0,\; c &gt; 0$</button>
+          </div>
+          <div class="quiz-feedback" id="qf-3"></div>
+        </div>
+
+        <div class="quiz-item" data-quiz="4">
+          <div class="quiz-q">4. Для $f(x) = \begin{cases} -\frac{4}{x}, & x &lt; -1 \\ x + 2, & x \ge -1 \end{cases}$ сколько общих точек с прямой $y = 4$?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-ans="ok">$1$ точка — $(2;\, 4)$ на прямой, а на гиперболе $(-1;\, 4)$ выколота</button>
+            <button type="button" class="quiz-opt" data-ans="w1">$2$ точки — $(-1;\, 4)$ и $(2;\, 4)$</button>
+            <button type="button" class="quiz-opt" data-ans="w2">$0$ точек</button>
+          </div>
+          <div class="quiz-feedback" id="qf-4"></div>
+        </div>
+
+        <div class="quiz-item" data-quiz="5">
+          <div class="quiz-q">5. Сколько общих точек имеет прямая $y = m$ с графиком параболы $y = |x^2 - 4|$ ровно на уровне $m = 4$?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-ans="ok">$3$ общие точки (две на ветвях и одна в отражённой вершине $(0;\, 4)$)</button>
+            <button type="button" class="quiz-opt" data-ans="w1">$2$ общие точки</button>
+            <button type="button" class="quiz-opt" data-ans="w2">$4$ общие точки</button>
+          </div>
+          <div class="quiz-feedback" id="qf-5"></div>
+        </div>
+
+        <div class="quiz-item" data-quiz="6">
+          <div class="quiz-q">6. Когда прямая $y = kx$ имеет с гиперболой с выколотой точкой ровно 1 общую точку?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-ans="ok">Когда проходит прямо через выколотую точку (второе пересечение на другой ветке остаётся)</button>
+            <button type="button" class="quiz-opt" data-ans="w1">Никогда — всегда либо 0, либо 2</button>
+            <button type="button" class="quiz-opt" data-ans="w2">Только при $k = 0$</button>
+          </div>
+          <div class="quiz-feedback" id="qf-6"></div>
+        </div>
       </div>
     </section>
 
     <section class="practice-cta">
-      <div><h3>Закрепите графики на тренажёрах ОГЭ</h3><p>Задание №11 (сопоставление графиков) и №22 (построение и исследование параметра).</p></div>
+      <div><h3>Закрепите все 4 типа графиков на тренажёрах ОГЭ</h3><p>Задание №11 (определение знаков и сопоставление формул с графиками) и №22 (построение кусочных функций, дырок, модуля и параметра).</p></div>
       <div class="cta-btns">
         <a class="cta-btn" href="../../math_moduls/oge_task_22_trainer.html">Задание №22 (2 балла) →</a>
         <a class="cta-btn secondary" href="../../math_moduls/oge_task_11_trainer.html">Задание №11</a>
@@ -177,93 +1018,752 @@
   <script src="../../js/auth_sync.js"></script>
   <script>
     (function () {
-      function tex(s) { return (window.StudyMath && window.StudyMath.renderTeX) ? window.StudyMath.renderTeX(s, false) : s; }
+      /* ---------------- HELPERS ---------------- */
+      function tex(s, display) {
+        return (window.StudyMath && window.StudyMath.renderTeX) ? window.StudyMath.renderTeX(s, !!display) : s;
+      }
       function renderAllInlineTex(root) {
-        const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null, false);
-        const nodes = []; let n;
-        while ((n = walker.nextNode())) { if (n.parentElement && !n.parentElement.closest('.katex, script, style, code') && n.nodeValue.includes('$')) nodes.push(n); }
+        root.querySelectorAll('.tex-block[data-tex]').forEach(el => {
+          el.innerHTML = tex(el.dataset.tex, true);
+        });
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          if (n.parentElement && !n.parentElement.closest('.katex, script, style, code, svg, .tex-block') && n.nodeValue.includes('$')) {
+            nodes.push(n);
+          }
+        }
         nodes.forEach(tn => {
           if (!/\$[^$\n]+\$/.test(tn.nodeValue)) return;
           const sp = document.createElement('span');
-          sp.innerHTML = tn.nodeValue.replace(/\$([^$\n]+?)\$/g, (_, m) => tex(m));
+          sp.innerHTML = tn.nodeValue.replace(/\$([^$\n]+?)\$/g, (_, m) => tex(m, false));
           tn.parentNode.replaceChild(sp, tn);
         });
       }
 
-      const svg = document.getElementById('param-svg');
+      function fmtNum(v, digits) {
+        const d = digits === undefined ? 2 : digits;
+        const r = Math.abs(v) < 1e-9 ? 0 : Number(v.toFixed(d));
+        const s = String(r).replace('.', ',');
+        return r < 0 ? '−' + s.slice(1) : s;
+      }
+      function fmtTexNum(v, digits) {
+        const d = digits === undefined ? 2 : digits;
+        const r = Math.abs(v) < 1e-9 ? 0 : Number(v.toFixed(d));
+        return String(r).replace('.', '{,}');
+      }
+      function fmtCoeff(val, varStr, isFirst) {
+        const r = Math.abs(val) < 1e-9 ? 0 : Number(val.toFixed(2));
+        if (r === 0) return '';
+        const abs = Math.abs(r);
+        const numStr = (abs === 1 && varStr) ? '' : String(abs).replace('.', '{,}');
+        if (isFirst) return (r < 0 ? '-' : '') + numStr + varStr;
+        return (r < 0 ? ' - ' : ' + ') + numStr + varStr;
+      }
+
+      /* Shared coordinate SVG builder with explicit high-contrast colors */
+      function makeCoord(svgEl, opts) {
+        const W = 340, H = 340, PAD = 16;
+        const xmin = opts.xmin, xmax = opts.xmax, ymin = opts.ymin, ymax = opts.ymax;
+        const toX = x => PAD + ((x - xmin) / (xmax - xmin)) * (W - 2 * PAD);
+        const toY = y => H - PAD - ((y - ymin) / (ymax - ymin)) * (H - 2 * PAD);
+        const clipId = svgEl.id + '-clip';
+        const parts = [];
+        parts.push(`<defs><clipPath id="${clipId}"><rect x="${PAD}" y="${PAD}" width="${W - 2 * PAD}" height="${H - 2 * PAD}"/></clipPath></defs>`);
+        parts.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`);
+        parts.push(`<rect x="${PAD}" y="${PAD}" width="${W - 2 * PAD}" height="${H - 2 * PAD}" fill="#fcfdff" stroke="#cbd5e1" stroke-width="1"/>`);
+
+        const step = opts.step || 1;
+        for (let gx = Math.ceil(xmin / step) * step; gx <= xmax + 1e-9; gx += step) {
+          const px = toX(gx);
+          parts.push(`<line x1="${px.toFixed(1)}" y1="${PAD}" x2="${px.toFixed(1)}" y2="${H - PAD}" stroke="#e2e8f0" stroke-width="1"/>`);
+        }
+        for (let gy = Math.ceil(ymin / step) * step; gy <= ymax + 1e-9; gy += step) {
+          const py = toY(gy);
+          parts.push(`<line x1="${PAD}" y1="${py.toFixed(1)}" x2="${W - PAD}" y2="${py.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`);
+        }
+
+        // Axes (clamped safely if 0 is inside)
+        const ox = toX(0), oy = toY(0);
+        if (ymin <= 0 && ymax >= 0) {
+          parts.push(`<line x1="${PAD}" y1="${oy.toFixed(1)}" x2="${W - PAD}" y2="${oy.toFixed(1)}" stroke="#475569" stroke-width="1.6"/>`);
+          parts.push(`<polygon points="${W - PAD + 2},${oy.toFixed(1)} ${W - PAD - 6},${(oy - 3.5).toFixed(1)} ${W - PAD - 6},${(oy + 3.5).toFixed(1)}" fill="#475569"/>`);
+          parts.push(`<text x="${W - PAD + 2}" y="${(oy + 14).toFixed(1)}" font-size="12" font-weight="700" fill="#1e293b" text-anchor="end">x</text>`);
+        }
+        if (xmin <= 0 && xmax >= 0) {
+          parts.push(`<line x1="${ox.toFixed(1)}" y1="${H - PAD}" x2="${ox.toFixed(1)}" y2="${PAD}" stroke="#475569" stroke-width="1.6"/>`);
+          parts.push(`<polygon points="${ox.toFixed(1)},${PAD - 2} ${(ox - 3.5).toFixed(1)},${PAD + 6} ${(ox + 3.5).toFixed(1)},${PAD + 6}" fill="#475569"/>`);
+          parts.push(`<text x="${(ox + 7).toFixed(1)}" y="${PAD + 10}" font-size="12" font-weight="700" fill="#1e293b">y</text>`);
+        }
+
+        // Tick labels
+        const labelEvery = opts.labelEvery || 1;
+        for (let gx = Math.ceil(xmin); gx <= Math.floor(xmax); gx++) {
+          if (gx === 0 || gx % labelEvery !== 0) continue;
+          if (gx === Math.floor(xmax) && Math.abs(gx - xmax) < 0.01) continue;
+          const px = toX(gx);
+          const ly = Math.min(H - PAD - 3, Math.max(PAD + 11, oy + 13));
+          parts.push(`<text x="${px.toFixed(1)}" y="${ly.toFixed(1)}" font-size="10" fill="#475569" text-anchor="middle">${gx < 0 ? '−' + (-gx) : gx}</text>`);
+        }
+        for (let gy = Math.ceil(ymin); gy <= Math.floor(ymax); gy++) {
+          if (gy === 0 || gy % labelEvery !== 0) continue;
+          if (gy === Math.floor(ymax) && Math.abs(gy - ymax) < 0.01) continue;
+          const py = toY(gy);
+          const lx = Math.max(PAD + 14, Math.min(W - PAD - 6, ox - 5));
+          parts.push(`<text x="${lx.toFixed(1)}" y="${(py + 3.5).toFixed(1)}" font-size="10" fill="#475569" text-anchor="end">${gy < 0 ? '−' + (-gy) : gy}</text>`);
+        }
+        if (xmin <= 0 && xmax >= 0 && ymin <= 0 && ymax >= 0) {
+          parts.push(`<text x="${(ox - 5).toFixed(1)}" y="${(oy + 12).toFixed(1)}" font-size="10" fill="#475569" text-anchor="end">0</text>`);
+        }
+
+        const inner = [];
+        return {
+          toX, toY, xmin, xmax, ymin, ymax, PAD, W, H,
+          add(str) { inner.push(str); },
+          plotFn(fn, x0, x1, color, width, dash, samples) {
+            const N = samples || 220;
+            const yLimit = (ymax - ymin) * 1.6;
+            let d = '', pen = false, prevY = null;
+            for (let i = 0; i <= N; i++) {
+              const x = x0 + (x1 - x0) * (i / N);
+              const y = fn(x);
+              if (!Number.isFinite(y) || Math.abs(y) > Math.max(Math.abs(ymax), Math.abs(ymin)) + yLimit) {
+                pen = false; prevY = null; continue;
+              }
+              if (prevY !== null && Math.abs(y - prevY) > (ymax - ymin) * 1.1) {
+                pen = false;
+              }
+              const cmd = pen ? 'L' : 'M';
+              d += `${cmd}${toX(x).toFixed(1)},${toY(y).toFixed(1)} `;
+              pen = true; prevY = y;
+            }
+            if (!d) return;
+            inner.push(`<path d="${d.trim()}" fill="none" stroke="${color}" stroke-width="${width || 2.6}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`);
+          },
+          dot(x, y, fill, stroke, r, strokeW) {
+            if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+            inner.push(`<circle cx="${toX(x).toFixed(1)}" cy="${toY(y).toFixed(1)}" r="${r || 4.8}" fill="${fill}" stroke="${stroke || '#ffffff'}" stroke-width="${strokeW || 1.8}"/>`);
+          },
+          label(x, y, text, color, dx, dy, anchor) {
+            const px = Math.min(W - PAD - 4, Math.max(PAD + 4, toX(x) + (dx || 0)));
+            const py = Math.min(H - PAD - 4, Math.max(PAD + 11, toY(y) + (dy || 0)));
+            inner.push(`<text x="${px.toFixed(1)}" y="${py.toFixed(1)}" font-size="11" font-weight="700" fill="${color || '#1e293b'}" text-anchor="${anchor || 'start'}" paint-order="stroke" stroke="#ffffff" stroke-width="3">${text}</text>`);
+          },
+          commit() {
+            svgEl.innerHTML = parts.join('') + `<g clip-path="url(#${clipId})">${inner.join('')}</g>`;
+          }
+        };
+      }
+
+      /* ---------------- 1. LINEAR LAB ---------------- */
+      const linSvg = document.getElementById('linear-svg');
+      const linK = document.getElementById('lin-k');
+      const linB = document.getElementById('lin-b');
+      const linKLbl = document.getElementById('lin-k-lbl');
+      const linBLbl = document.getElementById('lin-b-lbl');
+      const linGhost = document.getElementById('lin-ghost');
+      const linTri = document.getElementById('lin-tri');
+      const linFormula = document.getElementById('lin-formula');
+      const linSub = document.getElementById('lin-sub');
+      const linReadouts = document.getElementById('lin-readouts');
+
+      function updateLinear() {
+        const k = parseFloat(linK.value);
+        const b = parseFloat(linB.value);
+        linKLbl.textContent = fmtNum(k, 1);
+        linBLbl.textContent = fmtNum(b, 1);
+
+        let rhs = fmtCoeff(k, 'x', true);
+        if (k === 0) rhs = fmtTexNum(b, 1);
+        else rhs += fmtCoeff(b, '', false);
+        linFormula.innerHTML = tex(`y = ${rhs}`);
+
+        if (k === 0 && b === 0) linSub.innerHTML = 'Совпадает с осью $Ox$ (прямая пропорциональность с $k = 0$)';
+        else if (k === 0) linSub.innerHTML = 'Горизонтальная прямая — функция постоянна';
+        else if (b === 0) linSub.innerHTML = 'Прямая пропорциональность — проходит через $(0;\\, 0)$';
+        else linSub.innerHTML = `Общий вид линейной функции: наклон $k = ${fmtTexNum(k, 1)}$, сдвиг $b = ${fmtTexNum(b, 1)}$`;
+        renderAllInlineTex(linSub);
+
+        const mono = k > 0 ? 'Возрастает (↗)' : (k < 0 ? 'Убывает (↘)' : 'Постоянна (→)');
+        const angle = k > 0 ? 'Острый с Ox' : (k < 0 ? 'Тупой с Ox' : '0° (параллельна Ox)');
+        const xInt = k === 0 ? (b === 0 ? 'вся ось Ox' : 'нет') : `(${fmtNum(-b / k, 2)}; 0)`;
+
+        const quads = [];
+        const testPts = [[-10, -10 * k + b], [10, 10 * k + b], [0, b]];
+        if (k !== 0) {
+          const rx = -b / k;
+          testPts.push([rx - 0.1, (rx - 0.1) * k + b], [rx + 0.1, (rx + 0.1) * k + b]);
+        }
+        const qSet = new Set();
+        testPts.forEach(([x, y]) => {
+          if (x > 0 && y > 0) qSet.add('I');
+          if (x < 0 && y > 0) qSet.add('II');
+          if (x < 0 && y < 0) qSet.add('III');
+          if (x > 0 && y < 0) qSet.add('IV');
+        });
+        ['I', 'II', 'III', 'IV'].forEach(q => { if (qSet.has(q)) quads.push(q); });
+
+        linReadouts.innerHTML = `
+          <div class="readout-card"><span class="r-k">Поведение</span><span class="r-v">${mono}</span></div>
+          <div class="readout-card"><span class="r-k">Угол с осью Ox</span><span class="r-v">${angle}</span></div>
+          <div class="readout-card"><span class="r-k">С осями</span><span class="r-v">Oy: (0; ${fmtNum(b, 1)})<br>Ox: ${xInt}</span></div>
+          <div class="readout-card"><span class="r-k">Четверти</span><span class="r-v">${quads.length ? quads.join(', ') : 'на оси Ox'}</span></div>
+        `;
+
+        const c = makeCoord(linSvg, { xmin: -5, xmax: 5, ymin: -5, ymax: 5, step: 1, labelEvery: 1 });
+        if (linGhost.checked) c.plotFn(x => x, -5.5, 5.5, '#94a3b8', 1.6, '5 4', 20);
+        c.plotFn(x => k * x + b, -5.5, 5.5, '#263f61', 2.8, null, 20);
+
+        // Slope triangle from (0, b) to (1, b+k)
+        if (linTri.checked && k !== 0 && Math.abs(b + k) <= 5.5) {
+          c.add(`<line x1="${c.toX(0)}" y1="${c.toY(b)}" x2="${c.toX(1)}" y2="${c.toY(b)}" stroke="#b45309" stroke-width="1.8" stroke-dasharray="4 3"/>`);
+          c.add(`<line x1="${c.toX(1)}" y1="${c.toY(b)}" x2="${c.toX(1)}" y2="${c.toY(b + k)}" stroke="#b7464e" stroke-width="1.8" stroke-dasharray="4 3"/>`);
+          c.dot(1, b + k, '#b45309', '#fff', 3.8);
+          c.label(0.5, b, 'Δx=1', '#8a5a2b', 0, k > 0 ? 13 : -6, 'middle');
+          c.label(1, b + k / 2, `Δy=${fmtNum(k, 1)}`, '#b7464e', 6, 3, 'start');
+        }
+        // y-intercept
+        c.dot(0, b, '#b7464e', '#fff', 5);
+        c.label(0, b, `(0; ${fmtNum(b, 1)})`, '#b7464e', -8, b >= 0 ? -9 : 14, 'end');
+        // x-intercept
+        if (k !== 0) {
+          const rx = -b / k;
+          if (Math.abs(rx) <= 5 && Math.abs(rx) > 0.15) {
+            c.dot(rx, 0, '#15803d', '#fff', 4.8);
+          }
+        }
+        c.commit();
+      }
+      linK.addEventListener('input', updateLinear);
+      linB.addEventListener('input', updateLinear);
+      linGhost.addEventListener('change', updateLinear);
+      linTri.addEventListener('change', updateLinear);
+      document.querySelectorAll('[data-lin]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [k, b] = btn.dataset.lin.split(',');
+          linK.value = k; linB.value = b; updateLinear();
+        });
+      });
+
+      /* ---------------- 2. HYPERBOLA LAB ---------------- */
+      const hypSvg = document.getElementById('hyp-svg');
+      const hypK = document.getElementById('hyp-k');
+      const hypM = document.getElementById('hyp-m');
+      const hypN = document.getElementById('hyp-n');
+      const hypKLbl = document.getElementById('hyp-k-lbl');
+      const hypMLbl = document.getElementById('hyp-m-lbl');
+      const hypNLbl = document.getElementById('hyp-n-lbl');
+      const hypGhost = document.getElementById('hyp-ghost');
+      const hypAsymp = document.getElementById('hyp-asymp');
+      const hypFormula = document.getElementById('hyp-formula');
+      const hypSub = document.getElementById('hyp-sub');
+      const hypReadouts = document.getElementById('hyp-readouts');
+      const hypStatus = document.getElementById('hyp-status');
+
+      function updateHyperbola() {
+        const k = parseFloat(hypK.value);
+        const m = parseFloat(hypM.value);
+        const n = parseFloat(hypN.value);
+        hypKLbl.textContent = fmtNum(k, 1);
+        hypMLbl.textContent = fmtNum(m, 1);
+        hypNLbl.textContent = fmtNum(n, 1);
+
+        const denom = m === 0 ? 'x' : (m > 0 ? `x - ${fmtTexNum(m, 1)}` : `x + ${fmtTexNum(-m, 1)}`);
+        const tail = n === 0 ? '' : (n > 0 ? ` + ${fmtTexNum(n, 1)}` : ` - ${fmtTexNum(-n, 1)}`);
+        const sign = k < 0 ? '-' : '';
+        hypFormula.innerHTML = tex(`y = ${sign}\\dfrac{${fmtTexNum(Math.abs(k), 1)}}{${denom}}${tail}`);
+        hypSub.innerHTML = k === 0
+          ? 'Вырожденный случай: при $k = 0$ остаётся прямая $y = ' + fmtTexNum(n, 1) + '$ (с дыркой $x \\ne ' + fmtTexNum(m, 1) + '$)'
+          : `Центр симметрии: $(${fmtTexNum(m, 1)};\\, ${fmtTexNum(n, 1)})$`;
+        renderAllInlineTex(hypSub);
+
+        if (k === 0) {
+          hypStatus.style.display = 'block';
+          hypStatus.className = 'status-banner warn';
+          hypStatus.innerHTML = `<strong>Это уже не гипербола!</strong> При $k = 0$ дробь зануляется при любом $x \\ne ${fmtTexNum(m, 1)}$, оставляя горизонтальную прямую $y = ${fmtTexNum(n, 1)}$ с выколотой точкой $(${fmtTexNum(m, 1)};\\, ${fmtTexNum(n, 1)})$.`;
+          renderAllInlineTex(hypStatus);
+        } else {
+          hypStatus.style.display = 'none';
+        }
+
+        const quads = k === 0 ? '—' : (k > 0 ? 'I и III (относит. центра)' : 'II и IV (относит. центра)');
+        const mono = k === 0 ? 'Постоянна' : (k > 0
+          ? `Убывает на (−∞; ${fmtNum(m, 1)}) и (${fmtNum(m, 1)}; +∞)`
+          : `Возрастает на (−∞; ${fmtNum(m, 1)}) и (${fmtNum(m, 1)}; +∞)`);
+        const dist = k === 0 ? '0' : fmtNum(Math.sqrt(Math.abs(k)), 2);
+
+        hypReadouts.innerHTML = `
+          <div class="readout-card"><span class="r-k">Асимптоты</span><span class="r-v">x = ${fmtNum(m, 1)}; &nbsp;y = ${fmtNum(n, 1)}</span></div>
+          <div class="readout-card"><span class="r-k">Ветви</span><span class="r-v">${quads}</span></div>
+          <div class="readout-card"><span class="r-k">Монотонность</span><span class="r-v">${mono}</span></div>
+          <div class="readout-card"><span class="r-k">Близость к центру</span><span class="r-v">√|k| = ${dist} кл.</span></div>
+        `;
+
+        const c = makeCoord(hypSvg, { xmin: -6, xmax: 6, ymin: -6, ymax: 6, step: 1, labelEvery: 2 });
+        if (hypGhost.checked) {
+          c.plotFn(x => 1 / x, -6.2, -0.05, '#94a3b8', 1.4, '5 4', 120);
+          c.plotFn(x => 1 / x, 0.05, 6.2, '#94a3b8', 1.4, '5 4', 120);
+        }
+        if (hypAsymp.checked) {
+          c.add(`<line x1="${c.toX(m)}" y1="${c.PAD}" x2="${c.toX(m)}" y2="${c.H - c.PAD}" stroke="#b7464e" stroke-width="1.5" stroke-dasharray="5 4"/>`);
+          c.add(`<line x1="${c.PAD}" y1="${c.toY(n)}" x2="${c.W - c.PAD}" y2="${c.toY(n)}" stroke="#b7464e" stroke-width="1.5" stroke-dasharray="5 4"/>`);
+          c.dot(m, n, '#b7464e', '#fff', 3.6);
+        }
+        if (k === 0) {
+          c.plotFn(() => n, -6.2, 6.2, '#263f61', 2.6, null, 20);
+          c.dot(m, n, '#fff', '#263f61', 5, 2.2);
+        } else {
+          c.plotFn(x => k / (x - m) + n, -6.2, m - 0.05, '#263f61', 2.8, null, 220);
+          c.plotFn(x => k / (x - m) + n, m + 0.05, 6.2, '#263f61', 2.8, null, 220);
+          const sx = m + 1, sy = k + n;
+          if (sx >= -5.6 && sx <= 5.6 && sy >= -5.6 && sy <= 5.6) {
+            c.dot(sx, sy, '#b45309', '#fff', 4.6);
+            c.label(sx, sy, `(${fmtNum(sx, 1)}; ${fmtNum(sy, 1)})`, '#8a5a2b', 6, sy >= n ? -6 : 13, 'start');
+          }
+        }
+        c.commit();
+      }
+      [hypK, hypM, hypN].forEach(el => el.addEventListener('input', updateHyperbola));
+      [hypGhost, hypAsymp].forEach(el => el.addEventListener('change', updateHyperbola));
+      document.querySelectorAll('[data-hyp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [k, m, n] = btn.dataset.hyp.split(',');
+          hypK.value = k; hypM.value = m; hypN.value = n; updateHyperbola();
+        });
+      });
+
+      /* ---------------- 3. PARABOLA LAB ---------------- */
+      const paraSvg = document.getElementById('para-svg');
+      const paraA = document.getElementById('para-a');
+      const paraB = document.getElementById('para-b');
+      const paraC = document.getElementById('para-c');
+      const paraVA = document.getElementById('para-va');
+      const paraVM = document.getElementById('para-vm');
+      const paraVN = document.getElementById('para-vn');
+      const paraALbl = document.getElementById('para-a-lbl');
+      const paraBLbl = document.getElementById('para-b-lbl');
+      const paraCLbl = document.getElementById('para-c-lbl');
+      const paraVALbl = document.getElementById('para-va-lbl');
+      const paraVMLbl = document.getElementById('para-vm-lbl');
+      const paraVNLbl = document.getElementById('para-vn-lbl');
+      const paraStdGroup = document.getElementById('para-sliders-std');
+      const paraVtxGroup = document.getElementById('para-sliders-vtx');
+      const paraGhost = document.getElementById('para-ghost');
+      const paraGuides = document.getElementById('para-guides');
+      const paraFormula = document.getElementById('para-formula');
+      const paraSub = document.getElementById('para-sub');
+      const paraReadouts = document.getElementById('para-readouts');
+      const paraStatus = document.getElementById('para-status');
+      let paraMode = 'std';
+
+      function getParaABC() {
+        if (paraMode === 'std') {
+          return { a: parseFloat(paraA.value), b: parseFloat(paraB.value), c: parseFloat(paraC.value) };
+        }
+        const a = parseFloat(paraVA.value);
+        const m = parseFloat(paraVM.value);
+        const n = parseFloat(paraVN.value);
+        return { a, b: -2 * a * m, c: a * m * m + n };
+      }
+
+      function updateParabola() {
+        const { a, b, c } = getParaABC();
+        paraALbl.textContent = fmtNum(a, 2);
+        paraBLbl.textContent = fmtNum(b, 2);
+        paraCLbl.textContent = fmtNum(c, 2);
+        paraVALbl.textContent = fmtNum(a, 2);
+        const mDisp = a !== 0 ? -b / (2 * a) : parseFloat(paraVM.value);
+        const nDisp = a !== 0 ? a * mDisp * mDisp + b * mDisp + c : parseFloat(paraVN.value);
+        paraVMLbl.textContent = fmtNum(mDisp, 2);
+        paraVNLbl.textContent = fmtNum(nDisp, 2);
+
+        const stdStr = [fmtCoeff(a, 'x^2', true), fmtCoeff(b, 'x', a === 0), fmtCoeff(c, '', a === 0 && b === 0)].join('') || '0';
+
+        if (a === 0) {
+          paraFormula.innerHTML = tex(`y = ${stdStr}`);
+          paraSub.textContent = 'При a = 0 квадратичная функция вырождается в линейную';
+          paraStatus.style.display = 'block';
+          paraStatus.className = 'status-banner warn';
+          paraStatus.innerHTML = '<strong>Важно:</strong> в определении параболы обязательно <strong>a ≠ 0</strong>. Иначе слагаемое ax² исчезает и получается прямая!';
+        } else {
+          paraStatus.style.display = 'none';
+          const x0 = -b / (2 * a);
+          const y0 = a * x0 * x0 + b * x0 + c;
+          const xPart = Math.abs(x0) < 1e-9 ? 'x^2' : (x0 > 0 ? `(x - ${fmtTexNum(x0, 2)})^2` : `(x + ${fmtTexNum(-x0, 2)})^2`);
+          const aPref = a === 1 ? '' : (a === -1 ? '-' : fmtTexNum(a, 2));
+          const yTail = Math.abs(y0) < 1e-9 ? '' : (y0 > 0 ? ` + ${fmtTexNum(y0, 2)}` : ` - ${fmtTexNum(-y0, 2)}`);
+          const vtxStr = `${aPref}${xPart}${yTail}`;
+          if (paraMode === 'std') {
+            paraFormula.innerHTML = tex(`y = ${stdStr}`);
+            paraSub.innerHTML = `Вершинная форма: ${tex(`y = ${vtxStr}`)}`;
+          } else {
+            paraFormula.innerHTML = tex(`y = ${vtxStr}`);
+            paraSub.innerHTML = `После раскрытия скобок: ${tex(`y = ${stdStr}`)}`;
+          }
+        }
+
+        const D = b * b - 4 * a * c;
+        if (a === 0) {
+          paraReadouts.innerHTML = `
+            <div class="readout-card"><span class="r-k">Тип графика</span><span class="r-v">Прямая (вырожденная)</span></div>
+            <div class="readout-card"><span class="r-k">С осью Oy</span><span class="r-v">(0; ${fmtNum(c, 2)})</span></div>
+          `;
+        } else {
+          const x0 = -b / (2 * a);
+          const y0 = a * x0 * x0 + b * x0 + c;
+          const signAB = Math.abs(b) < 1e-9 ? 'b = 0 → на оси Oy' : (a * b > 0 ? 'ab > 0 → слева от Oy' : 'ab < 0 → справа от Oy');
+          const widthTxt = Math.abs(a) > 1 ? 'узкая' : (Math.abs(a) < 1 ? 'широкая' : 'стандартная');
+          const rootsTxt = D > 1e-9 ? `2 корня (D = ${fmtNum(D, 2)})` : (Math.abs(D) <= 1e-9 ? '1 касание (D = 0)' : `нет корней (D = ${fmtNum(D, 2)})`);
+          paraReadouts.innerHTML = `
+            <div class="readout-card"><span class="r-k">Ветви</span><span class="r-v">${a > 0 ? 'Вверх (∪)' : 'Вниз (∩)'}, ${widthTxt}</span></div>
+            <div class="readout-card"><span class="r-k">Вершина</span><span class="r-v">(${fmtNum(x0, 2)}; ${fmtNum(y0, 2)})</span></div>
+            <div class="readout-card"><span class="r-k">Правило знаков</span><span class="r-v">${signAB}</span></div>
+            <div class="readout-card"><span class="r-k">Корни / ось Oy</span><span class="r-v">${rootsTxt}<br>Oy: (0; ${fmtNum(c, 2)})</span></div>
+          `;
+        }
+
+        const coord = makeCoord(paraSvg, { xmin: -6, xmax: 6, ymin: -6, ymax: 6, step: 1, labelEvery: 2 });
+        if (paraGhost.checked) coord.plotFn(x => x * x, -3.2, 3.2, '#94a3b8', 1.4, '5 4', 100);
+        coord.plotFn(x => a * x * x + b * x + c, -6.2, 6.2, '#263f61', 2.8, null, 240);
+
+        if (a !== 0) {
+          const x0 = -b / (2 * a);
+          const y0 = a * x0 * x0 + b * x0 + c;
+          if (paraGuides.checked) {
+            coord.add(`<line x1="${coord.toX(x0)}" y1="${coord.PAD}" x2="${coord.toX(x0)}" y2="${coord.H - coord.PAD}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 4"/>`);
+            // Step +1 -> +a marker
+            if (Math.abs(x0 + 1) <= 5.8 && Math.abs(y0) <= 5.8 && Math.abs(y0 + a) <= 5.8) {
+              coord.add(`<line x1="${coord.toX(x0)}" y1="${coord.toY(y0)}" x2="${coord.toX(x0 + 1)}" y2="${coord.toY(y0)}" stroke="#b45309" stroke-width="1.5" stroke-dasharray="3 2"/>`);
+              coord.add(`<line x1="${coord.toX(x0 + 1)}" y1="${coord.toY(y0)}" x2="${coord.toX(x0 + 1)}" y2="${coord.toY(y0 + a)}" stroke="#b7464e" stroke-width="1.6" stroke-dasharray="3 2"/>`);
+            }
+          }
+          // y-intercept
+          if (Math.abs(c) <= 6) coord.dot(0, c, '#b45309', '#fff', 4.4);
+          // roots
+          if (D > 1e-9) {
+            const r1 = (-b - Math.sqrt(D)) / (2 * a);
+            const r2 = (-b + Math.sqrt(D)) / (2 * a);
+            if (Math.abs(r1) <= 6) coord.dot(r1, 0, '#15803d', '#fff', 4.6);
+            if (Math.abs(r2) <= 6) coord.dot(r2, 0, '#15803d', '#fff', 4.6);
+          } else if (Math.abs(D) <= 1e-9 && Math.abs(x0) <= 6) {
+            coord.dot(x0, 0, '#15803d', '#fff', 4.8);
+          }
+          // vertex
+          if (Math.abs(x0) <= 6 && Math.abs(y0) <= 6) {
+            coord.dot(x0, y0, '#b7464e', '#fff', 5.2);
+            coord.label(x0, y0, `(${fmtNum(x0, 1)}; ${fmtNum(y0, 1)})`, '#b7464e', 6, a > 0 ? 15 : -8, x0 > 3 ? 'end' : 'start');
+          }
+        }
+        coord.commit();
+      }
+
+      document.querySelectorAll('[data-para-mode]').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const nextMode = tab.dataset.paraMode;
+          if (nextMode === paraMode) return;
+          const cur = getParaABC();
+          paraMode = nextMode;
+          document.querySelectorAll('[data-para-mode]').forEach(t => t.classList.toggle('active', t === tab));
+          paraStdGroup.style.display = paraMode === 'std' ? 'flex' : 'none';
+          paraVtxGroup.style.display = paraMode === 'vtx' ? 'flex' : 'none';
+          if (paraMode === 'vtx') {
+            const aSafe = cur.a === 0 ? 1 : cur.a;
+            const m = Math.max(-4, Math.min(4, Math.round((-cur.b / (2 * aSafe)) * 2) / 2));
+            const n = Math.max(-4, Math.min(4, Math.round((aSafe * m * m + cur.b * m + cur.c) * 2) / 2));
+            paraVA.value = aSafe; paraVM.value = m; paraVN.value = n;
+          } else {
+            paraA.value = Math.max(-3, Math.min(3, cur.a));
+            paraB.value = Math.max(-6, Math.min(6, Math.round(cur.b * 2) / 2));
+            paraC.value = Math.max(-5, Math.min(5, Math.round(cur.c * 2) / 2));
+          }
+          updateParabola();
+        });
+      });
+
+      [paraA, paraB, paraC, paraVA, paraVM, paraVN].forEach(el => el.addEventListener('input', updateParabola));
+      [paraGhost, paraGuides].forEach(el => el.addEventListener('change', updateParabola));
+      document.querySelectorAll('[data-para]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [a, b, c] = btn.dataset.para.split(',').map(Number);
+          paraMode = 'std';
+          document.querySelectorAll('[data-para-mode]').forEach(t => t.classList.toggle('active', t.dataset.paraMode === 'std'));
+          paraStdGroup.style.display = 'flex'; paraVtxGroup.style.display = 'none';
+          paraA.value = a; paraB.value = b; paraC.value = c;
+          updateParabola();
+        });
+      });
+
+      /* ---------------- 4. PIECEWISE LAB ---------------- */
+      const pieceSvg = document.getElementById('piece-svg');
+      const pieceS = document.getElementById('piece-s');
+      const pieceM = document.getElementById('piece-m');
+      const pieceSLbl = document.getElementById('piece-s-lbl');
+      const pieceMLbl = document.getElementById('piece-m-lbl');
+      const pieceSWrap = document.getElementById('piece-s-wrap');
+      const pieceAbsRow = document.getElementById('piece-abs-toggle-row');
+      const pieceShowOrig = document.getElementById('piece-show-orig');
+      const pieceFormula = document.getElementById('piece-formula');
+      const pieceSub = document.getElementById('piece-sub');
+      const pieceJointStatus = document.getElementById('piece-joint-status');
+      const pieceInterStatus = document.getElementById('piece-inter-status');
+      let piecePreset = 0;
+
+      function dedupSorted(arr) {
+        const s = arr.slice().sort((a, b) => a - b);
+        const out = [];
+        for (const v of s) {
+          if (!out.length || Math.abs(v - out[out.length - 1]) > 1e-6) out.push(v);
+        }
+        return out;
+      }
+
+      function updatePiecewise() {
+        const m = parseFloat(pieceM.value);
+        const s = parseFloat(pieceS.value);
+        pieceSLbl.textContent = fmtNum(s, 1);
+        pieceMLbl.textContent = fmtNum(m, 1);
+        pieceSWrap.style.display = piecePreset === 0 ? 'flex' : 'none';
+        pieceAbsRow.style.display = piecePreset === 2 ? 'flex' : 'none';
+
+        const c = makeCoord(pieceSvg, { xmin: -5, xmax: 5, ymin: -3, ymax: 6, step: 1, labelEvery: 1 });
+        let hits = [];
+
+        if (piecePreset === 0) {
+          // f(x) = x + 2 (x < s), x^2 - 2x + 2 (x >= s)
+          pieceFormula.innerHTML = tex(`f(x) = \\begin{cases} x + 2, & x < ${fmtTexNum(s, 1)} \\\\ x^2 - 2x + 2, & x \\ge ${fmtTexNum(s, 1)} \\end{cases}`, true);
+          pieceSub.textContent = 'Двигайте границу s: склейка без разрыва только при s = 0 и s = 3!';
+          const yL = s + 2;
+          const yR = s * s - 2 * s + 2;
+          const cont = Math.abs(yL - yR) < 1e-6;
+
+          // vertical guide
+          c.add(`<line x1="${c.toX(s)}" y1="${c.PAD}" x2="${c.toX(s)}" y2="${c.H - c.PAD}" stroke="#c8956c" stroke-width="1.5" stroke-dasharray="5 4"/>`);
+          c.plotFn(x => x + 2, -5.2, s, '#263f61', 2.8, null, 80);
+          c.plotFn(x => x * x - 2 * x + 2, s, 5.2, '#15803d', 2.8, null, 140);
+          // horizontal scanner
+          c.add(`<line x1="${c.PAD}" y1="${c.toY(m)}" x2="${c.W - c.PAD}" y2="${c.toY(m)}" stroke="#b7464e" stroke-width="2" stroke-dasharray="6 4"/>`);
+          // Boundary dots
+          if (!cont) c.dot(s, yL, '#ffffff', '#263f61', 5, 2.2);
+          c.dot(s, yR, '#15803d', '#ffffff', 5.2, 1.8);
+
+          // Analytical intersections
+          if (m - 2 < s - 1e-9) hits.push(m - 2);
+          if (m >= 1 - 1e-9) {
+            const rad = Math.sqrt(Math.max(0, m - 1));
+            const r1 = 1 - rad, r2 = 1 + rad;
+            if (r1 >= s - 1e-9) hits.push(r1);
+            if (r2 >= s - 1e-9) hits.push(r2);
+          }
+          hits = dedupSorted(hits);
+
+          pieceJointStatus.className = `status-banner ${cont ? 'ok' : 'gold'}`;
+          pieceJointStatus.innerHTML = cont
+            ? `<strong>Непрерывная склейка в x = ${fmtNum(s, 1)}!</strong> Обе формулы дают <strong>y = ${fmtNum(yL, 1)}</strong> (правый кусок «закрашивает» границу ●).`
+            : `<strong>Разрыв (скачок) в x = ${fmtNum(s, 1)}:</strong> слева <strong>○ (${fmtNum(s, 1)}; ${fmtNum(yL, 1)})</strong> (не входит), справа <strong>● (${fmtNum(s, 1)}; ${fmtNum(yR, 1)})</strong> (входит).`;
+        } else if (piecePreset === 1) {
+          // Classic OGE №22: -4/x (x < -1), x + 2 (x >= -1)
+          pieceFormula.innerHTML = tex(`f(x) = \\begin{cases} -\\dfrac{4}{x}, & x < -1 \\\\[6pt] x + 2, & x \\ge -1 \\end{cases}`, true);
+          pieceSub.textContent = 'Классика ОГЭ №22: гипербола с выколотым концом и луч';
+          c.add(`<line x1="${c.toX(-1)}" y1="${c.PAD}" x2="${c.toX(-1)}" y2="${c.H - c.PAD}" stroke="#c8956c" stroke-width="1.5" stroke-dasharray="5 4"/>`);
+          c.plotFn(x => -4 / x, -5.2, -1, '#263f61', 2.8, null, 140);
+          c.plotFn(x => x + 2, -1, 5.2, '#15803d', 2.8, null, 80);
+          c.add(`<line x1="${c.PAD}" y1="${c.toY(m)}" x2="${c.W - c.PAD}" y2="${c.toY(m)}" stroke="#b7464e" stroke-width="2" stroke-dasharray="6 4"/>`);
+          c.dot(-1, 4, '#ffffff', '#263f61', 5, 2.2);
+          c.dot(-1, 1, '#15803d', '#ffffff', 5.2, 1.8);
+
+          if (m > 1e-9 && -4 / m < -1 - 1e-9) hits.push(-4 / m);
+          if (m - 2 >= -1 - 1e-9) hits.push(m - 2);
+          hits = dedupSorted(hits);
+
+          pieceJointStatus.className = 'status-banner gold';
+          pieceJointStatus.innerHTML = '<strong>Разрыв в x = −1:</strong> гипербола подходит к <strong>○ (−1; 4)</strong>, а луч стартует из <strong>● (−1; 1)</strong>. На уровне <strong>m = 4</strong> точка (−1; 4) НЕ считается!';
+        } else if (piecePreset === 2) {
+          // y = |x^2 - 4|
+          pieceFormula.innerHTML = tex(`f(x) = |x^2 - 4| = \\begin{cases} x^2 - 4, & |x| \\ge 2 \\\\ 4 - x^2, & |x| < 2 \\end{cases}`, true);
+          pieceSub.textContent = 'Модуль отражает отрицательную «чашу» параболы вверх над осью Ox';
+          if (pieceShowOrig.checked) {
+            c.plotFn(x => x * x - 4, -2.05, 2.05, '#94a3b8', 1.7, '5 4', 90);
+          }
+          c.plotFn(x => x * x - 4, -3.5, -2, '#263f61', 2.8, null, 60);
+          c.plotFn(x => 4 - x * x, -2, 2, '#15803d', 2.8, null, 110);
+          c.plotFn(x => x * x - 4, 2, 3.5, '#263f61', 2.8, null, 60);
+          c.add(`<line x1="${c.PAD}" y1="${c.toY(m)}" x2="${c.W - c.PAD}" y2="${c.toY(m)}" stroke="#b7464e" stroke-width="2" stroke-dasharray="6 4"/>`);
+          c.dot(-2, 0, '#15803d', '#fff', 4.4);
+          c.dot(2, 0, '#15803d', '#fff', 4.4);
+
+          if (m >= -1e-9) {
+            const rOut = Math.sqrt(m + 4);
+            hits.push(-rOut, rOut);
+            if (m <= 4 + 1e-9) {
+              const rIn = Math.sqrt(Math.max(0, 4 - m));
+              hits.push(-rIn, rIn);
+            }
+          }
+          hits = dedupSorted(hits);
+
+          pieceJointStatus.className = 'status-banner ok';
+          pieceJointStatus.innerHTML = '<strong>Непрерывная функция:</strong> в точках излома <strong>(−2; 0)</strong> и <strong>(2; 0)</strong> ветви сходятся. Пик отражённой вершины — <strong>(0; 4)</strong> (ровно 3 пересечения при m = 4!).';
+        } else {
+          // 3-piece continuous broken line: x <= -1: 2x+4, -1 < x < 2: -x+1, x >= 2: 2x-5
+          pieceFormula.innerHTML = tex(`f(x) = \\begin{cases} 2x + 4, & x \\le -1 \\\\ -x + 1, & -1 < x < 2 \\\\ 2x - 5, & x \\ge 2 \\end{cases}`, true);
+          pieceSub.textContent = 'Непрерывная ломаная: 1, 2 или 3 пересечения с горизонтальной прямой';
+          c.add(`<line x1="${c.toX(-1)}" y1="${c.PAD}" x2="${c.toX(-1)}" y2="${c.H - c.PAD}" stroke="#c8956c" stroke-width="1.3" stroke-dasharray="4 4"/>`);
+          c.add(`<line x1="${c.toX(2)}" y1="${c.PAD}" x2="${c.toX(2)}" y2="${c.H - c.PAD}" stroke="#c8956c" stroke-width="1.3" stroke-dasharray="4 4"/>`);
+          c.plotFn(x => 2 * x + 4, -5.2, -1, '#263f61', 2.8, null, 30);
+          c.plotFn(x => -x + 1, -1, 2, '#15803d', 2.8, null, 30);
+          c.plotFn(x => 2 * x - 5, 2, 5.2, '#263f61', 2.8, null, 30);
+          c.add(`<line x1="${c.PAD}" y1="${c.toY(m)}" x2="${c.W - c.PAD}" y2="${c.toY(m)}" stroke="#b7464e" stroke-width="2" stroke-dasharray="6 4"/>`);
+          c.dot(-1, 2, '#263f61', '#fff', 4.6);
+          c.dot(2, -1, '#263f61', '#fff', 4.6);
+
+          const x1 = (m - 4) / 2;
+          if (x1 <= -1 + 1e-9) hits.push(x1);
+          const x2 = 1 - m;
+          if (x2 > -1 + 1e-9 && x2 < 2 - 1e-9) hits.push(x2);
+          const x3 = (m + 5) / 2;
+          if (x3 >= 2 - 1e-9) hits.push(x3);
+          hits = dedupSorted(hits);
+
+          pieceJointStatus.className = 'status-banner ok';
+          pieceJointStatus.innerHTML = '<strong>Две непрерывные склейки:</strong> локальный максимум <strong>(−1; 2)</strong> и минимум <strong>(2; −1)</strong>. При <strong>−1 &lt; m &lt; 2</strong> ровно 3 общие точки, на границах m = −1 и m = 2 — ровно 2!';
+        }
+
+        // Draw intersection dots
+        hits.forEach(hx => {
+          if (hx >= -5 && hx <= 5) c.dot(hx, m, '#b7464e', '#fff', 4.8);
+        });
+        c.commit();
+
+        const ptsTxt = hits.length
+          ? hits.map(hx => `(${fmtNum(hx, 2)}; ${fmtNum(m, 1)})`).join(', ')
+          : 'нет';
+        pieceInterStatus.className = `status-banner ${hits.length === 1 || hits.length === 3 ? 'ok' : ''}`;
+        const word = hits.length === 1 ? 'общая точка' : (hits.length >= 2 && hits.length <= 4 ? 'общие точки' : 'общих точек');
+        pieceInterStatus.innerHTML = `<strong>Прямая y = ${fmtNum(m, 1)}:</strong> найдено <strong>${hits.length}</strong> ${word} — ${ptsTxt}.`;
+      }
+
+      document.querySelectorAll('[data-piece-preset]').forEach(tab => {
+        tab.addEventListener('click', () => {
+          piecePreset = parseInt(tab.dataset.piecePreset, 10);
+          document.querySelectorAll('[data-piece-preset]').forEach(t => t.classList.toggle('active', t === tab));
+          if (piecePreset === 1) pieceM.value = '4';
+          else if (piecePreset === 2) pieceM.value = '4';
+          else if (piecePreset === 3) pieceM.value = '0.5';
+          else pieceM.value = '2';
+          updatePiecewise();
+        });
+      });
+      document.querySelectorAll('[data-piece-s]').forEach(btn => {
+        btn.addEventListener('click', () => { pieceS.value = btn.dataset.pieceS; updatePiecewise(); });
+      });
+      pieceS.addEventListener('input', updatePiecewise);
+      pieceM.addEventListener('input', updatePiecewise);
+      pieceShowOrig.addEventListener('change', updatePiecewise);
+
+      /* ---------------- 5. PARAMETER y = m SCANNER ---------------- */
+      const paramSvg = document.getElementById('param-svg');
       const slider = document.getElementById('m-slider');
       const mLbl = document.getElementById('m-lbl');
       const valBox = document.getElementById('param-val-box');
       const statusEl = document.getElementById('param-status');
-      const SCALE = 24;
 
       function updateParam() {
-        const m = parseInt(slider.value, 10);
-        mLbl.textContent = m;
-        valBox.innerHTML = tex(`y = ${m}`);
+        const m = parseFloat(slider.value);
+        mLbl.textContent = fmtNum(m, 1);
+        valBox.innerHTML = tex(`y = ${fmtTexNum(m, 1)}`);
 
-        let count = 0;
-        if (m < -2) count = 0;
-        else if (m === -2 || m === 2) count = 1;
-        else count = 2;
-
-        if (count === 1) {
-          statusEl.innerHTML = `<strong style="color:#2e7d32;">✅ Ровно 1 общая точка!</strong> ` +
-            (m === -2 ? '(Прямая касается вершины параболы в точке (0; −2)).' : '(Правое пересечение провалилось в выколотую точку (2; 2), осталось только левое (−2; 2)!).');
-        } else if (count === 0) {
-          statusEl.innerHTML = `<strong style="color:#b7464e;">0 общих точек:</strong> прямая проходит ниже вершины параболы.`;
-        } else {
-          statusEl.innerHTML = `<strong style="color:#263f61;">2 общие точки:</strong> прямая пересекает обе ветви параболы.`;
-        }
-
-        let html = '';
-        for (let i = -5; i <= 5; i++) {
-          html += `<line x1="${i * SCALE}" y1="-140" x2="${i * SCALE}" y2="140" stroke="#e5e9ee" stroke-width="1"/>`;
-          html += `<line x1="-140" y1="${i * SCALE}" x2="140" y2="${i * SCALE}" stroke="#e5e9ee" stroke-width="1"/>`;
-        }
-        html += `<line x1="-140" y1="0" x2="140" y2="0" stroke="#697383" stroke-width="1.6"/>`;
-        html += `<line x1="0" y1="-140" x2="0" y2="140" stroke="#697383" stroke-width="1.6"/>`;
-
-        let pts = [];
-        for (let x = -3; x <= 3; x += 0.1) {
-          pts.push(`${(x * SCALE).toFixed(1)},${(-(x * x - 2) * SCALE).toFixed(1)}`);
-        }
-        html += `<polyline points="${pts.join(' ')}" fill="none" stroke="#263f61" stroke-width="2.6"/>`;
-        // Horizontal line y = m
-        html += `<line x1="-140" y1="${-m * SCALE}" x2="140" y2="${-m * SCALE}" stroke="#b7464e" stroke-width="2.2" stroke-dasharray="6 4"/>`;
-        // Intersections
+        let hits = [];
         if (m >= -2) {
           const rx = Math.sqrt(m + 2);
-          if (rx === 0) {
-            html += `<circle cx="0" cy="${-m * SCALE}" r="5" fill="#2e7d32"/>`;
-          } else {
-            html += `<circle cx="${-rx * SCALE}" cy="${-m * SCALE}" r="5" fill="#2e7d32"/>`;
-            if (m !== 2) html += `<circle cx="${rx * SCALE}" cy="${-m * SCALE}" r="5" fill="#2e7d32"/>`;
+          if (rx < 1e-9) hits = [0];
+          else {
+            hits.push(-rx);
+            if (Math.abs(m - 2) > 1e-9) hits.push(rx);
           }
         }
+
+        if (hits.length === 1) {
+          statusEl.className = 'status-banner ok';
+          statusEl.innerHTML = `<strong>Ровно 1 общая точка!</strong> ` +
+            (Math.abs(m + 2) < 1e-9
+              ? 'Прямая касается вершины параболы в точке <strong>(0; −2)</strong>.'
+              : 'Правое пересечение провалилось в выколотую точку <strong>(2; 2)</strong>, осталось только левое <strong>(−2; 2)</strong>!');
+        } else if (hits.length === 0) {
+          statusEl.className = 'status-banner warn';
+          statusEl.innerHTML = `<strong>0 общих точек:</strong> прямая проходит ниже вершины параболы (y = −2).`;
+        } else {
+          statusEl.className = 'status-banner';
+          statusEl.innerHTML = `<strong>2 общие точки:</strong> (${fmtNum(hits[0], 2)}; ${fmtNum(m, 1)}) и (${fmtNum(hits[1], 2)}; ${fmtNum(m, 1)}).`;
+        }
+
+        const c = makeCoord(paramSvg, { xmin: -4.5, xmax: 4.5, ymin: -3.5, ymax: 4.5, step: 1, labelEvery: 1 });
+        c.plotFn(x => x * x - 2, -2.8, 2.8, '#263f61', 2.8, null, 180);
+        c.add(`<line x1="${c.PAD}" y1="${c.toY(m)}" x2="${c.W - c.PAD}" y2="${c.toY(m)}" stroke="#b7464e" stroke-width="2.2" stroke-dasharray="6 4"/>`);
+        hits.forEach(hx => c.dot(hx, m, '#15803d', '#fff', 5));
         // Hole at (2, 2)
-        html += `<circle cx="${2 * SCALE}" cy="${-2 * SCALE}" r="5.5" fill="#fff" stroke="#263f61" stroke-width="2.5"/>`;
-        svg.innerHTML = html;
+        c.dot(2, 2, '#ffffff', '#263f61', 5.6, 2.4);
+        c.label(2, 2, '(2; 2)', '#263f61', 8, -4, 'start');
+        c.commit();
       }
       slider.addEventListener('input', updateParam);
+      document.querySelectorAll('[data-param-m]').forEach(btn => {
+        btn.addEventListener('click', () => { slider.value = btn.dataset.paramM; updateParam(); });
+      });
 
+      /* ---------------- 7. QUIZ ---------------- */
       const quizExplanations = {
-        1: { ok: 'Верно! Нижняя часть параболы отразилась вверх в вершину (0; 4), поэтому на высоте y = 4 ровно 3 общие точки!', wrong1: 'Не забывайте про отражённую вверх часть: при x = 0 будет точка (0; 4) плюс две боковые ветви.' },
-        2: { ok: 'Точно! Вторая точка пересечения на противоположной ветке остаётся, а первая выколота — итого ровно 1 точка.', wrong1: 'Если направить прямую ровно в выколотую точку, одна из двух точек исчезнет, и останется ровно одна!' }
+        1: {
+          ok: 'Верно! Убывание означает k < 0, а пересечение оси Oy ниже нуля означает b < 0.',
+          w1: 'Если b > 0, прямая пересекает ось Oy выше нуля.',
+          w2: 'При k > 0 прямая возрастает («идёт в гору»), а не убывает.'
+        },
+        2: {
+          ok: 'Точно! В y = 1/(4x) коэффициент k = 1/4 = 0,25 — он положителен (I и III четверти), но в 16 раз меньше, чем 4, поэтому ветви сильно прижимаются к осям.',
+          w1: 'Знак k положительный (+1/4), поэтому четверти остаются I и III.',
+          w2: 'У первой функции k = 1/4, у второй k = 4 — расстояние от центра отличается в 4 раза.'
+        },
+        3: {
+          ok: 'Отлично! Ветви вниз → a < 0; пересечение с Oy выше нуля → c > 0; вершина справа (x₀ = −b/(2a) > 0) означает, что a и b разных знаков, значит b > 0.',
+          w1: 'Если a < 0 и b < 0, то знаки одинаковы, и x₀ = −b/(2a) < 0 (вершина была бы слева от Oy).',
+          w2: 'У параболы с ветвями вниз старший коэффициент всегда отрицательный: a < 0.'
+        },
+        4: {
+          ok: 'Правильно! На гиперболе неравенство x < −1 строгое, поэтому точка (−1; 4) выколота (○). На луче y = x + 2 при y = 4 получаем x = 2 ≥ −1 — единственная общая точка (2; 4).',
+          w1: 'Точка (−1; 4) не входит в график гиперболы из-за строгого неравенства x < −1.',
+          w2: 'При y = 4 луч x + 2 даёт точку (2; 4), которая принадлежит промежутку x ≥ −1.'
+        },
+        5: {
+          ok: 'Верно! Нижняя часть параболы отразилась вверх в вершину (0; 4), поэтому на высоте y = 4 ровно 3 общие точки: две на боковых ветвях и одна в вершине.',
+          w1: 'Не забывайте про отражённую вверх часть: при x = 0 будет точка (0; 4) плюс две боковые ветви.',
+          w2: '4 общие точки получаются строго между 0 и 4 (0 < m < 4), а на m = 4 две внутренние сливаются в одну вершину.'
+        },
+        6: {
+          ok: 'Точно! Вторая точка пересечения на противоположной ветке остаётся, а первая выколота — итого ровно 1 точка.',
+          w1: 'Если направить прямую ровно в выколотую точку, одна из двух точек исчезнет, и останется ровно одна!',
+          w2: 'При k = 0 прямая y = 0 является горизонтальной асимптотой и не пересекает гиперболу y = c/x вовсе.'
+        }
       };
       document.querySelectorAll('.quiz-item').forEach(item => {
-        const qId = item.dataset.quiz; const fb = document.getElementById(`qf-${qId}`);
+        const qId = item.dataset.quiz;
+        const fb = document.getElementById(`qf-${qId}`);
         item.querySelectorAll('.quiz-opt').forEach(btn => {
           btn.addEventListener('click', () => {
             item.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
-            const ans = btn.dataset.ans; btn.classList.add(ans === 'ok' ? 'correct' : 'wrong');
+            const ans = btn.dataset.ans;
+            btn.classList.add(ans === 'ok' ? 'correct' : 'wrong');
             fb.className = `quiz-feedback show ${ans === 'ok' ? 'ok' : 'err'}`;
             fb.textContent = quizExplanations[qId][ans];
           });
         });
       });
 
+      /* ---------------- INIT ---------------- */
       renderAllInlineTex(document.body);
+      updateLinear();
+      updateHyperbola();
+      updateParabola();
+      updatePiecewise();
       updateParam();
     })();
   </script>
