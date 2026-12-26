@@ -560,6 +560,19 @@
                 border-color: #10b981;
                 color: #ffffff;
             }
+            .lesson-checkbox-btn.missed {
+                background: rgba(239, 68, 68, 0.14);
+                border-color: #ef4444;
+                color: #ef4444;
+            }
+            .lesson-checkbox-btn.missed:hover {
+                border-color: #dc2626;
+            }
+            .lesson-checkbox-btn.missed.checked {
+                background: #ef4444;
+                border-color: #ef4444;
+                color: #ffffff;
+            }
             /* Mobile Responsive Styles */
             @media (max-width: 768px) {
                 .plan-dialog {
@@ -905,6 +918,16 @@
             [data-theme="light"] .lesson-checkbox-btn.checked {
                 background: #10b981 !important;
                 border-color: #10b981 !important;
+                color: #ffffff !important;
+            }
+            [data-theme="light"] .lesson-checkbox-btn.missed {
+                background: rgba(239, 68, 68, 0.12) !important;
+                border-color: #ef4444 !important;
+                color: #dc2626 !important;
+            }
+            [data-theme="light"] .lesson-checkbox-btn.missed.checked {
+                background: #ef4444 !important;
+                border-color: #ef4444 !important;
                 color: #ffffff !important;
             }
             [data-theme="light"] .lesson-idx-badge {
@@ -2085,14 +2108,19 @@
             for (let i = 0; i < count; i++) {
                 const item = lessonList[i] || { num: i + 1, title: '', isConducted: false };
                 const isChecked = !!item.isConducted;
-                const btnTitle = currentPlan.scheduleSynced
-                    ? (isChecked ? 'Проведено по расписанию (синхронизируется автоматически)' : 'Не проведено по расписанию (синхронизируется автоматически)')
-                    : (isChecked ? 'Проведено! Нажмите для отмены' : 'Отметить как проведённое');
+                const titleLower = (item.title || '').toLowerCase();
+                const isMissed = !!(titleLower.includes('пропущен') || titleLower.includes('пропуск'));
+                const btnTitle = isMissed
+                    ? 'Урок пропущен'
+                    : (currentPlan.scheduleSynced
+                        ? (isChecked ? 'Проведено по расписанию (синхронизируется автоматически)' : 'Не проведено по расписанию (синхронизируется автоматически)')
+                        : (isChecked ? 'Проведено! Нажмите для отмены' : 'Отметить как проведённое'));
+                const btnSymbol = isMissed ? '✕' : (isChecked ? '✓' : '');
                 tableHeaderCols += `<th>Урок ${i + 1}</th>`;
                 tableCheckCols += `
                     <td>
-                        <button type="button" class="lesson-checkbox-btn ${isChecked ? 'checked' : ''}" data-month="${month}" data-idx="${i}" title="${btnTitle}">
-                            ${isChecked ? '✓' : ''}
+                        <button type="button" class="lesson-checkbox-btn ${isChecked ? 'checked' : ''} ${isMissed ? 'missed' : ''}" data-month="${month}" data-idx="${i}" title="${btnTitle}">
+                            ${btnSymbol}
                         </button>
                     </td>
                 `;
@@ -2144,7 +2172,7 @@
                 const newStatus = !isChecked;
 
                 btn.classList.toggle('checked', newStatus);
-                btn.textContent = newStatus ? '✓' : '';
+                btn.textContent = btn.classList.contains('missed') ? '✕' : (newStatus ? '✓' : '');
 
                 toggleLessonConducted(month, idx, newStatus);
             });
@@ -2178,6 +2206,17 @@
                         row.appendChild(missTag);
                     } else if (!hasMissed && missTag) {
                         missTag.remove();
+                    }
+
+                    const monthKey = row.getAttribute('data-month');
+                    const rowIdx = row.getAttribute('data-idx');
+                    const chkBtn = cont.querySelector(`.lesson-checkbox-btn[data-month="${monthKey}"][data-idx="${rowIdx}"]`);
+                    if (chkBtn) {
+                        chkBtn.classList.toggle('missed', hasMissed);
+                        chkBtn.textContent = hasMissed ? '✕' : (chkBtn.classList.contains('checked') ? '✓' : '');
+                        chkBtn.title = hasMissed
+                            ? 'Урок пропущен'
+                            : (chkBtn.classList.contains('checked') ? 'Проведено! Нажмите для отмены' : 'Отметить как проведённое');
                     }
                 });
             });
