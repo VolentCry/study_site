@@ -1696,6 +1696,32 @@ dialog.admin-modal::backdrop {
     align-items: center;
     gap: 0.4rem;
 }
+.generator-subcard-collapsible > summary.generator-subcard-title {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 0;
+}
+.generator-subcard-collapsible > summary.generator-subcard-title::-webkit-details-marker {
+    display: none;
+}
+.generator-subcard-collapsible > summary.generator-subcard-title::after {
+    content: '▾';
+    margin-left: auto;
+    font-size: 0.95rem;
+    color: var(--muted);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+.generator-subcard-collapsible[open] > summary.generator-subcard-title::after {
+    transform: rotate(180deg);
+}
+.generator-subcard-collapsible[open] > summary.generator-subcard-title {
+    margin-bottom: 0.75rem;
+}
+.generator-subcard-collapsible.probnik-subcard > summary.generator-subcard-title::after {
+    margin-left: 0;
+}
 .generator-row {
     display: flex;
     gap: 0.65rem;

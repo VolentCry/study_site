@@ -10,12 +10,12 @@
     <meta name="robots" content="noindex, nofollow">
 
     <link rel="preload" as="style" href="assets/fonts/fonts.css">
-    <link rel="preload" as="style" href="css/teacher_page_style.css?v=6">
+    <link rel="preload" as="style" href="css/teacher_page_style.css?v=7">
     <link rel="stylesheet" href="assets/fonts/fonts.css">
     <link rel="stylesheet" href="assets/katex/katex.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="assets/katex/katex.min.css"></noscript>
     <link rel="stylesheet" href="css/methodical_plan.css">
-    <link rel="stylesheet" href="css/teacher_page_style.css?v=6">
+    <link rel="stylesheet" href="css/teacher_page_style.css?v=7">
     <link rel="canonical" href="https://my-neshkola.ru/teacher.html">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23B993D6%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
 </head>
@@ -590,32 +590,35 @@
                             <h3 class="constructor-section-title">2. Добавить задачи из тренажёров</h3>
 
                             <!-- Быстрая сборка пробника ОГЭ в 1 клик -->
-                            <div class="generator-subcard probnik-subcard">
-                                <div class="generator-subcard-title" style="justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                            <details class="generator-subcard generator-subcard-collapsible probnik-subcard">
+                                <summary class="generator-subcard-title" style="justify-content: space-between; flex-wrap: wrap; gap: 6px;">
                                     <span>🎯 Собрать пробник ОГЭ из имеющихся заданий</span>
                                     <span class="probnik-badge">1 клик</span>
+                                </summary>
+                                <div class="generator-subcard-body">
+                                    <div class="probnik-actions-row">
+                                        <button type="button" class="btn btn-emerald" id="btn-build-oge-math" title="Собрать вариант ОГЭ по математике из всех доступных заданий (№6–23)">
+                                            📐 Пробник ОГЭ · Математика
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="btn-build-oge-inf" title="Собрать вариант ОГЭ по информатике из всех доступных заданий (№1–10)">
+                                            💻 Пробник ОГЭ · Информатика
+                                        </button>
+                                    </div>
+                                    <div class="probnik-options-row">
+                                        <label class="probnik-checkbox-label" for="probnik-include-part2">
+                                            <input type="checkbox" id="probnik-include-part2" checked>
+                                            <span>Включать Часть 2 по математике (№20–23)</span>
+                                        </label>
+                                        <span class="probnik-meta-hint" id="probnik-meta-hint">
+                                            Математика: 18 зад. (№6–23) · Информатика: 10 зад. (№1–10)
+                                        </span>
+                                    </div>
                                 </div>
-                                <div class="probnik-actions-row">
-                                    <button type="button" class="btn btn-emerald" id="btn-build-oge-math" title="Собрать вариант ОГЭ по математике из всех доступных заданий (№6–23)">
-                                        📐 Пробник ОГЭ · Математика
-                                    </button>
-                                    <button type="button" class="btn btn-secondary" id="btn-build-oge-inf" title="Собрать вариант ОГЭ по информатике из всех доступных заданий (№1–10)">
-                                        💻 Пробник ОГЭ · Информатика
-                                    </button>
-                                </div>
-                                <div class="probnik-options-row">
-                                    <label class="probnik-checkbox-label" for="probnik-include-part2">
-                                        <input type="checkbox" id="probnik-include-part2" checked>
-                                        <span>Включать Часть 2 по математике (№20–23)</span>
-                                    </label>
-                                    <span class="probnik-meta-hint" id="probnik-meta-hint">
-                                        Математика: 18 зад. (№6–23) · Информатика: 10 зад. (№1–10)
-                                    </span>
-                                </div>
-                            </div>
+                            </details>
 
-                            <div class="generator-subcard">
-                                <div class="generator-subcard-title">⚡ Автогенерация задач</div>
+                            <details class="generator-subcard generator-subcard-collapsible">
+                                <summary class="generator-subcard-title">⚡ Автогенерация задач</summary>
+                                <div class="generator-subcard-body">
                                 <div class="form-row-2col">
                                     <div class="form-group">
                                         <label class="form-label" for="gen-filter-subject">Предмет</label>
@@ -985,13 +988,15 @@
                                         </div>
                                     </div>
                                 </details>
-                            </div>
+                                </div>
+                            </details>
 
                             <!-- Блок добавления из Банка задач НЕшколы -->
-                            <div class="generator-subcard" style="border-color: rgba(99, 102, 241, 0.35); background: rgba(99, 102, 241, 0.04); margin-top: 1.25rem;">
-                                <div class="generator-subcard-title" style="color: var(--accent-cyan); display: flex; justify-content: space-between; align-items: center;">
+                            <details class="generator-subcard generator-subcard-collapsible" style="border-color: rgba(99, 102, 241, 0.35); background: rgba(99, 102, 241, 0.04); margin-top: 1.25rem;">
+                                <summary class="generator-subcard-title" style="color: var(--accent-cyan); display: flex; justify-content: space-between; align-items: center;">
                                     <span>📚 Задания из Банка задач (Каталог и Тестирования)</span>
-                                </div>
+                                </summary>
+                                <div class="generator-subcard-body">
                                 <div class="form-group" style="margin-bottom: 0.85rem;">
                                     <label class="form-label" for="bank-topic-select">Тема из Банка задач</label>
                                     <select id="bank-topic-select" class="form-select">
@@ -1016,7 +1021,8 @@
                                     <span id="bank-topic-stats-text">Выберите тему для просмотра</span>
                                     <a id="link-full-bank-tasks" href="bank_tasks.html" target="_blank" rel="noopener noreferrer" style="color: var(--accent-cyan); text-decoration: underline; font-weight: 600;">Весь Банк задач ↗</a>
                                 </div>
-                            </div>
+                                </div>
+                            </details>
 
                             <!-- Ручное добавление авторской задачи -->
                             <details style="margin-top: 1rem;">
