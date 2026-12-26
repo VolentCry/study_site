@@ -3410,6 +3410,79 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
                 if nu.replace(' ', '').lower() == nc.replace(' ', '').lower():
                     return True
 
+                # 1a. Algebraic expressions (monomials / polynomials with exponents & unicode superscripts)
+                _sup_map = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻', '0123456789+-')
+                _cyr_to_lat = str.maketrans({
+                    'а': 'a', 'в': 'b', 'с': 'c', 'х': 'x', 'у': 'y',
+                    'е': 'e', 'о': 'o', 'р': 'p', 'к': 'k', 'м': 'm'
+                })
+
+                def _norm_alg(val: str) -> str:
+                    res = re.sub(r'<sup>(.*?)</sup>', r'^\1', str(val or ''), flags=re.IGNORECASE)
+                    res = re.sub(r'<[^>]+>', '', res)
+                    res = res.replace('−', '-').replace('—', '-').replace('–', '-')
+                    res = res.replace(',', '.').replace('×', '').replace('·', '').replace('*', '')
+                    res = re.sub(r'[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+', lambda m: '^' + m.group(0).translate(_sup_map), res)
+                    res = re.sub(r'\s+', '', res).lower()
+                    res = res.translate(_cyr_to_lat)
+                    return res
+
+                def _parse_poly(val: str):
+                    s = _norm_alg(val)
+                    if not s or any(ch in s for ch in '()[]{}√:=;∪<>'):
+                        return None
+                    raw_terms = re.findall(r'[+-]?(?:\^[+-]|[^+-])+', s)
+                    if not raw_terms or ''.join(raw_terms) != s:
+                        return None
+                    terms = {}
+                    for term in raw_terms:
+                        if not term:
+                            continue
+                        cm = re.match(r'^([+-]?(?:\d+(?:\.\d+)?|\.\d+))', term)
+                        if cm:
+                            try:
+                                coeff = Fraction(cm.group(1))
+                            except (ValueError, ZeroDivisionError):
+                                return None
+                            rest = term[len(cm.group(1)):]
+                        elif term.startswith('-'):
+                            coeff = Fraction(-1)
+                            rest = term[1:]
+                        elif term.startswith('+'):
+                            coeff = Fraction(1)
+                            rest = term[1:]
+                        else:
+                            coeff = Fraction(1)
+                            rest = term
+                        if rest.startswith('^'):
+                            return None
+                        vdict = {}
+                        pos = 0
+                        for vm in re.finditer(r'([a-z])(?:\^([+-]?\d+)|(\d+))?', rest):
+                            if vm.start() != pos:
+                                return None
+                            pos = vm.end()
+                            vname = vm.group(1)
+                            exp = int(vm.group(2)) if vm.group(2) is not None else (int(vm.group(3)) if vm.group(3) is not None else 1)
+                            if exp != 0:
+                                vdict[vname] = vdict.get(vname, 0) + exp
+                        if pos != len(rest):
+                            return None
+                        vdict = {k: v for k, v in vdict.items() if v != 0}
+                        key = tuple(sorted(vdict.items()))
+                        terms[key] = terms.get(key, Fraction(0)) + coeff
+                    return {k: v for k, v in terms.items() if v != 0}
+
+                _alg_nu = _norm_alg(u_str)
+                _alg_nc = _norm_alg(c_str)
+                if _alg_nu and _alg_nc and _alg_nu == _alg_nc:
+                    return True
+                if re.search(r'[a-z^]', _alg_nc):
+                    _poly_u = _parse_poly(u_str)
+                    _poly_c = _parse_poly(c_str)
+                    if _poly_u is not None and _poly_c is not None:
+                        return _poly_u == _poly_c
+
                 # 1b. Radical expressions (e.g. 16√2 == 16sqrt(2) == 16*√2)
                 def _norm_rad(s: str) -> str:
                     res = s.replace(' ', '').replace('*', '').replace('°', '').lower()
@@ -3506,7 +3579,10 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
                     return False
 
                 # 4. Multi-root equations (set of numbers in any order)
+                # Do not apply numeric-only fallback to algebraic/exponent expressions!
                 if ru is not None or rc is not None:
+                    return False
+                if re.search(r'[a-zа-яё^⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]', _alg_nc, re.I) or re.search(r'[a-zа-яё^⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]', c_str, re.I):
                     return False
 
                 def extract_nums(s: str):

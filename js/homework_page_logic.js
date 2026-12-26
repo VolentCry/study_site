@@ -1392,25 +1392,55 @@
                         (task.id && String(task.id).startsWith('oge21_')) ||
                         (task.catName && String(task.catName).includes('№21'))
                     );
+                    const rawAnsStrForUi = String(task.answer || task.displayAnswer || '');
+                    const taskCatStrForUi = `${task.catName || ''} ${task.category || ''} ${task.id || ''} ${task.taskId || ''}`.toLowerCase();
+                    const isAlgebraExponentTask = Boolean(
+                        !isTask23 && !isTask21 && !isOnlyDigits && (
+                            /\^|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]|<sup>/i.test(rawAnsStrForUi) ||
+                            /(monomial|polynomial|fsu|одночлен|многочлен|фсу|степен)/i.test(taskCatStrForUi)
+                        )
+                    );
+                    const quickBarStyle = 'padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.84rem; font-weight:700; cursor:pointer; transition:border-color .15s, background .15s;';
                     const quickBar23 = isTask23 ? `
                         <div class="hw-quick-chars" style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="√" style="padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.82rem; font-weight:700; cursor:pointer;">√ (корень)</button>
-                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="; " style="padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.82rem; font-weight:700; cursor:pointer;">; (разделитель)</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="√" style="${quickBarStyle}">√ (корень)</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="; " style="${quickBarStyle}">; (разделитель)</button>
                         </div>
                     ` : (isTask21 ? `
                         <div class="hw-quick-chars" style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym=":" style="padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.82rem; font-weight:700; cursor:pointer;">: (отношение)</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym=":" style="${quickBarStyle}">: (отношение)</button>
                         </div>
-                    ` : '');
+                    ` : (isAlgebraExponentTask ? `
+                        <div class="hw-alg-controls" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                            <div class="hw-quick-chars" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                                <span style="font-size:0.78rem; color:var(--muted); margin-right:2px;">Степень:</span>
+                                <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="^" title="Знак степени (например: a^2)" style="${quickBarStyle}">^ (степень)</button>
+                                <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="²" style="${quickBarStyle}">x²</button>
+                                <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="³" style="${quickBarStyle}">x³</button>
+                                <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="⁴" style="${quickBarStyle}">x⁴</button>
+                                <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="⁵" style="${quickBarStyle}">x⁵</button>
+                                <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="⁶" style="${quickBarStyle}">x⁶</button>
+                                <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="⁷" style="${quickBarStyle}">x⁷</button>
+                                <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="⁸" style="${quickBarStyle}">x⁸</button>
+                                <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="⁹" style="${quickBarStyle}">x⁹</button>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.78rem; color:var(--muted);">
+                                <span>Можно писать через <code>^</code> (например, <code>20a^2b^6</code>) или верхним индексом (<code>20a²b⁶</code>)</span>
+                                <span id="alg-preview-${index}" class="hw-alg-preview" style="display:none; padding:2px 8px; border-radius:6px; background:rgba(99,102,241,0.12); color:var(--ink); border:1px solid rgba(99,102,241,0.28); font-weight:700; font-size:0.9rem;"></span>
+                            </div>
+                        </div>
+                    ` : ''));
                     answerUiHtml = `
                         <div class="answer-box">
                             <div class="input-group">
                                 <input type="text"
                                     class="answer-input"
                                     id="input-task-${index}"
-                                    placeholder="${isTask23 ? 'Например: 16 или 16√2 или 60; 120' : (isTask21 ? 'Например: 18 или 76,5 или 3:1' : 'Ваш ответ...')}"
+                                    placeholder="${isTask23 ? 'Например: 16 или 16√2 или 60; 120' : (isTask21 ? 'Например: 18 или 76,5 или 3:1' : (isAlgebraExponentTask ? 'Например: 20a^2b^6 или 20a²b⁶' : 'Ваш ответ...'))}"
                                     value="${escapeHtml(studentVal)}"
                                     autocomplete="off"
+                                    autocapitalize="none"
+                                    spellcheck="false"
                                     inputmode="${inputModeAttr}">
                             </div>
                             ${quickBar23}
@@ -1502,9 +1532,27 @@
                     });
                 } else {
                     const input = card.querySelector(`#input-task-${index}`);
+                    const previewEl = card.querySelector(`#alg-preview-${index}`);
+                    const refreshAlgPreview = () => {
+                        if (!previewEl || !input) return;
+                        const raw = input.value.trim();
+                        if (!raw) {
+                            previewEl.style.display = 'none';
+                            previewEl.textContent = '';
+                            return;
+                        }
+                        const supDigits = { '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴', '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹', '+':'⁺', '-':'⁻' };
+                        const pretty = raw
+                            .replace(/\*/g, '')
+                            .replace(/\^([+-]?\d+)/g, (_, d) => Array.from(d).map(ch => supDigits[ch] || ch).join(''));
+                        previewEl.textContent = `Превью: ${pretty}`;
+                        previewEl.style.display = 'inline-block';
+                    };
                     if (input) {
+                        refreshAlgPreview();
                         input.addEventListener('input', (e) => {
                             currentAnswers[index] = e.target.value.trim();
+                            refreshAlgPreview();
                             triggerAutoSaveDraft();
                         });
                         card.querySelectorAll('.hw-qchar-btn').forEach(qBtn => {
@@ -1516,6 +1564,7 @@
                                 input.focus();
                                 input.selectionStart = input.selectionEnd = start + sym.length;
                                 currentAnswers[index] = input.value.trim();
+                                refreshAlgPreview();
                                 triggerAutoSaveDraft();
                             });
                         });
@@ -1595,10 +1644,90 @@
         const catStr = `${task.catName || ''} ${task.category || ''}`.toLowerCase();
         const isExtractWhole = catStr.includes('выделение целой части') || catStr.includes('extract_whole');
 
+        const supMap = { '⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4', '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9', '⁺':'+', '⁻':'-' };
+        const cyrToLat = { 'а':'a', 'в':'b', 'с':'c', 'х':'x', 'у':'y', 'е':'e', 'о':'o', 'р':'p', 'к':'k', 'м':'m' };
+        const normAlg = (val) => String(val || '')
+            .replace(/<sup>(.*?)<\/sup>/gi, '^$1')
+            .replace(/<[^>]+>/g, '')
+            .replace(/[−—–]/g, '-')
+            .replace(/,/g, '.')
+            .replace(/[×·*]/g, '')
+            .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, m => '^' + Array.from(m).map(ch => supMap[ch] || ch).join(''))
+            .replace(/\s+/g, '')
+            .toLowerCase()
+            .replace(/[авсхуеоркм]/g, ch => cyrToLat[ch] || ch);
+
+        const parsePoly = (val) => {
+            const s = normAlg(val);
+            if (!s || /[()[\]{}√:=;∪<>]/.test(s)) return null;
+            const rawTerms = s.match(/[+-]?(?:\^[+-]|[^+-])+/g);
+            if (!rawTerms || rawTerms.join('') !== s) return null;
+            const terms = new Map();
+            for (const term of rawTerms) {
+                if (!term) continue;
+                const cm = term.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))/);
+                let coeff = 1;
+                let rest = term;
+                if (cm) {
+                    coeff = parseFloat(cm[1]);
+                    if (isNaN(coeff)) return null;
+                    rest = term.slice(cm[1].length);
+                } else if (term.startsWith('-')) {
+                    coeff = -1;
+                    rest = term.slice(1);
+                } else if (term.startsWith('+')) {
+                    coeff = 1;
+                    rest = term.slice(1);
+                }
+                if (rest.startsWith('^')) return null;
+                const vdict = {};
+                const re = /([a-z])(?:\^([+-]?\d+)|(\d+))?/g;
+                let m;
+                let pos = 0;
+                while ((m = re.exec(rest)) !== null) {
+                    if (m.index !== pos) return null;
+                    pos = re.lastIndex;
+                    const vname = m[1];
+                    const exp = m[2] !== undefined ? parseInt(m[2], 10) : (m[3] !== undefined ? parseInt(m[3], 10) : 1);
+                    if (exp !== 0) vdict[vname] = (vdict[vname] || 0) + exp;
+                }
+                if (pos !== rest.length) return null;
+                const key = Object.keys(vdict)
+                    .filter(k => vdict[k] !== 0)
+                    .sort()
+                    .map(k => `${k}^${vdict[k]}`)
+                    .join('');
+                terms.set(key, (terms.get(key) || 0) + coeff);
+            }
+            const cleaned = new Map();
+            terms.forEach((v, k) => {
+                if (Math.abs(v) > 1e-6) cleaned.set(k, v);
+            });
+            return cleaned;
+        };
+
+        const polyEqual = (uStr, cStr) => {
+            const pu = parsePoly(uStr);
+            const pc = parsePoly(cStr);
+            if (!pu || !pc) return null;
+            if (pu.size !== pc.size) return false;
+            for (const [k, v] of pc.entries()) {
+                if (!pu.has(k) || Math.abs(pu.get(k) - v) > 1e-5) return false;
+            }
+            return true;
+        };
+
         const equiv = (uStr, cStr) => {
             if (!uStr || !cStr) return false;
             const norm = str => str.replace(/\s+/g, '').replace(',', '.').toLowerCase();
             if (norm(uStr) === norm(cStr)) return true;
+            const au = normAlg(uStr);
+            const ac = normAlg(cStr);
+            if (au && ac && au === ac) return true;
+            if (/[a-z^]/.test(ac)) {
+                const pe = polyEqual(uStr, cStr);
+                if (pe !== null) return pe;
+            }
             const ru = parseRational(uStr);
             const rc = parseRational(cStr);
             if (ru && rc) {
@@ -1619,6 +1748,9 @@
         if (equiv(s, a) || equiv(s, d)) return true;
         if (Array.isArray(task.acceptedAnswers) && task.acceptedAnswers.some(acc => equiv(s, String(acc)))) {
             return true;
+        }
+        if (window.MonomialsTrainer && typeof window.MonomialsTrainer.areMonomialsEqual === 'function' && (task.type === 'monomials' || catStr.includes('одночлен'))) {
+            if (window.MonomialsTrainer.areMonomialsEqual(s, a || d)) return true;
         }
         if (window.OgeTask23Trainer && (String(task.id || '').startsWith('oge23_') || catStr.includes('№23'))) {
             const r23 = window.OgeTask23Trainer.checkAnswer(s, task);
