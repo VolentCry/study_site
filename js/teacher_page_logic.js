@@ -6541,6 +6541,9 @@
                             <button type="button" class="btn btn-secondary btn-sm btn-edit-hw" data-hw-id="${h.id}" title="Редактировать условия, состав задач и параметры задания">
                                 ✏️ Редактировать
                             </button>
+                            <a href="homework.html?id=${h.id}&mode=solve" target="_blank" class="btn btn-secondary btn-sm" title="Прорешать задание самому в режиме ученика (ответы скрыты до проверки)" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                                ✍️ Прорешать
+                            </a>
                             <a href="homework.html?id=${h.id}" target="_blank" class="btn btn-secondary btn-sm" title="Смотреть домашнее задание с ответами" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
                                 👀 Смотреть
                             </a>

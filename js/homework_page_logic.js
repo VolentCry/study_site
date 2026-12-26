@@ -34,6 +34,9 @@
     const urlParams = new URLSearchParams(window.location.search);
     const homeworkId = urlParams.get('id');
     const studentIdParam = urlParams.get('student_id');
+    const solveModeParam = urlParams.get('mode') === 'solve';
+    let isTeacherSolveMode = false;
+    let teacherSolveSubmitted = false;
 
     const loader = document.getElementById('hw-loader');
     const errorBox = document.getElementById('hw-error');
@@ -682,15 +685,24 @@
             hwData = data.homework;
             window.hwData = hwData;
             window.userRole = data.userRole || (hwData && hwData.viewerRole) || 'student';
-            window.isTeacher = Boolean(data.isTeacher || (hwData && hwData.isTeacherView) || window.userRole === 'teacher' || window.userRole === 'admin');
+            const isTeacherAccount = Boolean(data.isTeacher || (hwData && hwData.isTeacherView) || window.userRole === 'teacher' || window.userRole === 'admin');
+            isTeacherSolveMode = Boolean(isTeacherAccount && solveModeParam && !studentIdParam);
+            teacherSolveSubmitted = false;
+            window.isTeacher = isTeacherAccount && !isTeacherSolveMode;
+            window.isTeacherSolveMode = isTeacherSolveMode;
             currentAnswers = {};
-            errorWorkMap = (hwData.submission && (hwData.submission.errorWork || hwData.submission.error_work)) || {};
-            if (hwData.submission && hwData.submission.answers) {
-                const raw = hwData.submission.answers;
-                Object.keys(raw).forEach(k => {
-                    const val = raw[k];
-                    currentAnswers[k] = (typeof val === 'object' && val !== null) ? String(val.answer || '') : String(val || '');
-                });
+            if (isTeacherSolveMode) {
+                hwData.submission = null;
+                errorWorkMap = {};
+            } else {
+                errorWorkMap = (hwData.submission && (hwData.submission.errorWork || hwData.submission.error_work)) || {};
+                if (hwData.submission && hwData.submission.answers) {
+                    const raw = hwData.submission.answers;
+                    Object.keys(raw).forEach(k => {
+                        const val = raw[k];
+                        currentAnswers[k] = (typeof val === 'object' && val !== null) ? String(val.answer || '') : String(val || '');
+                    });
+                }
             }
             renderHomework();
         } catch (err) {
@@ -887,8 +899,15 @@
                 scoreEl.style.color = passed ? 'var(--accent-emerald)' : '#ef4444';
                 scoreEl.textContent = `${curSc} / ${maxScore} б.${bonusSuffix} (${pct}%) · Оценка ${grade}`;
             } else {
-                statusBadge.textContent = isTeacher ? `Проверено (ученик: ${escapeHtml(hwData.studentName || hwData.student_name || 'Ученик')})` : 'Проверено';
-                if (scoreLabel) scoreLabel.textContent = 'Итоговая оценка:';
+                statusBadge.textContent = isTeacherSolveMode
+                    ? '✍️ Самопроверка учителя · завершено'
+                    : (isTeacher ? `Проверено (ученик: ${escapeHtml(hwData.studentName || hwData.student_name || 'Ученик')})` : 'Проверено');
+                if (isTeacherSolveMode) {
+                    statusBadge.style.background = 'rgba(99, 102, 241, 0.14)';
+                    statusBadge.style.color = '#6366f1';
+                    statusBadge.style.border = '1px solid rgba(99, 102, 241, 0.35)';
+                }
+                if (scoreLabel) scoreLabel.textContent = isTeacherSolveMode ? 'Ваш результат:' : 'Итоговая оценка:';
                 scoreWrap.style.display = 'block';
                 scoreEl.style.color = 'var(--accent-emerald)';
                 scoreEl.textContent = `${curSc} / ${maxScore} баллов${bonusSuffix}`;
@@ -897,13 +916,28 @@
             if (pendingBanner) pendingBanner.style.display = 'none';
 
             const teacherFb = sub.teacher_feedback || sub.teacherFeedback;
-            if (teacherFb && teacherFb.trim()) {
+            if (teacherFb && teacherFb.trim() && !isTeacherSolveMode) {
                 feedbackBanner.style.display = 'flex';
                 feedbackText.textContent = teacherFb;
             } else {
                 feedbackBanner.style.display = 'none';
             }
-            bottomBar.style.display = 'none';
+            if (isTeacherSolveMode && teacherSolveSubmitted) {
+                bottomBar.style.display = 'flex';
+                if (saveIndicator) {
+                    saveIndicator.className = 'save-indicator saved';
+                }
+                if (saveIndicatorText) {
+                    saveIndicatorText.textContent = 'Локальная проверка · в журнал не сохраняется';
+                }
+                if (btnSaveDraft) btnSaveDraft.style.display = 'none';
+                if (btnSubmitHw) {
+                    btnSubmitHw.textContent = '↺ Решить заново';
+                    btnSubmitHw.dataset.solveAction = 'reset';
+                }
+            } else {
+                bottomBar.style.display = 'none';
+            }
         } else if (status === 'submitted') {
             statusBadge.className = 'badge badge-status status-submitted';
             statusBadge.textContent = isTeacher ? `Сдано на проверку (ученик: ${escapeHtml(hwData.studentName || hwData.student_name || 'Ученик')})` : 'На проверке';
@@ -944,18 +978,45 @@
             if (pendingBanner) pendingBanner.style.display = 'none';
             bottomBar.style.display = 'none';
         } else {
-            statusBadge.className = 'badge badge-status status-pending';
-            const hasAnyAns = Object.values(currentAnswers).some(v => v && String(v).trim().length > 0);
-            statusBadge.textContent = hasAnyAns ? 'В процессе' : 'Не начато';
-            if (scoreWrap) scoreWrap.style.display = 'none';
-            if (pendingBanner) pendingBanner.style.display = 'none';
-            if (!isTeacher) bottomBar.style.display = 'flex';
+            if (isTeacherSolveMode) {
+                statusBadge.className = 'badge badge-status';
+                statusBadge.style.background = 'rgba(99, 102, 241, 0.14)';
+                statusBadge.style.color = '#6366f1';
+                statusBadge.style.border = '1px solid rgba(99, 102, 241, 0.35)';
+                statusBadge.innerHTML = '✍️ Режим самопроверки учителя · Ответы скрыты';
+                if (scoreWrap) scoreWrap.style.display = 'none';
+                if (pendingBanner) pendingBanner.style.display = 'none';
+                bottomBar.style.display = 'flex';
+                if (saveIndicator) {
+                    saveIndicator.className = 'save-indicator';
+                }
+                if (saveIndicatorText) {
+                    saveIndicatorText.textContent = 'Локальная проверка · без записи в журнал';
+                }
+                if (btnSaveDraft) btnSaveDraft.style.display = 'none';
+                if (btnSubmitHw) {
+                    btnSubmitHw.textContent = '✅ Проверить мои ответы';
+                    btnSubmitHw.dataset.solveAction = 'check';
+                }
+            } else {
+                statusBadge.className = 'badge badge-status status-pending';
+                const hasAnyAns = Object.values(currentAnswers).some(v => v && String(v).trim().length > 0);
+                statusBadge.textContent = hasAnyAns ? 'В процессе' : 'Не начато';
+                if (scoreWrap) scoreWrap.style.display = 'none';
+                if (pendingBanner) pendingBanner.style.display = 'none';
+                if (!isTeacher) bottomBar.style.display = 'flex';
+                if (btnSaveDraft) btnSaveDraft.style.display = '';
+                if (btnSubmitHw) {
+                    btnSubmitHw.textContent = 'Сдать работу';
+                    delete btnSubmitHw.dataset.solveAction;
+                }
+            }
         }
 
         // Teacher Review Panel setup
         const teacherReviewBar = document.getElementById('teacher-review-bar');
         const navBackBtn = document.getElementById('hw-nav-back');
-        if (isTeacher && navBackBtn) {
+        if ((isTeacher || isTeacherSolveMode) && navBackBtn) {
             navBackBtn.href = 'teacher.html';
             navBackBtn.innerHTML = '<span>← В панель учителя</span>';
         }
@@ -1091,7 +1152,7 @@
                     ? `<div class="ew-diag-callout"><strong class="ew-diag-head">🔍 Вероятная причина ошибки (${escapeHtml(diagMatch.label || 'ловушка')}):</strong>${diagMatch.feedback}</div>`
                     : '';
 
-                const ewControlsHtml = (!isCorrect && !isSkippedBonus && !isTeacher)
+                const ewControlsHtml = (!isCorrect && !isSkippedBonus && !isTeacher && !isTeacherSolveMode)
                     ? `
                         <div class="ew-action-row">
                             <button type="button" class="ew-launch-btn${isEwDone ? ' is-done' : ''}" data-index="${index}">
@@ -1480,10 +1541,101 @@
             indexedTasks.forEach(renderTaskEntry);
         }
 
-        updateErrorWorkSummaryBanner();
+        if (!isTeacherSolveMode) {
+            updateErrorWorkSummaryBanner();
+        }
+    }
+
+    function evaluateAnswerLocally(task, studentVal) {
+        const parseRational = (raw) => {
+            if (raw === null || raw === undefined) return null;
+            const str = String(raw).trim().replace(/−|—/g, '-').replace(',', '.');
+            if (!str) return null;
+            const gcd = (x, y) => {
+                x = Math.abs(x);
+                y = Math.abs(y);
+                while (y) { const t = y; y = x % y; x = t; }
+                return x || 1;
+            };
+            const reduce = (n, d, kind) => {
+                if (!d) return null;
+                if (d < 0) { n = -n; d = -d; }
+                const g = gcd(n, d);
+                return { n: n / g, d: d / g, kind };
+            };
+
+            let m = str.match(/^([+-]?\d+)\s+(?:\+\s*)?(\d+)\s*\/\s*(\d+)$/) || str.match(/^([+-]?\d+)\s*\+\s*(\d+)\s*\/\s*(\d+)$/);
+            if (m) {
+                const w = parseInt(m[1], 10);
+                const num = parseInt(m[2], 10);
+                const den = parseInt(m[3], 10);
+                if (!den) return null;
+                const totalNum = Math.abs(w) * den + num;
+                const signedNum = (w < 0 || m[1].startsWith('-')) ? -totalNum : totalNum;
+                return reduce(signedNum, den, 'mixed');
+            }
+            m = str.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);
+            if (m) {
+                return reduce(parseInt(m[1], 10), parseInt(m[2], 10), 'fraction');
+            }
+            m = str.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
+            if (m) {
+                const dec = m[1];
+                const dot = dec.indexOf('.');
+                if (dot === -1) return reduce(parseInt(dec, 10), 1, 'decimal');
+                const fracLen = dec.length - dot - 1;
+                const den = Math.pow(10, fracLen);
+                const num = parseInt(dec.replace('.', ''), 10);
+                return reduce(num, den, 'decimal');
+            }
+            return null;
+        };
+
+        const catStr = `${task.catName || ''} ${task.category || ''}`.toLowerCase();
+        const isExtractWhole = catStr.includes('выделение целой части') || catStr.includes('extract_whole');
+
+        const equiv = (uStr, cStr) => {
+            if (!uStr || !cStr) return false;
+            const norm = str => str.replace(/\s+/g, '').replace(',', '.').toLowerCase();
+            if (norm(uStr) === norm(cStr)) return true;
+            const ru = parseRational(uStr);
+            const rc = parseRational(cStr);
+            if (ru && rc) {
+                if (isExtractWhole && rc.kind === 'mixed' && ru.kind === 'fraction' && Math.abs(ru.n) >= ru.d) {
+                    return false;
+                }
+                return ru.n === rc.n && ru.d === rc.d;
+            }
+            return false;
+        };
+
+        const s = String(studentVal || '').trim();
+        const a = String(task.answer || '').trim();
+        const d = String(task.displayAnswer || '').trim();
+        if (!s || (!a && !d && !(Array.isArray(task.acceptedAnswers) && task.acceptedAnswers.length))) {
+            return false;
+        }
+        if (equiv(s, a) || equiv(s, d)) return true;
+        if (Array.isArray(task.acceptedAnswers) && task.acceptedAnswers.some(acc => equiv(s, String(acc)))) {
+            return true;
+        }
+        if (window.OgeTask23Trainer && (String(task.id || '').startsWith('oge23_') || catStr.includes('№23'))) {
+            const r23 = window.OgeTask23Trainer.checkAnswer(s, task);
+            if (r23 && r23.isCorrect) return true;
+        }
+        if (window.OgeTask21Trainer && (String(task.id || '').startsWith('oge21_') || catStr.includes('№21'))) {
+            const r21 = window.OgeTask21Trainer.checkAnswer(s, task);
+            if (r21 && r21.isCorrect) return true;
+        }
+        if (window.OgeTask20Trainer && typeof window.OgeTask20Trainer.checkAnswer === 'function' && (task.type === 'equation' || task.type === 'inequality' || task.type === 'system' || catStr.includes('№20'))) {
+            const r20 = window.OgeTask20Trainer.checkAnswer(s, task);
+            if (r20 && r20.isCorrect) return true;
+        }
+        return false;
     }
 
     function triggerAutoSaveDraft() {
+        if (isTeacherSolveMode) return;
         saveIndicator.className = 'save-indicator saving';
         saveIndicatorText.textContent = 'Сохранение черновика...';
         if (draftDebounceTimer) clearTimeout(draftDebounceTimer);
@@ -1491,6 +1643,7 @@
     }
 
     async function saveDraft() {
+        if (isTeacherSolveMode) return;
         if (isSavingDraft) return;
         isSavingDraft = true;
         try {
@@ -1518,6 +1671,59 @@
     });
 
     btnSubmitHw.addEventListener('click', () => {
+        if (isTeacherSolveMode) {
+            if (teacherSolveSubmitted || btnSubmitHw.dataset.solveAction === 'reset') {
+                currentAnswers = {};
+                teacherSolveSubmitted = false;
+                hwData.submission = null;
+                if (Array.isArray(hwData.tasks)) {
+                    hwData.tasks.forEach(t => {
+                        delete t.isCorrect;
+                        delete t.is_correct;
+                    });
+                }
+                renderHomework();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('↺ Можно решать заново!');
+                return;
+            }
+
+            const tasks = Array.isArray(hwData.tasks) ? hwData.tasks : [];
+            const bonusCnt = tasks.filter(t => Boolean(t && (t.isBonus || t.is_bonus))).length;
+            const mandatoryCnt = Math.max(0, tasks.length - bonusCnt);
+            const baseMax = mandatoryCnt > 0 ? mandatoryCnt : tasks.length;
+            let totalScore = 0;
+
+            tasks.forEach((task, idx) => {
+                const val = String(currentAnswers[idx] || currentAnswers[String(idx)] || '').trim();
+                const isOk = evaluateAnswerLocally(task, val);
+                task.isCorrect = isOk;
+                task.is_correct = isOk;
+                if (isOk) totalScore++;
+            });
+
+            const pct = baseMax > 0 ? Math.min(100, Math.round((totalScore / baseMax) * 100)) : 0;
+            const grade = pct >= 85 ? 5 : (pct >= 70 ? 4 : (pct >= 60 ? 3 : 2));
+            const cpThreshold = hwData.passThreshold ?? hwData.pass_threshold ?? 70;
+            const passed = pct >= cpThreshold;
+
+            hwData.submission = {
+                status: 'checked',
+                score: totalScore,
+                max_score: baseMax,
+                maxScore: baseMax,
+                percent: pct,
+                grade,
+                passed,
+                answers: { ...currentAnswers }
+            };
+            teacherSolveSubmitted = true;
+            renderHomework();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`✅ Результат самопроверки: ${totalScore} / ${baseMax} б.`);
+            return;
+        }
+
         // Check if any answers filled
         const totalTasks = hwData.tasks ? hwData.tasks.length : 0;
         const filledCount = Object.values(currentAnswers).filter(v => v !== '').length;
