@@ -55,7 +55,7 @@
                 position: fixed !important;
                 inset: 0 !important;
                 width: 96vw;
-                max-width: 1040px;
+                max-width: 1440px;
                 max-height: 92vh;
                 background: var(--surface-card, var(--bg-card, #161a23));
                 color: var(--ink, #f1f5f9);
@@ -1024,7 +1024,7 @@
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;" class="no-print">
-                        <select id="plan-select-dropdown" class="form-select form-select-sm" style="max-width:220px; font-size:0.85rem; display:none;">
+                        <select id="plan-select-dropdown" class="form-select form-select-sm" style="max-width:300px; min-width:180px; font-size:0.85rem; display:none;">
                             <option value="">Выберите план...</option>
                         </select>
                         <button type="button" class="btn btn-secondary btn-sm" id="btn-plan-attach-existing" style="display:none;" title="Привязать созданный ранее план к этому ученику">
