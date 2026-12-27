@@ -9,7 +9,12 @@
   'use strict';
   try {
     const params = new URLSearchParams(window.location.search);
-    const grade = params.get('grade');
+    let grade = params.get('grade');
+    if (grade !== '7' && grade !== '8') {
+      const ref = document.referrer || '';
+      if (/math_7\.html/i.test(ref)) grade = '7';
+      else if (/math_8\.html/i.test(ref)) grade = '8';
+    }
     if (grade !== '7' && grade !== '8') return;
 
     const gradePage = `../pages/maths/math_${grade}.html`;
@@ -62,7 +67,25 @@
         }
       }
 
-      // 6. Чистим <title> вкладки браузера
+      // 6. Чистим динамический бейдж карточки («Задание №9 · Квадратные уравнения»)
+      const cleanBadge = () => {
+        const badge = document.getElementById('task-badge');
+        if (!badge) return;
+        const txt = (badge.textContent || '').trim();
+        const next = txt
+          .replace(/^Задание\s*№\s*\d+\s*·\s*/i, '')
+          .replace(/\s*·\s*ОГЭ$/i, '')
+          .trim();
+        if (next && next !== txt) badge.textContent = next;
+      };
+      cleanBadge();
+      const badgeEl = document.getElementById('task-badge');
+      if (badgeEl && typeof MutationObserver === 'function') {
+        const obs = new MutationObserver(cleanBadge);
+        obs.observe(badgeEl, { childList: true, characterData: true, subtree: true });
+      }
+
+      // 7. Чистим <title> вкладки браузера
       document.title = document.title
         .replace(/Задание\s*№\s*\d+\s*[:·—-]\s*/i, '')
         .replace(/ОГЭ\s*\d*\s*·?\s*/gi, '')
