@@ -5053,6 +5053,7 @@
                     'oge1_5_all': 'mixed_all',
                     'oge1_5_paper': 'paper',
                     'oge1_5_plot': 'plot',
+                    'oge1_5_apartment': 'apartment',
                     'oge1_5_tariff': 'tariff'
                 };
                 t = window.OgeTask1_5Trainer.generateTask(catMap[type] || 'mixed_all');

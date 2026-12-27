@@ -1383,9 +1383,505 @@
     };
   }
 
+  // ==================== СЮЖЕТ 4: ПЛАН КВАРТИРЫ (в стиле ФИПИ / Решу ОГЭ) ====================
+
+  // Классический масштаб ФИПИ: 1 клетка = 0,4 м (площадь 1 клетки = 0,16 м²)
+  const APARTMENT_TEMPLATES = [
+    {
+      id: 'apt_A',
+      cols: 20,
+      rows: 15,
+      cellMeters: 0.4,
+      mainBox: { x: 0, y: 3, w: 20, h: 12 },
+      rooms: [
+        { key: 'loggia',  name: 'лоджия',   kind: 'loggia', x: 12, y: 0,  w: 8,  h: 3 },
+        { key: 'living',  name: 'гостиная', kind: 'room',   x: 0,  y: 3,  w: 12, h: 7 },
+        { key: 'kitchen', name: 'кухня',    kind: 'room',   x: 12, y: 3,  w: 8,  h: 7 },
+        { key: 'pantry',  name: 'кладовая', kind: 'room',   x: 0,  y: 10, w: 5,  h: 5 },
+        { key: 'hall',    name: 'коридор',  kind: 'hall',   x: 5,  y: 10, w: 10, h: 5 },
+        { key: 'bath',    name: 'санузел',  kind: 'wet',    x: 15, y: 10, w: 5,  h: 5 }
+      ],
+      windows: [
+        { side: 'h', x: 3,  y: 3,  len: 6 }, // гостиная сверху
+        { side: 'h', x: 14, y: 0,  len: 4 }, // остекление лоджии
+        { side: 'v', x: 0,  y: 5,  len: 3 }  // гостиная слева
+      ],
+      doors: [
+        { side: 'h', x: 15, y: 3,  len: 2, swing: 'up' },    // кухня ↔ лоджия
+        { side: 'h', x: 8,  y: 10, len: 2, swing: 'up' },    // коридор ↔ гостиная
+        { side: 'h', x: 12, y: 10, len: 2, swing: 'up' },    // коридор ↔ кухня
+        { side: 'v', x: 5,  y: 11, len: 2, swing: 'left' },  // коридор ↔ кладовая
+        { side: 'v', x: 15, y: 11, len: 2, swing: 'right' }  // коридор ↔ санузел
+      ],
+      entrance: { side: 'h', x: 8, y: 15, len: 3 },
+      descText: 'Вход в квартиру находится в коридоре. Слева от входа расположена кладовая, справа — санузел. Напротив входа, в глубине квартиры, находятся два просторных помещения: большая гостиная (слева) и кухня (справа). Из кухни есть выход на застеклённую лоджию.'
+    },
+    {
+      id: 'apt_B',
+      cols: 22,
+      rows: 15,
+      cellMeters: 0.4,
+      mainBox: { x: 0, y: 3, w: 22, h: 12 },
+      rooms: [
+        { key: 'loggia',  name: 'лоджия',   kind: 'loggia', x: 0,  y: 0,  w: 10, h: 3 },
+        { key: 'living',  name: 'гостиная', kind: 'room',   x: 0,  y: 3,  w: 10, h: 7 },
+        { key: 'bedroom', name: 'спальня',  kind: 'room',   x: 10, y: 3,  w: 7,  h: 7 },
+        { key: 'bath',    name: 'санузел',  kind: 'wet',    x: 17, y: 3,  w: 5,  h: 7 },
+        { key: 'kitchen', name: 'кухня',    kind: 'room',   x: 0,  y: 10, w: 8,  h: 5 },
+        { key: 'hall',    name: 'коридор',  kind: 'hall',   x: 8,  y: 10, w: 11, h: 5 },
+        { key: 'pantry',  name: 'кладовая', kind: 'room',   x: 19, y: 10, w: 3,  h: 5 }
+      ],
+      windows: [
+        { side: 'h', x: 2,  y: 0,  len: 6 }, // лоджия сверху
+        { side: 'h', x: 12, y: 3,  len: 3 }, // спальня сверху
+        { side: 'v', x: 0,  y: 11, len: 3 }  // кухня слева
+      ],
+      doors: [
+        { side: 'h', x: 4,  y: 3,  len: 2, swing: 'up' },    // гостиная ↔ лоджия
+        { side: 'h', x: 8,  y: 10, len: 2, swing: 'up' },    // коридор ↔ гостиная
+        { side: 'h', x: 12, y: 10, len: 2, swing: 'up' },    // коридор ↔ спальня
+        { side: 'h', x: 17, y: 10, len: 2, swing: 'up' },    // коридор ↔ санузел
+        { side: 'v', x: 8,  y: 11, len: 2, swing: 'left' },  // коридор ↔ кухня
+        { side: 'v', x: 19, y: 11, len: 2, swing: 'right' }  // коридор ↔ кладовая
+      ],
+      entrance: { side: 'h', x: 12, y: 15, len: 3 },
+      descText: 'Вход в квартиру находится в коридоре. Слева от входа расположена кухня, справа — небольшая кладовая. Если пройти вперёд, напротив входа находится спальня, справа от неё — санузел, а слева — самая большая комната (гостиная), из которой можно выйти на застеклённую лоджию.'
+    },
+    {
+      id: 'apt_C',
+      cols: 18,
+      rows: 14,
+      cellMeters: 0.4,
+      mainBox: { x: 0, y: 3, w: 18, h: 11 },
+      rooms: [
+        { key: 'loggia',  name: 'лоджия',   kind: 'loggia', x: 0,  y: 0, w: 10, h: 3 },
+        { key: 'living',  name: 'гостиная', kind: 'room',   x: 0,  y: 3, w: 10, h: 6 },
+        { key: 'kitchen', name: 'кухня',    kind: 'room',   x: 10, y: 3, w: 8,  h: 6 },
+        { key: 'pantry',  name: 'кладовая', kind: 'room',   x: 0,  y: 9, w: 5,  h: 5 },
+        { key: 'hall',    name: 'коридор',  kind: 'hall',   x: 5,  y: 9, w: 8,  h: 5 },
+        { key: 'bath',    name: 'санузел',  kind: 'wet',    x: 13, y: 9, w: 5,  h: 5 }
+      ],
+      windows: [
+        { side: 'h', x: 2,  y: 0, len: 6 }, // лоджия сверху
+        { side: 'h', x: 12, y: 3, len: 4 }, // кухня сверху
+        { side: 'v', x: 18, y: 5, len: 2 }  // кухня справа
+      ],
+      doors: [
+        { side: 'h', x: 4,  y: 3,  len: 2, swing: 'up' },    // гостиная ↔ лоджия
+        { side: 'h', x: 6,  y: 9,  len: 2, swing: 'up' },    // коридор ↔ гостиная
+        { side: 'h', x: 10, y: 9,  len: 2, swing: 'up' },    // коридор ↔ кухня
+        { side: 'v', x: 5,  y: 10, len: 2, swing: 'left' },  // коридор ↔ кладовая
+        { side: 'v', x: 13, y: 10, len: 2, swing: 'right' }  // коридор ↔ санузел
+      ],
+      entrance: { side: 'h', x: 8, y: 14, len: 3 },
+      descText: 'При входе в квартиру вы попадаете в коридор. Слева от коридора расположена кладовая, справа — санузел (их площади одинаковы). Прямо напротив входа находятся гостиная (слева, более широкая) и кухня (справа). Из гостиной ведёт дверь на застеклённую лоджию.'
+    }
+  ];
+
+  function renderApartmentSvg(tpl, numMap) {
+    const cell = 20; // компактная чёткая сетка (1 кл. = 0,4 м)
+    const ox = 20;
+    const oy = 18;
+    const legendW = 138;
+    const padBottom = 38;
+    const planW = tpl.cols * cell;
+    const planH = tpl.rows * cell;
+    const w = ox + planW + legendW;
+    const h = oy + planH + padBottom;
+    const gridId = 'apt-grid-' + Math.random().toString(36).slice(2, 8);
+
+    // 1. Заливки помещений (спокойные архитектурные оттенки ФИПИ)
+    const roomFills = tpl.rooms.map((r) => {
+      let fill = '#ffffff';
+      if (r.kind === 'wet') fill = '#eef4f8';
+      else if (r.kind === 'loggia') fill = '#faf6ee';
+      else if (r.kind === 'hall') fill = '#f8f8f6';
+      return `<rect x="${ox + r.x * cell}" y="${oy + r.y * cell}" width="${r.w * cell}" height="${r.h * cell}" fill="${fill}"/>`;
+    }).join('');
+
+    // 2. Перегородки всех комнат
+    const partitions = tpl.rooms.map((r) => {
+      const sw = r.kind === 'loggia' ? 2 : 2.2;
+      return `<rect x="${ox + r.x * cell}" y="${oy + r.y * cell}" width="${r.w * cell}" height="${r.h * cell}" fill="none" stroke="#111827" stroke-width="${sw}"/>`;
+    }).join('');
+
+    // 3. Внешний жирный контур квартиры
+    const mb = tpl.mainBox;
+    const outerWall = `<rect x="${ox + mb.x * cell}" y="${oy + mb.y * cell}" width="${mb.w * cell}" height="${mb.h * cell}" fill="none" stroke="#111827" stroke-width="3.6"/>`;
+
+    // 4. Окна (двойная линия остекления в проёме)
+    const windowsSvg = tpl.windows.map((win) => {
+      if (win.side === 'h') {
+        const x1 = ox + win.x * cell;
+        const x2 = x1 + win.len * cell;
+        const y = oy + win.y * cell;
+        return `
+          <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#ffffff" stroke-width="5.2"/>
+          <line x1="${x1}" y1="${y - 1.8}" x2="${x2}" y2="${y - 1.8}" stroke="#1e3a5f" stroke-width="1.3"/>
+          <line x1="${x1}" y1="${y + 1.8}" x2="${x2}" y2="${y + 1.8}" stroke="#1e3a5f" stroke-width="1.3"/>
+        `;
+      } else {
+        const y1 = oy + win.y * cell;
+        const y2 = y1 + win.len * cell;
+        const x = ox + win.x * cell;
+        return `
+          <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#ffffff" stroke-width="5.2"/>
+          <line x1="${x - 1.8}" y1="${y1}" x2="${x - 1.8}" y2="${y2}" stroke="#1e3a5f" stroke-width="1.3"/>
+          <line x1="${x + 1.8}" y1="${y1}" x2="${x + 1.8}" y2="${y2}" stroke="#1e3a5f" stroke-width="1.3"/>
+        `;
+      }
+    }).join('');
+
+    // 5. Межкомнатные двери (проём + полотно + дуга открывания)
+    const doorsSvg = tpl.doors.map((d) => {
+      const lenPx = d.len * cell;
+      if (d.side === 'h') {
+        const x1 = ox + d.x * cell;
+        const x2 = x1 + lenPx;
+        const y = oy + d.y * cell;
+        const dy = d.swing === 'up' ? -lenPx : lenPx;
+        const sweep = d.swing === 'up' ? 1 : 0;
+        return `
+          <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#ffffff" stroke-width="4.5"/>
+          <line x1="${x1}" y1="${y}" x2="${x1}" y2="${y + dy}" stroke="#111827" stroke-width="1.8"/>
+          <path d="M ${x1} ${y + dy} A ${lenPx} ${lenPx} 0 0 ${sweep} ${x2} ${y}" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+        `;
+      } else {
+        const y1 = oy + d.y * cell;
+        const y2 = y1 + lenPx;
+        const x = ox + d.x * cell;
+        const dx = d.swing === 'left' ? -lenPx : lenPx;
+        const sweep = d.swing === 'left' ? 0 : 1;
+        return `
+          <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#ffffff" stroke-width="4.5"/>
+          <line x1="${x}" y1="${y1}" x2="${x + dx}" y2="${y1}" stroke="#111827" stroke-width="1.8"/>
+          <path d="M ${x + dx} ${y1} A ${lenPx} ${lenPx} 0 0 ${sweep} ${x} ${y2}" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+        `;
+      }
+    }).join('');
+
+    // 6. Входная дверь и стрелка «вход»
+    const ent = tpl.entrance;
+    const ex1 = ox + ent.x * cell;
+    const ex2 = ex1 + ent.len * cell;
+    const ey = oy + ent.y * cell;
+    const emx = (ex1 + ex2) / 2;
+    const entranceSvg = `
+      <line x1="${ex1}" y1="${ey}" x2="${ex2}" y2="${ey}" stroke="#ffffff" stroke-width="5.5"/>
+      <line x1="${ex1}" y1="${ey - 2}" x2="${ex1}" y2="${ey + 2}" stroke="#b7464e" stroke-width="2.4"/>
+      <line x1="${ex2}" y1="${ey - 2}" x2="${ex2}" y2="${ey + 2}" stroke="#b7464e" stroke-width="2.4"/>
+      <path d="M ${emx} ${ey + 16} L ${emx} ${ey - 2} M ${emx - 5} ${ey + 4} L ${emx} ${ey - 2} L ${emx + 5} ${ey + 4}" fill="none" stroke="#b7464e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="${emx}" y="${ey + 30}" text-anchor="middle" font-family="Times New Roman, Georgia, serif" font-size="14" font-weight="700" fill="#b7464e">вход</text>
+    `;
+
+    // 7. Кружки с номерами комнат
+    const badges = tpl.rooms.map((r) => {
+      const cx = ox + (r.x + r.w / 2) * cell;
+      const cy = oy + (r.y + r.h / 2) * cell;
+      const rad = r.w <= 3 ? 11 : 12.5;
+      return `
+        <circle cx="${cx}" cy="${cy}" r="${rad}" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+        <text x="${cx}" y="${cy + 4.8}" text-anchor="middle" font-family="Times New Roman, Georgia, serif" font-size="${rad <= 11.5 ? 13 : 15}" font-weight="700" fill="#111827">${numMap[r.key]}</text>
+      `;
+    }).join('');
+
+    // 8. Правая легенда (окно, дверь, масштаб 0,4 м)
+    const lx = ox + planW + 20;
+    const lyWin = oy + 68;
+    const lyDoor = lyWin + 54;
+    const lyScale = oy + planH - 22;
+
+    return `<div style="display:flex; justify-content:center;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="План квартиры" style="background:#ffffff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
+        <defs>
+          <pattern id="${gridId}" x="${ox}" y="${oy}" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse">
+            <path d="M ${cell} 0 L 0 0 0 ${cell}" fill="none" stroke="#d1d5db" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
+        ${roomFills}
+        <rect x="0" y="0" width="${w}" height="${h}" fill="url(#${gridId})" opacity="0.9"/>
+        ${partitions}
+        ${outerWall}
+        ${windowsSvg}
+        ${doorsSvg}
+        ${entranceSvg}
+        ${badges}
+        <!-- Легенда -->
+        <rect x="${lx - 6}" y="${lyWin - 24}" width="118" height="${lyScale - lyWin + 68}" fill="#ffffff" fill-opacity="0.92" rx="4"/>
+        <!-- окно -->
+        <line x1="${lx}" y1="${lyWin}" x2="${lx + 30}" y2="${lyWin}" stroke="#111827" stroke-width="3.2"/>
+        <line x1="${lx + 6}" y1="${lyWin}" x2="${lx + 24}" y2="${lyWin}" stroke="#ffffff" stroke-width="4.4"/>
+        <line x1="${lx + 6}" y1="${lyWin - 1.6}" x2="${lx + 24}" y2="${lyWin - 1.6}" stroke="#1e3a5f" stroke-width="1.2"/>
+        <line x1="${lx + 6}" y1="${lyWin + 1.6}" x2="${lx + 24}" y2="${lyWin + 1.6}" stroke="#1e3a5f" stroke-width="1.2"/>
+        <text x="${lx + 38}" y="${lyWin + 5}" font-family="Times New Roman, Georgia, serif" font-size="14" fill="#111827">окно</text>
+        <!-- дверь -->
+        <line x1="${lx}" y1="${lyDoor}" x2="${lx + 30}" y2="${lyDoor}" stroke="#111827" stroke-width="2.4"/>
+        <line x1="${lx + 7}" y1="${lyDoor}" x2="${lx + 23}" y2="${lyDoor}" stroke="#ffffff" stroke-width="3.8"/>
+        <line x1="${lx + 7}" y1="${lyDoor}" x2="${lx + 7}" y2="${lyDoor - 15}" stroke="#111827" stroke-width="1.7"/>
+        <path d="M ${lx + 7} ${lyDoor - 15} A 16 16 0 0 1 ${lx + 23} ${lyDoor}" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="2.5,2"/>
+        <text x="${lx + 38}" y="${lyDoor + 5}" font-family="Times New Roman, Georgia, serif" font-size="14" fill="#111827">дверь</text>
+        <!-- масштаб 0,4 м (строго ширина 1 клетки!) -->
+        <path d="M ${lx + 4} ${lyScale - 6} L ${lx + 4} ${lyScale + 2} L ${lx + 4 + cell} ${lyScale + 2} L ${lx + 4 + cell} ${lyScale - 6}" fill="none" stroke="#111827" stroke-width="2"/>
+        <text x="${lx + 4 + cell + 10}" y="${lyScale + 5}" font-family="Times New Roman, Georgia, serif" font-size="14" fill="#111827">0,4 м</text>
+      </svg>
+    </div>`;
+  }
+
+  function genApartmentSet() {
+    const tpl = pickRandom(APARTMENT_TEMPLATES);
+    const cellMeters = tpl.cellMeters; // 0,4 м
+    const cellAreaM2 = roundToDecimals(cellMeters * cellMeters, 2); // 0,16 м²
+
+    // Случайная перестановка номеров комнат
+    const nums = shuffle(tpl.rooms.map((_, idx) => idx + 1));
+    const numMap = {};
+    tpl.rooms.forEach((r, idx) => {
+      numMap[r.key] = nums[idx];
+    });
+
+    const svgHtml = renderApartmentSvg(tpl, numMap);
+    const contextHtml = `
+      На плане изображена схема квартиры. Сторона каждой клетки на плане равна <strong>0,4 м</strong>.
+      ${tpl.descText}
+      План выполнен строго по сетке; окна, двери и вход обозначены условными знаками справа.
+    `.trim();
+
+    // --- №1: Сопоставление 4 помещений и цифр на плане ---
+    const askRooms1 = shuffle(tpl.rooms).slice(0, 4);
+    const ans1Digits = askRooms1.map((r) => String(numMap[r.key])).join('');
+    const opt1 = makePermOptions(ans1Digits);
+    const askNames1 = askRooms1.map((r) => `<strong>${r.name}</strong>`).join(', ');
+
+    const t1 = {
+      subNum: 1,
+      category: 'apartment_1',
+      catName: 'План квартиры · №1',
+      answerType: 'digits',
+      questionHtml: `Для помещений, указанных ниже, определите, какими цифрами они обозначены на плане. Запишите последовательность из 4 цифр без пробелов и запятых: ${askNames1}.`,
+      answer: ans1Digits,
+      displayAnswer: opt1.displayAnswer,
+      options: opt1.options,
+      correctOptionIndex: opt1.correctOptionIndex,
+      hint: 'Начинайте от красной стрелки «вход» в коридоре и последовательно проверяйте двери налево, направо и прямо.',
+      solutionSteps: [
+        ...askRooms1.map((r) => `Помещение «${r.name}» обозначено на плане цифрой <strong>${numMap[r.key]}</strong>.`),
+        `Итоговая последовательность цифр: <strong>${ans1Digits}</strong>.`
+      ]
+    };
+
+    // --- №2: Упаковки плитки / паркетной доски для выбранного помещения ---
+    const floorRooms = tpl.rooms.filter((r) => ['hall', 'kitchen', 'bath', 'loggia', 'pantry'].includes(r.key));
+    const room2 = pickRandom(floorRooms);
+    const tilePresets = [
+      { label: 'плитку размером 40 см × 40 см', perCell: 1, sizeDesc: '0,4 × 0,4 = 0,16 м² (ровно 1 плитка на клетку)' },
+      { label: 'паркетную доску размером 20 см × 80 см', perCell: 1, sizeDesc: '0,2 × 0,8 = 0,16 м² (ровно 1 доска на клетку)' },
+      { label: 'плитку размером 20 см × 40 см', perCell: 2, sizeDesc: '0,2 × 0,4 = 0,08 м² (2 плитки на клетку)' },
+      { label: 'плитку размером 20 см × 20 см', perCell: 4, sizeDesc: '0,2 × 0,2 = 0,04 м² (4 плитки на клетку)' }
+    ];
+    const tp = pickRandom(tilePresets);
+    const room2Cells = room2.w * room2.h;
+    const room2Area = roundToDecimals(room2Cells * cellAreaM2, 2);
+    const totalPieces = room2Cells * tp.perCell;
+    const packSize = pickRandom([4, 5, 6, 8, 10, 12]);
+    const ans2 = Math.ceil(totalPieces / packSize);
+    const exactDiv = totalPieces / packSize;
+    const opt2 = makeNumericOptions(ans2, [Math.floor(exactDiv), ans2 + 1, ans2 - 1, ans2 + 2, Math.max(1, ans2 - 2)], { isInteger: true, minVal: 1 });
+
+    const ROOM_PREP = {
+      loggia: 'лоджии',
+      living: 'гостиной',
+      bedroom: 'спальне',
+      kitchen: 'кухне',
+      hall: 'коридоре',
+      bath: 'санузле',
+      pantry: 'кладовой'
+    };
+
+    const q2Prep = room2.key === 'loggia' ? 'на <strong>лоджии</strong>' : `в <strong>${ROOM_PREP[room2.key]}</strong>`;
+    const t2 = {
+      subNum: 2,
+      category: 'apartment_2',
+      catName: 'План квартиры · №2',
+      answerType: 'number',
+      questionHtml: `Для покрытия пола ${q2Prep} (№${numMap[room2.key]}) используют <strong>${tp.label}</strong>. Она продаётся в упаковках по <strong>${packSize} штук</strong>. Сколько упаковок понадобится?`,
+      answer: ans2,
+      displayAnswer: opt2.displayAnswer,
+      options: opt2.options,
+      correctOptionIndex: opt2.correctOptionIndex,
+      hint: `Одна клетка имеет размер 0,4 м × 0,4 м (площадь 0,16 м²). Посчитайте, сколько штук помещается в 1 клетке, и округлите число упаковок вверх!`,
+      solutionSteps: [
+        `Помещение «${room2.name}» занимает $${room2.w} \\times ${room2.h} = ${room2Cells}$ кл. ($${formatRuNum(room2Area, 2)}$ м²).`,
+        `Размер одной единицы материала: ${tp.sizeDesc}.`,
+        `Всего нужно: $${room2Cells} \\cdot ${tp.perCell} = ${totalPieces}$ шт.`,
+        `Делим на размер упаковки: $\\frac{${totalPieces}}{${packSize}} = ${formatRuNum(exactDiv, 2)}$. Округляем вверх: <strong>${ans2}</strong>.`
+      ]
+    };
+
+    // --- №3: Площадь выбранного помещения (в м², точный результат!) ---
+    const room3 = pickRandom(tpl.rooms);
+    const w3 = roundToDecimals(room3.w * cellMeters, 1);
+    const h3 = roundToDecimals(room3.h * cellMeters, 1);
+    const cells3 = room3.w * room3.h;
+    const ans3 = roundToDecimals(cells3 * cellAreaM2, 2);
+    const opt3 = makeNumericOptions(ans3, [
+      roundToDecimals(ans3 + 0.64, 2),
+      roundToDecimals(Math.max(0.16, ans3 - 0.64), 2),
+      roundToDecimals(ans3 + 1.6, 2),
+      roundToDecimals(cells3 * 0.4, 2)
+    ], { decimals: 2, minVal: 0.16 });
+
+    const ROOM_GEN = {
+      loggia: 'лоджии',
+      living: 'гостиной',
+      bedroom: 'спальни',
+      kitchen: 'кухни',
+      hall: 'коридора',
+      bath: 'санузла',
+      pantry: 'кладовой'
+    };
+
+    const t3 = {
+      subNum: 3,
+      category: 'apartment_3',
+      catName: 'План квартиры · №3',
+      answerType: 'number',
+      questionHtml: `Найдите площадь <strong>${ROOM_GEN[room3.key]}</strong> (помещение №${numMap[room3.key]}). Ответ дайте в квадратных метрах.`,
+      answer: ans3,
+      displayAnswer: opt3.displayAnswer,
+      options: opt3.options,
+      correctOptionIndex: opt3.correctOptionIndex,
+      hint: 'Переведите длину и ширину в метры (умножив число клеток на 0,4 м) и перемножьте.',
+      solutionSteps: [
+        `В клетках: $${room3.w} \\times ${room3.h} = ${cells3}$ кл.`,
+        `В метрах (1 кл. = 0,4 м): $${formatRuNum(w3, 1)}$ м × $${formatRuNum(h3, 1)}$ м.`,
+        `Площадь: $S = ${formatRuNum(w3, 1)} \\cdot ${formatRuNum(h3, 1)} = \\mathbf{${formatRuNum(ans3, 2)}}$ м².`
+      ]
+    };
+
+    // --- №4: На сколько процентов площадь одного помещения больше/меньше другого (строго целое %!) ---
+    const pctPairs = [];
+    for (let i = 0; i < tpl.rooms.length; i++) {
+      for (let j = 0; j < tpl.rooms.length; j++) {
+        if (i === j) continue;
+        const a = tpl.rooms[i];
+        const b = tpl.rooms[j];
+        const areaA = a.w * a.h;
+        const areaB = b.w * b.h;
+        if (areaA === areaB) continue;
+        const pct = ((areaA - areaB) / areaB) * 100;
+        if (Math.abs(pct - Math.round(pct)) < 1e-9 && Math.abs(pct) <= 200) {
+          pctPairs.push({ a, b, areaA, areaB, pct: Math.round(pct) });
+        }
+      }
+    }
+    const pair4 = pickRandom(pctPairs);
+    const dirWord4 = pair4.pct > 0 ? 'больше' : 'меньше';
+    const ans4 = Math.abs(pair4.pct);
+    const opt4 = makeNumericOptions(ans4, [ans4 + 10, Math.max(1, ans4 - 10), ans4 + 25, Math.max(1, ans4 * 2), Math.max(1, Math.round(ans4 / 2))], { isInteger: true, minVal: 1 });
+
+    const areaA_m2 = roundToDecimals(pair4.areaA * cellAreaM2, 2);
+    const areaB_m2 = roundToDecimals(pair4.areaB * cellAreaM2, 2);
+    const t4 = {
+      subNum: 4,
+      category: 'apartment_4',
+      catName: 'План квартиры · №4',
+      answerType: 'number',
+      questionHtml: `На сколько процентов площадь <strong>${ROOM_GEN[pair4.a.key]}</strong> (№${numMap[pair4.a.key]}) <strong>${dirWord4}</strong> площади <strong>${ROOM_GEN[pair4.b.key]}</strong> (№${numMap[pair4.b.key]})?`,
+      answer: ans4,
+      displayAnswer: opt4.displayAnswer,
+      options: opt4.options,
+      correctOptionIndex: opt4.correctOptionIndex,
+      hint: 'За 100% всегда принимается та площадь, с которой сравнивают (стоящая после слов «больше / меньше»). Отношение можно считать сразу в клетках!',
+      solutionSteps: [
+        `Площади в клетках (отношение совпадает с м²): ${pair4.a.name} — ${pair4.areaA} кл. ($${formatRuNum(areaA_m2, 2)}$ м²), ${pair4.b.name} — ${pair4.areaB} кл. ($${formatRuNum(areaB_m2, 2)}$ м²).`,
+        `За 100% принимаем площадь ${ROOM_GEN[pair4.b.key]} (${pair4.areaB} кл.).`,
+        `Разница: $|${pair4.areaA} - ${pair4.areaB}| = ${Math.abs(pair4.areaA - pair4.areaB)}$ кл.`,
+        `В процентах: $\\frac{${Math.abs(pair4.areaA - pair4.areaB)}}{${pair4.areaB}} \\cdot 100\\% = \\mathbf{${ans4}}\\%$.`
+      ]
+    };
+
+    // --- №5: Выбор стиральной машины (классическое задание ФИПИ!) ---
+    const reqLoad = pickRandom([6, 7]);
+    const reqMaxDepth = pickRandom([42, 45]);
+    const models = [];
+    let costs5 = [];
+    let matchingIdxs = [];
+    let guard = 0;
+    do {
+      guard++;
+      const mData = [
+        { code: 'А', load: reqLoad,     depth: reqMaxDepth - 2, price: pickRandom([24000, 25000, 26000, 27000]), conn: pickRandom([1500, 1700, 2000]), delivPct: pickRandom([0, 5, 10]) },
+        { code: 'Б', load: reqLoad + 1, depth: reqMaxDepth,     price: pickRandom([23000, 24000, 25500, 26500]), conn: pickRandom([1200, 1500, 1800]), delivPct: pickRandom([0, 5, 10]) },
+        { code: 'В', load: reqLoad - 1, depth: reqMaxDepth - 4, price: pickRandom([19000, 20000, 21000]),        conn: 1500,                           delivPct: 0 }, // дешевле, но НЕ подходит по загрузке!
+        { code: 'Г', load: reqLoad + 1, depth: reqMaxDepth + 5, price: pickRandom([21000, 22000, 22500]),        conn: 1400,                           delivPct: 5 }  // дешевле, но НЕ подходит по глубине!
+      ];
+      models.length = 0;
+      models.push(...shuffle(mData).map((m, idx) => ({ ...m, code: ['А', 'Б', 'В', 'Г'][idx] })));
+      costs5 = models.map((m) => m.price + m.conn + Math.round((m.price * m.delivPct) / 100));
+      matchingIdxs = models
+        .map((m, i) => (m.load >= reqLoad && m.depth <= reqMaxDepth ? i : -1))
+        .filter((i) => i !== -1);
+    } while (
+      (matchingIdxs.length < 2 || costs5[matchingIdxs[0]] === costs5[matchingIdxs[1]]) &&
+      guard < 25
+    );
+
+    const validCosts = matchingIdxs.map((i) => costs5[i]);
+    const ans5 = Math.min.apply(null, validCosts);
+    const bestIdx5 = matchingIdxs[validCosts.indexOf(ans5)];
+    const bestModel5 = models[bestIdx5];
+
+    const wmTable = makeTableHtml(
+      ['Модель', 'Загрузка (кг)', 'Глубина (см)', 'Цена (руб.)', 'Подключение', 'Доставка (% от цены)'],
+      models.map((m) => [
+        m.code,
+        formatRuNum(m.load, 0),
+        formatRuNum(m.depth, 0),
+        m.price,
+        `${m.conn} руб.`,
+        m.delivPct === 0 ? 'бесплатно' : `${m.delivPct}%`
+      ])
+    );
+    const opt5 = makeNumericOptions(ans5, costs5.filter((c) => c !== ans5).concat([ans5 + 1000, ans5 - 1000]), { isInteger: true, minVal: 5000 });
+
+    const t5 = {
+      subNum: 5,
+      category: 'apartment_5',
+      catName: 'План квартиры · №5',
+      answerType: 'number',
+      questionHtml: `Жилец планирует купить стиральную машину с загрузкой <strong>не менее ${reqLoad} кг</strong> и глубиной <strong>не более ${reqMaxDepth} см</strong>. В таблице приведены условия покупки и доставки. Сколько рублей будет стоить самый дешёвый подходящий вариант вместе с подключением и доставкой?
+        <div style="margin:12px 0; overflow-x:auto;">${wmTable}</div>`,
+      answer: ans5,
+      displayAnswer: opt5.displayAnswer,
+      options: opt5.options,
+      correctOptionIndex: opt5.correctOptionIndex,
+      hint: 'Сначала вычеркните модели, которые не проходят по загрузке или глубине, и только для оставшихся посчитайте: цена + подключение + доставка.',
+      solutionSteps: [
+        `Подходят по параметрам (загрузка ≥ ${reqLoad} кг, глубина ≤ ${reqMaxDepth} см): модели <strong>${matchingIdxs.map((i) => models[i].code).join(', ')}</strong>.`,
+        ...matchingIdxs.map((i) => {
+          const m = models[i];
+          const deliv = Math.round((m.price * m.delivPct) / 100);
+          return `Модель ${m.code}: $${m.price} + ${m.conn} + ${deliv} = ${costs5[i]}$ руб.`;
+        }),
+        `Наименьшая стоимость — у модели <strong>${bestModel5.code}</strong>: <strong>${ans5}</strong> руб.`
+      ]
+    };
+
+    return {
+      theme: 'apartment',
+      title: 'План квартиры',
+      icon: '🏢',
+      contextHtml,
+      svgHtml,
+      tableHtml: '',
+      tasks: [t1, t2, t3, t4, t5]
+    };
+  }
+
   // ==================== ПУБЛИЧНЫЙ API ====================
 
-  const THEMES = ['paper', 'plot', 'tariff'];
+  const THEMES = ['paper', 'plot', 'tariff', 'apartment'];
 
   function generateSet(theme) {
     let t = theme;
@@ -1395,6 +1891,7 @@
     if (t === 'paper') return genPaperSet();
     if (t === 'plot') return genPlotSet();
     if (t === 'tariff') return genTariffSet();
+    if (t === 'apartment') return genApartmentSet();
     return genPaperSet();
   }
 
@@ -1413,6 +1910,10 @@
       if (m) targetSubNum = Number(m[1]);
     } else if (cat.startsWith('tariff')) {
       theme = 'tariff';
+      const m = cat.match(/_(\d)$/);
+      if (m) targetSubNum = Number(m[1]);
+    } else if (cat.startsWith('apartment')) {
+      theme = 'apartment';
       const m = cat.match(/_(\d)$/);
       if (m) targetSubNum = Number(m[1]);
     } else if (cat === 'task_1' || cat === 'task_2' || cat === 'task_3' || cat === 'task_4' || cat === 'task_5') {
