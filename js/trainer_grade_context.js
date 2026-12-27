@@ -85,7 +85,33 @@
         obs.observe(badgeEl, { childList: true, characterData: true, subtree: true });
       }
 
-      // 7. Чистим <title> вкладки браузера
+      // 7. Если открыта конкретная подтема (?cat=...&grade=7|8), скрываем лишние кнопки категорий
+      const cat = params.get('cat');
+      if (cat && cat !== 'mixed_all') {
+        const matchBtn = document.querySelector(`.cat-btn[data-cat="${cat}"]`);
+        if (matchBtn) {
+          // Скрываем весь ряд переключателей категорий, чтобы не было лишних тем
+          const bar = matchBtn.parentElement;
+          if (bar) {
+            bar.style.display = 'none';
+          }
+          // Подставляем точное название подтемы в заголовок H1
+          const catTitle = (matchBtn.textContent || '')
+            .replace(/^[^\p{L}\p{N}]+/u, '')
+            .trim();
+          const titleEl = document.querySelector('.trainer-title');
+          if (titleEl && catTitle) {
+            titleEl.textContent = catTitle;
+          }
+          // Скрываем общий подзаголовок со списком всех тем ОГЭ
+          const subEl = document.querySelector('.trainer-subtitle');
+          if (subEl) {
+            subEl.style.display = 'none';
+          }
+        }
+      }
+
+      // 8. Чистим <title> вкладки браузера
       document.title = document.title
         .replace(/Задание\s*№\s*\d+\s*[:·—-]\s*/i, '')
         .replace(/ОГЭ\s*\d*\s*·?\s*/gi, '')
