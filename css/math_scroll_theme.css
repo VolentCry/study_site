@@ -327,7 +327,7 @@ html[data-theme="dark"] .lab-tab[aria-selected="true"] { color: #0E141F; }
 
 .lab-panel {
   background: var(--washi); border: 1px solid var(--line-strong);
-  border-radius: 10px; padding: 24px 26px; min-height: 204px;
+  border-radius: 10px; padding: 24px 26px; min-height: 204px; min-width: 0;
   display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
 }
 .lab-panel[hidden] { display: none !important; }
@@ -384,10 +384,11 @@ html[data-theme="dark"] .hanko.yes { color: #0E141F; }
 .lab-grid-2 { display: grid; grid-template-columns: 1fr 224px; gap: 20px; align-items: center; }
 .sliders { display: flex; flex-direction: column; gap: 11px; }
 .slider-line {
-  display: grid; grid-template-columns: 36px 1fr 56px; gap: 10px; align-items: center;
-  font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) 56px; gap: 10px; align-items: center;
+  font-family: var(--font-mono); font-size: 14px; font-weight: 700; min-width: 0;
 }
-.slider-line input[type="range"] { accent-color: var(--crimson); cursor: pointer; }
+.slider-line.oge-slider-line { grid-template-columns: 100px minmax(0, 1fr) 72px; }
+.slider-line input[type="range"] { accent-color: var(--crimson); cursor: pointer; width: 100%; min-width: 0; }
 .lab-svg-wrap {
   background: #FFFFFF; border: 1.5px solid var(--line-strong); border-radius: 8px;
   display: grid; place-items: center; padding: 8px;
@@ -651,7 +652,7 @@ html[data-theme="dark"] .n-plate:hover { background: #1A263C; }
 /* RESPONSIVE */
 @media (max-width: 980px) {
   .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 28px; }
-  .lab-inner { grid-template-columns: 1fr; gap: 20px; }
+  .lab-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .lab-tabs { flex-direction: row; flex-wrap: wrap; }
   .chapter-block { grid-template-columns: 1fr; gap: 20px; }
   .chapter-aside { position: static; }
@@ -674,6 +675,8 @@ html[data-theme="dark"] .n-plate:hover { background: #1A263C; }
   .atlas-link:nth-child(even) { padding-left: 0; border-left: 0; }
   .featured-plate { grid-template-columns: 1fr; }
   .fp-art { width: 100%; height: 84px; }
+  .lab-panel { padding: 18px 16px; }
+  .slider-line.oge-slider-line { grid-template-columns: 82px minmax(0, 1fr) 56px; gap: 8px; font-size: 13px; }
   .lab-grid-2 { grid-template-columns: 1fr; }
   .t-row, .trainer-link { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 16px 6px; }
   .t-row-ico, .trainer-number { width: 40px; height: 40px; }
