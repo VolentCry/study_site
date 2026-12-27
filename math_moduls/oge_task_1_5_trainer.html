@@ -233,14 +233,6 @@
     .step-pill.solved { background: var(--emerald-light); border-color: var(--emerald); color: var(--emerald); }
     .step-pill.wrong { background: var(--vermilion-light); border-color: var(--vermilion); color: var(--vermilion); }
 
-    .answer-mode-switch {
-      display: inline-flex; background: var(--indigo-soft); border-radius: 999px; padding: 3px; gap: 2px;
-    }
-    .am-btn {
-      padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--muted);
-    }
-    .am-btn.active { background: var(--paper-card); color: var(--indigo-dark); box-shadow: var(--shadow-sm); }
-
     .task-meta {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
     }
@@ -254,26 +246,6 @@
       font-size: 15.5px; line-height: 1.62; color: var(--ink); margin-bottom: 18px;
     }
     .task-question table { margin: 12px auto; }
-
-    /* OPTIONS GRID */
-    .options-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;
-    }
-    .opt-btn {
-      padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--line);
-      background: var(--paper-light); color: var(--ink);
-      font-size: 15.5px; font-weight: 700; text-align: left;
-      display: flex; align-items: center; gap: 10px; transition: all .15s;
-    }
-    .opt-btn:hover:not(:disabled) { border-color: var(--indigo); transform: translateY(-1px); }
-    .opt-key {
-      width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
-      background: var(--indigo-soft); color: var(--indigo); font-size: 12px; font-weight: 800; flex-shrink: 0;
-    }
-    .opt-btn.correct { background: var(--emerald-light); border-color: var(--emerald); color: var(--emerald); }
-    .opt-btn.correct .opt-key { background: var(--emerald); color: #fff; }
-    .opt-btn.wrong { background: var(--vermilion-light); border-color: var(--vermilion); color: var(--vermilion); }
-    .opt-btn.wrong .opt-key { background: var(--vermilion); color: #fff; }
 
     /* MANUAL INPUT */
     .answer-row {
@@ -386,7 +358,6 @@
       .cheat-card.open .cheat-body { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) {
-      .options-grid { grid-template-columns: 1fr; }
       .panel-card { padding: 16px; }
     }
   </style>
@@ -489,10 +460,6 @@
             <button type="button" class="step-pill" data-step="3">№4</button>
             <button type="button" class="step-pill" data-step="4">№5</button>
           </div>
-          <div class="answer-mode-switch" role="group" aria-label="Режим ответа">
-            <button type="button" class="am-btn active" data-am="input">Ввод</button>
-            <button type="button" class="am-btn" data-am="choice">4 варианта</button>
-          </div>
         </div>
 
         <div class="set-complete-banner" id="set-complete-banner">
@@ -507,9 +474,6 @@
         </div>
 
         <div class="task-question" id="task-question"></div>
-
-        <!-- ВАРИАНТЫ ОТВЕТА -->
-        <div class="options-grid" id="options-grid" style="display:none;"></div>
 
         <!-- РУЧНОЙ ВВОД -->
         <div class="answer-row" id="manual-row">
@@ -586,7 +550,6 @@
 
       let currentTheme = 'mixed_all';
       let currentMode = 'set'; // 'set' | '1'..'5'
-      let answerMode = 'input'; // 'input' | 'choice'
       let currentSet = null;
       let activeStep = 0; // 0..4
       let stepStates = [null, null, null, null, null]; // null | 'correct' | 'wrong'
@@ -604,8 +567,6 @@
       const taskNumTag = document.getElementById('task-num-tag');
       const taskCatTag = document.getElementById('task-cat-tag');
       const taskQuestion = document.getElementById('task-question');
-      const optionsGrid = document.getElementById('options-grid');
-      const manualRow = document.getElementById('manual-row');
       const answerInput = document.getElementById('answer-input');
       const btnCheck = document.getElementById('btn-check');
       const btnNext = document.getElementById('btn-next');
@@ -718,38 +679,15 @@
         feedbackBanner.innerHTML = '';
 
         // Answer UI
-        if (answerMode === 'choice') {
-          optionsGrid.style.display = 'grid';
-          manualRow.style.display = 'none';
-          optionsGrid.innerHTML = (task.options || []).map((opt, idx) => {
-            const cls = state !== null
-              ? (idx === task.correctOptionIndex ? ' correct' : '')
-              : '';
-            return `<button type="button" class="opt-btn${cls}" data-idx="${idx}" ${state !== null ? 'disabled' : ''}>
-              <span class="opt-key">${idx + 1}</span>
-              <span>${opt}</span>
-            </button>`;
-          }).join('');
-          optionsGrid.querySelectorAll('.opt-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              if (stepStates[activeStep] !== null) return;
-              const idx = Number(btn.dataset.idx);
-              evaluateAnswer(task.options[idx], idx);
-            });
-          });
-        } else {
-          optionsGrid.style.display = 'none';
-          manualRow.style.display = 'flex';
-          answerInput.value = '';
-          answerInput.disabled = state !== null;
-          answerInput.className = 'answer-input' + (state === 'correct' ? ' correct' : (state === 'wrong' ? ' wrong' : ''));
-          answerInput.placeholder = task.answerType === 'digits'
-            ? 'Например: 3142 (без пробелов)'
-            : 'Введите число';
-          btnCheck.style.display = state === null ? 'inline-flex' : 'none';
-          btnNext.style.display = state !== null ? 'inline-flex' : 'none';
-          if (state === null) setTimeout(() => { try { answerInput.focus({ preventScroll: true }); } catch (e) {} }, 20);
-        }
+        answerInput.value = '';
+        answerInput.disabled = state !== null;
+        answerInput.className = 'answer-input' + (state === 'correct' ? ' correct' : (state === 'wrong' ? ' wrong' : ''));
+        answerInput.placeholder = task.answerType === 'digits'
+          ? 'Например: 3142 (без пробелов)'
+          : 'Введите число';
+        btnCheck.style.display = state === null ? 'inline-flex' : 'none';
+        btnNext.style.display = state !== null ? 'inline-flex' : 'none';
+        if (state === null) setTimeout(() => { try { answerInput.focus({ preventScroll: true }); } catch (e) {} }, 20);
 
         if (state === 'correct') {
           feedbackBanner.className = 'feedback-banner show success';
@@ -781,11 +719,11 @@
         }
       }
 
-      function evaluateAnswer(userRaw, chosenIdx) {
+      function evaluateAnswer(userRaw) {
         const task = currentSet.tasks[activeStep];
         if (!task || stepStates[activeStep] !== null) return;
 
-        if (answerMode === 'input' && !String(userRaw || '').trim()) {
+        if (!String(userRaw || '').trim()) {
           answerInput.focus();
           return;
         }
@@ -793,19 +731,10 @@
         const isOk = T.checkAnswer(task, userRaw);
         stepStates[activeStep] = isOk ? 'correct' : 'wrong';
 
-        if (answerMode === 'choice') {
-          optionsGrid.querySelectorAll('.opt-btn').forEach((btn) => {
-            const idx = Number(btn.dataset.idx);
-            btn.disabled = true;
-            if (idx === task.correctOptionIndex) btn.classList.add('correct');
-            else if (idx === chosenIdx && !isOk) btn.classList.add('wrong');
-          });
-        } else {
-          answerInput.disabled = true;
-          answerInput.className = 'answer-input ' + (isOk ? 'correct' : 'wrong');
-          btnCheck.style.display = 'none';
-          btnNext.style.display = 'inline-flex';
-        }
+        answerInput.disabled = true;
+        answerInput.className = 'answer-input ' + (isOk ? 'correct' : 'wrong');
+        btnCheck.style.display = 'none';
+        btnNext.style.display = 'inline-flex';
 
         if (isOk) {
           playTone(587, 'sine', 0.14);
@@ -899,15 +828,6 @@
         });
       });
 
-      document.querySelectorAll('.am-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.am-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          answerMode = btn.dataset.am;
-          renderActiveTask();
-        });
-      });
-
       stepPills.querySelectorAll('.step-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeStep = Number(btn.dataset.step);
@@ -915,7 +835,7 @@
         });
       });
 
-      btnCheck.addEventListener('click', () => evaluateAnswer(answerInput.value, -1));
+      btnCheck.addEventListener('click', () => evaluateAnswer(answerInput.value));
       btnNext.addEventListener('click', advanceNext);
       document.getElementById('btn-new-set').addEventListener('click', loadNewSet);
       document.getElementById('btn-next-set').addEventListener('click', loadNewSet);
@@ -932,7 +852,7 @@
       answerInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           if (stepStates[activeStep] !== null) advanceNext();
-          else evaluateAnswer(answerInput.value, -1);
+          else evaluateAnswer(answerInput.value);
         }
       });
 
@@ -942,11 +862,7 @@
           return;
         }
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-        if (answerMode === 'choice' && stepStates[activeStep] === null && ['1', '2', '3', '4'].includes(e.key)) {
-          const idx = Number(e.key) - 1;
-          const btn = optionsGrid.querySelector(`[data-idx="${idx}"]`);
-          if (btn && !btn.disabled) btn.click();
-        } else if (stepStates[activeStep] !== null && (e.key === 'Enter' || e.key === ' ')) {
+        if (stepStates[activeStep] !== null && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           advanceNext();
         }
