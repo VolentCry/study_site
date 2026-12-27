@@ -507,6 +507,7 @@
   // ==================== СЮЖЕТ 2: ПЛАН УЧАСТКА ====================
 
   // Три геометрически разные конфигурации сетки (все расстояния — точные пифагоровы тройки!)
+  // Три геометрически разные конфигурации сетки с 4-связными дорожками и строгими пифагоровыми тройками (3-4-5)
   const PLOT_TEMPLATES = [
     {
       id: 'plot_A',
@@ -516,24 +517,26 @@
       gateSide: 'снизу',
       gateCells: [5, 7],
       objects: [
-        { num: 1, key: 'house',   name: 'жилой дом',  color: '#dbeafe', stroke: '#1d4ed8', x: 2, y: 1, w: 4, h: 3 },
-        { num: 2, key: 'garage',  name: 'гараж',      color: '#e2e8f0', stroke: '#334155', x: 10, y: 7, w: 4, h: 2 },
-        { num: 3, key: 'bath',    name: 'баня',       color: '#fef3c7', stroke: '#b45309', x: 10, y: 1, w: 3, h: 2 },
-        { num: 4, key: 'shed',    name: 'сарай',      color: '#ede9fe', stroke: '#6d28d9', x: 1, y: 7, w: 2, h: 2 },
-        { num: 5, key: 'greenh',  name: 'теплица',    color: '#dcfce7', stroke: '#15803d', x: 1, y: 5, w: 3, h: 1 },
-        { num: 6, key: 'garden',  name: 'огород',     color: '#fef9c3', stroke: '#a16207', x: 10, y: 4, w: 4, h: 2 },
-        { num: 7, key: 'orchard', name: 'яблони',     color: '#fee2e2', stroke: '#b91c1c', x: 5, y: 5, w: 3, h: 2 }
+        { num: 1, key: 'house',   name: 'жилой дом',  x: 1, y: 1, w: 4, h: 3 },
+        { num: 2, key: 'garage',  name: 'гараж',      x: 9, y: 7, w: 4, h: 2 },
+        { num: 3, key: 'bath',    name: 'баня',       x: 10, y: 1, w: 4, h: 2 },
+        { num: 4, key: 'shed',    name: 'сарай',      x: 1, y: 7, w: 3, h: 2 },
+        { num: 5, key: 'greenh',  name: 'теплица',    x: 10, y: 4, w: 4, h: 1 },
+        { num: 6, key: 'garden',  name: 'огород',     x: 1, y: 5, w: 3, h: 1 },
+        { num: 7, key: 'orchard', name: 'яблони',     x: 6, y: 1, w: 3, h: 2 }
       ],
       paveCells: (function () {
         const s = [];
-        for (let x = 5; x <= 6; x++) for (let y = 7; y <= 9; y++) s.push([x, y]); // въезд от ворот (6)
-        for (let x = 7; x <= 9; x++) for (let y = 7; y <= 8; y++) s.push([x, y]); // площадка перед гаражом (6)
-        for (let x = 6; x <= 9; x++) s.push([x, 3]); // дорожка к бане (4)
-        for (let y = 4; y <= 6; y++) s.push([9, y]); // дорожка вдоль огорода к гаражу (3)
-        for (let y = 4; y <= 6; y++) s.push([4, y]); // дорожка от дома вниз (3) -> итого 22 клетки
+        for (let x = 5; x <= 6; x++) for (let y = 7; y <= 9; y++) s.push([x, y]); // въезд (6)
+        for (let x = 7; x <= 8; x++) for (let y = 7; y <= 8; y++) s.push([x, y]); // площадка перед гаражом (4)
+        for (let y = 3; y <= 6; y++) s.push([5, y]); // главная дорожка вверх к дому (4)
+        for (let x = 6; x <= 10; x++) s.push([x, 3]); // дорожка вдоль яблонь к бане (5)
+        s.push([9, 4]); // подход к теплице (1)
+        s.push([4, 7]); // подход к сараю (1)
+        s.push([4, 5]); // подход к огороду (1) -> итого 22 клетки
         return s;
       })(),
-      descText: 'При въезде на участок справа от ворот находится вымощенная площадка, за ней — гараж. В левом верхнем углу расположен жилой дом. В правом верхнем углу — баня. Ниже бани — огород, а слева от ворот — сарай с теплицей над ним. Ближе к центру участка растут яблони.'
+      descText: 'При въезде на участок через ворота справа расположена вымощенная площадка и гараж, слева — сарай, а выше него — огород. В левом верхнем углу стоит жилой дом, правее него — яблоневые посадки, в правом верхнем углу — баня. Под баней размещена теплица.'
     },
     {
       id: 'plot_B',
@@ -543,25 +546,26 @@
       gateSide: 'снизу',
       gateCells: [7, 9],
       objects: [
-        { num: 1, key: 'house',   name: 'жилой дом',  color: '#dbeafe', stroke: '#1d4ed8', x: 1, y: 1, w: 5, h: 3 },
-        { num: 2, key: 'garage',  name: 'гараж',      color: '#e2e8f0', stroke: '#334155', x: 10, y: 7, w: 4, h: 2 },
-        { num: 3, key: 'bath',    name: 'баня',       color: '#fef3c7', stroke: '#b45309', x: 10, y: 1, w: 4, h: 2 },
-        { num: 4, key: 'shed',    name: 'сарай',      color: '#ede9fe', stroke: '#6d28d9', x: 2, y: 7, w: 3, h: 2 },
-        { num: 5, key: 'greenh',  name: 'теплица',    color: '#dcfce7', stroke: '#15803d', x: 10, y: 4, w: 4, h: 1 },
-        { num: 6, key: 'garden',  name: 'огород',     color: '#fef9c3', stroke: '#a16207', x: 1, y: 5, w: 4, h: 1 },
-        { num: 7, key: 'pond',    name: 'пруд',       color: '#cffafe', stroke: '#0e7490', x: 6, y: 1, w: 2, h: 2 }
+        { num: 1, key: 'house',   name: 'жилой дом',  x: 1, y: 1, w: 5, h: 3 },
+        { num: 2, key: 'garage',  name: 'гараж',      x: 10, y: 7, w: 4, h: 2 },
+        { num: 3, key: 'bath',    name: 'баня',       x: 11, y: 1, w: 4, h: 2 },
+        { num: 4, key: 'shed',    name: 'сарай',      x: 2, y: 7, w: 3, h: 2 },
+        { num: 5, key: 'greenh',  name: 'теплица',    x: 11, y: 4, w: 4, h: 1 },
+        { num: 6, key: 'garden',  name: 'огород',     x: 1, y: 5, w: 4, h: 1 },
+        { num: 7, key: 'pond',    name: 'пруд',       x: 7, y: 1, w: 2, h: 2 }
       ],
       paveCells: (function () {
         const s = [];
         for (let x = 7; x <= 8; x++) for (let y = 7; y <= 9; y++) s.push([x, y]); // въезд (6)
         for (let y = 7; y <= 8; y++) s.push([9, y]); // площадка у гаража (2)
-        for (let y = 4; y <= 6; y++) s.push([6, y]); // дорожка (3)
-        for (let x = 6; x <= 9; x++) s.push([x, 3]); // дорожка к бане (4)
-        for (let y = 4; y <= 6; y++) s.push([9, y]); // дорожка вдоль теплицы (3)
-        for (let x = 5; x <= 6; x++) s.push([x, 7]); // дорожка к сараю (2) -> итого 20 клеток
+        for (let y = 3; y <= 6; y++) s.push([6, y]); // дорожка вверх вдоль дома (4)
+        for (let x = 5; x <= 6; x++) s.push([x, 7]); // подход к сараю (2)
+        for (let x = 7; x <= 11; x++) s.push([x, 3]); // дорожка мимо пруда к бане (5)
+        s.push([10, 4]); // подход к теплице (1)
+        s.push([5, 5]);  // подход к огороду (1) -> итого 21 клетка
         return s;
       })(),
-      descText: 'При въезде на участок через ворота справа расположена площадка и гараж, слева — сарай, над которым находится огород. Жилой дом стоит в левом верхнем углу, рядом с ним правее — пруд. В правом верхнем углу — баня, а чуть ниже неё — теплица.'
+      descText: 'При въезде на участок через ворота справа расположена площадка и гараж, слева — сарай, выше которого находится огород. Жилой дом стоит в левом верхнем углу, правее него — пруд, а в правом верхнем углу — баня с теплицей под ней.'
     },
     {
       id: 'plot_C',
@@ -571,23 +575,24 @@
       gateSide: 'снизу',
       gateCells: [5, 7],
       objects: [
-        { num: 1, key: 'house',   name: 'жилой дом',  color: '#dbeafe', stroke: '#1d4ed8', x: 1, y: 1, w: 4, h: 3 },
-        { num: 2, key: 'garage',  name: 'гараж',      color: '#e2e8f0', stroke: '#334155', x: 9, y: 7, w: 4, h: 2 },
-        { num: 3, key: 'bath',    name: 'баня',       color: '#fef3c7', stroke: '#b45309', x: 9, y: 1, w: 4, h: 2 },
-        { num: 4, key: 'shed',    name: 'сарай',      color: '#ede9fe', stroke: '#6d28d9', x: 1, y: 7, w: 3, h: 2 },
-        { num: 5, key: 'greenh',  name: 'теплица',    color: '#dcfce7', stroke: '#15803d', x: 10, y: 4, w: 3, h: 2 },
-        { num: 6, key: 'orchard', name: 'яблони',     color: '#fee2e2', stroke: '#b91c1c', x: 5, y: 1, w: 3, h: 2 }
+        { num: 1, key: 'house',   name: 'жилой дом',  x: 1, y: 1, w: 4, h: 3 },
+        { num: 2, key: 'garage',  name: 'гараж',      x: 9, y: 7, w: 4, h: 2 },
+        { num: 3, key: 'bath',    name: 'баня',       x: 9, y: 1, w: 4, h: 2 },
+        { num: 4, key: 'shed',    name: 'сарай',      x: 1, y: 7, w: 3, h: 2 },
+        { num: 5, key: 'greenh',  name: 'теплица',    x: 10, y: 4, w: 3, h: 2 },
+        { num: 6, key: 'orchard', name: 'яблони',     x: 6, y: 1, w: 2, h: 2 }
       ],
       paveCells: (function () {
         const s = [];
         for (let x = 5; x <= 6; x++) for (let y = 7; y <= 9; y++) s.push([x, y]); // въезд (6)
-        for (let x = 7; x <= 8; x++) for (let y = 7; y <= 8; y++) s.push([x, y]); // площадка (4)
-        for (let x = 5; x <= 8; x++) s.push([x, 4]); // дорожка (4)
-        for (let y = 5; y <= 6; y++) s.push([7, y]); // ответвление (2)
-        for (let y = 5; y <= 6; y++) s.push([4, y]); // ответвление к дому (2) -> итого 18 клеток
+        for (let x = 7; x <= 8; x++) for (let y = 7; y <= 8; y++) s.push([x, y]); // площадка перед гаражом (4)
+        for (let y = 3; y <= 6; y++) s.push([5, y]); // прямая дорожка вверх к дому (4)
+        for (let x = 6; x <= 9; x++) s.push([x, 3]); // дорожка вдоль яблонь к бане (4)
+        s.push([9, 4]); // подход к теплице (1)
+        s.push([4, 7]); // подход к сараю (1) -> итого 20 клеток
         return s;
       })(),
-      descText: 'Ворота находятся в нижней части плана. Слева от ворот расположен сарай, справа — вымощенная площадка и гараж. Жилой дом находится в левом верхнем углу, правее него — яблоневые посадки, а в правом верхнем углу — баня. Между баней и гаражом стоит теплица.'
+      descText: 'Ворота находятся в нижней части плана. Слева от ворот расположен сарай, справа — вымощенная площадка и гараж. Жилой дом находится в левом верхнем углу, правее него — яблоневые посадки, в правом верхнем углу — баня, а между баней и гаражом стоит теплица.'
     }
   ];
 
@@ -612,76 +617,193 @@
     return pairs;
   }
 
+  function renderPlotObjectDetail(o, rx, ry, rw, rh) {
+    if (o.key === 'house') {
+      // Архитектурная четырёхскатная крыша
+      const inset = Math.min(rw, rh) * 0.28;
+      return `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#d8e1eb" stroke="#263f61" stroke-width="2"/>
+        <line x1="${rx}" y1="${ry}" x2="${rx + inset}" y2="${ry + inset}" stroke="#5b7290" stroke-width="1"/>
+        <line x1="${rx + rw}" y1="${ry}" x2="${rx + rw - inset}" y2="${ry + inset}" stroke="#5b7290" stroke-width="1"/>
+        <line x1="${rx}" y1="${ry + rh}" x2="${rx + inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1"/>
+        <line x1="${rx + rw}" y1="${ry + rh}" x2="${rx + rw - inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1"/>
+        <line x1="${rx + inset}" y1="${ry + inset}" x2="${rx + rw - inset}" y2="${ry + inset}" stroke="#5b7290" stroke-width="1.1"/>
+        <line x1="${rx + inset}" y1="${ry + rh - inset}" x2="${rx + rw - inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1.1"/>
+        <line x1="${rx + inset}" y1="${ry + inset}" x2="${rx + inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1"/>
+        <line x1="${rx + rw - inset}" y1="${ry + inset}" x2="${rx + rw - inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1"/>
+        <rect x="${rx + inset}" y="${ry + inset}" width="${rw - inset * 2}" height="${rh - inset * 2}" fill="#c6d3e1" opacity="0.5"/>
+      `;
+    }
+    if (o.key === 'garage') {
+      let lines = '';
+      for (let gx = rx + 14; gx < rx + rw - 6; gx += 14) {
+        lines += `<line x1="${gx}" y1="${ry + 2}" x2="${gx}" y2="${ry + rh - 2}" stroke="#94a3b8" stroke-width="0.9"/>`;
+      }
+      return `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+        ${lines}
+        <line x1="${rx}" y1="${ry + 10}" x2="${rx}" y2="${ry + rh - 10}" stroke="#0f172a" stroke-width="4.2"/>
+      `;
+    }
+    if (o.key === 'bath') {
+      let planks = '';
+      for (let py = ry + 11; py < ry + rh - 4; py += 11) {
+        planks += `<line x1="${rx + 2}" y1="${py}" x2="${rx + rw - 2}" y2="${py}" stroke="#c2a288" stroke-width="0.9"/>`;
+      }
+      return `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#f0e1d2" stroke="#7c4a2d" stroke-width="2"/>
+        ${planks}
+        <line x1="${rx}" y1="${ry + rh / 2}" x2="${rx + rw}" y2="${ry + rh / 2}" stroke="#9a6848" stroke-width="1.2"/>
+      `;
+    }
+    if (o.key === 'shed') {
+      return `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#e7e4dd" stroke="#57534e" stroke-width="1.9"/>
+        <line x1="${rx}" y1="${ry + rh / 2}" x2="${rx + rw}" y2="${ry + rh / 2}" stroke="#8a8479" stroke-width="1.1"/>
+        <line x1="${rx}" y1="${ry}" x2="${rx + rw}" y2="${ry + rh}" stroke="#b8b2a6" stroke-width="0.8" opacity="0.7"/>
+      `;
+    }
+    if (o.key === 'greenh') {
+      let ribs = '';
+      const step = 18;
+      for (let gx = rx + step; gx < rx + rw - 4; gx += step) {
+        ribs += `<line x1="${gx}" y1="${ry + 1}" x2="${gx}" y2="${ry + rh - 1}" stroke="#64b5aa" stroke-width="1"/>`;
+      }
+      return `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="4" fill="#e4f3f1" stroke="#0f766e" stroke-width="1.8"/>
+        ${ribs}
+      `;
+    }
+    if (o.key === 'garden') {
+      let rows = '';
+      const count = Math.max(2, Math.floor(rh / 12));
+      for (let i = 1; i <= count; i++) {
+        const y = ry + (rh / (count + 1)) * i;
+        rows += `<line x1="${rx + 6}" y1="${y.toFixed(1)}" x2="${rx + rw - 6}" y2="${y.toFixed(1)}" stroke="#8c7a56" stroke-width="2" stroke-linecap="round" stroke-dasharray="10,4"/>`;
+      }
+      return `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#ece7d5" stroke="#7c6844" stroke-width="1.7" stroke-dasharray="5,3"/>
+        ${rows}
+      `;
+    }
+    if (o.key === 'orchard') {
+      const colsT = Math.max(2, Math.round(o.w));
+      const rowsT = Math.max(1, Math.round(o.h));
+      let trees = '';
+      for (let ix = 0; ix < colsT; ix++) {
+        for (let iy = 0; iy < rowsT; iy++) {
+          const tx = rx + (rw / colsT) * (ix + 0.5);
+          const ty = ry + (rh / rowsT) * (iy + 0.5);
+          trees += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8.5" fill="#c7dcbb" stroke="#4f7942" stroke-width="1.1"/>`;
+          trees += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="2" fill="#4f7942" opacity="0.6"/>`;
+        }
+      }
+      return `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="3" fill="#e5efe0" stroke="#4f7942" stroke-width="1.6" stroke-dasharray="5,3"/>
+        ${trees}
+      `;
+    }
+    if (o.key === 'pond') {
+      const cy = ry + rh / 2;
+      return `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="12" fill="#d7eaf8" stroke="#2f6690" stroke-width="1.8"/>
+        <path d="M ${rx + 10} ${cy - 7} Q ${rx + rw * 0.35} ${cy - 12}, ${rx + rw * 0.5} ${cy - 7} T ${rx + rw - 10} ${cy - 7}" fill="none" stroke="#5b93bd" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M ${rx + 12} ${cy + 9} Q ${rx + rw * 0.35} ${cy + 4}, ${rx + rw * 0.5} ${cy + 9} T ${rx + rw - 12} ${cy + 9}" fill="none" stroke="#5b93bd" stroke-width="1.2" stroke-linecap="round"/>
+      `;
+    }
+    return `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/>`;
+  }
+
   function renderPlotSvg(tpl, numMap, cellMeters) {
-    const cell = 28;
-    const pad = 26;
-    const w = tpl.cols * cell + pad * 2;
-    const h = tpl.rows * cell + pad * 2 + 22;
+    const cell = 30;
+    const padX = 24;
+    const padTop = 18;
+    const padBot = 48;
+    const plotW = tpl.cols * cell;
+    const plotH = tpl.rows * cell;
+    const w = plotW + padX * 2;
+    const h = plotH + padTop + padBot;
     const patId = 'plot-grid-' + Math.random().toString(36).slice(2, 8);
     const pavePatId = 'plot-pave-' + Math.random().toString(36).slice(2, 8);
 
+    // Размер одной плитки 1 м × 1 м строго равен 1 / cellMeters от клетки!
+    // При 1 кл. = 2 м: ровно 2×2 = 4 квадратные плитки на клетку (честный подсчёт!)
+    const tilePx = cellMeters === 2 ? cell / 2 : cell;
+
     const paveRects = tpl.paveCells.map(([cx, cy]) => {
-      return `<rect x="${pad + cx * cell}" y="${pad + cy * cell}" width="${cell}" height="${cell}" fill="url(#${pavePatId})" stroke="#94a3b8" stroke-width="0.6"/>`;
+      return `<rect x="${padX + cx * cell}" y="${padTop + cy * cell}" width="${cell}" height="${cell}" fill="url(#${pavePatId})"/>`;
     }).join('');
 
-    const objRects = tpl.objects.map((o) => {
-      const rx = pad + o.x * cell;
-      const ry = pad + o.y * cell;
+    const objGroups = tpl.objects.map((o) => {
+      const rx = padX + o.x * cell;
+      const ry = padTop + o.y * cell;
       const rw = o.w * cell;
       const rh = o.h * cell;
       const labelNum = numMap[o.key];
       const cx = rx + rw / 2;
       const cy = ry + rh / 2;
-      const badgeR = Math.min(13, Math.min(rw, rh) * 0.42);
+      const badgeR = rh <= cell + 2 ? 11.5 : 13;
       return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="3" fill="${o.color}" stroke="${o.stroke}" stroke-width="2"/>
-        <circle cx="${cx}" cy="${cy}" r="${badgeR}" fill="#ffffff" stroke="${o.stroke}" stroke-width="1.5"/>
-        <text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-family="Onest, sans-serif" font-size="${badgeR >= 11 ? 13 : 10.5}" font-weight="800" fill="#1e293b">${labelNum}</text>
+        <g>
+          ${renderPlotObjectDetail(o, rx, ry, rw, rh)}
+          <circle cx="${cx}" cy="${cy}" r="${badgeR}" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+          <text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-family="Onest, sans-serif" font-size="${badgeR <= 12 ? 12 : 13.5}" font-weight="800" fill="#0f172a">${labelNum}</text>
+        </g>
       `;
     }).join('');
 
     // Ворота снизу
-    const gx1 = pad + tpl.gateCells[0] * cell;
-    const gx2 = pad + tpl.gateCells[1] * cell;
-    const gy = pad + tpl.rows * cell;
+    const gx1 = padX + tpl.gateCells[0] * cell;
+    const gx2 = padX + tpl.gateCells[1] * cell;
+    const gy = padTop + plotH;
 
-    // Масштабный отрезок справа снизу
-    const barX = pad + 4;
-    const barY = pad + tpl.rows * cell + 22;
+    // Угловые столбы забора
+    const posts = [
+      [padX, padTop], [padX + plotW, padTop],
+      [padX, gy], [padX + plotW, gy]
+    ].map(([px, py]) => `<rect x="${px - 3.5}" y="${py - 3.5}" width="7" height="7" fill="#1e293b"/>`).join('');
+
+    const legendY = gy + 32;
+    const swatchSize = 20;
+    const swatchTile = cellMeters === 2 ? swatchSize / 2 : swatchSize;
 
     return `<div style="display:flex; justify-content:center;">
-      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="План земельного участка" style="background:#ffffff; border-radius:10px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="План земельного участка" style="background:#ffffff; border-radius:10px; border:1px solid #d4d8df; max-width:100%; height:auto;">
         <defs>
           <pattern id="${patId}" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse">
-            <path d="M ${cell} 0 L 0 0 0 ${cell}" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>
+            <path d="M ${cell} 0 L 0 0 0 ${cell}" fill="none" stroke="#c8d1c2" stroke-width="0.9"/>
           </pattern>
-          <pattern id="${pavePatId}" width="14" height="14" patternUnits="userSpaceOnUse">
-            <rect width="14" height="14" fill="#e2e8f0"/>
-            <path d="M 14 0 L 0 0 0 14 M 7 0 L 7 14 M 0 7 L 14 7" fill="none" stroke="#94a3b8" stroke-width="0.8"/>
+          <pattern id="${pavePatId}" width="${tilePx}" height="${tilePx}" patternUnits="userSpaceOnUse">
+            <rect width="${tilePx}" height="${tilePx}" fill="#ded8c8"/>
+            <path d="M ${tilePx} 0 L 0 0 0 ${tilePx}" fill="none" stroke="#9e9582" stroke-width="0.95"/>
           </pattern>
         </defs>
         <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
-        <!-- Сетка участка -->
-        <rect x="${pad}" y="${pad}" width="${tpl.cols * cell}" height="${tpl.rows * cell}" fill="url(#${patId})"/>
-        <!-- Плитка -->
+        <!-- Газон / территория участка -->
+        <rect x="${padX}" y="${padTop}" width="${plotW}" height="${plotH}" fill="#f3f6ef"/>
+        <rect x="${padX}" y="${padTop}" width="${plotW}" height="${plotH}" fill="url(#${patId})"/>
+        <!-- Тротуарная плитка (точный масштаб 1 м × 1 м) -->
         ${paveRects}
         <!-- Забор -->
-        <rect x="${pad}" y="${pad}" width="${tpl.cols * cell}" height="${tpl.rows * cell}" fill="none" stroke="#1e293b" stroke-width="2.6"/>
+        <rect x="${padX}" y="${padTop}" width="${plotW}" height="${plotH}" fill="none" stroke="#1e293b" stroke-width="2.6"/>
+        ${posts}
         <!-- Ворота -->
-        <line x1="${gx1}" y1="${gy}" x2="${gx2}" y2="${gy}" stroke="#ffffff" stroke-width="4.5"/>
-        <line x1="${gx1}" y1="${gy - 3}" x2="${gx1}" y2="${gy + 3}" stroke="#b7464e" stroke-width="2.5"/>
-        <line x1="${gx2}" y1="${gy - 3}" x2="${gx2}" y2="${gy + 3}" stroke="#b7464e" stroke-width="2.5"/>
+        <line x1="${gx1}" y1="${gy}" x2="${gx2}" y2="${gy}" stroke="#ffffff" stroke-width="5"/>
+        <line x1="${gx1}" y1="${gy - 4}" x2="${gx1}" y2="${gy + 4}" stroke="#b7464e" stroke-width="2.6"/>
+        <line x1="${gx2}" y1="${gy - 4}" x2="${gx2}" y2="${gy + 4}" stroke="#b7464e" stroke-width="2.6"/>
         <text x="${(gx1 + gx2) / 2}" y="${gy + 15}" text-anchor="middle" font-family="Onest, sans-serif" font-size="11" font-weight="700" fill="#b7464e">ворота</text>
         <!-- Объекты -->
-        ${objRects}
-        <!-- Масштаб -->
-        <line x1="${barX}" y1="${barY}" x2="${barX + cell}" y2="${barY}" stroke="#1e293b" stroke-width="2"/>
-        <line x1="${barX}" y1="${barY - 4}" x2="${barX}" y2="${barY + 4}" stroke="#1e293b" stroke-width="1.8"/>
-        <line x1="${barX + cell}" y1="${barY - 4}" x2="${barX + cell}" y2="${barY + 4}" stroke="#1e293b" stroke-width="1.8"/>
-        <text x="${barX + cell + 8}" y="${barY + 4}" font-family="Onest, sans-serif" font-size="11" font-weight="700" fill="#1e293b">1 клетка = ${cellMeters} м</text>
-        <!-- Легенда плитки -->
-        <rect x="${w - pad - 150}" y="${barY - 7}" width="14" height="14" fill="url(#${pavePatId})" stroke="#64748b" stroke-width="1"/>
-        <text x="${w - pad - 130}" y="${barY + 4}" font-family="Onest, sans-serif" font-size="11" font-weight="600" fill="#475569">плитка (1 м × 1 м)</text>
+        ${objGroups}
+        <!-- Нижняя полоса легенды -->
+        <line x1="${padX}" y1="${legendY}" x2="${padX + cell}" y2="${legendY}" stroke="#1e293b" stroke-width="2.2"/>
+        <line x1="${padX}" y1="${legendY - 4.5}" x2="${padX}" y2="${legendY + 4.5}" stroke="#1e293b" stroke-width="2"/>
+        <line x1="${padX + cell}" y1="${legendY - 4.5}" x2="${padX + cell}" y2="${legendY + 4.5}" stroke="#1e293b" stroke-width="2"/>
+        <text x="${padX + cell + 8}" y="${legendY + 4}" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">1 клетка = ${cellMeters} м</text>
+        <g transform="translate(${w - padX - 138}, ${legendY - swatchSize / 2})">
+          <rect width="${swatchSize}" height="${swatchSize}" fill="#ded8c8" stroke="#7c7464" stroke-width="1"/>
+          ${cellMeters === 2 ? `<line x1="${swatchTile}" y1="0" x2="${swatchTile}" y2="${swatchSize}" stroke="#9e9582" stroke-width="1"/><line x1="0" y1="${swatchTile}" x2="${swatchSize}" y2="${swatchTile}" stroke="#9e9582" stroke-width="1"/>` : ''}
+        </g>
+        <text x="${w - padX - 110}" y="${legendY + 4}" font-family="Onest, sans-serif" font-size="11.5" font-weight="600" fill="#334155">плитка 1 м × 1 м</text>
       </svg>
     </div>`;
   }

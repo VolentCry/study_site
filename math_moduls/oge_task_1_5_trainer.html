@@ -203,14 +203,9 @@
     .context-body { display: flex; flex-direction: column; gap: 14px; }
     .context-panel.collapsed .context-body { display: none; }
     .context-text { font-size: 14.2px; line-height: 1.62; color: var(--ink); }
-    .context-svg-wrap { position: relative; cursor: zoom-in; }
+    .context-svg-wrap { position: relative; cursor: zoom-in; border-radius: 12px; transition: box-shadow .18s; }
+    .context-svg-wrap:hover { box-shadow: 0 0 0 2px rgba(38,63,97,.22); }
     .context-svg-wrap svg { display: block; width: 100%; height: auto; }
-    .zoom-hint {
-      position: absolute; right: 10px; bottom: 10px;
-      background: rgba(15,23,42,0.78); color: #ffffff;
-      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
-      pointer-events: none;
-    }
     .context-table-wrap { overflow-x: auto; }
 
     /* TASK STEPPER */
@@ -435,7 +430,8 @@
             <span class="context-badge" id="ctx-badge">Сюжет</span>
             <h2 class="context-title" id="ctx-title">Загрузка…</h2>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="icon-action-btn" id="btn-zoom-svg" title="Увеличить схему">🔍 Увеличить</button>
             <button type="button" class="icon-action-btn" id="btn-toggle-ctx">Свернуть</button>
             <button type="button" class="icon-action-btn" id="btn-new-set" title="Сгенерировать новый вариант 1–5">↻ Новый</button>
           </div>
@@ -444,7 +440,6 @@
           <div class="context-text" id="ctx-text"></div>
           <div class="context-svg-wrap" id="ctx-svg-wrap" title="Нажмите, чтобы увеличить чертёж">
             <div id="ctx-svg"></div>
-            <span class="zoom-hint">🔍 Увеличить</span>
           </div>
           <div class="context-table-wrap" id="ctx-table"></div>
         </div>
@@ -562,6 +557,7 @@
       const ctxText = document.getElementById('ctx-text');
       const ctxSvg = document.getElementById('ctx-svg');
       const ctxSvgWrap = document.getElementById('ctx-svg-wrap');
+      const btnZoomSvg = document.getElementById('btn-zoom-svg');
       const ctxTable = document.getElementById('ctx-table');
       const stepPills = document.getElementById('step-pills');
       const taskNumTag = document.getElementById('task-num-tag');
@@ -654,6 +650,7 @@
         ctxText.innerHTML = currentSet.contextHtml || '';
         ctxSvg.innerHTML = currentSet.svgHtml || '';
         ctxSvgWrap.style.display = currentSet.svgHtml ? 'block' : 'none';
+        btnZoomSvg.style.display = currentSet.svgHtml ? 'inline-flex' : 'none';
         ctxTable.innerHTML = currentSet.tableHtml || '';
         ctxTable.style.display = currentSet.tableHtml ? 'block' : 'none';
       }
@@ -869,11 +866,13 @@
       });
 
       // Zoom modal (закрытие только кнопкой × или Esc)
-      ctxSvgWrap.addEventListener('click', () => {
+      function openZoomModal() {
         if (!currentSet || !currentSet.svgHtml) return;
         zoomContent.innerHTML = currentSet.svgHtml;
         zoomModal.classList.add('open');
-      });
+      }
+      ctxSvgWrap.addEventListener('click', openZoomModal);
+      btnZoomSvg.addEventListener('click', openZoomModal);
       document.getElementById('zoom-close').addEventListener('click', () => zoomModal.classList.remove('open'));
 
       // Cheat sheet
