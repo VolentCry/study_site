@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';var r=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',r);document.documentElement.dataset.theme=r;}catch(e){}})();</script>
+  <title>ОГЭ Информатика №16: программирование на Python · НЕШкола</title>
+  <link rel="canonical" href="https://my-neshkola.ru/inf_moduls/inf_oge_task_16_trainer.html" />
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../css/compact_trainer.css" />
+  <style>
+    .py-editor { width:100%; min-height:200px; padding:14px; border-radius:12px; border:1.5px solid var(--line); background:#0f172a; color:#e2e8f0; font:500 13.5px/1.55 'JetBrains Mono',monospace; resize:vertical; }
+    .py-out { margin-top:10px; padding:10px 14px; border-radius:10px; background:var(--paper-light); border:1px solid var(--line); font:500 13px/1.5 'JetBrains Mono',monospace; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <header class="ct-nav">
+    <a class="ct-brand" href="../pages/informatics.html"><span class="ct-mark">数</span><strong>НЕШкола · Информатика</strong></a>
+    <div class="ct-nav-actions">
+      <a class="ct-nav-btn" href="../pages/informatics.html">← Информатика</a>
+      <button type="button" class="ct-nav-btn" id="theme-toggle-btn">🌙</button>
+    </div>
+  </header>
+  <main class="ct-shell">
+    <div class="ct-head">
+      <span class="ct-kicker">ОГЭ Информатика · №16</span>
+      <h1 class="ct-title">Практикум Python в браузере</h1>
+      <p class="ct-sub">Пишите решение прямо здесь — автопроверка на наборе скрытых тестов (движок Skulpt).</p>
+    </div>
+    <section class="ct-card">
+      <div class="ct-meta">
+        <span class="ct-badge" id="p-idx">Задача 1 из 4</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="ct-ghost" id="p-prev" style="min-height:32px;font-size:12px;">←</button>
+          <button type="button" class="ct-ghost" id="p-next" style="min-height:32px;font-size:12px;">→</button>
+        </div>
+      </div>
+      <h2 id="p-title" style="font-size:1.15rem;margin-bottom:8px;"></h2>
+      <p id="p-desc" style="color:var(--muted);line-height:1.55;margin-bottom:12px;"></p>
+      <textarea id="p-code" class="py-editor" spellcheck="false"></textarea>
+      <div class="ct-actions" style="margin-top:12px;">
+        <button type="button" class="ct-primary" id="p-run">▶ Проверить на тестах</button>
+        <button type="button" class="ct-ghost" id="p-sol-btn">🔍 Показать эталон</button>
+      </div>
+      <div class="ct-fb" id="p-fb"></div>
+      <div class="py-out" id="p-out" style="display:none;"></div>
+      <pre class="py-out" id="p-sol" style="display:none;"></pre>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" defer></script>
+  <script src="../js/math_theme_toggle.js" defer></script>
+  <script src="../js/auth_sync.js"></script>
+  <script>
+    (function () {
+      const TASKS = [
+        {
+          title: 'Сумма чисел, кратных 6',
+          desc: 'Вводится число N, затем N натуральных чисел. Выведите сумму тех из них, которые кратны 6 и оканчиваются на 4.',
+          starter: 'n = int(input())\ns = 0\nfor _ in range(n):\n    x = int(input())\n    # ваш код здесь\nprint(s)',
+          solution: 'n = int(input())\ns = 0\nfor _ in range(n):\n    x = int(input())\n    if x % 6 == 0 and x % 10 == 4:\n        s += x\nprint(s)',
+          tests: [
+            { input: ['4', '24', '12', '54', '14'], expected: '78' },
+            { input: ['3', '6', '18', '20'], expected: '0' }
+          ]
+        },
+        {
+          title: 'Количество чисел до нуля',
+          desc: 'Последовательность натуральных чисел завершается числом 0. Выведите количество чисел, кратных 3 и не кратных 5.',
+          starter: 'cnt = 0\nwhile True:\n    x = int(input())\n    if x == 0:\n        break\n    # ваш код\nprint(cnt)',
+          solution: 'cnt = 0\nwhile True:\n    x = int(input())\n    if x == 0:\n        break\n    if x % 3 == 0 and x % 5 != 0:\n        cnt += 1\nprint(cnt)',
+          tests: [
+            { input: ['3', '15', '9', '10', '6', '0'], expected: '3' },
+            { input: ['15', '30', '2', '0'], expected: '0' }
+          ]
+        },
+        {
+          title: 'Максимум среди кратных 4',
+          desc: 'Вводится N, затем N натуральных чисел. Выведите максимальное число, кратное 4 (гарантируется, что оно есть).',
+          starter: 'n = int(input())\nmx = 0\nfor _ in range(n):\n    x = int(input())\n    # ваш код\nprint(mx)',
+          solution: 'n = int(input())\nmx = 0\nfor _ in range(n):\n    x = int(input())\n    if x % 4 == 0 and x > mx:\n        mx = x\nprint(mx)',
+          tests: [
+            { input: ['5', '12', '35', '40', '8', '19'], expected: '40' },
+            { input: ['3', '7', '16', '4'], expected: '16' }
+          ]
+        },
+        {
+          title: 'Среднее арифметическое двузначных',
+          desc: 'Вводится N, затем N натуральных чисел. Выведите целую часть суммы всех двузначных чётных чисел.',
+          starter: 'n = int(input())\ns = 0\nfor _ in range(n):\n    x = int(input())\n    # ваш код\nprint(s)',
+          solution: 'n = int(input())\ns = 0\nfor _ in range(n):\n    x = int(input())\n    if 10 <= x <= 99 and x % 2 == 0:\n        s += x\nprint(s)',
+          tests: [
+            { input: ['5', '8', '12', '15', '20', '100'], expected: '32' },
+            { input: ['3', '5', '11', '102'], expected: '0' }
+          ]
+        }
+      ];
+
+      let idx = 0;
+      const elIdx = document.getElementById('p-idx'), elTitle = document.getElementById('p-title');
+      const elDesc = document.getElementById('p-desc'), elCode = document.getElementById('p-code');
+      const elFb = document.getElementById('p-fb'), elOut = document.getElementById('p-out'), elSol = document.getElementById('p-sol');
+
+      function load() {
+        const T = TASKS[idx];
+        elIdx.textContent = `Задача ${idx + 1} из ${TASKS.length}`;
+        elTitle.textContent = T.title;
+        elDesc.textContent = T.desc;
+        elCode.value = T.starter;
+        elSol.textContent = T.solution;
+        elSol.style.display = 'none';
+        elOut.style.display = 'none';
+        elFb.className = 'ct-fb'; elFb.textContent = '';
+      }
+
+      function runOne(code, inputLines) {
+        return new Promise((resolve, reject) => {
+          let ptr = 0;
+          let stdout = '';
+          Sk.configure({
+            output: (txt) => { stdout += txt; },
+            read: (f) => {
+              if (!Sk.builtinFiles || !Sk.builtinFiles.files[f]) throw new Error('File not found: ' + f);
+              return Sk.builtinFiles.files[f];
+            },
+            inputfun: () => (ptr < inputLines.length ? inputLines[ptr++] : '0'),
+            inputfunTakesPrompt: true
+          });
+          Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, code, true))
+            .then(() => resolve(stdout.trim()))
+            .catch(err => reject(err));
+        });
+      }
+
+      document.getElementById('p-run').addEventListener('click', async () => {
+        if (typeof window.Sk === 'undefined') {
+          elFb.className = 'ct-fb err';
+          elFb.textContent = 'Интерпретатор Python (Skulpt CDN) недоступен без интернета. Проверьте подключение и обновите страницу.';
+          return;
+        }
+        const T = TASKS[idx];
+        const code = elCode.value;
+        const logs = [];
+        let passed = 0;
+        for (let i = 0; i < T.tests.length; i++) {
+          const tc = T.tests[i];
+          try {
+            const out = await runOne(code, tc.input);
+            const ok = out === tc.expected;
+            if (ok) passed++;
+            logs.push(`Тест ${i + 1}: ${ok ? '✓ ОК' : '✗ Ошибка'} (вывод: "${out}", ожидалось: "${tc.expected}")`);
+          } catch (err) {
+            logs.push(`Тест ${i + 1}: ✗ Ошибка выполнения: ${err.toString()}`);
+          }
+        }
+        elOut.style.display = 'block';
+        elOut.textContent = logs.join('\n');
+        elFb.className = passed === T.tests.length ? 'ct-fb ok' : 'ct-fb err';
+        elFb.textContent = `Пройдено тестов: ${passed} из ${T.tests.length}.`;
+      });
+
+      document.getElementById('p-sol-btn').addEventListener('click', () => {
+        elSol.style.display = elSol.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('p-prev').addEventListener('click', () => { idx = (idx - 1 + TASKS.length) % TASKS.length; load(); });
+      document.getElementById('p-next').addEventListener('click', () => { idx = (idx + 1) % TASKS.length; load(); });
+      load();
+    })();
+  </script>
+</body>
+</html>

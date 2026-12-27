@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';var r=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',r);document.documentElement.dataset.theme=r;}catch(e){}})();</script>
+  <title>ОГЭ Физика: расчётные задачи · НЕШкола</title>
+  <link rel="canonical" href="https://my-neshkola.ru/pages/physics/oge_calc_trainer.html" />
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../../css/compact_trainer.css" />
+</head>
+<body>
+  <header class="ct-nav">
+    <a class="ct-brand" href="oge.html"><span class="ct-mark">数</span><strong>НЕШкола · Физика ОГЭ</strong></a>
+    <div class="ct-nav-actions">
+      <a class="ct-nav-btn" href="oge.html">← Физика ОГЭ</a>
+      <button type="button" class="ct-nav-btn" id="theme-toggle-btn">🌙</button>
+    </div>
+  </header>
+  <main class="ct-shell">
+    <div class="ct-head">
+      <span class="ct-kicker">Физика ОГЭ · Расчётные задачи</span>
+      <h1 class="ct-title">Механика, теплота, электричество, оптика</h1>
+      <p class="ct-sub">Численные задачи с разбором «Дано → СИ → Формула → Ответ».</p>
+    </div>
+    <div id="trainer-app"></div>
+  </main>
+  <script src="../../js/trainer_rank_tracker.js"></script>
+  <script src="../../js/phys_oge_calc_trainer.js"></script>
+  <script src="../../js/compact_trainer_ui.js"></script>
+  <script src="../../js/math_theme_toggle.js" defer></script>
+  <script src="../../js/auth_sync.js"></script>
+  <script>
+    window.mountCompactTrainer({
+      trainerId: 'phys_oge_calc',
+      engine: window.PhysOgeCalcTrainer,
+      placeholder: 'Введите число',
+      cheatHtml: '<strong>Главные формулы:</strong> <code>F = m·a</code>, <code>s = v·t</code>, <code>Q = c·m·Δt</code>, <code>I = U/R</code>, <code>P = U·I</code>, <code>D = 1/F</code>.'
+    });
+  </script>
+</body>
+</html>

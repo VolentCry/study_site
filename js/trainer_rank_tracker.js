@@ -79,6 +79,42 @@
             ]
         },
         {
+            id: 'inf_oge_task_14',
+            name: 'ОГЭ Информатика · Задание №14 (Электронные таблицы)',
+            shortName: 'ОГЭ Инф. №14',
+            subject: 'Информатика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../inf_moduls/inf_oge_task_14_trainer.html',
+            profileUrl: 'inf_moduls/inf_oge_task_14_trainer.html',
+            icon: '📊',
+            description: 'Формулы электронных таблиц: СУММ, СЧЁТЕСЛИ, МАКС и МИН по диапазонам ячеек.',
+            rankTiers: [
+                { min: 25, title: 'Мастер таблиц 👑' },
+                { min: 14, title: 'Аналитик данных 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_calc',
+            name: 'ОГЭ Физика · Расчётные задачи (Часть 1)',
+            shortName: 'Физика · Расчёты',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_calc_trainer.html',
+            profileUrl: 'pages/physics/oge_calc_trainer.html',
+            icon: '🧮',
+            description: 'Расчётные задачи по механике, теплоте, электричеству и оптике с разбором «Дано → СИ → Формула → Ответ».',
+            rankTiers: [
+                { min: 25, title: 'Инженер-физик 👑' },
+                { min: 14, title: 'Эксперт формул 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'coord_plane_6_trainer',
             name: 'Координатная плоскость (6 класс)',
             shortName: 'Координаты 6 кл.',
@@ -1478,6 +1514,8 @@
                 else if (path.includes('mental_math_1_3_trainer')) trainerId = 'mental_math_1_3_trainer';
                 else if (path.includes('oge_task_24_trainer')) trainerId = 'oge_task_24';
                 else if (path.includes('oge_task_25_trainer')) trainerId = 'oge_task_25';
+                else if (path.includes('inf_oge_task_14_trainer')) trainerId = 'inf_oge_task_14';
+                else if (path.includes('oge_calc_trainer')) trainerId = 'phys_oge_calc';
                 else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
                 else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
                 else if (path.includes('oge_task_3_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_3';

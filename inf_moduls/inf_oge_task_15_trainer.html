@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';var r=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',r);document.documentElement.dataset.theme=r;}catch(e){}})();</script>
+  <title>ОГЭ Информатика №15: Исполнитель Робот · НЕШкола</title>
+  <link rel="canonical" href="https://my-neshkola.ru/inf_moduls/inf_oge_task_15_trainer.html" />
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../css/compact_trainer.css" />
+  <style>
+    .robot-grid { display:grid; gap:2px; background:#94a3b8; padding:2px; border-radius:10px; margin:0 auto; width:fit-content; }
+    .robot-cell { width:44px; height:44px; background:#ffffff; position:relative; display:grid; place-items:center; font-size:20px; }
+    .robot-cell.painted { background:#bae6fd; }
+    .robot-cell.target { box-shadow:inset 0 0 0 2px #0284c7; }
+    .robot-cell.wall-r { border-right:4px solid #1e293b; }
+    .robot-cell.wall-b { border-bottom:4px solid #1e293b; }
+    .cmd-bar { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:12px 0; }
+    .code-area { width:100%; min-height:150px; padding:12px; border-radius:10px; border:1.5px solid var(--line); background:var(--paper-light); color:var(--ink); font:600 13.5px/1.5 'JetBrains Mono',monospace; }
+  </style>
+</head>
+<body>
+  <header class="ct-nav">
+    <a class="ct-brand" href="../pages/informatics.html"><span class="ct-mark">数</span><strong>НЕШкола · Информатика</strong></a>
+    <div class="ct-nav-actions">
+      <a class="ct-nav-btn" href="../pages/informatics.html">← Информатика</a>
+      <button type="button" class="ct-nav-btn" id="theme-toggle-btn">🌙</button>
+    </div>
+  </header>
+  <main class="ct-shell">
+    <div class="ct-head">
+      <span class="ct-kicker">ОГЭ Информатика · №15</span>
+      <h1 class="ct-title">Тренажёр «Исполнитель Робот»</h1>
+      <p class="ct-sub">Напиши алгоритм для Робота (команды: <code>вверх</code>, <code>вниз</code>, <code>влево</code>, <code>вправо</code>, <code>закрасить</code>) и закрась все отмеченные клетки, не разбиваясь о стены.</p>
+    </div>
+    <section class="ct-card">
+      <div class="ct-meta">
+        <span class="ct-badge" id="r-level">Уровень 1 из 3</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="ct-ghost" id="r-prev" style="min-height:32px;font-size:12px;">←</button>
+          <button type="button" class="ct-ghost" id="r-next" style="min-height:32px;font-size:12px;">→</button>
+        </div>
+      </div>
+      <p id="r-desc" style="margin-bottom:12px;color:var(--muted);"></p>
+      <div id="r-board"></div>
+      <div class="cmd-bar">
+        <button type="button" class="ct-tool" data-cmd="вверх">↑ вверх</button>
+        <button type="button" class="ct-tool" data-cmd="вниз">↓ вниз</button>
+        <button type="button" class="ct-tool" data-cmd="влево">← влево</button>
+        <button type="button" class="ct-tool" data-cmd="вправо">→ вправо</button>
+        <button type="button" class="ct-tool" data-cmd="закрасить">🎨 закрасить</button>
+      </div>
+      <textarea id="r-code" class="code-area" spellcheck="false" placeholder="Например:&#10;вправо&#10;закрасить&#10;вправо&#10;закрасить"></textarea>
+      <div class="ct-actions" style="margin-top:12px;">
+        <button type="button" class="ct-primary" id="r-run">▶ Запустить и проверить</button>
+        <button type="button" class="ct-ghost" id="r-reset">↻ Сбросить поле</button>
+      </div>
+      <div class="ct-fb" id="r-fb"></div>
+    </section>
+  </main>
+  <script src="../js/math_theme_toggle.js" defer></script>
+  <script src="../js/auth_sync.js"></script>
+  <script>
+    (function () {
+      const LEVELS = [
+        {
+          desc: 'Закрасьте все клетки вдоль вертикальной стены справа (синяя рамка).',
+          rows: 5, cols: 5, start: [0, 2],
+          targets: ['0,2','1,2','2,2','3,2'],
+          wallR: ['0,2','1,2','2,2','3,2'], wallB: []
+        },
+        {
+          desc: 'Обойдите стену снизу и закрасьте отмеченные клетки в нижнем ряду.',
+          rows: 5, cols: 6, start: [2, 1],
+          targets: ['3,1','3,2','3,3','3,4'],
+          wallR: [], wallB: ['2,2','2,3','2,4']
+        },
+        {
+          desc: 'Закрасьте уголок из клеток вдоль горизонтальной и вертикальной стен.',
+          rows: 6, cols: 6, start: [1, 1],
+          targets: ['1,1','1,2','1,3','2,3','3,3'],
+          wallR: ['1,3','2,3','3,3'], wallB: ['1,1','1,2']
+        }
+      ];
+      let lvlIdx = 0;
+      let pos = [0, 0];
+      let painted = new Set();
+
+      const elBoard = document.getElementById('r-board');
+      const elDesc = document.getElementById('r-desc');
+      const elLvl = document.getElementById('r-level');
+      const elCode = document.getElementById('r-code');
+      const elFb = document.getElementById('r-fb');
+
+      function resetState() {
+        const L = LEVELS[lvlIdx];
+        pos = [...L.start];
+        painted = new Set();
+        elLvl.textContent = `Уровень ${lvlIdx + 1} из ${LEVELS.length}`;
+        elDesc.textContent = L.desc;
+        elFb.className = 'ct-fb'; elFb.textContent = '';
+        renderBoard();
+      }
+
+      function renderBoard() {
+        const L = LEVELS[lvlIdx];
+        const tSet = new Set(L.targets);
+        const wR = new Set(L.wallR), wB = new Set(L.wallB);
+        let html = `<div class="robot-grid" style="grid-template-columns:repeat(${L.cols},44px);">`;
+        for (let r = 0; r < L.rows; r++) {
+          for (let c = 0; c < L.cols; c++) {
+            const k = `${r},${c}`;
+            const cls = ['robot-cell'];
+            if (painted.has(k)) cls.push('painted');
+            if (tSet.has(k)) cls.push('target');
+            if (wR.has(k)) cls.push('wall-r');
+            if (wB.has(k)) cls.push('wall-b');
+            const content = (pos[0] === r && pos[1] === c) ? '🤖' : '';
+            html += `<div class="${cls.join(' ')}">${content}</div>`;
+          }
+        }
+        html += '</div>';
+        elBoard.innerHTML = html;
+      }
+
+      function hasWall(r, c, nr, nc) {
+        const L = LEVELS[lvlIdx];
+        if (nr < 0 || nr >= L.rows || nc < 0 || nc >= L.cols) return true;
+        if (nc === c + 1 && L.wallR.includes(`${r},${c}`)) return true;
+        if (nc === c - 1 && L.wallR.includes(`${r},${nc}`)) return true;
+        if (nr === r + 1 && L.wallB.includes(`${r},${c}`)) return true;
+        if (nr === r - 1 && L.wallB.includes(`${nr},${c}`)) return true;
+        return false;
+      }
+
+      function runProgram() {
+        resetState();
+        const L = LEVELS[lvlIdx];
+        const lines = elCode.value.split('\n').map(s => s.trim().toLowerCase()).filter(Boolean);
+        if (lines.length === 0) {
+          elFb.className = 'ct-fb err'; elFb.textContent = 'Введите хотя бы одну команду!';
+          return;
+        }
+        for (let i = 0; i < lines.length; i++) {
+          const cmd = lines[i];
+          const [r, c] = pos;
+          let nr = r, nc = c;
+          if (cmd === 'вверх') nr--;
+          else if (cmd === 'вниз') nr++;
+          else if (cmd === 'влево') nc--;
+          else if (cmd === 'вправо') nc++;
+          else if (cmd === 'закрасить') { painted.add(`${r},${c}`); continue; }
+          else {
+            elFb.className = 'ct-fb err'; elFb.textContent = `Неизвестная команда на строке ${i + 1}: «${cmd}»`;
+            renderBoard(); return;
+          }
+          if (hasWall(r, c, nr, nc)) {
+            elFb.className = 'ct-fb err'; elFb.textContent = `Столкновение со стеной на строке ${i + 1} («${cmd}»)!`;
+            renderBoard(); return;
+          }
+          pos = [nr, nc];
+        }
+        renderBoard();
+        const targetSet = new Set(L.targets);
+        const exact = painted.size === targetSet.size && L.targets.every(k => painted.has(k));
+        if (exact) {
+          elFb.className = 'ct-fb ok'; elFb.textContent = 'Отлично! Все нужные клетки закрашены без единой лишней.';
+        } else {
+          elFb.className = 'ct-fb err'; elFb.textContent = `Закрашено ${painted.size} из ${targetSet.size} клеток — проверьте лишние или пропущенные.`;
+        }
+      }
+
+      document.querySelectorAll('button[data-cmd]').forEach(b => {
+        b.addEventListener('click', () => {
+          elCode.value += (elCode.value && !elCode.value.endsWith('\n') ? '\n' : '') + b.dataset.cmd + '\n';
+          elCode.focus();
+        });
+      });
+      document.getElementById('r-run').addEventListener('click', runProgram);
+      document.getElementById('r-reset').addEventListener('click', resetState);
+      document.getElementById('r-prev').addEventListener('click', () => { lvlIdx = (lvlIdx - 1 + LEVELS.length) % LEVELS.length; resetState(); });
+      document.getElementById('r-next').addEventListener('click', () => { lvlIdx = (lvlIdx + 1) % LEVELS.length; resetState(); });
+      resetState();
+    })();
+  </script>
+</body>
+</html>
