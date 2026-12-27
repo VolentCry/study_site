@@ -504,112 +504,161 @@
     };
   }
 
-  // ==================== СЮЖЕТ 2: ПЛАН УЧАСТКА ====================
+  // ==================== СЮЖЕТ 2: ПЛАН УЧАСТКА (в стиле ФИПИ / Решу ОГЭ) ====================
 
-  // Три геометрически разные конфигурации сетки (все расстояния — точные пифагоровы тройки!)
-  // Три геометрически разные конфигурации сетки с 4-связными дорожками и строгими пифагоровыми тройками (3-4-5)
+  // Вспомогательные функции для объектов из 1 или нескольких прямоугольников (в т.ч. Г-образного дома)
+  function getObjRects(o) {
+    return Array.isArray(o.rects) ? o.rects : [{ x: o.x, y: o.y, w: o.w, h: o.h }];
+  }
+
+  function getObjCellsArea(o) {
+    return getObjRects(o).reduce((sum, r) => sum + r.w * r.h, 0);
+  }
+
+  function buildTileList(rectSpecs) {
+    // rectSpecs: [[tx, ty, tw, th], ...] в единицах плитки 1 м × 1 м (1 клетка = 2×2 плитки!)
+    const seen = new Set();
+    const out = [];
+    for (const [tx, ty, tw, th] of rectSpecs) {
+      for (let x = tx; x < tx + tw; x++) {
+        for (let y = ty; y < ty + th; y++) {
+          const k = x + ',' + y;
+          if (!seen.has(k)) {
+            seen.add(k);
+            out.push([x, y]);
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function getObjPolygonPoints(o, ox, oy, cell) {
+    const rects = getObjRects(o);
+    if (rects.length === 1) {
+      const r = rects[0];
+      return `${ox + r.x * cell},${oy + r.y * cell} ${ox + (r.x + r.w) * cell},${oy + r.y * cell} ${ox + (r.x + r.w) * cell},${oy + (r.y + r.h) * cell} ${ox + r.x * cell},${oy + (r.y + r.h) * cell}`;
+    }
+    if (o.poly) {
+      return o.poly.map(([px, py]) => `${ox + px * cell},${oy + py * cell}`).join(' ');
+    }
+    return '';
+  }
+
+  // Классические шаблоны ФИПИ: сторона клетки = 2 м, плитка 1 м × 1 м (ровно 2×2 плитки в клетке, дорожки шириной 1 м!)
   const PLOT_TEMPLATES = [
     {
       id: 'plot_A',
       cols: 15,
       rows: 10,
       cellMeters: 2,
-      gateSide: 'снизу',
-      gateCells: [5, 7],
+      gateCells: [6, 8],
       objects: [
-        { num: 1, key: 'house',   name: 'жилой дом',  x: 1, y: 1, w: 4, h: 3 },
-        { num: 2, key: 'garage',  name: 'гараж',      x: 9, y: 7, w: 4, h: 2 },
-        { num: 3, key: 'bath',    name: 'баня',       x: 10, y: 1, w: 4, h: 2 },
-        { num: 4, key: 'shed',    name: 'сарай',      x: 1, y: 7, w: 3, h: 2 },
-        { num: 5, key: 'greenh',  name: 'теплица',    x: 10, y: 4, w: 4, h: 1 },
-        { num: 6, key: 'garden',  name: 'огород',     x: 1, y: 5, w: 3, h: 1 },
-        { num: 7, key: 'orchard', name: 'яблони',     x: 6, y: 1, w: 3, h: 2 }
+        {
+          key: 'house', name: 'жилой дом', kind: 'building',
+          rects: [{ x: 8, y: 1, w: 5, h: 3 }, { x: 8, y: 4, w: 2, h: 1 }],
+          poly: [[8, 1], [13, 1], [13, 4], [10, 4], [10, 5], [8, 5]],
+          badge: [10.5, 2.5]
+        },
+        { key: 'garden',  name: 'огород',     kind: 'dashed_area', x: 0, y: 0, w: 6, h: 3, badge: [5.0, 0.9], carrots: [[4.5, 2.25], [5.2, 2.25]] },
+        { key: 'greenh',  name: 'теплица',    kind: 'building',    x: 1, y: 1, w: 3, h: 1, badge: [2.5, 1.5] },
+        { key: 'bath',    name: 'баня',       kind: 'building',    x: 1, y: 4, w: 2, h: 3, badge: [2.0, 5.5] },
+        { key: 'shed',    name: 'сарай',      kind: 'building',    x: 0, y: 8, w: 4, h: 2, badge: [2.0, 9.0] },
+        { key: 'garage',  name: 'гараж',      kind: 'building',    x: 12, y: 5, w: 2, h: 4, badge: [13.0, 7.0] },
+        { key: 'orchard', name: 'яблони',     kind: 'orchard',     x: 9, y: 5, w: 3, h: 3, badge: [9.8, 6.8], trees: [[10.6, 5.4], [11.5, 5.8], [11.1, 6.9]] }
       ],
-      paveCells: (function () {
-        const s = [];
-        for (let x = 5; x <= 6; x++) for (let y = 7; y <= 9; y++) s.push([x, y]); // въезд (6)
-        for (let x = 7; x <= 8; x++) for (let y = 7; y <= 8; y++) s.push([x, y]); // площадка перед гаражом (4)
-        for (let y = 3; y <= 6; y++) s.push([5, y]); // главная дорожка вверх к дому (4)
-        for (let x = 6; x <= 10; x++) s.push([x, 3]); // дорожка вдоль яблонь к бане (5)
-        s.push([9, 4]); // подход к теплице (1)
-        s.push([4, 7]); // подход к сараю (1)
-        s.push([4, 5]); // подход к огороду (1) -> итого 22 клетки
-        return s;
-      })(),
-      descText: 'При въезде на участок через ворота справа расположена вымощенная площадка и гараж, слева — сарай, а выше него — огород. В левом верхнем углу стоит жилой дом, правее него — яблоневые посадки, в правом верхнем углу — баня. Под баней размещена теплица.'
+      paveTiles: buildTileList([
+        [8, 16, 14, 4],  // площадка перед воротами (14×4 = 56)
+        [10, 6, 1, 10],  // вертикальная дорожка к огороду (ширина 1 м = 10)
+        [6, 11, 10, 1],  // горизонтальная дорожка от бани (9 новых)
+        [15, 8, 1, 8]    // вертикальная дорожка к жилому дому (8 новых)
+      ]),
+      descText: 'Ворота находятся в нижней части плана. Сразу при въезде расположена вымощенная площадка. Слева от ворот (в левом нижнем углу) стоит сарай, выше него — баня, а в левом верхнем углу пунктиром отмечен огород, на территории которого построена теплица. В правой верхней части участка — большой Г-образный жилой дом, ниже него растут яблони, а справа у забора стоит гараж.'
     },
     {
       id: 'plot_B',
-      cols: 16,
-      rows: 10,
-      cellMeters: 2,
-      gateSide: 'снизу',
-      gateCells: [7, 9],
-      objects: [
-        { num: 1, key: 'house',   name: 'жилой дом',  x: 1, y: 1, w: 5, h: 3 },
-        { num: 2, key: 'garage',  name: 'гараж',      x: 10, y: 7, w: 4, h: 2 },
-        { num: 3, key: 'bath',    name: 'баня',       x: 11, y: 1, w: 4, h: 2 },
-        { num: 4, key: 'shed',    name: 'сарай',      x: 2, y: 7, w: 3, h: 2 },
-        { num: 5, key: 'greenh',  name: 'теплица',    x: 11, y: 4, w: 4, h: 1 },
-        { num: 6, key: 'garden',  name: 'огород',     x: 1, y: 5, w: 4, h: 1 },
-        { num: 7, key: 'pond',    name: 'пруд',       x: 7, y: 1, w: 2, h: 2 }
-      ],
-      paveCells: (function () {
-        const s = [];
-        for (let x = 7; x <= 8; x++) for (let y = 7; y <= 9; y++) s.push([x, y]); // въезд (6)
-        for (let y = 7; y <= 8; y++) s.push([9, y]); // площадка у гаража (2)
-        for (let y = 3; y <= 6; y++) s.push([6, y]); // дорожка вверх вдоль дома (4)
-        for (let x = 5; x <= 6; x++) s.push([x, 7]); // подход к сараю (2)
-        for (let x = 7; x <= 11; x++) s.push([x, 3]); // дорожка мимо пруда к бане (5)
-        s.push([10, 4]); // подход к теплице (1)
-        s.push([5, 5]);  // подход к огороду (1) -> итого 21 клетка
-        return s;
-      })(),
-      descText: 'При въезде на участок через ворота справа расположена площадка и гараж, слева — сарай, выше которого находится огород. Жилой дом стоит в левом верхнем углу, правее него — пруд, а в правом верхнем углу — баня с теплицей под ней.'
-    },
-    {
-      id: 'plot_C',
       cols: 14,
       rows: 10,
       cellMeters: 2,
-      gateSide: 'снизу',
       gateCells: [5, 7],
       objects: [
-        { num: 1, key: 'house',   name: 'жилой дом',  x: 1, y: 1, w: 4, h: 3 },
-        { num: 2, key: 'garage',  name: 'гараж',      x: 9, y: 7, w: 4, h: 2 },
-        { num: 3, key: 'bath',    name: 'баня',       x: 9, y: 1, w: 4, h: 2 },
-        { num: 4, key: 'shed',    name: 'сарай',      x: 1, y: 7, w: 3, h: 2 },
-        { num: 5, key: 'greenh',  name: 'теплица',    x: 10, y: 4, w: 3, h: 2 },
-        { num: 6, key: 'orchard', name: 'яблони',     x: 6, y: 1, w: 2, h: 2 }
+        { key: 'house',   name: 'жилой дом',  kind: 'building',    x: 1, y: 1, w: 4, h: 3, badge: [3.0, 2.5] },
+        { key: 'orchard', name: 'яблони',     kind: 'orchard',     x: 6, y: 1, w: 3, h: 3, badge: [7.0, 2.8], trees: [[6.8, 1.5], [7.9, 1.8], [8.3, 2.9]] },
+        { key: 'bath',    name: 'баня',       kind: 'building',    x: 10, y: 1, w: 3, h: 2, badge: [11.5, 2.0] },
+        { key: 'garden',  name: 'огород',     kind: 'dashed_area', x: 10, y: 3, w: 4, h: 3, badge: [13.25, 3.6], carrots: [[10.7, 5.48], [11.4, 5.48]] },
+        { key: 'greenh',  name: 'теплица',    kind: 'building',    x: 11, y: 4, w: 2, h: 1, badge: [12.0, 4.5] },
+        { key: 'shed',    name: 'сарай',      kind: 'building',    x: 0, y: 8, w: 3, h: 2, badge: [1.5, 9.0] },
+        { key: 'garage',  name: 'гараж',      kind: 'building',    x: 9, y: 7, w: 4, h: 2, badge: [11.0, 8.0] }
       ],
-      paveCells: (function () {
-        const s = [];
-        for (let x = 5; x <= 6; x++) for (let y = 7; y <= 9; y++) s.push([x, y]); // въезд (6)
-        for (let x = 7; x <= 8; x++) for (let y = 7; y <= 8; y++) s.push([x, y]); // площадка перед гаражом (4)
-        for (let y = 3; y <= 6; y++) s.push([5, y]); // прямая дорожка вверх к дому (4)
-        for (let x = 6; x <= 9; x++) s.push([x, 3]); // дорожка вдоль яблонь к бане (4)
-        s.push([9, 4]); // подход к теплице (1)
-        s.push([4, 7]); // подход к сараю (1) -> итого 20 клеток
-        return s;
-      })(),
-      descText: 'Ворота находятся в нижней части плана. Слева от ворот расположен сарай, справа — вымощенная площадка и гараж. Жилой дом находится в левом верхнем углу, правее него — яблоневые посадки, в правом верхнем углу — баня, а между баней и гаражом стоит теплица.'
+      paveTiles: buildTileList([
+        [6, 16, 12, 4],  // площадка перед воротами и гаражом (12×4 = 48)
+        [10, 8, 1, 8],   // вертикальная дорожка от площадки вверх (8)
+        [10, 8, 10, 1],  // горизонтальная дорожка вправо к огороду (9 новых)
+        [7, 8, 3, 1],    // влево к дому (3 новых)
+        [19, 6, 1, 2]    // подход к бане (2 новых)
+      ]),
+      descText: 'Ворота находятся в нижней части плана. Слева от ворот расположен сарай, справа — гараж с вымощенной площадкой перед ним. В левом верхнем углу стоит жилой дом, правее него растут яблони, а в правом верхнем углу — баня. Под баней пунктиром отмечен огород с теплицей внутри.'
+    },
+    {
+      id: 'plot_C',
+      cols: 15,
+      rows: 10,
+      cellMeters: 2,
+      gateCells: [6, 8],
+      objects: [
+        {
+          key: 'house', name: 'жилой дом', kind: 'building',
+          rects: [{ x: 1, y: 1, w: 4, h: 3 }, { x: 1, y: 4, w: 2, h: 1 }],
+          poly: [[1, 1], [5, 1], [5, 4], [3, 4], [3, 5], [1, 5]],
+          badge: [3.0, 2.5]
+        },
+        { key: 'pond',    name: 'пруд',       kind: 'pond',        x: 6, y: 1, w: 3, h: 2, badge: [7.5, 2.0] },
+        { key: 'bath',    name: 'баня',       kind: 'building',    x: 10, y: 1, w: 4, h: 2, badge: [12.0, 2.0] },
+        { key: 'garden',  name: 'огород',     kind: 'dashed_area', x: 10, y: 3, w: 5, h: 3, badge: [13.9, 4.0], carrots: [[10.7, 5.48], [11.4, 5.48]] },
+        { key: 'greenh',  name: 'теплица',    kind: 'building',    x: 11, y: 4, w: 2, h: 1, badge: [12.0, 4.5] },
+        { key: 'shed',    name: 'сарай',      kind: 'building',    x: 0, y: 8, w: 3, h: 2, badge: [1.5, 9.0] },
+        { key: 'garage',  name: 'гараж',      kind: 'building',    x: 9, y: 7, w: 4, h: 2, badge: [11.0, 8.0] }
+      ],
+      paveTiles: buildTileList([
+        [6, 16, 12, 4],  // площадка от сарая до гаража (12×4 = 48)
+        [10, 8, 1, 8],   // центральная вертикальная дорожка (8)
+        [10, 8, 10, 1],  // горизонтальная дорожка вправо к огороду (9 новых)
+        [6, 8, 4, 1],    // влево к дому (4 новых)
+        [19, 6, 1, 2]    // подход к бане (2 новых)
+      ]),
+      descText: 'Ворота находятся в нижней части плана. Слева от ворот стоит сарай, справа — вымощенная площадка и гараж. В левом верхнем углу расположен Г-образный жилой дом, правее него — пруд, в правом верхнем углу — баня. Ниже бани пунктиром отмечен огород, внутри которого стоит теплица.'
     }
   ];
 
-  // Поиск строгих пифагоровых пар между ближайшими углами объектов
+  // Поиск строгих пифагоровых пар между ближайшими углами (поддерживает Г-образные объекты!)
   function findExactPythagoreanPairs(objects) {
     const pairs = [];
-    for (let i = 0; i < objects.length; i++) {
-      for (let j = i + 1; j < objects.length; j++) {
-        const a = objects[i];
-        const b = objects[j];
-        const dx = Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w));
-        const dy = Math.max(0, b.y - (a.y + a.h), a.y - (b.y + b.h));
-        if (dx > 0 && dy > 0) {
-          const sq = dx * dx + dy * dy;
-          const d = Math.round(Math.sqrt(sq));
-          if (d * d === sq) {
-            pairs.push({ a, b, dx, dy, distCells: d });
+    const solid = objects.filter((o) => o.kind === 'building');
+    for (let i = 0; i < solid.length; i++) {
+      for (let j = i + 1; j < solid.length; j++) {
+        const a = solid[i];
+        const b = solid[j];
+        const raList = getObjRects(a);
+        const rbList = getObjRects(b);
+        let bestDistSq = Infinity;
+        let bestDx = 0;
+        let bestDy = 0;
+        for (const ra of raList) {
+          for (const rb of rbList) {
+            const dx = Math.max(0, rb.x - (ra.x + ra.w), ra.x - (rb.x + rb.w));
+            const dy = Math.max(0, rb.y - (ra.y + ra.h), ra.y - (rb.y + rb.h));
+            const dSq = dx * dx + dy * dy;
+            if (dSq < bestDistSq) {
+              bestDistSq = dSq;
+              bestDx = dx;
+              bestDy = dy;
+            }
+          }
+        }
+        if (bestDx > 0 && bestDy > 0) {
+          const d = Math.round(Math.sqrt(bestDistSq));
+          if (d * d === bestDistSq) {
+            pairs.push({ a, b, dx: bestDx, dy: bestDy, distCells: d });
           }
         }
       }
@@ -617,200 +666,162 @@
     return pairs;
   }
 
-  function renderPlotObjectDetail(o, rx, ry, rw, rh) {
-    if (o.key === 'house') {
-      // Архитектурная четырёхскатная крыша
-      const inset = Math.min(rw, rh) * 0.28;
-      return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#d8e1eb" stroke="#263f61" stroke-width="2"/>
-        <line x1="${rx}" y1="${ry}" x2="${rx + inset}" y2="${ry + inset}" stroke="#5b7290" stroke-width="1"/>
-        <line x1="${rx + rw}" y1="${ry}" x2="${rx + rw - inset}" y2="${ry + inset}" stroke="#5b7290" stroke-width="1"/>
-        <line x1="${rx}" y1="${ry + rh}" x2="${rx + inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1"/>
-        <line x1="${rx + rw}" y1="${ry + rh}" x2="${rx + rw - inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1"/>
-        <line x1="${rx + inset}" y1="${ry + inset}" x2="${rx + rw - inset}" y2="${ry + inset}" stroke="#5b7290" stroke-width="1.1"/>
-        <line x1="${rx + inset}" y1="${ry + rh - inset}" x2="${rx + rw - inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1.1"/>
-        <line x1="${rx + inset}" y1="${ry + inset}" x2="${rx + inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1"/>
-        <line x1="${rx + rw - inset}" y1="${ry + inset}" x2="${rx + rw - inset}" y2="${ry + rh - inset}" stroke="#5b7290" stroke-width="1"/>
-        <rect x="${rx + inset}" y="${ry + inset}" width="${rw - inset * 2}" height="${rh - inset * 2}" fill="#c6d3e1" opacity="0.5"/>
-      `;
-    }
-    if (o.key === 'garage') {
-      let lines = '';
-      for (let gx = rx + 14; gx < rx + rw - 6; gx += 14) {
-        lines += `<line x1="${gx}" y1="${ry + 2}" x2="${gx}" y2="${ry + rh - 2}" stroke="#94a3b8" stroke-width="0.9"/>`;
-      }
-      return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
-        ${lines}
-        <line x1="${rx}" y1="${ry + 10}" x2="${rx}" y2="${ry + rh - 10}" stroke="#0f172a" stroke-width="4.2"/>
-      `;
-    }
-    if (o.key === 'bath') {
-      let planks = '';
-      for (let py = ry + 11; py < ry + rh - 4; py += 11) {
-        planks += `<line x1="${rx + 2}" y1="${py}" x2="${rx + rw - 2}" y2="${py}" stroke="#c2a288" stroke-width="0.9"/>`;
-      }
-      return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#f0e1d2" stroke="#7c4a2d" stroke-width="2"/>
-        ${planks}
-        <line x1="${rx}" y1="${ry + rh / 2}" x2="${rx + rw}" y2="${ry + rh / 2}" stroke="#9a6848" stroke-width="1.2"/>
-      `;
-    }
-    if (o.key === 'shed') {
-      return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#e7e4dd" stroke="#57534e" stroke-width="1.9"/>
-        <line x1="${rx}" y1="${ry + rh / 2}" x2="${rx + rw}" y2="${ry + rh / 2}" stroke="#8a8479" stroke-width="1.1"/>
-        <line x1="${rx}" y1="${ry}" x2="${rx + rw}" y2="${ry + rh}" stroke="#b8b2a6" stroke-width="0.8" opacity="0.7"/>
-      `;
-    }
-    if (o.key === 'greenh') {
-      let ribs = '';
-      const step = 18;
-      for (let gx = rx + step; gx < rx + rw - 4; gx += step) {
-        ribs += `<line x1="${gx}" y1="${ry + 1}" x2="${gx}" y2="${ry + rh - 1}" stroke="#64b5aa" stroke-width="1"/>`;
-      }
-      return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="4" fill="#e4f3f1" stroke="#0f766e" stroke-width="1.8"/>
-        ${ribs}
-      `;
-    }
-    if (o.key === 'garden') {
-      let rows = '';
-      const count = Math.max(2, Math.floor(rh / 12));
-      for (let i = 1; i <= count; i++) {
-        const y = ry + (rh / (count + 1)) * i;
-        rows += `<line x1="${rx + 6}" y1="${y.toFixed(1)}" x2="${rx + rw - 6}" y2="${y.toFixed(1)}" stroke="#8c7a56" stroke-width="2" stroke-linecap="round" stroke-dasharray="10,4"/>`;
-      }
-      return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#ece7d5" stroke="#7c6844" stroke-width="1.7" stroke-dasharray="5,3"/>
-        ${rows}
-      `;
-    }
-    if (o.key === 'orchard') {
-      const colsT = Math.max(2, Math.round(o.w));
-      const rowsT = Math.max(1, Math.round(o.h));
-      let trees = '';
-      for (let ix = 0; ix < colsT; ix++) {
-        for (let iy = 0; iy < rowsT; iy++) {
-          const tx = rx + (rw / colsT) * (ix + 0.5);
-          const ty = ry + (rh / rowsT) * (iy + 0.5);
-          trees += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8.5" fill="#c7dcbb" stroke="#4f7942" stroke-width="1.1"/>`;
-          trees += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="2" fill="#4f7942" opacity="0.6"/>`;
-        }
-      }
-      return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="3" fill="#e5efe0" stroke="#4f7942" stroke-width="1.6" stroke-dasharray="5,3"/>
-        ${trees}
-      `;
-    }
-    if (o.key === 'pond') {
-      const cy = ry + rh / 2;
-      return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="12" fill="#d7eaf8" stroke="#2f6690" stroke-width="1.8"/>
-        <path d="M ${rx + 10} ${cy - 7} Q ${rx + rw * 0.35} ${cy - 12}, ${rx + rw * 0.5} ${cy - 7} T ${rx + rw - 10} ${cy - 7}" fill="none" stroke="#5b93bd" stroke-width="1.2" stroke-linecap="round"/>
-        <path d="M ${rx + 12} ${cy + 9} Q ${rx + rw * 0.35} ${cy + 4}, ${rx + rw * 0.5} ${cy + 9} T ${rx + rw - 12} ${cy + 9}" fill="none" stroke="#5b93bd" stroke-width="1.2" stroke-linecap="round"/>
-      `;
-    }
-    return `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/>`;
+  function renderTreeSvg(cx, cy, scale) {
+    const s = scale || 1;
+    return `
+      <g transform="translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${s})">
+        <path d="M 0 11 L 0 2" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 0 5 L -4 2 M 0 4 L 4 1" stroke="#111827" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="0" cy="-3" r="5.5" fill="#111827"/>
+        <circle cx="-5.2" cy="-1.2" r="4.2" fill="#111827"/>
+        <circle cx="5.2" cy="-1.5" r="4.2" fill="#111827"/>
+        <circle cx="-2.6" cy="-6.8" r="3.6" fill="#111827"/>
+        <circle cx="2.8" cy="-6.5" r="3.4" fill="#111827"/>
+      </g>
+    `;
+  }
+
+  function renderCarrotSvg(cx, cy, scale) {
+    const s = scale || 1;
+    return `
+      <g transform="translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${s})">
+        <path d="M -2.8 -3 L 2.8 -3 L 0 9 Z" fill="#111827"/>
+        <path d="M 0 -3 L -3.5 -8 M 0 -3 L 0 -9.5 M 0 -3 L 3.5 -8" stroke="#111827" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+    `;
   }
 
   function renderPlotSvg(tpl, numMap, cellMeters) {
-    const cell = 30;
-    const padX = 24;
+    const cell = 28;
+    const tilePx = cell / 2; // 14px = ровно 1 м при 1 кл. = 2 м
+    const padLeft = 22;
     const padTop = 18;
-    const padBot = 48;
+    const padBottom = 38;
+    const legendW = 148;
     const plotW = tpl.cols * cell;
     const plotH = tpl.rows * cell;
-    const w = plotW + padX * 2;
-    const h = plotH + padTop + padBot;
-    const patId = 'plot-grid-' + Math.random().toString(36).slice(2, 8);
-    const pavePatId = 'plot-pave-' + Math.random().toString(36).slice(2, 8);
+    const w = padLeft + plotW + legendW;
+    const h = padTop + plotH + padBottom;
+    const ox = padLeft;
+    const oy = padTop;
+    const gridId = 'fipi-grid-' + Math.random().toString(36).slice(2, 8);
 
-    // Размер одной плитки 1 м × 1 м строго равен 1 / cellMeters от клетки!
-    // При 1 кл. = 2 м: ровно 2×2 = 4 квадратные плитки на клетку (честный подсчёт!)
-    const tilePx = cellMeters === 2 ? cell / 2 : cell;
-
-    const paveRects = tpl.paveCells.map(([cx, cy]) => {
-      return `<rect x="${padX + cx * cell}" y="${padTop + cy * cell}" width="${cell}" height="${cell}" fill="url(#${pavePatId})"/>`;
+    // 1. Отдельные квадратные плитки 1 м × 1 м (точно по сетке!)
+    const tileRects = tpl.paveTiles.map(([tx, ty]) => {
+      return `<rect x="${ox + tx * tilePx}" y="${oy + ty * tilePx}" width="${tilePx}" height="${tilePx}" fill="#f5a855" stroke="#ffffff" stroke-width="1.15"/>`;
     }).join('');
 
-    const objGroups = tpl.objects.map((o) => {
-      const rx = padX + o.x * cell;
-      const ry = padTop + o.y * cell;
-      const rw = o.w * cell;
-      const rh = o.h * cell;
-      const labelNum = numMap[o.key];
-      const cx = rx + rw / 2;
-      const cy = ry + rh / 2;
-      const badgeR = rh <= cell + 2 ? 11.5 : 13;
+    // 2. Пунктирные области (огород)
+    const dashedAreas = tpl.objects.filter((o) => o.kind === 'dashed_area').map((o) => {
+      const carrots = (o.carrots || []).map(([cx, cy]) => renderCarrotSvg(ox + cx * cell, oy + cy * cell, 0.9)).join('');
       return `
-        <g>
-          ${renderPlotObjectDetail(o, rx, ry, rw, rh)}
-          <circle cx="${cx}" cy="${cy}" r="${badgeR}" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
-          <text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-family="Onest, sans-serif" font-size="${badgeR <= 12 ? 12 : 13.5}" font-weight="800" fill="#0f172a">${labelNum}</text>
-        </g>
+        <rect x="${ox + o.x * cell}" y="${oy + o.y * cell}" width="${o.w * cell}" height="${o.h * cell}" fill="none" stroke="#111827" stroke-width="2" stroke-dasharray="8,4"/>
+        ${carrots}
       `;
     }).join('');
 
-    // Ворота снизу
-    const gx1 = padX + tpl.gateCells[0] * cell;
-    const gx2 = padX + tpl.gateCells[1] * cell;
-    const gy = padTop + plotH;
+    // 3. Яблони и пруд
+    const decorObjects = tpl.objects.filter((o) => o.kind === 'orchard' || o.kind === 'pond').map((o) => {
+      if (o.kind === 'orchard') {
+        return (o.trees || []).map(([tx, ty]) => renderTreeSvg(ox + tx * cell, oy + ty * cell, 0.95)).join('');
+      }
+      if (o.kind === 'pond') {
+        const rx = ox + o.x * cell;
+        const ry = oy + o.y * cell;
+        const rw = o.w * cell;
+        const rh = o.h * cell;
+        const cy = ry + rh / 2;
+        return `
+          <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#cfe5f5" stroke="#111827" stroke-width="1.8"/>
+          <path d="M ${rx + 10} ${cy - 8} Q ${rx + rw * 0.35} ${cy - 13}, ${rx + rw * 0.5} ${cy - 8} T ${rx + rw - 10} ${cy - 8}" fill="none" stroke="#2f6690" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M ${rx + 12} ${cy + 10} Q ${rx + rw * 0.35} ${cy + 5}, ${rx + rw * 0.5} ${cy + 10} T ${rx + rw - 12} ${cy + 10}" fill="none" stroke="#2f6690" stroke-width="1.3" stroke-linecap="round"/>
+        `;
+      }
+      return '';
+    }).join('');
 
-    // Угловые столбы забора
-    const posts = [
-      [padX, padTop], [padX + plotW, padTop],
-      [padX, gy], [padX + plotW, gy]
-    ].map(([px, py]) => `<rect x="${px - 3.5}" y="${py - 3.5}" width="7" height="7" fill="#1e293b"/>`).join('');
+    // 4. Капитальные постройки (строго по клеточкам, классический тёпло-коричневый ФИПИ #d99b66!)
+    const buildings = tpl.objects.filter((o) => o.kind === 'building').map((o) => {
+      const pts = getObjPolygonPoints(o, ox, oy, cell);
+      return `<polygon points="${pts}" fill="#d99b66" stroke="#111827" stroke-width="2" stroke-linejoin="miter"/>`;
+    }).join('');
 
-    const legendY = gy + 32;
-    const swatchSize = 20;
-    const swatchTile = cellMeters === 2 ? swatchSize / 2 : swatchSize;
+    // 5. Цифры в белых кружках
+    const badges = tpl.objects.map((o) => {
+      const cx = ox + o.badge[0] * cell;
+      const cy = oy + o.badge[1] * cell;
+      const r = o.h === 1 ? 11.5 : 13;
+      return `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#111827" stroke-width="1.9"/>
+        <text x="${cx}" y="${cy + 4.8}" text-anchor="middle" font-family="Times New Roman, Georgia, serif" font-size="${r <= 12 ? 14 : 16}" font-weight="700" fill="#111827">${numMap[o.key]}</text>
+      `;
+    }).join('');
+
+    // 6. Ворота (распахнутые створки вниз)
+    const gx1 = ox + tpl.gateCells[0] * cell;
+    const gx2 = ox + tpl.gateCells[1] * cell;
+    const gy = oy + plotH;
+
+    // 7. Легенда справа (чётко как на Решу ОГЭ!)
+    const lx = ox + plotW + 24;
+    const lyTile = oy + 26;
+    const lyTrees = lyTile + 64;
+    const lyGarden = lyTrees + 60;
+    const lyScale = oy + plotH - 22;
 
     return `<div style="display:flex; justify-content:center;">
-      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="План земельного участка" style="background:#ffffff; border-radius:10px; border:1px solid #d4d8df; max-width:100%; height:auto;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="План садового участка" style="background:#ffffff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
         <defs>
-          <pattern id="${patId}" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse">
-            <path d="M ${cell} 0 L 0 0 0 ${cell}" fill="none" stroke="#c8d1c2" stroke-width="0.9"/>
-          </pattern>
-          <pattern id="${pavePatId}" width="${tilePx}" height="${tilePx}" patternUnits="userSpaceOnUse">
-            <rect width="${tilePx}" height="${tilePx}" fill="#ded8c8"/>
-            <path d="M ${tilePx} 0 L 0 0 0 ${tilePx}" fill="none" stroke="#9e9582" stroke-width="0.95"/>
+          <pattern id="${gridId}" x="${ox}" y="${oy}" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse">
+            <path d="M ${cell} 0 L 0 0 0 ${cell}" fill="none" stroke="#d1d5db" stroke-width="0.9"/>
           </pattern>
         </defs>
+        <!-- Бумага в клетку (и внутри, и снаружи забора!) -->
         <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
-        <!-- Газон / территория участка -->
-        <rect x="${padX}" y="${padTop}" width="${plotW}" height="${plotH}" fill="#f3f6ef"/>
-        <rect x="${padX}" y="${padTop}" width="${plotW}" height="${plotH}" fill="url(#${patId})"/>
-        <!-- Тротуарная плитка (точный масштаб 1 м × 1 м) -->
-        ${paveRects}
-        <!-- Забор -->
-        <rect x="${padX}" y="${padTop}" width="${plotW}" height="${plotH}" fill="none" stroke="#1e293b" stroke-width="2.6"/>
-        ${posts}
-        <!-- Ворота -->
-        <line x1="${gx1}" y1="${gy}" x2="${gx2}" y2="${gy}" stroke="#ffffff" stroke-width="5"/>
-        <line x1="${gx1}" y1="${gy - 4}" x2="${gx1}" y2="${gy + 4}" stroke="#b7464e" stroke-width="2.6"/>
-        <line x1="${gx2}" y1="${gy - 4}" x2="${gx2}" y2="${gy + 4}" stroke="#b7464e" stroke-width="2.6"/>
-        <text x="${(gx1 + gx2) / 2}" y="${gy + 15}" text-anchor="middle" font-family="Onest, sans-serif" font-size="11" font-weight="700" fill="#b7464e">ворота</text>
-        <!-- Объекты -->
-        ${objGroups}
-        <!-- Нижняя полоса легенды -->
-        <line x1="${padX}" y1="${legendY}" x2="${padX + cell}" y2="${legendY}" stroke="#1e293b" stroke-width="2.2"/>
-        <line x1="${padX}" y1="${legendY - 4.5}" x2="${padX}" y2="${legendY + 4.5}" stroke="#1e293b" stroke-width="2"/>
-        <line x1="${padX + cell}" y1="${legendY - 4.5}" x2="${padX + cell}" y2="${legendY + 4.5}" stroke="#1e293b" stroke-width="2"/>
-        <text x="${padX + cell + 8}" y="${legendY + 4}" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">1 клетка = ${cellMeters} м</text>
-        <g transform="translate(${w - padX - 138}, ${legendY - swatchSize / 2})">
-          <rect width="${swatchSize}" height="${swatchSize}" fill="#ded8c8" stroke="#7c7464" stroke-width="1"/>
-          ${cellMeters === 2 ? `<line x1="${swatchTile}" y1="0" x2="${swatchTile}" y2="${swatchSize}" stroke="#9e9582" stroke-width="1"/><line x1="0" y1="${swatchTile}" x2="${swatchSize}" y2="${swatchTile}" stroke="#9e9582" stroke-width="1"/>` : ''}
-        </g>
-        <text x="${w - padX - 110}" y="${legendY + 4}" font-family="Onest, sans-serif" font-size="11.5" font-weight="600" fill="#334155">плитка 1 м × 1 м</text>
+        <rect x="0" y="0" width="${w}" height="${h}" fill="url(#${gridId})"/>
+        <!-- Плитка 1×1 м -->
+        ${tileRects}
+        <!-- Пунктир огорода и морковки -->
+        ${dashedAreas}
+        <!-- Яблони и пруд -->
+        ${decorObjects}
+        <!-- Постройки -->
+        ${buildings}
+        <!-- Внешний забор -->
+        <rect x="${ox}" y="${oy}" width="${plotW}" height="${plotH}" fill="none" stroke="#111827" stroke-width="2.6"/>
+        <!-- Ворота (открытые створки) -->
+        <line x1="${gx1}" y1="${gy}" x2="${gx2}" y2="${gy}" stroke="#ffffff" stroke-width="4.5"/>
+        <line x1="${gx1}" y1="${gy}" x2="${gx1 + 11}" y2="${gy + 22}" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="${gx2}" y1="${gy}" x2="${gx2 - 11}" y2="${gy + 22}" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+        <text x="${gx2 + 6}" y="${gy + 19}" text-anchor="start" font-family="Times New Roman, Georgia, serif" font-size="15" font-weight="400" fill="#111827">ворота</text>
+        <!-- Номера объектов -->
+        ${badges}
+        <!-- Правая легенда (плитка, яблони, огород, масштаб 2 м) -->
+        <rect x="${lx - 4}" y="${lyTile - 8}" width="132" height="${lyScale - lyTile + 54}" fill="#ffffff" fill-opacity="0.88" rx="4"/>
+        <!-- плитка 2×2 -->
+        <rect x="${lx + 2}" y="${lyTile}" width="${tilePx}" height="${tilePx}" fill="#f5a855" stroke="#ffffff" stroke-width="1.2"/>
+        <rect x="${lx + 2 + tilePx}" y="${lyTile}" width="${tilePx}" height="${tilePx}" fill="#f5a855" stroke="#ffffff" stroke-width="1.2"/>
+        <rect x="${lx + 2}" y="${lyTile + tilePx}" width="${tilePx}" height="${tilePx}" fill="#f5a855" stroke="#ffffff" stroke-width="1.2"/>
+        <rect x="${lx + 2 + tilePx}" y="${lyTile + tilePx}" width="${tilePx}" height="${tilePx}" fill="#f5a855" stroke="#ffffff" stroke-width="1.2"/>
+        <text x="${lx + 42}" y="${lyTile + 19}" font-family="Times New Roman, Georgia, serif" font-size="15" fill="#111827">плитка</text>
+        <!-- яблони -->
+        ${renderTreeSvg(lx + 10, lyTrees + 6, 0.85)}
+        ${renderTreeSvg(lx + 26, lyTrees - 2, 0.95)}
+        <text x="${lx + 44}" y="${lyTrees + 5}" font-family="Times New Roman, Georgia, serif" font-size="15" fill="#111827">яблони</text>
+        <!-- огород -->
+        ${renderCarrotSvg(lx + 10, lyGarden, 0.95)}
+        ${renderCarrotSvg(lx + 21, lyGarden, 0.95)}
+        <text x="${lx + 42}" y="${lyGarden + 5}" font-family="Times New Roman, Georgia, serif" font-size="15" fill="#111827">огород</text>
+        <!-- масштаб 2 м (строго ширина 1 клетки!) -->
+        <path d="M ${lx + 2} ${lyScale - 6} L ${lx + 2} ${lyScale + 2} L ${lx + 2 + cell} ${lyScale + 2} L ${lx + 2 + cell} ${lyScale - 6}" fill="none" stroke="#111827" stroke-width="2"/>
+        <text x="${lx + 2 + cell / 2}" y="${lyScale + 20}" text-anchor="middle" font-family="Times New Roman, Georgia, serif" font-size="15" fill="#111827">${cellMeters} м</text>
       </svg>
     </div>`;
   }
 
   function genPlotSet() {
     const tpl = pickRandom(PLOT_TEMPLATES);
-    const cellMeters = pickRandom([2, 2, 1]); // чаще 2 м как в ОГЭ, иногда 1 м для разнообразия
+    const cellMeters = 2; // классический масштаб ФИПИ: 1 клетка = 2 м, 1 плитка = 1 м × 1 м
 
     // Перемешиваем номера 1..N случайным образом!
     const nums = shuffle(tpl.objects.map((_, idx) => idx + 1));
@@ -822,10 +833,10 @@
     const svgHtml = renderPlotSvg(tpl, numMap, cellMeters);
 
     const contextHtml = `
-      На плане изображён дачный участок. Сторона каждой клетки на плане равна <strong>${cellMeters} м</strong>.
-      Участок имеет прямоугольную форму, въезд осуществляется через единственные ворота.
+      На плане изображено домохозяйство (садовый участок). Сторона каждой клетки на плане равна <strong>${cellMeters} м</strong>.
+      Участок имеет прямоугольную форму, выезд и въезд осуществляются через единственные ворота.
       ${tpl.descText}
-      Серым узором отмечены вымощенные тротуарной плиткой дорожки и площадка перед гаражом (размер одной плитки <strong>1 м × 1 м</strong>).
+      Все дорожки внутри участка имеют ширину <strong>1 м</strong> и вымощены тротуарной плиткой размером <strong>1 м × 1 м</strong>.
     `.trim();
 
     // --- №1: Сопоставление 4 объектов и их номеров ---
@@ -853,39 +864,42 @@
     };
 
     // --- №2: Количество упаковок тротуарной плитки ---
-    const cellAreaM2 = cellMeters * cellMeters;
-    const pavedCellsCount = tpl.paveCells.length;
-    const totalTiles = pavedCellsCount * cellAreaM2; // плитка 1×1 м
+    const totalTiles = tpl.paveTiles.length; // точное число нарисованных плиток 1×1 м!
     const packSize = pickRandom([4, 5, 6, 8, 10, 12]);
     const ans2 = Math.ceil(totalTiles / packSize);
     const exactDiv = totalTiles / packSize;
-    const opt2 = makeNumericOptions(ans2, [Math.floor(exactDiv), ans2 + 1, ans2 - 1, Math.ceil(pavedCellsCount / packSize), ans2 + 2], { isInteger: true, minVal: 1 });
+    const opt2 = makeNumericOptions(ans2, [Math.floor(exactDiv), ans2 + 1, ans2 - 1, ans2 + 2, Math.max(1, ans2 - 2)], { isInteger: true, minVal: 1 });
 
     const t2 = {
       subNum: 2,
       category: 'plot_2',
       catName: 'План участка · №2',
       answerType: 'number',
-      questionHtml: `Тротуарная плитка размером <strong>1 м × 1 м</strong> продаётся в упаковках по <strong>${packSize} штук</strong>. Сколько упаковок плитки понадобилось, чтобы выложить все дорожки и площадку перед гаражом?`,
+      questionHtml: `Тротуарная плитка продаётся в упаковках по <strong>${packSize} штук</strong>. Сколько упаковок плитки понадобилось, чтобы выложить все дорожки и площадку перед гаражом?`,
       answer: ans2,
       displayAnswer: opt2.displayAnswer,
       options: opt2.options,
       correctOptionIndex: opt2.correctOptionIndex,
-      hint: `Одна клетка имеет сторону ${cellMeters} м, значит её площадь — ${cellAreaM2} м² (это ${cellAreaM2} плит${cellAreaM2 === 1 ? 'ка' : 'ки'}). Не забудьте округлить упаковки вверх!`,
+      hint: 'В одной большой клетке 2×2 м помещается 4 плитки 1×1 м; ширина дорожек — 1 плитка (половина клетки). Не забудьте округлить число упаковок вверх!',
       solutionSteps: [
-        `Считаем число заштрихованных клеток (дорожки + площадка): <strong>${pavedCellsCount}</strong> клеток.`,
-        `Площадь одной клетки: $${cellMeters} \\cdot ${cellMeters} = ${cellAreaM2}$ м². Общая площадь плитки: $${pavedCellsCount} \\cdot ${cellAreaM2} = ${totalTiles}$ м² (то есть ${totalTiles} плиток 1×1 м).`,
-        `Делим на размер упаковки: $\\frac{${totalTiles}}{${packSize}} = ${formatRuNum(exactDiv, 2)}$. Округляем вверх до целого числа упаковок: <strong>${ans2}</strong>.`
+        `Считаем все оранжевые плитки 1×1 м на плане (площадка + дорожки шириной 1 м): всего <strong>${totalTiles}</strong> плиток.`,
+        `Делим на число плиток в одной упаковке: $\\frac{${totalTiles}}{${packSize}} = ${formatRuNum(exactDiv, 2)}$.`,
+        `Поскольку нельзя купить часть упаковки, округляем вверх: <strong>${ans2}</strong>.`
       ]
     };
 
-    // --- №3: Площадь выбранного объекта ---
-    const targetObj3 = pickRandom(tpl.objects);
-    const wM = targetObj3.w * cellMeters;
-    const hM = targetObj3.h * cellMeters;
-    const ans3 = wM * hM;
-    const cellsArea = targetObj3.w * targetObj3.h;
-    const opt3 = makeNumericOptions(ans3, [cellsArea, ans3 + cellAreaM2 * 2, Math.max(2, ans3 - cellAreaM2), 2 * (wM + hM), ans3 * 2], { isInteger: true, minVal: 1 });
+    // --- №3: Площадь выбранного объекта (включая Г-образный дом!) ---
+    const areaCandidates = tpl.objects.filter((o) => o.kind === 'building' || o.kind === 'pond');
+    const targetObj3 = pickRandom(areaCandidates);
+    const rects3 = getObjRects(targetObj3);
+    const cellsArea = getObjCellsArea(targetObj3);
+    const cellAreaM2 = cellMeters * cellMeters; // 4 м²
+    const ans3 = cellsArea * cellAreaM2;
+    const opt3 = makeNumericOptions(ans3, [cellsArea, ans3 + cellAreaM2 * 2, Math.max(4, ans3 - cellAreaM2), ans3 + cellAreaM2, Math.round(ans3 / 2)], { isInteger: true, minVal: 1 });
+
+    const areaExplain = rects3.length > 1
+      ? `Разобьём Г-образную фигуру на ${rects3.length} прямоугольника: ${rects3.map((r) => `${r.w}×${r.h}=${r.w * r.h} кл.`).join(' + ')} = <strong>${cellsArea} кл.</strong>`
+      : `Размеры объекта в клетках: ${rects3[0].w} × ${rects3[0].h} = <strong>${cellsArea} кл.</strong>`;
 
     const t3 = {
       subNum: 3,
@@ -897,17 +911,17 @@
       displayAnswer: opt3.displayAnswer,
       options: opt3.options,
       correctOptionIndex: opt3.correctOptionIndex,
-      hint: 'Переведите длину и ширину объекта из клеток в метры и перемножьте (или умножьте число клеток на площадь одной клетки).',
+      hint: 'Площадь одной клетки 2×2 м равна 4 м². Посчитайте число клеток внутри объекта и умножьте на 4.',
       solutionSteps: [
-        `Размеры объекта «${targetObj3.name}» в клетках: ${targetObj3.w} × ${targetObj3.h} (${cellsArea} кл.).`,
-        `В метрах (1 клетка = ${cellMeters} м): $${wM}$ м × $${hM}$ м.`,
-        `Площадь: $S = ${wM} \\cdot ${hM} = \\mathbf{${ans3}}$ м².`
+        areaExplain,
+        `Площадь одной клетки (сторона ${cellMeters} м): $${cellMeters} \\cdot ${cellMeters} = ${cellAreaM2}$ м².`,
+        `Итоговая площадь: $${cellsArea} \\cdot ${cellAreaM2} = \\mathbf{${ans3}}$ м².`
       ]
     };
 
     // --- №4: Расстояние между ближайшими углами (СТРОГАЯ пифагорова тройка!) ---
     const pythPairs = findExactPythagoreanPairs(tpl.objects);
-    const pair4 = pythPairs[0]; // гарантированно существует в каждом шаблоне (3-4-5)
+    const pair4 = pythPairs[0];
     const distMeters = pair4.distCells * cellMeters;
     const dxM = pair4.dx * cellMeters;
     const dyM = pair4.dy * cellMeters;
@@ -937,7 +951,6 @@
     const gasRate = pickRandom([1.2, 1.5, 2]); // м³/ч
     const elecPrice = pickRandom([4, 5, 6]); // руб/кВт·ч
     const gasCostPerH = roundToDecimals(gasRate * gasPrice, 2);
-    // Подберём elecRate так, чтобы diffPerH был красивым числом!
     const elecRateCandidates = [4, 5, 6, 8].filter((r) => r * elecPrice > gasCostPerH + 5);
     const elecRate = pickRandom(elecRateCandidates.length ? elecRateCandidates : [6]);
     const elecCostPerH = roundToDecimals(elecRate * elecPrice, 2);
