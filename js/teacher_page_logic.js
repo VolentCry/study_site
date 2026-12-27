@@ -2222,6 +2222,33 @@
             }
 
             // Отображение индивидуального кода ученика
+            if (window.StudyTZ) {
+                const tzSel = document.getElementById('dossier-tz-offset');
+                if (tzSel) {
+                    const currentStudentTz = u.tzOffsetMin !== undefined && u.tzOffsetMin !== null ? u.tzOffsetMin : '';
+                    tzSel.innerHTML = window.StudyTZ.buildSelectOptionsHtml(currentStudentTz, true);
+                    tzSel.onchange = async () => {
+                        const rawVal = tzSel.value === '' ? null : Number(tzSel.value);
+                        try {
+                            const r = await fetch(`/api/teacher/students/${u.id}/timezone`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                credentials: 'same-origin',
+                                body: JSON.stringify({ tzOffsetMin: rawVal })
+                            });
+                            const d = await r.json().catch(() => ({}));
+                            if (r.ok && d.success) {
+                                u.tzOffsetMin = d.tzOffsetMin;
+                                if (typeof showToast === 'function') {
+                                    const lbl = d.tzOffsetMin !== null ? window.StudyTZ.formatShortLabel(d.tzOffsetMin) : 'авто';
+                                    showToast(`Часовой пояс ученика обновлён: ${lbl}`);
+                                }
+                                if (typeof loadScheduleLessons === 'function') loadScheduleLessons();
+                            }
+                        } catch (e) {}
+                    };
+                }
+            }
             const studentCode = u.parentCode || u.parent_code || '';
             const resetPwBtn = document.getElementById('dossier-btn-reset-password');
             if (resetPwBtn) {
@@ -3426,7 +3453,13 @@
             const studentIdVal = lessonTargetStudent ? lessonTargetStudent.value : '';
             const studentId = studentIdVal ? parseInt(studentIdVal, 10) : null;
             const title = document.getElementById('lesson-input-title').value.trim();
-            const startsAt = document.getElementById('lesson-input-date').value;
+            const rawStartsAt = document.getElementById('lesson-input-date').value;
+            const tTz = (window.__teacherTzOffsetMin !== undefined && window.__teacherTzOffsetMin !== null)
+                ? window.__teacherTzOffsetMin
+                : (window.StudyTZ ? window.StudyTZ.getBrowserOffsetMin() : -new Date().getTimezoneOffset());
+            const startsAt = (window.StudyTZ && rawStartsAt)
+                ? window.StudyTZ.attachOffsetToLocalIso(rawStartsAt, tTz)
+                : rawStartsAt;
             const homeworkIds = [...selectedLessonHomeworkIds];
             const homeworkId = homeworkIds.length > 0 ? homeworkIds[0] : null;
             const notes = document.getElementById('lesson-input-notes').value.trim();
@@ -3816,7 +3849,27 @@
                 d.getDate() === now.getDate()
             ));
             const dateStr = d ? d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' }) : '—';
-            const timeStr = d ? d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—';
+            const teacherTzOff = (les.teacherTzOffsetMin !== null && les.teacherTzOffsetMin !== undefined)
+                ? Number(les.teacherTzOffsetMin)
+                : (window.__teacherTzOffsetMin !== undefined && window.__teacherTzOffsetMin !== null
+                    ? Number(window.__teacherTzOffsetMin)
+                    : (window.StudyTZ ? window.StudyTZ.getBrowserOffsetMin() : -new Date().getTimezoneOffset()));
+            const studentTzOff = (les.studentTzOffsetMin !== null && les.studentTzOffsetMin !== undefined)
+                ? Number(les.studentTzOffsetMin)
+                : null;
+            let timeStr = d ? d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—';
+            let studentTzBadgeHtml = '';
+            if (window.StudyTZ && rawDate) {
+                const tFmt = window.StudyTZ.convertLessonTime(rawDate, teacherTzOff, teacherTzOff);
+                if (tFmt && tFmt.target) timeStr = tFmt.target.time;
+                if (studentTzOff !== null && studentTzOff !== teacherTzOff) {
+                    const sFmt = window.StudyTZ.convertLessonTime(rawDate, teacherTzOff, studentTzOff);
+                    if (sFmt && sFmt.target) {
+                        const dayTag = sFmt.dayDiff > 0 ? ' (+1 дн.)' : (sFmt.dayDiff < 0 ? ' (−1 дн.)' : '');
+                        studentTzBadgeHtml = `<div style="margin-top:4px;font-size:0.72rem;font-weight:700;color:#0284c7;background:rgba(2,132,199,0.1);border:1px solid rgba(2,132,199,0.28);padding:2px 6px;border-radius:6px;white-space:nowrap;" title="Локальное время ученика">🕒 У ученика: ${sFmt.target.time}${dayTag} (${sFmt.target.label})</div>`;
+                    }
+                }
+            }
             const todayBadge = isToday ? '<span class="lesson-today-pill">Сегодня</span> ' : '';
 
             const attachedHws = (Array.isArray(les.homeworks) && les.homeworks.length > 0)
@@ -3854,6 +3907,7 @@
                     <div class="lesson-time-box">
                         <div class="lesson-time-main">${timeStr}</div>
                         <div class="lesson-time-sub">${todayBadge}${dateStr}</div>
+                        ${studentTzBadgeHtml}
                     </div>
                     <div class="lesson-info">
                         <div class="lesson-title">
@@ -7778,5 +7832,87 @@
                 }
             });
         }
+    });
+})();
+
+/* ==========================================================================
+   ЧАСОВОЙ ПОЯС УЧИТЕЛЯ И ЖИВОЕ ПРЕВЬЮ ВРЕМЕНИ УЧЕНИКА В МОДАЛКЕ УРОКА
+   ========================================================================== */
+(function () {
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!window.StudyTZ) return;
+        const tSel = document.getElementById('teacher-tz-select');
+        let teacherTz = window.StudyTZ.getBrowserOffsetMin();
+        window.__teacherTzOffsetMin = teacherTz;
+
+        try {
+            const res = await fetch('/api/user/timezone', { credentials: 'same-origin', cache: 'no-store' });
+            const d = await res.json().catch(() => ({}));
+            if (res.ok && d.success && d.tzOffsetMin !== null && d.tzOffsetMin !== undefined) {
+                teacherTz = Number(d.tzOffsetMin);
+                window.__teacherTzOffsetMin = teacherTz;
+            }
+        } catch (e) {}
+
+        if (tSel) {
+            tSel.innerHTML = window.StudyTZ.buildSelectOptionsHtml(teacherTz, true);
+            tSel.addEventListener('change', async () => {
+                const rawVal = tSel.value === '' ? null : Number(tSel.value);
+                window.__teacherTzOffsetMin = rawVal !== null ? rawVal : window.StudyTZ.getBrowserOffsetMin();
+                try {
+                    await fetch('/api/user/timezone', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({ tzOffsetMin: rawVal })
+                    });
+                    if (typeof showToast === 'function') {
+                        showToast(`Ваш часовой пояс: ${window.StudyTZ.formatShortLabel(window.__teacherTzOffsetMin)}`);
+                    }
+                    const btnRefresh = document.getElementById('btn-refresh-schedule');
+                    if (btnRefresh) btnRefresh.click();
+                } catch (e) {}
+            });
+        }
+
+        // Живое превью времени ученика при создании / редактировании урока
+        const dateInp = document.getElementById('lesson-input-date');
+        const studentSel = document.getElementById('lesson-input-student');
+        const previewEl = document.getElementById('lesson-student-tz-preview');
+        const studentTzCache = {};
+
+        async function updatePreview() {
+            if (!previewEl || !dateInp || !dateInp.value || !studentSel || !studentSel.value) {
+                if (previewEl) previewEl.classList.add('hidden');
+                return;
+            }
+            const sid = studentSel.value;
+            if (!(sid in studentTzCache)) {
+                try {
+                    const r = await fetch(`/api/teacher/students/${sid}/timezone`, { credentials: 'same-origin', cache: 'no-store' });
+                    const d = await r.json().catch(() => ({}));
+                    studentTzCache[sid] = (r.ok && d.success && d.tzOffsetMin !== null) ? Number(d.tzOffsetMin) : null;
+                } catch (e) {
+                    studentTzCache[sid] = null;
+                }
+            }
+            const sTz = studentTzCache[sid];
+            const myTz = window.__teacherTzOffsetMin;
+            if (sTz === null || sTz === myTz) {
+                previewEl.classList.add('hidden');
+                return;
+            }
+            const conv = window.StudyTZ.convertLessonTime(dateInp.value, myTz, sTz);
+            if (!conv || !conv.target) {
+                previewEl.classList.add('hidden');
+                return;
+            }
+            const dayTag = conv.dayDiff > 0 ? ' (следующий день)' : (conv.dayDiff < 0 ? ' (предыдущий день)' : '');
+            previewEl.textContent = `🕒 У ученика будет: ${conv.target.time}${dayTag} (${conv.target.label})`;
+            previewEl.classList.remove('hidden');
+        }
+
+        if (dateInp) dateInp.addEventListener('input', updatePreview);
+        if (studentSel) studentSel.addEventListener('change', updatePreview);
     });
 })();

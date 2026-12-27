@@ -228,6 +228,10 @@ def init_db() -> None:
             if 'school_grade' not in cols:
                 conn.execute("ALTER TABLE users ADD COLUMN school_grade TEXT DEFAULT '';")
 
+            # Миграция: tz_offset_min (часовой пояс пользователя в минутах к UTC: 180 = МСК, 300 = МСК+2)
+            if 'tz_offset_min' not in cols:
+                conn.execute("ALTER TABLE users ADD COLUMN tz_offset_min INTEGER DEFAULT NULL;")
+
             # Миграция: teacher_tier (тариф учителя: 'basic' по умолчанию, 'full' — полный)
             if 'teacher_tier' not in cols:
                 conn.execute("ALTER TABLE users ADD COLUMN teacher_tier TEXT DEFAULT 'basic';")
@@ -840,7 +844,7 @@ def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
     try:
         cursor = conn.cursor()
         cursor.execute(
-            'SELECT id, username, display_name, password_hash, created_at, last_login, role, parent_code, school_grade, teacher_tier FROM users WHERE username = ? COLLATE NOCASE',
+            'SELECT id, username, display_name, password_hash, created_at, last_login, role, parent_code, school_grade, teacher_tier, tz_offset_min FROM users WHERE username = ? COLLATE NOCASE',
             (username_clean,)
         )
         row = cursor.fetchone()
@@ -866,6 +870,7 @@ def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
             'teacherTier': tier_val,
             'parent_code': row['parent_code'],
             'school_grade': row['school_grade'] or '',
+            'tz_offset_min': int(row['tz_offset_min']) if ('tz_offset_min' in row.keys() and row['tz_offset_min'] is not None) else None,
             'parentCode': row['parent_code'],
             'created_at': row['created_at'],
             'last_login': now_iso
@@ -880,7 +885,7 @@ def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
     try:
         cursor = conn.cursor()
         cursor.execute(
-            'SELECT id, username, display_name, created_at, last_login, role, parent_code, school_grade, teacher_tier FROM users WHERE id = ?',
+            'SELECT id, username, display_name, created_at, last_login, role, parent_code, school_grade, teacher_tier, tz_offset_min FROM users WHERE id = ?',
             (user_id,)
         )
         row = cursor.fetchone()
@@ -894,6 +899,7 @@ def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
         res['teacherTier'] = tier_val
         res['parentCode'] = res.get('parent_code')
         res['schoolGrade'] = res.get('school_grade') or ''
+        res['tzOffsetMin'] = int(res['tz_offset_min']) if res.get('tz_offset_min') is not None else None
         return res
     finally:
         conn.close()
@@ -4425,6 +4431,40 @@ def delete_lesson(lesson_id: int, teacher_id: Optional[int] = None) -> bool:
         conn.close()
 
 
+def set_user_tz_offset(user_id: int, tz_offset_min: Any) -> Optional[int]:
+    """Сохраняет часовой пояс пользователя в минутах к UTC (-720..840) или сбрасывает в NULL."""
+    val: Optional[int] = None
+    if tz_offset_min is not None and str(tz_offset_min).strip() != '':
+        parsed = int(str(tz_offset_min).strip())
+        if parsed < -720 or parsed > 840:
+            raise ValueError('Некорректное смещение часового пояса.')
+        val = parsed
+    conn = get_db_connection()
+    try:
+        with conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE users SET tz_offset_min = ? WHERE id = ?",
+                (val, int(user_id))
+            )
+        return val
+    finally:
+        conn.close()
+
+
+def get_user_tz_offset(user_id: int) -> Optional[int]:
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT tz_offset_min FROM users WHERE id = ?", (int(user_id),))
+        row = cursor.fetchone()
+        if not row or row['tz_offset_min'] is None:
+            return None
+        return int(row['tz_offset_min'])
+    finally:
+        conn.close()
+
+
 def get_teacher_lessons(teacher_id: int) -> List[Dict[str, Any]]:
     """
     Возвращает список всех уроков преподавателя со сведениями о классах, учениках и домашних заданиях,
@@ -4434,10 +4474,13 @@ def get_teacher_lessons(teacher_id: int) -> List[Dict[str, Any]]:
     try:
         cursor = conn.cursor()
         aliases = get_teacher_student_aliases(teacher_id, conn=conn)
+        cursor.execute("SELECT tz_offset_min FROM users WHERE id = ?", (teacher_id,))
+        t_row = cursor.fetchone()
+        teacher_tz = int(t_row['tz_offset_min']) if (t_row and t_row['tz_offset_min'] is not None) else None
         cursor.execute(
             """
             SELECT l.*, c.name as class_name, h.title as homework_title, h.deadline_at as homework_deadline,
-                   su.display_name as student_name, su.username as student_username
+                   su.display_name as student_name, su.username as student_username, su.tz_offset_min as student_tz_offset_min
             FROM lessons l
             JOIN classes c ON l.class_id = c.id
             LEFT JOIN users su ON l.student_id = su.id
@@ -4470,6 +4513,8 @@ def get_teacher_lessons(teacher_id: int) -> List[Dict[str, Any]]:
                 'starts_at': r['scheduled_at'],
                 'durationMin': r['duration_min'],
                 'duration_min': r['duration_min'],
+                'studentTzOffsetMin': int(r['student_tz_offset_min']) if ('student_tz_offset_min' in r.keys() and r['student_tz_offset_min'] is not None) else None,
+                'teacherTzOffsetMin': int(r['teacher_tz_offset_min']) if ('teacher_tz_offset_min' in r.keys() and r['teacher_tz_offset_min'] is not None) else None,
                 'homeworkId': first_hw['id'] if first_hw else None,
                 'homework_id': first_hw['id'] if first_hw else None,
                 'homeworkTitle': first_hw['title'] if first_hw else None,
@@ -4489,6 +4534,8 @@ def get_teacher_lessons(teacher_id: int) -> List[Dict[str, Any]]:
                 'student_name': eff_student_name,
                 'studentUsername': r['student_username'] or '',
                 'student_username': r['student_username'] or '',
+                'studentTzOffsetMin': int(r['student_tz_offset_min']) if ('student_tz_offset_min' in r.keys() and r['student_tz_offset_min'] is not None) else None,
+                'teacherTzOffsetMin': teacher_tz,
                 'createdAt': r['created_at'],
                 'created_at': r['created_at']
             })
@@ -4519,9 +4566,11 @@ def get_month_schedule(
             cursor.execute(
                 """
                 SELECT l.*, c.name as class_name, h.title as homework_title, h.deadline_at as homework_deadline,
-                       su.display_name as student_name, su.username as student_username
+                       su.display_name as student_name, su.username as student_username,
+                       su.tz_offset_min as student_tz_offset_min, tu.tz_offset_min as teacher_tz_offset_min
                 FROM lessons l
                 JOIN classes c ON l.class_id = c.id
+                JOIN users tu ON l.teacher_id = tu.id
                 LEFT JOIN users su ON l.student_id = su.id
                 LEFT JOIN homeworks h ON l.homework_id = h.id
                 WHERE l.teacher_id = ? AND l.scheduled_at LIKE ?
@@ -4533,7 +4582,8 @@ def get_month_schedule(
             cursor.execute(
                 f"""
                 SELECT l.*, c.name as class_name, u.display_name as teacher_name,
-                       su.display_name as student_name,
+                       u.tz_offset_min as teacher_tz_offset_min,
+                       su.display_name as student_name, su.tz_offset_min as student_tz_offset_min,
                        h.title as homework_title, h.deadline_at as homework_deadline,
                        hs.status as submission_status, hs.score as submission_score, hs.max_score as submission_max_score
                 FROM lessons l
@@ -4573,6 +4623,8 @@ def get_month_schedule(
                 'starts_at': r['scheduled_at'],
                 'durationMin': r['duration_min'],
                 'duration_min': r['duration_min'],
+                'studentTzOffsetMin': int(r['student_tz_offset_min']) if ('student_tz_offset_min' in r.keys() and r['student_tz_offset_min'] is not None) else None,
+                'teacherTzOffsetMin': int(r['teacher_tz_offset_min']) if ('teacher_tz_offset_min' in r.keys() and r['teacher_tz_offset_min'] is not None) else None,
                 'homeworkId': first_hw['id'] if first_hw else None,
                 'homework_id': first_hw['id'] if first_hw else None,
                 'homeworkTitle': first_hw['title'] if first_hw else None,

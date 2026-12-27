@@ -223,7 +223,8 @@ def api_auth_me():
         'createdAt': user['created_at'],
         'lastLogin': user['last_login'],
         'parentCode': user.get('parent_code') or user.get('parentCode'),
-        'schoolGrade': user.get('school_grade') or user.get('schoolGrade') or ''
+        'schoolGrade': user.get('school_grade') or user.get('schoolGrade') or '',
+        'tzOffsetMin': user.get('tz_offset_min') if user.get('tz_offset_min') is not None else None
     }
     if tariff is not None:
         user_resp['tariff'] = tariff
@@ -333,7 +334,8 @@ def api_auth_login():
         'role': role,
         'teacherTier': user.get('teacher_tier') or user.get('teacherTier') or 'basic',
         'parentCode': user.get('parent_code') or user.get('parentCode'),
-        'schoolGrade': user.get('school_grade') or user.get('schoolGrade') or ''
+        'schoolGrade': user.get('school_grade') or user.get('schoolGrade') or '',
+        'tzOffsetMin': user.get('tz_offset_min') if user.get('tz_offset_min') is not None else None
     }
     if role in ('teacher', 'admin'):
         user_resp['tariff'] = db.get_teacher_tariff(user)
@@ -1057,6 +1059,42 @@ def api_teacher_update_student_billing(student_id: int):
         tz_offset_minutes=tz_offset
     )
     return jsonify({'success': True, 'billing': billing})
+
+
+@app.route('/api/user/timezone', methods=['GET', 'POST', 'PUT'])
+def api_user_timezone():
+    """Чтение/сохранение часового пояса текущего пользователя (минуты к UTC, напр. 180 = МСК, 300 = МСК+2)."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401
+    if request.method == 'GET':
+        return jsonify({'success': True, 'tzOffsetMin': db.get_user_tz_offset(user_id)})
+    data = request.get_json(silent=True) or {}
+    raw = data.get('tzOffsetMin') if 'tzOffsetMin' in data else data.get('tz_offset_min')
+    try:
+        saved = db.set_user_tz_offset(user_id, raw)
+        return jsonify({'success': True, 'tzOffsetMin': saved})
+    except (ValueError, TypeError) as e:
+        return jsonify({'success': False, 'error': str(e) or 'Некорректный часовой пояс.'}), 400
+
+
+@app.route('/api/teacher/students/<int:student_id>/timezone', methods=['GET', 'POST', 'PUT'])
+def api_teacher_student_timezone(student_id: int):
+    """Учитель задаёт/читает часовой пояс ученика."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+    if teacher.get('role') != 'admin' and not db.teacher_owns_student(teacher['id'], student_id):
+        return jsonify({'success': False, 'error': 'Нет доступа к этому ученику.'}), 403
+    if request.method == 'GET':
+        return jsonify({'success': True, 'studentId': student_id, 'tzOffsetMin': db.get_user_tz_offset(student_id)})
+    data = request.get_json(silent=True) or {}
+    raw = data.get('tzOffsetMin') if 'tzOffsetMin' in data else data.get('tz_offset_min')
+    try:
+        saved = db.set_user_tz_offset(student_id, raw)
+        return jsonify({'success': True, 'studentId': student_id, 'tzOffsetMin': saved})
+    except (ValueError, TypeError) as e:
+        return jsonify({'success': False, 'error': str(e) or 'Некорректный часовой пояс.'}), 400
 
 
 @app.route('/api/teacher/students/<int:student_id>/school-grade', methods=['PUT', 'POST'])

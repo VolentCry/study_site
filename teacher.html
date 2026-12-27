@@ -368,6 +368,11 @@
                             ➕ Запланировать занятие
                         </button>
                     </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-0.4rem 0 0.9rem;font-size:0.82rem;color:var(--muted);">
+                        <label for="teacher-tz-select" style="font-weight:600;">🌍 Мой часовой пояс:</label>
+                        <select id="teacher-tz-select" class="form-select" style="width:auto;min-width:240px;padding:4px 10px;font-size:0.82rem;height:32px;border-radius:var(--r-sm);"></select>
+                        <span style="opacity:0.85;">(время уроков в расписании показывается по вашему поясу, а для учеников из других городов — дополнительно по их времени)</span>
+                    </div>
                 </div>
 
                 <!-- БЛОК ФИЛЬТРОВ РАСПИСАНИЯ -->
@@ -1320,6 +1325,8 @@
                                 <option value="10">10 класс</option>
                                 <option value="11">11 класс</option>
                             </select>
+                            <label for="dossier-tz-offset" style="font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-left: 8px;">Часовой пояс:</label>
+                            <select id="dossier-tz-offset" class="form-select" style="width: auto; min-width: 210px; padding: 3px 10px; font-size: 0.82rem; height: 28px; border-radius: var(--r-sm);"></select>
                         </div>
                     </div>
                 </div>
@@ -1629,6 +1636,7 @@
                 <div class="form-group">
                     <label class="form-label">Дата и время начала *</label>
                     <input type="datetime-local" id="lesson-input-date" class="form-input" required>
+                    <div id="lesson-student-tz-preview" class="hidden" style="margin-top:6px;font-size:0.82rem;font-weight:600;color:#0284c7;"></div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Прикрепить домашние задания (необязательно)</label>
@@ -2054,6 +2062,7 @@
     <script src="js/methodical_plan.js?v=4" defer></script>
     <script src="assets/katex/katex.min.js" defer></script>
     <script src="js/math_render.js" defer></script>
+    <script src="js/timezone_utils.js?v=1" defer></script>
     <script src="js/teacher_page_logic.js?v=9" defer></script>
 </body>
 </html>

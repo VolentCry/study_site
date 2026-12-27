@@ -1339,9 +1339,32 @@ document.addEventListener('DOMContentLoaded', () => {
         const isTmrw = toDateKey(d) === toDateKey(tmrw);
 
         let whenText = '';
-        if (isToday) whenText = `Сегодня в ${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
-        else if (isTmrw) whenText = `Завтра в ${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
-        else whenText = d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', weekday: 'short', hour: '2-digit', minute: '2-digit' });
+        let tzMetaHtml = '';
+        if (window.StudyTZ && rawDate) {
+            const teacherTz = (next.teacherTzOffsetMin !== null && next.teacherTzOffsetMin !== undefined) ? Number(next.teacherTzOffsetMin) : null;
+            const viewerTz = (window.__viewerTzOffsetMin !== null && window.__viewerTzOffsetMin !== undefined) ? Number(window.__viewerTzOffsetMin) : window.StudyTZ.getBrowserOffsetMin();
+            const conv = window.StudyTZ.convertLessonTime(rawDate, teacherTz !== null ? teacherTz : viewerTz, viewerTz);
+            if (conv && conv.target) {
+                const targetDate = new Date(conv.utcMs + viewerTz * 60000);
+                const nowShifted = new Date(Date.now() + viewerTz * 60000);
+                const tKey = `${targetDate.getUTCFullYear()}-${String(targetDate.getUTCMonth()+1).padStart(2,'0')}-${String(targetDate.getUTCDate()).padStart(2,'0')}`;
+                const nKey = `${nowShifted.getUTCFullYear()}-${String(nowShifted.getUTCMonth()+1).padStart(2,'0')}-${String(nowShifted.getUTCDate()).padStart(2,'0')}`;
+                const tm = new Date(nowShifted.getTime() + 86400000);
+                const tmKey = `${tm.getUTCFullYear()}-${String(tm.getUTCMonth()+1).padStart(2,'0')}-${String(tm.getUTCDate()).padStart(2,'0')}`;
+                if (tKey === nKey) whenText = `Сегодня в ${conv.target.time} (${conv.target.label})`;
+                else if (tKey === tmKey) whenText = `Завтра в ${conv.target.time} (${conv.target.label})`;
+                else whenText = `${conv.target.shortDate} в ${conv.target.time} (${conv.target.label})`;
+                if (teacherTz !== null && teacherTz !== viewerTz && conv.source) {
+                    tzMetaHtml = ` · у учителя: ${conv.source.time} (${conv.source.label})`;
+                }
+            }
+        }
+        if (!whenText) {
+            if (isToday) whenText = `Сегодня в ${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
+            else if (isTmrw) whenText = `Завтра в ${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
+            else whenText = d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', weekday: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+        whenText += tzMetaHtml;
 
         const attachedHws = (Array.isArray(next.homeworks) && next.homeworks.length > 0)
             ? next.homeworks
@@ -1431,7 +1454,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         dayLessons.forEach(les => {
             const rawDate = les.starts_at || les.scheduled_at || les.scheduledAt;
-            const t = rawDate ? new Date(rawDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—';
+            let t = rawDate ? new Date(rawDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—';
+            if (window.StudyTZ && rawDate) {
+                const teacherTz = (les.teacherTzOffsetMin !== null && les.teacherTzOffsetMin !== undefined) ? Number(les.teacherTzOffsetMin) : null;
+                const viewerTz = (window.__viewerTzOffsetMin !== null && window.__viewerTzOffsetMin !== undefined) ? Number(window.__viewerTzOffsetMin) : window.StudyTZ.getBrowserOffsetMin();
+                const conv = window.StudyTZ.convertLessonTime(rawDate, teacherTz !== null ? teacherTz : viewerTz, viewerTz);
+                if (conv && conv.target) {
+                    const dayTag = conv.dayDiff > 0 ? ' +1д' : (conv.dayDiff < 0 ? ' −1д' : '');
+                    t = `${conv.target.time}${dayTag} (${conv.target.label})`;
+                    if (teacherTz !== null && teacherTz !== viewerTz && conv.source) {
+                        t += ` · у учителя ${conv.source.time} ${conv.source.label}`;
+                    }
+                }
+            }
             const attachedHws = (Array.isArray(les.homeworks) && les.homeworks.length > 0)
                 ? les.homeworks
                 : ((les.homework_id || les.homeworkId)
@@ -5283,6 +5318,50 @@ initLevelProgressModal();
             } finally {
                 btn.disabled = false;
             }
+        });
+    });
+})();
+
+/* ==========================================================================
+   ЧАСОВОЙ ПОЯС ПОЛЬЗОВАТЕЛЯ В ПРОФИЛЕ
+   ========================================================================== */
+(function () {
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!window.StudyTZ) return;
+        const sel = document.getElementById('profile-tz-select');
+        const status = document.getElementById('profile-tz-status');
+        let savedTz = null;
+        try {
+            const res = await fetch('/api/user/timezone', { credentials: 'same-origin', cache: 'no-store' });
+            const d = await res.json().catch(() => ({}));
+            if (res.ok && d.success && d.tzOffsetMin !== null && d.tzOffsetMin !== undefined) {
+                savedTz = Number(d.tzOffsetMin);
+                window.__viewerTzOffsetMin = savedTz;
+            } else {
+                window.__viewerTzOffsetMin = window.StudyTZ.getBrowserOffsetMin();
+            }
+        } catch (e) {
+            window.__viewerTzOffsetMin = window.StudyTZ.getBrowserOffsetMin();
+        }
+        if (!sel) return;
+        sel.innerHTML = window.StudyTZ.buildSelectOptionsHtml(savedTz !== null ? savedTz : '', true);
+        sel.addEventListener('change', async () => {
+            const rawVal = sel.value === '' ? null : Number(sel.value);
+            window.__viewerTzOffsetMin = rawVal !== null ? rawVal : window.StudyTZ.getBrowserOffsetMin();
+            try {
+                const res = await fetch('/api/user/timezone', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ tzOffsetMin: rawVal })
+                });
+                const d = await res.json().catch(() => ({}));
+                if (res.ok && d.success && status) {
+                    const lbl = window.StudyTZ.formatShortLabel(window.__viewerTzOffsetMin);
+                    status.textContent = `Сохранено: ${lbl}. Обновите календарь, если расписание уже открыто.`;
+                    status.style.color = 'var(--accent-emerald, #10b981)';
+                }
+            } catch (e) {}
         });
     });
 })();
