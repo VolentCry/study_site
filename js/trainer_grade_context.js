@@ -85,9 +85,26 @@
         obs.observe(badgeEl, { childList: true, characterData: true, subtree: true });
       }
 
-      // 7. Если открыта конкретная подтема (?cat=...&grade=7|8), скрываем лишние кнопки категорий
+      // 7. Фильтрация кнопок категорий: ?cats=a,b,c оставляет только нужный набор,
+      // а одиночный ?cat=... (при отсутствии ?cats=...) скрывает весь ряд переключателей.
+      const catsParam = params.get('cats');
       const cat = params.get('cat');
-      if (cat && cat !== 'mixed_all') {
+      if (catsParam) {
+        const allowed = new Set(catsParam.split(',').map(s => s.trim()).filter(Boolean));
+        const allBtns = Array.from(document.querySelectorAll('.cat-btn[data-cat]'));
+        let firstAllowed = null;
+        allBtns.forEach(btn => {
+          const btnCat = btn.getAttribute('data-cat');
+          if (allowed.has(btnCat)) {
+            if (!firstAllowed) firstAllowed = btn;
+          } else {
+            btn.style.display = 'none';
+          }
+        });
+        if (firstAllowed && (!cat || !allowed.has(cat))) {
+          setTimeout(() => firstAllowed.click(), 0);
+        }
+      } else if (cat && cat !== 'mixed_all') {
         const matchBtn = document.querySelector(`.cat-btn[data-cat="${cat}"]`);
         if (matchBtn) {
           // Скрываем весь ряд переключателей категорий, чтобы не было лишних тем

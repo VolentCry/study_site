@@ -58,7 +58,32 @@ def _load_or_create_secret_key() -> str:
 app.secret_key = _load_or_create_secret_key()
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = os.environ.get('SESSION_COOKIE_SECURE', '').strip().lower() in ('1', 'true', 'yes')
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
+
+# Универсальный in-memory ограничитель частоты запросов (защита от перебора и спама)
+_RATE_LIMIT_BUCKETS = {}
+
+
+def _get_client_ip() -> str:
+    return (request.headers.get('X-Forwarded-For') or request.remote_addr or '').split(',')[0].strip() or 'unknown'
+
+
+def _is_rate_limited(bucket_name: str, key: str, limit: int, window_sec: int) -> bool:
+    """Ограничивает частоту запросов в скользящем окне по (bucket_name, key)."""
+    now_ts = datetime.utcnow().timestamp()
+    bucket = _RATE_LIMIT_BUCKETS.setdefault(bucket_name, {})
+    recent = [ts for ts in bucket.get(key, []) if now_ts - ts < window_sec]
+    if len(recent) >= limit:
+        bucket[key] = recent
+        return True
+    recent.append(now_ts)
+    bucket[key] = recent
+    if len(bucket) > 1000:
+        stale = [k for k, stamps in bucket.items() if not stamps or (now_ts - stamps[-1]) >= window_sec]
+        for k in stale:
+            bucket.pop(k, None)
+    return False
 
 # Инициализируем SQLite таблицы при старте
 db.init_db()
@@ -224,6 +249,9 @@ def api_auth_register():
     if not username or not password:
         return jsonify({'success': False, 'error': 'Заполните логин и пароль.'}), 400
 
+    if _is_rate_limited('auth_register', _get_client_ip(), limit=8, window_sec=600):
+        return jsonify({'success': False, 'error': 'Слишком много попыток регистрации. Подождите несколько минут.'}), 429
+
     role = 'parent' if requested_role == 'parent' else 'student'
 
     # Если родитель указал код ребёнка, проверяем существование ученика перед регистрацией
@@ -282,6 +310,10 @@ def api_auth_login():
 
     if not username or not password:
         return jsonify({'success': False, 'error': 'Введите имя пользователя и пароль.'}), 400
+
+    login_key = f"{_get_client_ip()}|{username.lower()}"
+    if _is_rate_limited('auth_login', login_key, limit=10, window_sec=300):
+        return jsonify({'success': False, 'error': 'Слишком много попыток входа. Подождите 5 минут.'}), 429
 
     user = db.authenticate_user(username, password)
     if not user:
@@ -385,6 +417,8 @@ def api_teacher_become():
 
     payload = request.get_json(silent=True) or {}
     code = str(payload.get('teacherCode', '')).strip()
+    if _is_rate_limited('teacher_become', f"{_get_client_ip()}|{user_id}", limit=6, window_sec=900):
+        return jsonify({'success': False, 'error': 'Слишком много попыток ввода кода. Подождите 15 минут.'}), 429
     if not db.verify_teacher_code(code):
         return jsonify({'success': False, 'error': 'Неверный код доступа учителя.'}), 400
 
@@ -1227,6 +1261,8 @@ def api_parent_link_student():
 
     payload = request.get_json(silent=True) or {}
     code = str(payload.get('parentCode', '')).strip().upper()
+    if _is_rate_limited('parent_link', f"{_get_client_ip()}|{parent['id']}", limit=10, window_sec=600):
+        return jsonify({'success': False, 'error': 'Слишком много попыток привязки. Подождите 10 минут.'}), 429
     if not code:
         return jsonify({'success': False, 'error': 'Введите индивидуальный код ребёнка.'}), 400
 
@@ -1787,22 +1823,7 @@ _DIAG_LEAD_RATE_BUCKET = {}
 
 def _is_diag_lead_rate_limited(client_ip: str, limit: int = 12, window_sec: int = 600) -> bool:
     """Ограничивает частоту создания заявок с одного IP в скользящем окне."""
-    now_ts = datetime.utcnow().timestamp()
-    key = client_ip or 'unknown'
-    recent = [ts for ts in _DIAG_LEAD_RATE_BUCKET.get(key, []) if now_ts - ts < window_sec]
-    if len(recent) >= limit:
-        _DIAG_LEAD_RATE_BUCKET[key] = recent
-        return True
-    recent.append(now_ts)
-    _DIAG_LEAD_RATE_BUCKET[key] = recent
-    if len(_DIAG_LEAD_RATE_BUCKET) > 1000:
-        stale_keys = [
-            ip for ip, stamps in _DIAG_LEAD_RATE_BUCKET.items()
-            if not stamps or (now_ts - stamps[-1]) >= window_sec
-        ]
-        for ip in stale_keys:
-            _DIAG_LEAD_RATE_BUCKET.pop(ip, None)
-    return False
+    return _is_rate_limited('diag_lead', client_ip or 'unknown', limit=limit, window_sec=window_sec)
 
 
 # ============================================================================

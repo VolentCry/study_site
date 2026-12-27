@@ -79,6 +79,26 @@
             ]
         },
         {
+            id: 'alchemy_fractions_trainer',
+            name: 'Алхимия дробей (5 класс)',
+            shortName: 'Алхимия дробей',
+            subject: 'Математика',
+            category: 'Арифметика',
+            classNum: '5 класс',
+            url: '../math_moduls/alchemy_fractions_trainer.html',
+            profileUrl: 'math_moduls/alchemy_fractions_trainer.html',
+            icon: '⚗️',
+            description: 'Игровое преобразование и сокращение дробей, выделение целой части и приведение к общему знаменателю.',
+            rankTiers: [
+                { min: 30, title: 'Верховный алхимик 👑' },
+                { min: 20, title: 'Мастер зелий 🧙' },
+                { min: 14, title: 'Знаток дробей 💎' },
+                { min: 8,  title: 'Практик 🥇' },
+                { min: 4,  title: 'Ученик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'negatives_6_trainer',
             name: 'Отрицательные числа, модуль и скобки (6 класс)',
             shortName: 'Отриц. числа 6 кл.',
@@ -1354,6 +1374,12 @@
                 else if (path.includes('math_theory_quiz')) trainerId = 'math_theory_quiz';
                 else if (path.includes('divisors_advanced_5')) trainerId = 'divisors_advanced_5';
                 else if (path.includes('oge_task_1_5_trainer')) trainerId = 'oge_task_1_5';
+                else if (path.includes('oge_task_21_trainer')) trainerId = 'oge_task_21';
+                else if (path.includes('oge_task_23_trainer')) trainerId = 'oge_task_23';
+                else if (path.includes('vieta_trainer')) trainerId = 'vieta_trainer';
+                else if (path.includes('negatives_6_trainer')) trainerId = 'negatives_6_trainer';
+                else if (path.includes('proportions_6_trainer')) trainerId = 'proportions_6_trainer';
+                else if (path.includes('alchemy_fractions_trainer')) trainerId = 'alchemy_fractions_trainer';
                 else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
                 else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
                 else if (path.includes('oge_task_3_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_3';

@@ -367,13 +367,19 @@
     }
   }
 
+  function isWinterSeason() {
+    const month = new Date().getMonth(); // 0 = Jan, 11 = Dec
+    return month === 11 || month === 0;
+  }
+
   async function syncFromServer() {
     try {
       const res = await fetch('/api/site-settings', { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       if (data && data.success && data.settings) {
-        applyDecorSetting(data.settings.newYearDecor !== false);
+        const enabledByAdmin = data.settings.newYearDecor !== false;
+        applyDecorSetting(enabledByAdmin && isWinterSeason());
       }
     } catch (e) {
       // If backend is unreachable (e.g. opened statically), stay clean
