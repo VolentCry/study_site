@@ -2223,6 +2223,14 @@
 
             // Отображение индивидуального кода ученика
             const studentCode = u.parentCode || u.parent_code || '';
+            const resetPwBtn = document.getElementById('dossier-btn-reset-password');
+            if (resetPwBtn) {
+                resetPwBtn.onclick = () => {
+                    if (typeof window.openResetPasswordModal === 'function') {
+                        window.openResetPasswordModal(u);
+                    }
+                };
+            }
             const codeEl = document.getElementById('dossier-student-code');
             const codeRow = document.getElementById('dossier-code-row');
             const copyCodeBtn = document.getElementById('btn-copy-dossier-code');
@@ -7641,4 +7649,117 @@
     } else {
         init();
     }
+})();
+
+/* ==========================================================================
+   MODAL: СБРОС ПАРОЛЯ УЧЕНИКА (без закрытия по клику на фон!)
+   ========================================================================== */
+(function () {
+    let activeStudent = null;
+    let lastCredsText = '';
+
+    function closeModal() {
+        const modal = document.getElementById('reset-password-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        activeStudent = null;
+        lastCredsText = '';
+    }
+
+    window.openResetPasswordModal = function (student) {
+        const modal = document.getElementById('reset-password-modal');
+        if (!modal || !student) return;
+        activeStudent = student;
+        lastCredsText = '';
+
+        const lbl = document.getElementById('reset-pw-student-label');
+        const input = document.getElementById('reset-pw-custom-input');
+        const resBox = document.getElementById('reset-pw-result');
+        const errBox = document.getElementById('reset-pw-error');
+        const copyBtn = document.getElementById('reset-pw-copy-btn');
+        const submitBtn = document.getElementById('reset-pw-submit-btn');
+
+        if (lbl) lbl.textContent = `${student.displayName || student.display_name || student.username} (@${student.username})`;
+        if (input) input.value = '';
+        if (resBox) { resBox.textContent = ''; resBox.classList.add('hidden'); }
+        if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
+        if (copyBtn) copyBtn.classList.add('hidden');
+        if (submitBtn) submitBtn.disabled = false;
+
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const modal = document.getElementById('reset-password-modal');
+        if (!modal) return;
+        const closeX = document.getElementById('reset-pw-close-x');
+        const cancelBtn = document.getElementById('reset-pw-cancel-btn');
+        const copyBtn = document.getElementById('reset-pw-copy-btn');
+        const form = document.getElementById('reset-pw-form');
+
+        if (closeX) closeX.addEventListener('click', closeModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+        // Закрытие по Esc (клик по фону намеренно НЕ закрывает модалку)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal && modal.style.display === 'flex') {
+                closeModal();
+            }
+        });
+
+        if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+                if (!lastCredsText) return;
+                try {
+                    await navigator.clipboard.writeText(lastCredsText);
+                    copyBtn.textContent = '✓ Скопировано';
+                    setTimeout(() => { copyBtn.textContent = '📋 Скопировать логин и пароль'; }, 1800);
+                } catch (e) {
+                    prompt('Скопируйте логин и пароль:', lastCredsText);
+                }
+            });
+        }
+
+        if (form) {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!activeStudent) return;
+                const input = document.getElementById('reset-pw-custom-input');
+                const resBox = document.getElementById('reset-pw-result');
+                const errBox = document.getElementById('reset-pw-error');
+                const submitBtn = document.getElementById('reset-pw-submit-btn');
+
+                if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
+                if (resBox) { resBox.textContent = ''; resBox.classList.add('hidden'); }
+                if (submitBtn) submitBtn.disabled = true;
+
+                try {
+                    const res = await fetch(`/api/teacher/students/${activeStudent.id}/reset-password`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({ newPassword: input ? input.value.trim() : '' })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data.success) {
+                        if (errBox) { errBox.textContent = data.error || 'Не удалось сбросить пароль.'; errBox.classList.remove('hidden'); }
+                    } else {
+                        const tmp = data.temporaryPassword;
+                        lastCredsText = `Логин: ${data.username}\nПароль: ${tmp}`;
+                        if (resBox) {
+                            resBox.innerHTML = `Готово! Новый пароль для <strong>@${data.username}</strong>: <code style="font-size:1.05rem;font-weight:800;user-select:all;">${tmp}</code>`;
+                            resBox.classList.remove('hidden');
+                        }
+                        if (copyBtn) copyBtn.classList.remove('hidden');
+                    }
+                } catch (err) {
+                    if (errBox) { errBox.textContent = 'Ошибка сети при сбросе пароля.'; errBox.classList.remove('hidden'); }
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            });
+        }
+    });
 })();

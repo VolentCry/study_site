@@ -5227,3 +5227,62 @@ initLevelProgressModal();
         }
     });
 })();
+
+/* ==========================================================================
+   СМЕНА ПАРОЛЯ В НАСТРОЙКАХ ПРОФИЛЯ
+   ========================================================================== */
+(function () {
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('profile-change-password-form');
+        if (!form) return;
+        const curEl = document.getElementById('cp-current-input');
+        const newEl = document.getElementById('cp-new-input');
+        const confEl = document.getElementById('cp-confirm-input');
+        const btn = document.getElementById('cp-submit-btn');
+        const statusEl = document.getElementById('cp-status-msg');
+
+        const setStatus = (msg, isError) => {
+            if (!statusEl) return;
+            statusEl.textContent = msg || '';
+            statusEl.style.color = isError ? 'var(--danger, #ef4444)' : 'var(--accent-emerald, #10b981)';
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const currentPassword = (curEl.value || '').trim();
+            const newPassword = (newEl.value || '').trim();
+            const confirmPassword = (confEl.value || '').trim();
+
+            if (!currentPassword || !newPassword) {
+                setStatus('Заполните оба поля пароля.', true);
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                setStatus('Новые пароли не совпадают.', true);
+                return;
+            }
+
+            btn.disabled = true;
+            setStatus('Сохраняем новый пароль...', false);
+            try {
+                const res = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    setStatus(data.error || 'Не удалось обновить пароль.', true);
+                } else {
+                    setStatus('Пароль успешно обновлён!', false);
+                    form.reset();
+                }
+            } catch (err) {
+                setStatus('Ошибка сети при смене пароля.', true);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    });
+})();

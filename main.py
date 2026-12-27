@@ -354,6 +354,35 @@ def api_auth_logout():
     return jsonify({'success': True})
 
 
+@app.route('/api/auth/change-password', methods=['POST'])
+def api_auth_change_password():
+    """Смена пароля текущим авторизованным пользователем."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401
+    if _is_rate_limited('change_password', f"{_get_client_ip()}|{user_id}", limit=8, window_sec=600):
+        return jsonify({'success': False, 'error': 'Слишком много попыток. Подождите несколько минут.'}), 429
+
+    payload = request.get_json(silent=True) or {}
+    current_password = str(payload.get('currentPassword', ''))
+    new_password = str(payload.get('newPassword', ''))
+    if not current_password or not new_password:
+        return jsonify({'success': False, 'error': 'Заполните текущий и новый пароль.'}), 400
+
+    user = db.get_user_by_id(user_id)
+    if not user or not db.authenticate_user(user['username'], current_password):
+        return jsonify({'success': False, 'error': 'Текущий пароль указан неверно.'}), 400
+
+    try:
+        ok = db.reset_user_password_by_id(user_id, new_password)
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+
+    if not ok:
+        return jsonify({'success': False, 'error': 'Не удалось обновить пароль.'}), 500
+    return jsonify({'success': True, 'message': 'Пароль успешно обновлён.'})
+
+
 @app.route('/api/user/data', methods=['GET'])
 def api_get_user_data():
     """Получение прогресса авторизованного пользователя из БД."""
@@ -787,6 +816,47 @@ def api_teacher_student_bank_history(student_id: int):
     if not data:
         return jsonify({'success': False, 'error': 'Ученик не найден.'}), 404
     return jsonify({'success': True, **data})
+
+
+@app.route('/api/teacher/students/<int:student_id>/reset-password', methods=['POST'])
+def api_teacher_reset_student_password(student_id: int):
+    """Сброс пароля ученика учителем (только для учеников из своих классов, либо админом)."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+
+    if teacher.get('role') != 'admin' and not db.teacher_owns_student(teacher['id'], student_id):
+        return jsonify({'success': False, 'error': 'Нет доступа к этому ученику.'}), 403
+
+    student = db.get_user_by_id(student_id)
+    if not student:
+        return jsonify({'success': False, 'error': 'Ученик не найден.'}), 404
+    if student.get('role') in ('teacher', 'admin') and teacher.get('role') != 'admin':
+        return jsonify({'success': False, 'error': 'Нельзя сбрасывать пароль преподавателя или администратора.'}), 403
+
+    payload = request.get_json(silent=True) or {}
+    raw_password = str(payload.get('newPassword', '')).strip()
+    if raw_password:
+        new_password = raw_password
+    else:
+        # Генерируем простой читаемый временный пароль (без похожих символов)
+        alphabet = 'abcdefghjkmnpqrstuvwxyz23456789'
+        new_password = 'ns-' + ''.join(secrets.choice(alphabet) for _ in range(6))
+
+    try:
+        ok = db.reset_user_password_by_id(student_id, new_password)
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+
+    if not ok:
+        return jsonify({'success': False, 'error': 'Не удалось сбросить пароль.'}), 500
+
+    return jsonify({
+        'success': True,
+        'studentId': student_id,
+        'username': student['username'],
+        'temporaryPassword': new_password
+    })
 
 
 @app.route('/api/teacher/students/<int:student_id>/display-name', methods=['POST', 'PUT'])

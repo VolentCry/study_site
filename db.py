@@ -790,6 +790,42 @@ def reset_user_password(username: str, new_password: str) -> bool:
         conn.close()
 
 
+def reset_user_password_by_id(user_id: int, new_password: str) -> bool:
+    """Сброс/смена пароля пользователя по его ID."""
+    valid_p, msg_p = validate_password(new_password)
+    if not valid_p:
+        raise ValueError(msg_p)
+    password_hash = generate_password_hash(new_password, method='pbkdf2:sha256')
+    conn = get_db_connection()
+    try:
+        with conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (password_hash, int(user_id))
+            )
+            return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
+def teacher_owns_student(teacher_id: int, student_id: int) -> bool:
+    """Проверяет, состоит ли ученик хотя бы в одном классе указанного учителя."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute('''
+            SELECT 1
+            FROM class_members cm
+            JOIN classes c ON c.id = cm.class_id
+            WHERE c.teacher_id = ? AND cm.student_id = ?
+            LIMIT 1
+        ''', (int(teacher_id), int(student_id)))
+        return cursor.fetchone() is not None
+    finally:
+        conn.close()
+
+
 def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
     """Аутентификация пользователя по логину и паролю."""
     if not username or not password:

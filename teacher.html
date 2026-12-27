@@ -1317,6 +1317,9 @@
                     <button type="button" class="btn btn-emerald btn-sm" id="dossier-btn-scroll-report" title="Сформировать ежемесячный отчёт для родителя в 1 клик">
                         📨 Отчёт родителю
                     </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="dossier-btn-reset-password" title="Сбросить пароль ученика и получить временный пароль">
+                        🔑 Сбросить пароль
+                    </button>
                 </div>
             </div>
 
@@ -2002,6 +2005,30 @@
             </div>
         </div>
     </footer>
+
+    <!-- MODAL: RESET STUDENT PASSWORD (NO BACKDROP CLOSE per AGENTS.md) -->
+    <div id="reset-password-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-pw-title" style="position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,0.68);display:none;align-items:center;justify-content:center;padding:16px;">
+        <div class="modal-card" style="background:var(--surface, #1e293b);color:var(--ink, #f1f5f9);border:1px solid var(--line, rgba(148,163,184,0.25));border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+                <h3 id="reset-pw-title" style="margin:0;font-size:1.15rem;">Сброс пароля ученика</h3>
+                <button type="button" id="reset-pw-close-x" aria-label="Закрыть" style="background:none;border:none;color:var(--muted,#94a3b8);font-size:1.5rem;cursor:pointer;line-height:1;">×</button>
+            </div>
+            <p style="font-size:0.88rem;color:var(--muted,#94a3b8);margin:0 0 12px;">
+                Ученик: <strong id="reset-pw-student-label" style="color:var(--ink,#f1f5f9);">—</strong>.
+                Оставьте поле пустым для автоматического временного пароля.
+            </p>
+            <form id="reset-pw-form" style="display:grid;gap:10px;">
+                <input type="text" id="reset-pw-custom-input" class="form-input" placeholder="Новый пароль (необязательно)" autocomplete="off">
+                <div id="reset-pw-result" class="hidden" style="padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);font-size:0.9rem;"></div>
+                <div id="reset-pw-error" class="hidden" style="padding:8px 12px;border-radius:10px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;font-size:0.88rem;"></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px;">
+                    <button type="button" class="btn btn-secondary btn-sm hidden" id="reset-pw-copy-btn">📋 Скопировать логин и пароль</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="reset-pw-cancel-btn">Отмена</button>
+                    <button type="submit" class="btn btn-emerald btn-sm" id="reset-pw-submit-btn">Сбросить пароль</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- SCRIPTS (Core only; trainer/bank engines lazy-loaded on demand) -->
     <script src="js/auth_sync.js?v=1.1" defer></script>
