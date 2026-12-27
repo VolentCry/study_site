@@ -79,6 +79,99 @@
             ]
         },
         {
+            id: 'coord_plane_6_trainer',
+            name: 'Координатная плоскость (6 класс)',
+            shortName: 'Координаты 6 кл.',
+            subject: 'Математика',
+            category: 'Геометрия',
+            classNum: '6 класс',
+            url: '../math_moduls/coord_plane_6_trainer.html',
+            profileUrl: 'math_moduls/coord_plane_6_trainer.html',
+            icon: '🧭',
+            description: 'Абсцисса и ордината точки, четверти, симметрия относительно осей Ox/Oy, расстояния и площади.',
+            rankTiers: [
+                { min: 25, title: 'Картограф 👑' },
+                { min: 15, title: 'Навигатор осей 💎' },
+                { min: 8,  title: 'Знаток координат 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'brackets_like_terms_6_trainer',
+            name: 'Раскрытие скобок и подобные слагаемые (6 класс)',
+            shortName: 'Скобки и подобные',
+            subject: 'Математика',
+            category: 'Алгебра',
+            classNum: '6 класс',
+            url: '../math_moduls/brackets_like_terms_6_trainer.html',
+            profileUrl: 'math_moduls/brackets_like_terms_6_trainer.html',
+            icon: '()',
+            description: 'Распределительный закон со знаками, приведение подобных слагаемых и упрощение выражений.',
+            rankTiers: [
+                { min: 25, title: 'Мастер скобок 👑' },
+                { min: 15, title: 'Эксперт упрощения 💎' },
+                { min: 8,  title: 'Знаток знаков 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'mental_math_1_3_trainer',
+            name: 'Счёт, задачи и периметр (1–3 класс)',
+            shortName: 'Счёт и задачи 1–3 кл.',
+            subject: 'Математика',
+            category: 'Арифметика',
+            classNum: '1–3 класс',
+            url: '../math_moduls/mental_math_1_3_trainer.html',
+            profileUrl: 'math_moduls/mental_math_1_3_trainer.html',
+            icon: '🧮',
+            description: 'Счёт через десяток, простые задачи на стоимость и движение, периметр и площадь прямоугольника.',
+            rankTiers: [
+                { min: 25, title: 'Чемпион счёта 👑' },
+                { min: 15, title: 'Мастер задач 💎' },
+                { min: 8,  title: 'Отличник 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'oge_task_24',
+            name: 'ОГЭ №24: Доказательства по геометрии',
+            shortName: 'ОГЭ №24',
+            subject: 'Математика',
+            category: 'Геометрия',
+            classNum: '9 класс',
+            url: '../math_moduls/oge_task_24_trainer.html',
+            profileUrl: 'math_moduls/oge_task_24_trainer.html',
+            icon: '📜',
+            description: 'Ключевые шаги доказательств по планиметрии (Часть 2, 2 балла).',
+            rankTiers: [
+                { min: 20, title: 'Мастер доказательств 👑' },
+                { min: 12, title: 'Геометр-аналитик 💎' },
+                { min: 6,  title: 'Знаток теорем 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'oge_task_25',
+            name: 'ОГЭ №25: Сложная планиметрия',
+            shortName: 'ОГЭ №25',
+            subject: 'Математика',
+            category: 'Геометрия',
+            classNum: '9 класс',
+            url: '../math_moduls/oge_task_25_trainer.html',
+            profileUrl: 'math_moduls/oge_task_25_trainer.html',
+            icon: '🏆',
+            description: 'Опорные конструкции Части 2: метод площадей, подобие в трапеции, вписанная окружность.',
+            rankTiers: [
+                { min: 20, title: 'Олимпиадник ОГЭ 👑' },
+                { min: 12, title: 'Эксперт планиметрии 💎' },
+                { min: 6,  title: 'Исследователь 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'alchemy_fractions_trainer',
             name: 'Алхимия дробей (5 класс)',
             shortName: 'Алхимия дробей',
@@ -1380,6 +1473,11 @@
                 else if (path.includes('negatives_6_trainer')) trainerId = 'negatives_6_trainer';
                 else if (path.includes('proportions_6_trainer')) trainerId = 'proportions_6_trainer';
                 else if (path.includes('alchemy_fractions_trainer')) trainerId = 'alchemy_fractions_trainer';
+                else if (path.includes('coord_plane_6_trainer')) trainerId = 'coord_plane_6_trainer';
+                else if (path.includes('brackets_like_terms_6_trainer')) trainerId = 'brackets_like_terms_6_trainer';
+                else if (path.includes('mental_math_1_3_trainer')) trainerId = 'mental_math_1_3_trainer';
+                else if (path.includes('oge_task_24_trainer')) trainerId = 'oge_task_24';
+                else if (path.includes('oge_task_25_trainer')) trainerId = 'oge_task_25';
                 else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
                 else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
                 else if (path.includes('oge_task_3_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_3';

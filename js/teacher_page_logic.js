@@ -4795,6 +4795,11 @@
             'js/vieta_trainer.js',
             'js/negatives_6_trainer.js',
             'js/proportions_6_trainer.js',
+            'js/coord_plane_6_trainer.js',
+            'js/brackets_like_terms_6_trainer.js',
+            'js/mental_math_1_3_trainer.js',
+            'js/oge_task_24_trainer.js',
+            'js/oge_task_25_trainer.js',
             'js/triangle_lines_trainer.js',
             'js/triangle_congruence_trainer.js'
         ];
@@ -5387,6 +5392,18 @@
         } else if (type.startsWith('polynomials_')) {
             if (window.PolynomialsTrainer) {
                 t = window.PolynomialsTrainer.generateTask(type);
+            }
+        } else if (type.startsWith('cp6_')) {
+            if (window.CoordPlane6Trainer) {
+                t = window.CoordPlane6Trainer.generateTask(type.replace(/^cp6_/, ''));
+            }
+        } else if (type.startsWith('blt6_')) {
+            if (window.BracketsLikeTerms6Trainer) {
+                t = window.BracketsLikeTerms6Trainer.generateTask(type.replace(/^blt6_/, ''));
+            }
+        } else if (type.startsWith('mm13_')) {
+            if (window.MentalMath13Trainer) {
+                t = window.MentalMath13Trainer.generateTask(type.replace(/^mm13_/, ''));
             }
         } else if (type.startsWith('neg6_')) {
             if (window.Negatives6Trainer) {

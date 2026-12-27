@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';var r=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',r);document.documentElement.dataset.theme=r;}catch(e){}})();</script>
+  <title>Периметр и площадь прямоугольника · 1–3 класс · НЕШкола</title>
+  <link rel="canonical" href="https://my-neshkola.ru/pages/maths/math_1_3_perimeter_lesson.html" />
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../../css/compact_trainer.css" />
+</head>
+<body>
+  <header class="ct-nav">
+    <a class="ct-brand" href="math_1_3.html"><span class="ct-mark">数</span><strong>НЕШкола · 1–3 класс</strong></a>
+    <div class="ct-nav-actions">
+      <a class="ct-nav-btn" href="math_1_3.html">← 1–3 класс</a>
+      <a class="ct-nav-btn" href="../../math_moduls/mental_math_1_3_trainer.html?cat=perimeter_area">Тренажёр →</a>
+      <button type="button" class="ct-nav-btn" id="theme-toggle-btn">🌙</button>
+    </div>
+  </header>
+  <main class="ct-shell">
+    <div class="ct-head">
+      <span class="ct-kicker">Конспект · 1–3 класс</span>
+      <h1 class="ct-title">Периметр и площадь</h1>
+      <p class="ct-sub">Двигай ползунки и смотри, как меняется забор вокруг участка (периметр) и количество плиток внутри (площадь).</p>
+    </div>
+    <section class="ct-card">
+      <div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;">
+        <label style="font-weight:700;">Ширина (a): <span id="w-val">5</span> см <input type="range" id="w-rng" min="1" max="10" value="5" /></label>
+        <label style="font-weight:700;">Высота (b): <span id="h-val">3</span> см <input type="range" id="h-rng" min="1" max="7" value="3" /></label>
+      </div>
+      <div id="grid-box" style="text-align:center;"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px;">
+        <div class="ct-stat"><strong>Периметр (сумма всех сторон)</strong><div class="ct-val" id="p-out">P = (5 + 3) × 2 = 16 см</div></div>
+        <div class="ct-stat"><strong>Площадь (сколько клеток внутри)</strong><div class="ct-val" id="s-out">S = 5 × 3 = 15 см²</div></div>
+      </div>
+    </section>
+    <section class="ct-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div><strong>Потренируйся на задачах!</strong><div style="color:var(--muted);font-size:0.9rem;">Счёт через десяток, задачи на стоимость и движение, периметр и площадь.</div></div>
+      <a class="ct-primary" href="../../math_moduls/mental_math_1_3_trainer.html" style="display:inline-flex;align-items:center;text-decoration:none;">Открыть тренажёр →</a>
+    </section>
+  </main>
+  <script src="../../js/math_theme_toggle.js" defer></script>
+  <script>
+    (function () {
+      const wr = document.getElementById('w-rng'), hr = document.getElementById('h-rng');
+      function render() {
+        const w = Number(wr.value), h = Number(hr.value);
+        document.getElementById('w-val').textContent = w;
+        document.getElementById('h-val').textContent = h;
+        const cell = 32, px = 20, py = 20;
+        let rects = '';
+        for (let r = 0; r < h; r++) {
+          for (let c = 0; c < w; c++) {
+            rects += `<rect x="${px + c * cell}" y="${py + r * cell}" width="${cell}" height="${cell}" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>`;
+          }
+        }
+        document.getElementById('grid-box').innerHTML = `<svg viewBox="0 0 ${w * cell + 40} ${h * cell + 40}" width="100%" style="max-width:${w * cell + 40}px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;">
+          ${rects}
+          <rect x="${px}" y="${py}" width="${w * cell}" height="${h * cell}" fill="none" stroke="#b7464e" stroke-width="3"/>
+        </svg>`;
+        document.getElementById('p-out').textContent = `P = (${w} + ${h}) × 2 = ${2 * (w + h)} см`;
+        document.getElementById('s-out').textContent = `S = ${w} × ${h} = ${w * h} см²`;
+      }
+      wr.addEventListener('input', render); hr.addEventListener('input', render); render();
+    })();
+  </script>
+</body>
+</html>

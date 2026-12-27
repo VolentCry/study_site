@@ -1,0 +1,197 @@
+/**
+ * compact_trainer_ui.js
+ * Единая лёгкая оболочка интерфейса для новых интерактивных тренажёров
+ * (фильтры категорий, ?cat=..., шпаргалка, режимы выбора 1–4 / ручного ввода,
+ * горячие клавиши, тёмная/светлая тема и трекинг рангов).
+ */
+(function () {
+  'use strict';
+
+  window.mountCompactTrainer = function (cfg) {
+    const TRAINER_ID = cfg.trainerId;
+    const engine = cfg.engine;
+    const inputModeAllowed = cfg.allowManual !== false;
+    let currentCategory = 'mixed_all';
+    let currentTask = null;
+    let mode = inputModeAllowed ? 'choice' : 'choice';
+    let answered = false;
+
+    const cats = Array.isArray(engine.categories) ? engine.categories : [{ id: 'mixed_all', title: 'Все темы' }];
+    const root = document.getElementById('trainer-app');
+    if (!root) return;
+
+    root.innerHTML = `
+      <div class="ct-stats">
+        <div class="ct-stat"><div class="ct-lbl">Решено</div><div class="ct-val" id="ct-solved">0</div></div>
+        <div class="ct-stat"><div class="ct-lbl">Серия</div><div class="ct-val" id="ct-streak">0</div></div>
+        <div class="ct-stat"><div class="ct-lbl">Рекорд</div><div class="ct-val" id="ct-best">0</div></div>
+        <div class="ct-stat"><div class="ct-lbl">Звание</div><div class="ct-val" id="ct-rank" style="font-size:0.9rem;">Новичок</div></div>
+      </div>
+      <div class="ct-cats" id="ct-cats">
+        ${cats.map((c, i) => `<button type="button" class="cat-btn ${i === 0 ? 'active' : ''}" data-cat="${c.id}">${c.title}</button>`).join('')}
+      </div>
+      <div class="ct-tools">
+        ${inputModeAllowed ? `
+          <button type="button" class="ct-tool active" id="ct-mode-choice">Выбор ответа (1–4)</button>
+          <button type="button" class="ct-tool" id="ct-mode-manual">Ручной ввод</button>
+        ` : ''}
+        ${cfg.cheatHtml ? `<button type="button" class="ct-tool" id="ct-cheat-btn">📌 Шпаргалка</button>` : ''}
+      </div>
+      ${cfg.cheatHtml ? `<section class="ct-cheat" id="ct-cheat">${cfg.cheatHtml}</section>` : ''}
+      <section class="ct-card">
+        <div class="ct-meta">
+          <span class="ct-badge" id="ct-badge">...</span>
+          <button type="button" class="ct-ghost" id="ct-new" style="min-height:34px;font-size:12.5px;">↻ Новая задача</button>
+        </div>
+        <div class="ct-q" id="ct-q"></div>
+        <div class="ct-opts" id="ct-opts"></div>
+        ${inputModeAllowed ? `
+          <div class="ct-manual" id="ct-manual">
+            <input type="text" class="ct-inp" id="ct-inp" placeholder="${cfg.placeholder || 'Введите ответ'}" autocomplete="off" />
+            <button type="button" class="ct-accent" id="ct-check">Проверить</button>
+          </div>
+        ` : ''}
+        <div class="ct-actions">
+          <button type="button" class="ct-primary" id="ct-next">Следующая задача →</button>
+          <button type="button" class="ct-ghost" id="ct-hint-btn">💡 Подсказка</button>
+          <button type="button" class="ct-ghost" id="ct-sol-btn">🔍 Разбор</button>
+        </div>
+        <div class="ct-fb" id="ct-fb" role="status" aria-live="polite"></div>
+        <div class="ct-hint" id="ct-hint"></div>
+        <div class="ct-sol" id="ct-sol"><strong>Пошаговое решение:</strong><ol id="ct-steps"></ol></div>
+      </section>
+      <p class="ct-hotkeys">Горячие клавиши: <code>1–4</code> выбор ответа · <code>Enter</code> проверить / дальше · <code>Space</code> новая задача</p>
+    `;
+
+    const elSolved = document.getElementById('ct-solved');
+    const elStreak = document.getElementById('ct-streak');
+    const elBest = document.getElementById('ct-best');
+    const elRank = document.getElementById('ct-rank');
+    const elBadge = document.getElementById('ct-badge');
+    const elQ = document.getElementById('ct-q');
+    const elOpts = document.getElementById('ct-opts');
+    const elManual = document.getElementById('ct-manual');
+    const elInp = document.getElementById('ct-inp');
+    const elFb = document.getElementById('ct-fb');
+    const elHint = document.getElementById('ct-hint');
+    const elSol = document.getElementById('ct-sol');
+    const elSteps = document.getElementById('ct-steps');
+
+    function syncStats() {
+      if (!window.TrainerTracker) return;
+      const st = window.TrainerTracker.getStats(TRAINER_ID);
+      if (!st) return;
+      elSolved.textContent = st.totalSolved || 0;
+      elStreak.textContent = st.currentStreak || 0;
+      elBest.textContent = st.maxStreak || 0;
+      const r = window.TrainerTracker.getRank(TRAINER_ID, st.maxStreak || 0);
+      elRank.textContent = r ? r.title : 'Новичок';
+    }
+
+    function applyMode() {
+      const bc = document.getElementById('ct-mode-choice');
+      const bm = document.getElementById('ct-mode-manual');
+      if (!inputModeAllowed || mode === 'choice') {
+        elOpts.style.display = 'grid';
+        if (elManual) elManual.style.display = 'none';
+        if (bc) bc.classList.add('active');
+        if (bm) bm.classList.remove('active');
+      } else {
+        elOpts.style.display = 'none';
+        if (elManual) elManual.style.display = 'flex';
+        if (bm) bm.classList.add('active');
+        if (bc) bc.classList.remove('active');
+        if (elInp) elInp.focus();
+      }
+    }
+
+    function finish(ok) {
+      answered = true;
+      if (window.TrainerTracker) { window.TrainerTracker.recordAttempt(TRAINER_ID, ok); syncStats(); }
+      elFb.className = ok ? 'ct-fb ok' : 'ct-fb err';
+      elFb.textContent = ok
+        ? `Верно! Ответ: ${currentTask.displayAnswer}`
+        : `Неверно. Правильный ответ: ${currentTask.displayAnswer}`;
+      if (!ok) elSol.classList.add('open');
+    }
+
+    function checkChoice(idx, btn) {
+      if (answered || !currentTask) return;
+      const btns = elOpts.querySelectorAll('.ct-opt');
+      btns.forEach(b => b.disabled = true);
+      const ok = idx === currentTask.correctOptionIndex;
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      if (!ok && btns[currentTask.correctOptionIndex]) btns[currentTask.correctOptionIndex].classList.add('correct');
+      finish(ok);
+    }
+
+    function checkManual() {
+      if (!inputModeAllowed || answered || !currentTask || !elInp) return;
+      const val = elInp.value.trim();
+      if (!val) return;
+      finish(engine.checkAnswer(currentTask, val));
+    }
+
+    function loadNew() {
+      currentTask = engine.generateTask(currentCategory);
+      answered = false;
+      elBadge.textContent = currentTask.categoryName || '';
+      elQ.innerHTML = currentTask.questionHtml || '';
+      elFb.className = 'ct-fb'; elFb.textContent = '';
+      elHint.className = 'ct-hint'; elHint.innerHTML = `<strong>Подсказка:</strong> ${currentTask.hint || ''}`;
+      elSol.className = 'ct-sol'; elSteps.innerHTML = (currentTask.solutionSteps || []).map(s => `<li>${s}</li>`).join('');
+      if (elInp) elInp.value = '';
+      elOpts.innerHTML = '';
+      (currentTask.options || []).forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ct-opt';
+        b.innerHTML = `<span class="ct-key">${idx + 1}</span><span>${opt}</span>`;
+        b.addEventListener('click', () => checkChoice(idx, b));
+        elOpts.appendChild(b);
+      });
+      applyMode();
+    }
+
+    root.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        root.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); currentCategory = btn.dataset.cat; loadNew();
+      });
+    });
+
+    if (inputModeAllowed) {
+      document.getElementById('ct-mode-choice').addEventListener('click', () => { mode = 'choice'; applyMode(); });
+      document.getElementById('ct-mode-manual').addEventListener('click', () => { mode = 'manual'; applyMode(); });
+      document.getElementById('ct-check').addEventListener('click', checkManual);
+    }
+    const cheatBtn = document.getElementById('ct-cheat-btn');
+    if (cheatBtn) cheatBtn.addEventListener('click', () => document.getElementById('ct-cheat').classList.toggle('open'));
+    document.getElementById('ct-next').addEventListener('click', loadNew);
+    document.getElementById('ct-new').addEventListener('click', loadNew);
+    document.getElementById('ct-hint-btn').addEventListener('click', () => elHint.classList.toggle('open'));
+    document.getElementById('ct-sol-btn').addEventListener('click', () => elSol.classList.toggle('open'));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') {
+        if (e.key === 'Enter') { e.preventDefault(); answered ? loadNew() : checkManual(); }
+        return;
+      }
+      if (mode === 'choice' && !answered && ['1','2','3','4'].includes(e.key)) {
+        const b = elOpts.querySelectorAll('.ct-opt')[Number(e.key) - 1];
+        if (b) checkChoice(Number(e.key) - 1, b);
+      } else if (e.key === 'Enter' && answered) { e.preventDefault(); loadNew(); }
+      else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); loadNew(); }
+    });
+
+    try {
+      const initCat = new URLSearchParams(window.location.search).get('cat');
+      if (initCat) {
+        const m = root.querySelector(`.cat-btn[data-cat="${initCat}"]`);
+        if (m) { root.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); m.classList.add('active'); currentCategory = initCat; }
+      }
+    } catch (e) {}
+
+    syncStats();
+    loadNew();
+  };
+})();
