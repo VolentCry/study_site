@@ -1368,15 +1368,14 @@
       updateXpBadge();
       renderHub();
 
-      // Поддержка быстрого запуска через URL ?task=6
+      // Поддержка быстрого запуска через URL ?task=6 или ?task=1_5
       try {
         const urlParams = new URLSearchParams(window.location.search);
         const taskParam = urlParams.get('task');
         if (taskParam) {
-          const num = parseInt(taskParam, 10);
-          const config = OgeMarathonEngine.getTaskConfig(num);
+          const config = OgeMarathonEngine.getTaskConfig(taskParam) || OgeMarathonEngine.getTaskConfig(parseInt(taskParam, 10));
           if (config && config.active) {
-            startMarathon(num);
+            startMarathon(config.id);
           }
         }
       } catch (e) {}

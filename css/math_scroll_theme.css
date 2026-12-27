@@ -345,9 +345,19 @@ html[data-theme="dark"] .lab-tab[aria-selected="true"] { color: #0E141F; }
 }
 .preset-btn:hover, .preset-btn.active { border-color: var(--crimson); color: var(--crimson); background: var(--crimson-soft); }
 .lab-readout {
+  display: block;
   font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--indigo);
   font-variant-numeric: tabular-nums;
+  transition: color 0.18s var(--ease-out);
 }
+.lab-readout.is-fail { color: var(--crimson); }
+.lab-readout.is-g3 { color: var(--gold); }
+.lab-readout.is-g4 { color: var(--indigo); }
+.lab-readout.is-g5 { color: var(--emerald); }
+.lab-panel.state-fail { border-color: var(--crimson); }
+.lab-panel.state-g3 { border-color: var(--gold); }
+.lab-panel.state-g4 { border-color: var(--indigo); }
+.lab-panel.state-g5 { border-color: var(--emerald); }
 .lab-explain { margin: 0; font-size: 14px; color: var(--ink-soft); }
 .stamps-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .hanko {
@@ -517,24 +527,95 @@ html[data-theme="dark"] .trainer-link:hover .trainer-number { color: #0E141F; }
 }
 
 /* OGE Cards Grid (Class 9) */
+.oge-progress-card {
+  margin-top: 20px; padding: 14px 16px; border-radius: 10px;
+  background: var(--ivory); border: 1px solid var(--line-strong);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.oge-progress-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-size: 13px; font-weight: 600; color: var(--ink-soft);
+}
+.oge-progress-row strong {
+  font-family: var(--font-mono); font-size: 13px; color: var(--indigo); font-variant-numeric: tabular-nums;
+}
+.oge-progress-row.is-geo-ok strong { color: var(--emerald); }
+.oge-progress-row.is-geo-warn strong { color: var(--crimson); }
+.oge-progress-track {
+  height: 6px; border-radius: 999px; background: var(--washi-deep); overflow: hidden;
+}
+.oge-progress-fill {
+  height: 100%; width: 0%; border-radius: 999px; background: var(--emerald);
+  transition: width 0.3s var(--ease-out);
+}
+
 .oge-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
 }
 .oge-card {
+  position: relative;
   background: var(--ivory); border: 1px solid var(--line-strong); border-radius: 10px;
-  padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-  transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  padding: 20px 22px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
 }
-.oge-card:hover { border-color: var(--indigo); transform: translateY(-2px); }
-.oge-card.part2 { border-color: var(--crimson); }
-.oge-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.oge-card[hidden] { display: none !important; }
+.oge-card:hover { border-color: var(--indigo); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(24, 33, 47, 0.08); }
+html[data-theme="dark"] .oge-card:hover { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
+.oge-card:focus-within { border-color: var(--crimson); }
+.oge-card.part2 { border-color: color-mix(in srgb, var(--crimson) 55%, var(--line-strong)); }
+.oge-card.part2:hover { border-color: var(--crimson); }
+.oge-card[data-subject="geometry"]:hover { border-color: var(--crimson); }
+.oge-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .oge-badge {
   font-family: var(--font-mono); font-size: 12px; font-weight: 700;
   color: var(--indigo); background: var(--indigo-soft); padding: 4px 10px; border-radius: 999px;
 }
+.oge-card[data-subject="geometry"] .oge-badge,
 .oge-card.part2 .oge-badge { color: var(--crimson); background: var(--crimson-soft); }
-.oge-card h3 { margin: 8px 0 6px; font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.24; }
+.oge-card[data-subject="practice"] .oge-badge { color: var(--gold); background: var(--gold-soft); }
+.oge-status-pill {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  color: var(--emerald); background: var(--emerald-soft);
+  padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums;
+}
+.oge-status-pill[hidden] { display: none !important; }
+.oge-card h3 { margin: 10px 0 6px; font-family: var(--font-serif); font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.24; }
+.oge-card-link {
+  color: inherit; text-decoration: none;
+}
+.oge-card-link::after {
+  content: ''; position: absolute; inset: 0; border-radius: 10px; z-index: 1;
+}
+.oge-card-link:focus-visible { outline: none; }
+.oge-card-link:focus-visible::after { outline: 3px solid var(--crimson); outline-offset: 2px; }
+.oge-card:hover .oge-card-link { color: var(--indigo); }
+.oge-card[data-subject="geometry"]:hover .oge-card-link,
+.oge-card.part2:hover .oge-card-link { color: var(--crimson); }
 .oge-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.oge-card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-top: 12px; border-top: 1px solid var(--line);
+}
+.oge-open-cue {
+  font-size: 13px; font-weight: 700; color: var(--indigo);
+  display: inline-flex; align-items: center; gap: 4px;
+  transition: transform 0.18s var(--ease-out), color 0.18s var(--ease-out);
+}
+.oge-card.part2 .oge-open-cue,
+.oge-card[data-subject="geometry"] .oge-open-cue { color: var(--crimson); }
+.oge-card:hover .oge-open-cue { transform: translateX(3px); }
+.oge-timed-link {
+  position: relative; z-index: 2;
+  min-height: 36px; padding: 0 12px; border-radius: 6px;
+  border: 1px solid var(--line-strong); background: var(--washi); color: var(--ink-soft);
+  font-size: 12.5px; font-weight: 700; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.18s var(--ease-out), color 0.18s var(--ease-out), background-color 0.18s var(--ease-out);
+}
+.oge-timed-link:hover {
+  border-color: var(--crimson); color: var(--crimson); background: var(--crimson-soft);
+}
 .oge-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .oge-chip {
   font-size: 11.5px; font-weight: 600; color: var(--ink-soft);
@@ -568,9 +649,16 @@ html[data-theme="dark"] .oge-btn-timed:hover { background: var(--crimson); color
 .marathon-nums { display: flex; flex-wrap: wrap; gap: 6px; }
 .marathon-num {
   font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
-  padding: 4px 8px; border-radius: 6px; background: var(--washi); border: 1px solid var(--line); color: var(--ink);
+  padding: 5px 9px; border-radius: 6px; background: var(--washi); border: 1px solid var(--line-strong); color: var(--ink);
+  text-decoration: none; display: inline-flex; align-items: center; font-variant-numeric: tabular-nums;
+  transition: border-color 0.18s var(--ease-out), background-color 0.18s var(--ease-out), color 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+}
+a.marathon-num:hover {
+  border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); transform: translateY(-1px);
 }
 .marathon-num.hard { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson); }
+a.marathon-num.hard:hover { background: var(--crimson); color: #fff; }
+html[data-theme="dark"] a.marathon-num.hard:hover { color: #0E141F; }
 
 .strategy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .strategy-card {
