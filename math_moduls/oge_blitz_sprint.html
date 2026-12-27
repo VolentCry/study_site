@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';var r=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',r);document.documentElement.dataset.theme=r;}catch(e){}})();</script>
+  <title>Блиц-спринт ОГЭ · 60 секунд · НЕШкола</title>
+  <link rel="canonical" href="https://my-neshkola.ru/math_moduls/oge_blitz_sprint.html" />
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../css/math_theme_support.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --paper:#f5f2eb; --card:#ffffff; --ink:#202a3a; --muted:#64748b; --accent:#b7464e; --indigo:#263f61; --line:rgba(38,63,97,.16); }
+    html[data-theme="dark"] { --paper:#0f172a; --card:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --indigo:#93c5fd; --line:rgba(148,163,184,.2); }
+    body { background:var(--paper); color:var(--ink); font-family:'Onest',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 5vw; }
+    .shell { width:100%; max-width:740px; display:flex; flex-direction:column; gap:16px; }
+    .hud { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .hud-box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; }
+    .hud-val { font:800 1.4rem 'Unbounded',sans-serif; color:var(--indigo); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; }
+    .btn { min-height:42px; padding:0 20px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+    .btn-accent { background:#b7464e; color:#fff; border-color:#b7464e; }
+    .btn-primary { background:#263f61; color:#fff; border-color:#263f61; }
+    .input { flex:1; min-height:44px; padding:0 14px; border:1.5px solid var(--line); border-radius:10px; font-size:1.1rem; font-weight:700; background:var(--paper); color:var(--ink); }
+    .hidden { display:none !important; }
+    @media (max-width:600px) { .hud { grid-template-columns:repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <a class="btn" href="../pages/maths/math_9.html">← 9 класс</a>
+      <strong>Блиц-спринт · 60 секунд</strong>
+    </div>
+    <div class="hud">
+      <div class="hud-box"><div style="font-size:11px;color:var(--muted);">Время</div><div class="hud-val" id="b-time" style="color:var(--accent);">60</div></div>
+      <div class="hud-box"><div style="font-size:11px;color:var(--muted);">Очки</div><div class="hud-val" id="b-score">0</div></div>
+      <div class="hud-box"><div style="font-size:11px;color:var(--muted);">Комбо</div><div class="hud-val" id="b-combo">x1</div></div>
+      <div class="hud-box"><div style="font-size:11px;color:var(--muted);">Рекорд</div><div class="hud-val" id="b-best">0</div></div>
+    </div>
+    <div class="card" id="b-start">
+      <h1 style="font:700 1.5rem 'Unbounded',sans-serif;margin-bottom:8px;">Успей максимум за 60 секунд!</h1>
+      <p style="color:var(--muted);line-height:1.55;margin-bottom:14px;">Быстрые примеры из заданий №6 (дроби), №8 (степени и корни) и №9 (уравнения). Верный ответ даёт <strong>+3 секунды</strong> и растит множитель комбо (<code>x2</code> от 3 подряд, <code>x3</code> от 5, <code>x4</code> от 8). Ошибка сбрасывает комбо.</p>
+      <button type="button" class="btn btn-accent" id="b-go">Старт!</button>
+    </div>
+    <div class="card hidden" id="b-play">
+      <div id="b-tag" style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">№6</div>
+      <div id="b-q" style="font-size:1.1rem;line-height:1.5;margin-bottom:16px;overflow-x:auto;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" class="input" id="b-inp" placeholder="Ответ" autocomplete="off" />
+        <button type="button" class="btn btn-primary" id="b-submit">ОК</button>
+      </div>
+      <div id="b-fb" style="margin-top:10px;font-weight:700;min-height:22px;"></div>
+    </div>
+  </div>
+  <script src="../js/oge_task_6_trainer.js"></script>
+  <script src="../js/oge_task_8_trainer.js"></script>
+  <script src="../js/oge_task_9_trainer.js"></script>
+  <script src="../js/auth_sync.js"></script>
+  <script>
+    (function () {
+      const KEY = 'oge_blitz_best_v1';
+      let best = Number(localStorage.getItem(KEY) || 0);
+      let timeLeft = 60, score = 0, streak = 0, cur = null, tid = null;
+      const elTime = document.getElementById('b-time'), elScore = document.getElementById('b-score');
+      const elCombo = document.getElementById('b-combo'), elBest = document.getElementById('b-best');
+      const elStart = document.getElementById('b-start'), elPlay = document.getElementById('b-play');
+      const elQ = document.getElementById('b-q'), elTag = document.getElementById('b-tag');
+      const elInp = document.getElementById('b-inp'), elFb = document.getElementById('b-fb');
+      elBest.textContent = best;
+
+      function mult() { return streak >= 8 ? 4 : streak >= 5 ? 3 : streak >= 3 ? 2 : 1; }
+      function sync() { elTime.textContent = timeLeft; elScore.textContent = score; elCombo.textContent = 'x' + mult(); elBest.textContent = best; }
+      function pick() {
+        const pool = [
+          { tag: 'ОГЭ №6 · Вычисления', t: window.OgeTask6Trainer },
+          { tag: 'ОГЭ №8 · Степени и корни', t: window.OgeTask8Trainer },
+          { tag: 'ОГЭ №9 · Уравнения', t: window.OgeTask9Trainer }
+        ].filter(x => x.t && typeof x.t.generateTask === 'function');
+        const p = pool[Math.floor(Math.random() * pool.length)];
+        cur = { tag: p.tag, trainer: p.t, task: p.t.generateTask('mixed_all') };
+        elTag.textContent = cur.tag;
+        elQ.innerHTML = cur.task.questionHtml || cur.task.promptText || '';
+        elInp.value = '';
+        elInp.focus();
+      }
+      function end() {
+        clearInterval(tid); tid = null;
+        if (score > best) { best = score; localStorage.setItem(KEY, String(best)); }
+        sync();
+        elPlay.classList.add('hidden');
+        elStart.classList.remove('hidden');
+        elStart.querySelector('h1').textContent = `Финиш! Набрано ${score} очков`;
+        elStart.querySelector('button').textContent = 'Сыграть ещё раз';
+      }
+      function submit() {
+        if (!cur || !elInp.value.trim()) return;
+        const val = elInp.value.trim();
+        let ok = false;
+        try {
+          ok = cur.trainer.checkAnswer(cur.task, val) === true || cur.trainer.checkAnswer(val, cur.task) === true;
+        } catch (e) {}
+        if (!ok) {
+          const norm = s => String(s ?? '').trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s+/g,'');
+          ok = norm(val) === norm(cur.task.answer ?? cur.task.displayAnswer);
+        }
+        if (ok) {
+          streak++; timeLeft += 3; score += 10 * mult();
+          elFb.style.color = '#059669'; elFb.textContent = `+${10 * mult()} очков, +3 сек!`;
+        } else {
+          streak = 0;
+          elFb.style.color = '#b7464e'; elFb.textContent = `Мимо! Ответ был: ${cur.task.displayAnswer || cur.task.answer}`;
+        }
+        sync(); pick();
+      }
+      document.getElementById('b-go').addEventListener('click', () => {
+        timeLeft = 60; score = 0; streak = 0; elFb.textContent = '';
+        elStart.classList.add('hidden'); elPlay.classList.remove('hidden');
+        sync(); pick();
+        tid = setInterval(() => { timeLeft--; sync(); if (timeLeft <= 0) end(); }, 1000);
+      });
+      document.getElementById('b-submit').addEventListener('click', submit);
+      elInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    })();
+  </script>
+</body>
+</html>

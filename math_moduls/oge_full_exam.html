@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';var r=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',r);document.documentElement.dataset.theme=r;}catch(e){}})();</script>
+  <title>Полный пробник ОГЭ по математике · НЕШкола</title>
+  <link rel="canonical" href="https://my-neshkola.ru/math_moduls/oge_full_exam.html" />
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../css/math_theme_support.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --paper:#f5f2eb; --card:#ffffff; --ink:#202a3a; --muted:#64748b; --indigo:#263f61; --accent:#b7464e; --ok:#059669; --line:rgba(38,63,97,.16); }
+    html[data-theme="dark"] { --paper:#0f172a; --card:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --indigo:#93c5fd; --line:rgba(148,163,184,.2); }
+    body { background:var(--paper); color:var(--ink); font-family:'Onest',sans-serif; min-height:100vh; }
+    .topbar { position:sticky; top:0; z-index:40; background:var(--card); border-bottom:1px solid var(--line); padding:10px 5vw; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .timer { font:800 1.15rem 'Unbounded',monospace; color:var(--accent); background:rgba(183,70,78,.1); padding:6px 14px; border-radius:999px; }
+    .btn { padding:8px 16px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:13.5px; }
+    .btn-primary { background:#263f61; color:#fff; border-color:#263f61; }
+    .btn-accent { background:#b7464e; color:#fff; border-color:#b7464e; }
+    .shell { max-width:960px; margin:0 auto; padding:24px 5vw 70px; display:flex; flex-direction:column; gap:18px; }
+    .intro-card, .result-card, .q-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 24px; }
+    .q-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+    .q-badge { padding:4px 10px; border-radius:999px; background:rgba(38,63,97,.1); color:var(--indigo); font-size:12px; font-weight:800; }
+    .q-badge.geo { background:rgba(16,185,129,.12); color:#059669; }
+    .q-body { font-size:1rem; line-height:1.55; margin-bottom:14px; overflow-x:auto; }
+    .q-input { width:100%; max-width:340px; min-height:42px; border:1.5px solid var(--line); border-radius:10px; padding:0 12px; font-size:1rem; font-weight:700; background:var(--paper); color:var(--ink); }
+    .score-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin:14px 0; }
+    .score-box { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center; }
+    .score-num { font:800 1.6rem 'Unbounded',sans-serif; color:var(--indigo); }
+    .weak-list { display:grid; gap:8px; margin-top:10px; }
+    .weak-item { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:10px; border:1px solid rgba(183,70,78,.28); background:rgba(183,70,78,.06); gap:10px; flex-wrap:wrap; }
+    .hidden { display:none !important; }
+    .res-ok { border-left:4px solid #059669; }
+    .res-err { border-left:4px solid #b7464e; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a class="btn" href="../pages/maths/math_9.html">← 9 класс</a>
+      <strong>Полный пробник ОГЭ · Математика</strong>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="timer" id="exam-timer">03:55:00</span>
+      <button type="button" class="btn btn-accent hidden" id="btn-finish-top">Сдать работу</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro-card" id="exam-intro">
+      <h1 style="font:700 1.7rem 'Unbounded',sans-serif;margin-bottom:8px;">Пробный вариант ОГЭ</h1>
+      <p style="color:var(--muted);line-height:1.55;margin-bottom:14px;">
+        Полная сборка из <strong>19 заданий Части 1</strong> (№1–19) и <strong>4 заданий Части 2</strong> (№20–23).
+        Время: <strong>3 ч 55 мин</strong>. Черновик ответов автоматически сохраняется в браузере.
+        После сдачи проверится обязательный <strong>порог ≥ 2 балла по геометрии</strong> и сформируется список западающих тем.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btn-start-new">Начать новый вариант</button>
+        <button type="button" class="btn hidden" id="btn-resume-draft">Продолжить сохранённый вариант</button>
+      </div>
+    </section>
+
+    <section id="exam-result" class="result-card hidden"></section>
+    <div id="exam-questions" class="hidden" style="display:flex;flex-direction:column;gap:14px;"></div>
+    <div id="exam-footer-bar" class="hidden" style="text-align:center;margin-top:8px;">
+      <button type="button" class="btn btn-accent" id="btn-finish-bottom" style="padding:12px 28px;font-size:15px;">Завершить пробник и получить оценку</button>
+    </div>
+  </main>
+
+  <script src="../js/oge_task_1_5_trainer.js"></script>
+  <script src="../js/oge_task_6_trainer.js"></script>
+  <script src="../js/oge_task_7_trainer.js"></script>
+  <script src="../js/oge_task_8_trainer.js"></script>
+  <script src="../js/oge_task_9_trainer.js"></script>
+  <script src="../js/oge_task_10_trainer.js"></script>
+  <script src="../js/oge_task_11_trainer.js"></script>
+  <script src="../js/oge_task_12_trainer.js"></script>
+  <script src="../js/oge_task_13_trainer.js"></script>
+  <script src="../js/oge_task_14_trainer.js"></script>
+  <script src="../js/oge_task_15_trainer.js"></script>
+  <script src="../js/oge_task_16_trainer.js"></script>
+  <script src="../js/oge_task_17_trainer.js"></script>
+  <script src="../js/oge_task_18_trainer.js"></script>
+  <script src="../js/oge_task_19_trainer.js"></script>
+  <script src="../js/oge_task_20_trainer.js"></script>
+  <script src="../js/oge_task_21_trainer.js"></script>
+  <script src="../js/oge_task_22_trainer.js"></script>
+  <script src="../js/oge_task_23_trainer.js"></script>
+  <script src="../js/oge_full_exam_engine.js"></script>
+  <script src="../js/auth_sync.js"></script>
+  <script>
+    (function () {
+      const E = window.OgeFullExamEngine;
+      let variant = null;
+      let answers = {};
+      let secondsLeft = 235 * 60;
+      let timerId = null;
+
+      const elTimer = document.getElementById('exam-timer');
+      const elIntro = document.getElementById('exam-intro');
+      const elQs = document.getElementById('exam-questions');
+      const elResult = document.getElementById('exam-result');
+      const elFinishTop = document.getElementById('btn-finish-top');
+      const elFooter = document.getElementById('exam-footer-bar');
+
+      function fmtTime(sec) {
+        const s = Math.max(0, sec);
+        const h = String(Math.floor(s / 3600)).padStart(2, '0');
+        const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const r = String(s % 60).padStart(2, '0');
+        return `${h}:${m}:${r}`;
+      }
+
+      function saveDraft() {
+        try {
+          localStorage.setItem(E.STORAGE_KEY, JSON.stringify({ answers, secondsLeft, variant }));
+        } catch (e) {}
+      }
+
+      function startTimer() {
+        if (timerId) clearInterval(timerId);
+        elTimer.textContent = fmtTime(secondsLeft);
+        timerId = setInterval(() => {
+          secondsLeft--;
+          elTimer.textContent = fmtTime(secondsLeft);
+          if (secondsLeft % 15 === 0) saveDraft();
+          if (secondsLeft <= 0) finishExam();
+        }, 1000);
+      }
+
+      function renderVariant(v) {
+        variant = v;
+        elIntro.classList.add('hidden');
+        elResult.classList.add('hidden');
+        elQs.classList.remove('hidden');
+        elFinishTop.classList.remove('hidden');
+        elFooter.classList.remove('hidden');
+        elQs.innerHTML = '';
+
+        v.items.forEach(({ slot, task }) => {
+          const card = document.createElement('article');
+          card.className = 'q-card';
+          card.dataset.slot = slot.num;
+          const bodyHtml = task.questionHtml || task.promptText || task.text || '';
+          card.innerHTML = `
+            <div class="q-head">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="q-badge ${slot.subject === 'geometry' ? 'geo' : ''}">№${slot.num} · ${slot.subject === 'geometry' ? 'Геометрия' : 'Алгебра'}</span>
+                <strong>${slot.title}</strong>
+              </div>
+              <span style="font-size:12px;color:var(--muted);">Часть ${slot.part} · ${slot.maxPts} б.</span>
+            </div>
+            <div class="q-body">${bodyHtml}</div>
+            <div>
+              <input type="text" class="q-input" placeholder="Ответ к №${slot.num}" value="${(answers[slot.num] || '').replace(/"/g, '&quot;')}" />
+            </div>
+          `;
+          const inp = card.querySelector('.q-input');
+          inp.addEventListener('input', () => {
+            answers[slot.num] = inp.value;
+            saveDraft();
+          });
+          elQs.appendChild(card);
+        });
+        startTimer();
+      }
+
+      function finishExam() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        localStorage.removeItem(E.STORAGE_KEY);
+        const res = E.evaluateVariant(variant, answers);
+
+        elFinishTop.classList.add('hidden');
+        elFooter.classList.add('hidden');
+        elResult.classList.remove('hidden');
+
+        const thresholdMsg = res.geoPassed
+          ? '<span style="color:#059669;font-weight:700;">Порог по геометрии (≥ 2 баллов) пройден!</span>'
+          : '<span style="color:#b7464e;font-weight:700;">Внимание: порог по геометрии НЕ пройден (нужно минимум 2 балла) — оценка снижена до «2».</span>';
+
+        const weakHtml = res.weaknesses.length
+          ? `<h3 style="margin-top:16px;">Западающие задания (${res.weaknesses.length}):</h3>
+             <div class="weak-list">${res.weaknesses.map(w => `
+               <div class="weak-item">
+                 <span><strong>№${w.num}</strong> — ${w.title} (${w.subject === 'geometry' ? 'геометрия' : 'алгебра'})</span>
+                 <a class="btn btn-primary" href="${w.url}">Отработать →</a>
+               </div>`).join('')}</div>`
+          : '<p style="color:#059669;font-weight:700;margin-top:10px;">Безупречно! Все задания решены верно.</p>';
+
+        elResult.innerHTML = `
+          <h2 style="font:700 1.45rem 'Unbounded',sans-serif;">Итог пробного ОГЭ: оценка «${res.grade}»</h2>
+          <p style="margin-top:6px;">${thresholdMsg}</p>
+          <div class="score-grid">
+            <div class="score-box"><div style="font-size:12px;color:var(--muted);">Итого баллов</div><div class="score-num">${res.total}</div></div>
+            <div class="score-box"><div style="font-size:12px;color:var(--muted);">Алгебра</div><div class="score-num">${res.algScore}</div></div>
+            <div class="score-box"><div style="font-size:12px;color:var(--muted);">Геометрия</div><div class="score-num">${res.geoScore}</div></div>
+          </div>
+          ${weakHtml}
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btn-retry-exam">Решить новый вариант</button>
+            <a class="btn" href="../pages/maths/math_9.html">← В раздел 9 класса</a>
+          </div>
+        `;
+        elResult.querySelector('#btn-retry-exam').addEventListener('click', () => {
+          answers = {};
+          secondsLeft = 235 * 60;
+          renderVariant(E.buildVariant());
+        });
+
+        res.details.forEach(d => {
+          const card = elQs.querySelector(`.q-card[data-slot="${d.slot.num}"]`);
+          if (!card) return;
+          card.classList.add(d.isCorrect ? 'res-ok' : 'res-err');
+          const info = document.createElement('div');
+          info.style.cssText = `margin-top:8px;font-size:13px;font-weight:700;color:${d.isCorrect ? '#059669' : '#b7464e'};`;
+          info.textContent = d.isCorrect ? `✓ Верно (+${d.pts} б.)` : `✗ Неверно. Эталонный ответ: ${d.correctStr}`;
+          card.appendChild(info);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('btn-start-new').addEventListener('click', () => {
+        answers = {};
+        secondsLeft = 235 * 60;
+        renderVariant(E.buildVariant());
+      });
+      document.getElementById('btn-finish-top').addEventListener('click', finishExam);
+      document.getElementById('btn-finish-bottom').addEventListener('click', finishExam);
+
+      try {
+        const raw = localStorage.getItem(E.STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && saved.variant && Array.isArray(saved.variant.items) && saved.variant.items.length > 0) {
+            const btnResume = document.getElementById('btn-resume-draft');
+            btnResume.classList.remove('hidden');
+            btnResume.addEventListener('click', () => {
+              answers = saved.answers || {};
+              secondsLeft = Number(saved.secondsLeft || 235 * 60);
+              renderVariant(saved.variant);
+            });
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

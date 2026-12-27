@@ -1476,6 +1476,31 @@
     }
 
     function recordAttempt(trainerId, isCorrect) {
+        try {
+            if (typeof window !== 'undefined' && window.DailyStreak && typeof window.DailyStreak.recordProgress === 'function') {
+                window.DailyStreak.recordProgress(1);
+            } else if (typeof localStorage !== 'undefined') {
+                const d = new Date();
+                const t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const st = JSON.parse(localStorage.getItem('studyDailyStreak_v1') || '{}');
+                if (st.today !== t) {
+                    const y = new Date(d.getTime() - 86400000);
+                    const yStr = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+                    if (st.lastCompletedDay && st.lastCompletedDay !== yStr && st.lastCompletedDay !== t) st.streak = 0;
+                    st.today = t;
+                    st.todayCount = 0;
+                    if (st.freezes === undefined) st.freezes = 1;
+                }
+                st.todayCount = Number(st.todayCount || 0) + 1;
+                if (st.todayCount >= 3 && st.lastCompletedDay !== t) {
+                    st.streak = Number(st.streak || 0) + 1;
+                    st.lastCompletedDay = t;
+                    if (st.streak > Number(st.bestStreak || 0)) st.bestStreak = st.streak;
+                    if (st.streak % 7 === 0) st.freezes = Math.min(3, Number(st.freezes || 0) + 1);
+                }
+                localStorage.setItem('studyDailyStreak_v1', JSON.stringify(st));
+            }
+        } catch (e) {}
         if (sessionStreaks[trainerId] === undefined) {
             sessionStreaks[trainerId] = 0;
         }

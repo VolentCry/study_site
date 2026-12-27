@@ -65,9 +65,11 @@
         <h1 class="hero-h1" id="hero-title">ОГЭ по математике</h1>
         <p class="hero-lead">Систематизированный свод тем, тренажёров и алгоритмов для заданий №1–23 (№24–25 в разработке). Практикуй прототипы ФИПИ и следи за порогом по геометрии.</p>
         <div class="hero-actions">
-          <a class="h-btn h-btn-primary" href="oge_roadmap.html">Роадмап ОГЭ</a>
+          <a class="h-btn h-btn-primary" href="../../math_moduls/oge_full_exam.html">Полный пробник ОГЭ</a>
+          <a class="h-btn h-btn-outline" href="oge_roadmap.html">Роадмап ОГЭ</a>
           <a class="h-btn h-btn-outline" href="oge_marathon_line.html">Марафон «Линия»</a>
-          <a class="h-btn h-btn-outline" href="#trainers">Тренажёры</a>
+          <a class="h-btn h-btn-outline" href="../../math_moduls/oge_blitz_sprint.html">Блиц 60 сек</a>
+          <button type="button" class="h-btn h-btn-outline" id="oge-roulette-btn">Рулетка №6–19</button>
         </div>
         <div class="hero-atlas" aria-label="Разделы подготовки">
           <a class="atlas-link" href="#part1"><span class="atlas-name">I. Часть 1 (№1–19)</span><span class="atlas-cnt">15 модулей</span></a>
@@ -381,6 +383,18 @@
     })();
   </script>
   <script src="../../js/math_scroll_ui.js"></script>
+  <script>
+    (function () {
+      var rBtn = document.getElementById('oge-roulette-btn');
+      if (rBtn) {
+        rBtn.addEventListener('click', function () {
+          var nums = [6,7,8,9,10,11,12,13,14,15,16,17,18,19];
+          var pick = nums[Math.floor(Math.random() * nums.length)];
+          window.location.href = '../../math_moduls/oge_task_' + pick + '_trainer.html';
+        });
+      }
+    })();
+  </script>
   <script src="../../js/auth_sync.js"></script>
   <script src="../../js/math_theme_toggle.js" defer></script>
 </body>
