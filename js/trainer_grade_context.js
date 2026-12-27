@@ -1,0 +1,78 @@
+/**
+ * trainer_grade_context.js
+ * Когда тренажёр ОГЭ открывается из разделов 7 или 8 класса (?grade=7 / ?grade=8),
+ * скрывает переключатель заданий ОГЭ, кнопку «Роадмап» и экзаменационные подписи
+ * («ОГЭ Математика», «ОГЭ 2026», «Задание №15:»), заменяя их на контекст нужного класса.
+ * Без параметра ?grade=... поведение страниц ОГЭ остаётся полностью прежним.
+ */
+(function () {
+  'use strict';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const grade = params.get('grade');
+    if (grade !== '7' && grade !== '8') return;
+
+    const gradePage = `../pages/maths/math_${grade}.html`;
+    const gradeLabel = `Математика · ${grade} класс`;
+
+    const apply = () => {
+      // 1. Скрываем верхний переключатель заданий ОГЭ
+      document.querySelectorAll('.nav-task-switcher').forEach(el => {
+        el.style.display = 'none';
+      });
+
+      // 2. Обновляем логотип: ссылка на страницу класса и подпись без «ОГЭ»
+      const brand = document.querySelector('a.brand');
+      if (brand) {
+        brand.setAttribute('href', gradePage);
+        brand.setAttribute('aria-label', `Вернуться в ${gradeLabel}`);
+      }
+      const brandSub = document.querySelector('.brand-sub');
+      if (brandSub) {
+        brandSub.textContent = gradeLabel;
+      }
+
+      // 3. Скрываем кнопку «Роадмап» ОГЭ
+      document.querySelectorAll('a[href*="oge_roadmap.html"]').forEach(el => {
+        el.style.display = 'none';
+      });
+
+      // 4. Меняем «В лобби» на возврат в свой класс
+      document.querySelectorAll('.nav-actions a[href="../index.html"]').forEach(el => {
+        el.setAttribute('href', gradePage);
+        el.textContent = `← ${grade} класс`;
+      });
+
+      // 5. Убираем упоминания «ОГЭ 2026» и «Задание №X:» из заголовка и кикера
+      const kicker = document.querySelector('.trainer-kicker');
+      if (kicker) {
+        const raw = kicker.textContent || '';
+        if (/геометр/i.test(raw)) {
+          kicker.textContent = `Геометрия · ${grade} класс`;
+        } else {
+          kicker.textContent = `Алгебра · ${grade} класс`;
+        }
+      }
+
+      const title = document.querySelector('.trainer-title');
+      if (title) {
+        const cleaned = (title.textContent || '').replace(/^Задание\s*№\s*\d+\s*[:·—-]\s*/i, '').trim();
+        if (cleaned) {
+          title.textContent = cleaned;
+        }
+      }
+
+      // 6. Чистим <title> вкладки браузера
+      document.title = document.title
+        .replace(/Задание\s*№\s*\d+\s*[:·—-]\s*/i, '')
+        .replace(/ОГЭ\s*\d*\s*·?\s*/gi, '')
+        .trim();
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', apply);
+    } else {
+      apply();
+    }
+  } catch (e) {}
+})();
