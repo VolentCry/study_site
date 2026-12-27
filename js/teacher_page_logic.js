@@ -4784,6 +4784,7 @@
             'js/monomials_trainer.js',
             'js/polynomials_trainer.js',
             'js/linear_function_trainer.js',
+            'js/vieta_trainer.js',
             'js/triangle_lines_trainer.js',
             'js/triangle_congruence_trainer.js'
         ];
@@ -5376,6 +5377,10 @@
         } else if (type.startsWith('polynomials_')) {
             if (window.PolynomialsTrainer) {
                 t = window.PolynomialsTrainer.generateTask(type);
+            }
+        } else if (type.startsWith('vieta_')) {
+            if (window.VietaTrainer) {
+                t = window.VietaTrainer.generateTask(type.replace(/^vieta_/, ''));
             }
         } else if (type.startsWith('linear_')) {
             if (window.LinearFunctionTrainer) {

@@ -79,6 +79,26 @@
             ]
         },
         {
+            id: 'vieta_trainer',
+            name: 'Теорема Виета и квадратный трёхчлен (8 класс)',
+            shortName: 'Теорема Виета',
+            subject: 'Математика',
+            category: 'Алгебра',
+            classNum: '8 класс',
+            url: '../math_moduls/vieta_trainer.html',
+            profileUrl: 'math_moduls/vieta_trainer.html',
+            icon: '𝑥',
+            description: 'Сумма и произведение корней, восстановление коэффициентов p и q, поиск второго корня и параметра, симметричные выражения и разложение квадратного трёхчлена.',
+            rankTiers: [
+                { min: 30, title: 'Мастер Виета 👑' },
+                { min: 20, title: 'Алгебраист-стратег 🧙' },
+                { min: 14, title: 'Эксперт корней 💎' },
+                { min: 8,  title: 'Знаток формул 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'linear_function',
             name: 'Линейная функция (7 класс)',
             shortName: 'Линейная функция',

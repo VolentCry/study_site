@@ -1263,6 +1263,19 @@
         theoryPanel.classList.toggle('active');
       });
 
+      // Поддержка стартовой категории через URL (?cat=linear_equations и т.д.)
+      try {
+        const initCat = new URLSearchParams(window.location.search).get('cat');
+        if (initCat) {
+          const matchBtn = document.querySelector(`.cat-btn[data-cat="${initCat}"]`);
+          if (matchBtn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            matchBtn.classList.add('active');
+            currentCategory = initCat;
+          }
+        }
+      } catch (e) {}
+
       // Инициализация
       syncStats();
       if (window.TrainerTimedMode) {
