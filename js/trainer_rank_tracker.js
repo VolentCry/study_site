@@ -79,6 +79,46 @@
             ]
         },
         {
+            id: 'negatives_6_trainer',
+            name: 'Отрицательные числа, модуль и скобки (6 класс)',
+            shortName: 'Отриц. числа 6 кл.',
+            subject: 'Математика',
+            category: 'Арифметика',
+            classNum: '6 класс',
+            url: '../math_moduls/negatives_6_trainer.html',
+            profileUrl: 'math_moduls/negatives_6_trainer.html',
+            icon: '±',
+            description: 'Сложение, вычитание, умножение и деление отрицательных чисел, модуль |a|, уравнения с модулем и раскрытие скобок со знаками.',
+            rankTiers: [
+                { min: 30, title: 'Мастер знаков 👑' },
+                { min: 20, title: 'Повелитель модуля 🧙' },
+                { min: 14, title: 'Эксперт счёта 💎' },
+                { min: 8,  title: 'Знаток минусов 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'proportions_6_trainer',
+            name: 'Пропорции и проценты (6 класс)',
+            shortName: 'Пропорции 6 кл.',
+            subject: 'Математика',
+            category: 'Арифметика',
+            classNum: '6 класс',
+            url: '../math_moduls/proportions_6_trainer.html',
+            profileUrl: 'math_moduls/proportions_6_trainer.html',
+            icon: '%',
+            description: 'Решение пропорций крест-накрест, процент от числа, нахождение целого по проценту и задачи на скидки и надбавки.',
+            rankTiers: [
+                { min: 30, title: 'Мастер пропорций 👑' },
+                { min: 20, title: 'Эксперт процентов 🧙' },
+                { min: 14, title: 'Финансист 6 класса 💎' },
+                { min: 8,  title: 'Знаток отношений 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'vieta_trainer',
             name: 'Теорема Виета и квадратный трёхчлен (8 класс)',
             shortName: 'Теорема Виета',

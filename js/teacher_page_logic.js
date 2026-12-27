@@ -4785,6 +4785,8 @@
             'js/polynomials_trainer.js',
             'js/linear_function_trainer.js',
             'js/vieta_trainer.js',
+            'js/negatives_6_trainer.js',
+            'js/proportions_6_trainer.js',
             'js/triangle_lines_trainer.js',
             'js/triangle_congruence_trainer.js'
         ];
@@ -5377,6 +5379,14 @@
         } else if (type.startsWith('polynomials_')) {
             if (window.PolynomialsTrainer) {
                 t = window.PolynomialsTrainer.generateTask(type);
+            }
+        } else if (type.startsWith('neg6_')) {
+            if (window.Negatives6Trainer) {
+                t = window.Negatives6Trainer.generateTask(type.replace(/^neg6_/, ''));
+            }
+        } else if (type.startsWith('prop6_')) {
+            if (window.Proportions6Trainer) {
+                t = window.Proportions6Trainer.generateTask(type.replace(/^prop6_/, ''));
             }
         } else if (type.startsWith('vieta_')) {
             if (window.VietaTrainer) {
