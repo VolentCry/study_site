@@ -75,6 +75,9 @@
     }
     .nav-btn:hover { border-color: var(--vermilion); color: var(--vermilion); background: #fff; }
     .nav-btn.audio-toggle { padding: 0 10px; }
+    .nav-btn.audio-toggle .icon-muted { display: none; }
+    .nav-btn.audio-toggle.is-muted .icon-sound { display: none; }
+    .nav-btn.audio-toggle.is-muted .icon-muted { display: block; }
     .xp-counter {
       font-size: 12px; font-weight: 800; background: rgba(183, 70, 78, 0.12); color: var(--vermilion);
       padding: 4px 12px; border-radius: 999px;
@@ -82,13 +85,16 @@
 
     /* SHELL */
     .marathon-shell {
-      max-width: 1080px; margin: 0 auto; width: 100%; padding: 32px 5vw 64px;
+      max-width: 1480px; margin: 0 auto; width: 100%; padding: 32px clamp(16px, 3vw, 40px) 64px;
       display: flex; flex-direction: column; gap: 28px;
     }
 
     /* SECTIONS TOGGLING */
     .screen-view { display: none; flex-direction: column; gap: 24px; animation: fadeIn .25s ease; }
     .screen-view.active { display: flex; }
+    #screen-run, #screen-failure, #screen-victory {
+      max-width: 960px; width: 100%; margin: 0 auto;
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -122,7 +128,10 @@
       display: flex; align-items: flex-start; gap: 12px;
     }
     .rule-icon {
-      font-size: 24px; line-height: 1; flex-shrink: 0; padding-top: 2px;
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--vermilion-light); border: 1px solid var(--vermilion-border);
+      color: var(--vermilion); font-size: 13px; font-weight: 800; font-family: monospace;
+      display: grid; place-items: center; flex-shrink: 0;
     }
     .rule-item h4 {
       font: 700 15px 'Cormorant Garamond', serif; color: var(--indigo-dark); margin-bottom: 3px;
@@ -144,13 +153,13 @@
     }
 
     .tasks-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;
     }
 
     .marathon-card {
       background: var(--paper-card); border: 1px solid var(--line);
-      border-radius: var(--r-md); padding: 22px 20px; box-shadow: var(--shadow-sm);
-      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      border-radius: var(--r-md); padding: 18px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
       transition: all .22s ease; position: relative; overflow: hidden;
     }
     .marathon-card.active-marathon:hover {
@@ -547,15 +556,16 @@
     </a>
 
     <div class="nav-actions">
-      <button type="button" class="nav-btn audio-toggle" id="btn-audio-toggle" title="Включить/выключить звук">
-        <span id="audio-icon">🔊</span>
+      <button type="button" class="nav-btn audio-toggle" id="btn-audio-toggle" title="Включить/выключить звук" aria-label="Включить или выключить звук" aria-pressed="true">
+        <svg class="icon-sound" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg class="icon-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
       </button>
       <span class="xp-counter" id="nav-xp-badge">XP +0</span>
       <a class="nav-btn" href="math_9.html">
         <span>← 9 класс</span>
       </a>
       <a class="nav-btn" href="../../profile.html">
-        <span>👤 Профиль</span>
+        <span>Профиль</span>
       </a>
       <a class="nav-btn" href="../../index.html">
         <span>В лобби</span>
@@ -581,21 +591,21 @@
       <!-- RULES BANNER -->
       <div class="rules-card">
         <div class="rule-item">
-          <div class="rule-icon">🎯</div>
+          <div class="rule-icon" aria-hidden="true">01</div>
           <div>
             <h4>Фиксированная дистанция</h4>
-            <p>25 или 30 задач в зависимости от номера задания ОГЭ. Пройди всю дистанцию до победного конца.</p>
+            <p>10–30 задач в зависимости от номера задания ОГЭ. Пройди всю дистанцию до победного конца.</p>
           </div>
         </div>
         <div class="rule-item">
-          <div class="rule-icon">⚡</div>
+          <div class="rule-icon" aria-hidden="true">02</div>
           <div>
             <h4>Генерация без повторов</h4>
             <p>Каждая задача в забеге генерируется заново. Вы никогда не встретите дубликатов в одном забеге.</p>
           </div>
         </div>
         <div class="rule-item">
-          <div class="rule-icon">💥</div>
+          <div class="rule-icon" aria-hidden="true">03</div>
           <div>
             <h4>Sudden Death (0 ошибок)</h4>
             <p>1 ошибка при сдаче — результат аннулируется, линия рвётся. Забег начинается заново с 1-й задачи.</p>
@@ -607,7 +617,7 @@
       <div>
         <div class="section-title-wrap">
           <h2 class="section-title">Выберите дистанцию задания ОГЭ</h2>
-          <span class="section-badge-info">18 активных марафонов · остальные в разработке</span>
+          <span class="section-badge-info" id="active-count-info">19 активных марафонов · остальные в разработке</span>
         </div>
 
         <div class="tasks-grid" id="tasks-grid" style="margin-top: 16px;">
@@ -627,7 +637,7 @@
           <span class="run-step-counter" id="run-step-counter">1 / 30</span>
         </div>
         <div class="run-timer">
-          <span>⏱️</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           <span id="run-timer-text">00:00</span>
         </div>
         <button type="button" class="run-quit-btn" id="btn-quit-run">Сдаться и выйти</button>
@@ -643,7 +653,7 @@
       <!-- PROBLEM CARD -->
       <div class="problem-card">
         <span class="problem-tag" id="problem-tag">Вопрос 1 из 30</span>
-        <span class="problem-danger-pill">⚠️ 1 ошибка = конец забега</span>
+        <span class="problem-danger-pill">1 ошибка = конец забега</span>
 
         <div class="problem-body">
           <p class="problem-prompt" id="problem-prompt">Найдите значение выражения:</p>
@@ -693,7 +703,7 @@
     <!-- ========================================== -->
     <section class="screen-view" id="screen-failure">
       <div class="failure-card">
-        <div class="failure-icon-wrap">⚡</div>
+        <div class="failure-icon-wrap" aria-hidden="true">✕</div>
         <h2 class="failure-title">Линия оборвана!</h2>
         <p class="failure-subtitle">
           В марафоне действует правило абсолютной точности: 1 неверный ответ аннулирует весь забег.
@@ -718,7 +728,6 @@
         <!-- DETAILED ERROR BREAKDOWN -->
         <div class="breakdown-box">
           <div class="breakdown-header">
-            <span>🔍</span>
             <span>Разбор задачи, на которой произошёл обрыв Линии:</span>
           </div>
 
@@ -740,11 +749,9 @@
 
         <div class="failure-actions">
           <button type="button" class="btn-retry" id="btn-retry-marathon">
-            <span>🔄</span>
             <span>Начать заново с 1-й задачи</span>
           </button>
           <button type="button" class="btn-back-hub" id="btn-failure-back-hub">
-            <span>📋</span>
             <span>Выбрать другой номер</span>
           </button>
         </div>
@@ -756,7 +763,9 @@
     <!-- ========================================== -->
     <section class="screen-view" id="screen-victory">
       <div class="victory-card">
-        <div class="victory-trophy">🏆</div>
+        <div class="victory-trophy" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
         <h2 class="victory-title">Линия покорена!</h2>
         <p class="victory-subtitle" id="v-subtitle">
           Вы безупречно решили все 30 задач подряд без единой ошибки.
@@ -784,11 +793,9 @@
 
         <div class="failure-actions" style="margin-top: 10px;">
           <button type="button" class="btn-retry" id="btn-victory-replay" style="background: var(--green);">
-            <span>🔄</span>
             <span>Пройти ещё раз на скорость</span>
           </button>
           <button type="button" class="btn-back-hub" id="btn-victory-back-hub">
-            <span>📋</span>
             <span>Вернуться в каталог заданий</span>
           </button>
         </div>
@@ -838,7 +845,6 @@
       const tasksGrid = document.getElementById('tasks-grid');
       const navXpBadge = document.getElementById('nav-xp-badge');
       const btnAudioToggle = document.getElementById('btn-audio-toggle');
-      const audioIcon = document.getElementById('audio-icon');
 
       // Элементы экрана забега
       const runTaskBadge = document.getElementById('run-task-badge');
@@ -904,7 +910,8 @@
 
       btnAudioToggle.addEventListener('click', () => {
         const enabled = OgeMarathonEngine.toggleAudio();
-        audioIcon.textContent = enabled ? '🔊' : '🔇';
+        btnAudioToggle.classList.toggle('is-muted', !enabled);
+        btnAudioToggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
       });
 
       // Переключение экранов
@@ -919,6 +926,12 @@
         const tasks = OgeMarathonEngine.getTasksConfig();
         tasksGrid.innerHTML = '';
 
+        const activeCount = tasks.filter(t => t.active).length;
+        const countInfo = document.getElementById('active-count-info');
+        if (countInfo) {
+          countInfo.textContent = `${activeCount} активных марафонов · остальные в разработке`;
+        }
+
         tasks.forEach(task => {
           const record = OgeMarathonEngine.getTaskRecord(task.id);
           const card = document.createElement('div');
@@ -928,7 +941,7 @@
             let recordText = 'Ещё не начат';
             if (record.completed) {
               const bestTime = OgeMarathonEngine.formatTime(record.bestTimeMs);
-              recordText = `👑 Линия пройдена! Рекорд: ${bestTime}`;
+              recordText = `Пройдено · Рекорд: ${bestTime}`;
             } else if (record.maxStreak > 0) {
               recordText = `Лучшая серия: ${record.maxStreak} из ${task.count}`;
             }
@@ -937,14 +950,13 @@
               <div>
                 <div class="m-card-header">
                   <span class="m-card-badge">Задание №${task.taskNum} · ОГЭ</span>
-                  <div class="m-card-icon">${task.icon}</div>
                 </div>
                 <h3 class="m-card-title">${task.title}</h3>
                 <p class="m-card-desc">${task.desc || ''}</p>
               </div>
               <div class="m-card-footer">
                 <div class="m-card-meta">
-                  <span class="m-distance-badge">🎯 Дистанция: ${task.count} задач</span>
+                  <span class="m-distance-badge">Дистанция: ${task.count} задач</span>
                   <span class="m-record-text">${recordText}</span>
                 </div>
                 <button type="button" class="m-start-btn" data-task="${task.id}">
@@ -962,18 +974,17 @@
             card.innerHTML = `
               <div>
                 <div class="m-card-header">
-                  <span class="m-card-badge badge-locked">🔒 Скоро · В разработке</span>
-                  <div class="m-card-icon">${task.icon}</div>
+                  <span class="m-card-badge badge-locked">Скоро · В разработке</span>
                 </div>
                 <h3 class="m-card-title">Задание №${task.taskNum} · ${task.title}</h3>
                 <p class="m-card-desc">${task.desc || 'Модуль в стадии подготовки и верификации прототипов ФИПИ.'}</p>
               </div>
               <div class="m-card-footer">
                 <div class="m-card-meta">
-                  <span class="m-distance-badge" style="color: var(--muted);">🎯 Дистанция: ${task.count} задач</span>
+                  <span class="m-distance-badge" style="color: var(--muted);">Дистанция: ${task.count} задач</span>
                   <span class="m-record-text">Закрыто</span>
                 </div>
-                <button type="button" class="m-locked-btn" disabled>🔒 Закрыто</button>
+                <button type="button" class="m-locked-btn" disabled>Закрыто</button>
               </div>
             `;
           }
