@@ -2166,42 +2166,163 @@
     return { H, dMm, D: 2 * H + dMm };
   }
 
-  function renderTireSvg() {
-    const w = 440;
-    const h = 230;
-    const cx = 132;
-    const cy = 115;
+  function renderTireSvg(markingStr) {
+    const label = markingStr || '195/65 R15';
+    const w = 560;
+    const h = 216;
+    const splitX = 248;
+    const footY = 186;
+    const pathId = 'tire-arc-' + Math.random().toString(36).slice(2, 8);
+
+    // Рис. 1: полуколесо с протектором и надписью маркировки по дуге
+    const r1Cx = 124;
+    const r1Cy = 152;
+    const r1Out = 92;
+    const r1In = 46;
+    let treadNotches = '';
+    for (let i = 0; i <= 14; i++) {
+      const deg = 180 + (180 * i) / 14;
+      const rad = (deg * Math.PI) / 180;
+      const nx = r1Cx + Math.cos(rad) * (r1Out + 3.5);
+      const ny = r1Cy + Math.sin(rad) * (r1Out + 3.5);
+      treadNotches += `<rect x="${(nx - 5).toFixed(1)}" y="${(ny - 3).toFixed(1)}" width="10" height="6" rx="1" fill="#111827" transform="rotate(${deg + 90}, ${nx.toFixed(1)}, ${ny.toFixed(1)})"/>`;
+    }
+
+    // Рис. 2: шина в 3/4 с шевронным протектором + вынесенный стальной диск + размерные стрелки D, d, H, B
+    const tireX = 368;
+    const tireW = 34;
+    const tireMidX = tireX + tireW / 2;
+    const tCy = 90;
+    const outerRy = 66;
+    const innerRy = 35;
+    const topY = tCy - outerRy;
+    const botY = tCy + outerRy;
+    const dTopY = tCy - innerRy;
+    const dBotY = tCy + innerRy;
+    const sideRx = 18;
+
+    let chevrons = '';
+    for (let y = topY + 6; y <= botY - 8; y += 11) {
+      const norm = Math.abs((y - tCy) / outerRy);
+      const k = 1 - norm * 0.25;
+      const dx = 13 * k;
+      chevrons += `<path d="M ${tireMidX - dx} ${y + 3} Q ${tireMidX - 5} ${y - 3}, ${tireMidX - 2} ${y - 2} L ${tireMidX - 2} ${y + 1.5} Q ${tireMidX - 6} ${y + 1}, ${tireMidX - dx} ${y + 6.5} Z" fill="#ffffff"/>`;
+      chevrons += `<path d="M ${tireMidX + dx} ${y + 3} Q ${tireMidX + 5} ${y - 3}, ${tireMidX + 2} ${y - 2} L ${tireMidX + 2} ${y + 1.5} Q ${tireMidX + 6} ${y + 1}, ${tireMidX + dx} ${y + 6.5} Z" fill="#ffffff"/>`;
+    }
+
+    const rimCx = 486;
+    const rimRx = 20;
+    const rimRy = innerRy + 5;
+    let rimSlots = '';
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * 2 * i) / 8;
+      const sx = rimCx + 4 + Math.cos(ang) * 11;
+      const sy = tCy + Math.sin(ang) * 23;
+      rimSlots += `<ellipse cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" rx="2.4" ry="4.1" fill="#ffffff" stroke="#111827" stroke-width="1"/>`;
+    }
+    let lugHoles = '';
+    for (let i = 0; i < 5; i++) {
+      const ang = (Math.PI * 2 * i) / 5 + 0.2;
+      const lx = rimCx + 6 + Math.cos(ang) * 5.2;
+      const ly = tCy + Math.sin(ang) * 10;
+      lugHoles += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="1.4" fill="#111827"/>`;
+    }
+
+    const arrowDefId = 'tire-arr-' + Math.random().toString(36).slice(2, 8);
+
     return `<div style="display:flex; justify-content:center;">
-      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Схема устройства автомобильного колеса и маркировки шины" style="background:#ffffff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Устройство автомобильного колеса и маркировка шины" style="background:#ffffff; border:1px solid #334155; max-width:100%; height:auto;">
+        <defs>
+          <path id="${pathId}" d="M ${r1Cx - 67} ${r1Cy} A 67 67 0 0 1 ${r1Cx + 67} ${r1Cy}"/>
+          <clipPath id="half-tire-clip-${pathId}">
+            <rect x="0" y="0" width="${splitX}" height="${r1Cy}"/>
+          </clipPath>
+          <marker id="${arrowDefId}" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 7 4 L 0 7 z" fill="#c96a2b"/>
+          </marker>
+        </defs>
         <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
-        <!-- Колесо (вид сбоку) -->
-        <circle cx="${cx}" cy="${cy}" r="88" fill="#334155" stroke="#0f172a" stroke-width="2"/>
-        <circle cx="${cx}" cy="${cy}" r="50" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8"/>
-        <circle cx="${cx}" cy="${cy}" r="14" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
-        <!-- Диаметр D (внешний) -->
-        <line x1="${cx - 98}" y1="${cy - 88}" x2="${cx - 98}" y2="${cy + 88}" stroke="#b7464e" stroke-width="2"/>
-        <line x1="${cx - 103}" y1="${cy - 88}" x2="${cx - 88}" y2="${cy - 88}" stroke="#b7464e" stroke-width="1.5"/>
-        <line x1="${cx - 103}" y1="${cy + 88}" x2="${cx - 88}" y2="${cy + 88}" stroke="#b7464e" stroke-width="1.5"/>
-        <text x="${cx - 112}" y="${cy + 5}" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="700" fill="#b7464e">D</text>
-        <!-- Диаметр диска d -->
-        <line x1="${cx + 58}" y1="${cy - 50}" x2="${cx + 58}" y2="${cy + 50}" stroke="#263f61" stroke-width="1.8"/>
-        <line x1="${cx + 50}" y1="${cy - 50}" x2="${cx + 63}" y2="${cy - 50}" stroke="#263f61" stroke-width="1.4"/>
-        <line x1="${cx + 50}" y1="${cy + 50}" x2="${cx + 63}" y2="${cy + 50}" stroke="#263f61" stroke-width="1.4"/>
-        <text x="${cx + 71}" y="${cy + 5}" font-family="Times New Roman, serif" font-size="15" font-weight="700" fill="#263f61">d</text>
-        <!-- Высота боковины H -->
-        <line x1="${cx}" y1="${cy - 88}" x2="${cx}" y2="${cy - 50}" stroke="#f59e0b" stroke-width="3"/>
-        <text x="${cx + 12}" y="${cy - 65}" font-family="Times New Roman, serif" font-size="15" font-weight="700" fill="#b45309">H</text>
-        <!-- Формула и пояснение справа -->
-        <rect x="252" y="28" width="168" height="174" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-        <text x="336" y="54" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Пример: 195/65 R15</text>
-        <text x="266" y="80" font-family="Onest, sans-serif" font-size="11.5" fill="#1e293b"><tspan font-weight="800" fill="#263f61">B = 195</tspan> — ширина (мм)</text>
-        <text x="266" y="102" font-family="Onest, sans-serif" font-size="11.5" fill="#1e293b"><tspan font-weight="800" fill="#b45309">p = 65%</tspan> → H = B · p / 100</text>
-        <text x="266" y="124" font-family="Onest, sans-serif" font-size="11.5" fill="#1e293b"><tspan font-weight="800" fill="#263f61">d = 15″</tspan> (1 дюйм = 25,4 мм)</text>
-        <line x1="266" y1="142" x2="406" y2="142" stroke="#cbd5e1" stroke-width="1"/>
-        <text x="336" y="166" text-anchor="middle" font-family="Times New Roman, serif" font-size="15" font-weight="700" fill="#b7464e">D = 2·H + d</text>
-        <text x="336" y="186" text-anchor="middle" font-family="Onest, sans-serif" font-size="10.5" fill="#475569">d переводим в мм (× 25,4)</text>
+
+        <!-- Рис. 1: полуколесо с маркировкой -->
+        <g clip-path="url(#half-tire-clip-${pathId})">
+          ${treadNotches}
+          <circle cx="${r1Cx}" cy="${r1Cy}" r="${r1Out}" fill="#111827"/>
+          <circle cx="${r1Cx}" cy="${r1Cy}" r="${r1In + 10}" fill="#52525b"/>
+          <circle cx="${r1Cx}" cy="${r1Cy}" r="${r1In}" fill="#ffffff"/>
+          <text font-family="Onest, Arial, sans-serif" font-size="16" font-weight="800" font-style="italic" fill="#ffffff" letter-spacing="1.2">
+            <textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${label}</textPath>
+          </text>
+        </g>
+
+        <!-- Рис. 2: шина в 3/4 + вынесенный диск -->
+        <line x1="${tireX + tireW + 16}" y1="${dTopY}" x2="${rimCx - 16}" y2="${dTopY}" stroke="#c96a2b" stroke-width="1.3" stroke-dasharray="6,4"/>
+        <line x1="${tireX + tireW + 16}" y1="${dBotY}" x2="${rimCx - 16}" y2="${dBotY}" stroke="#c96a2b" stroke-width="1.3" stroke-dasharray="6,4"/>
+
+        <ellipse cx="${tireX + tireW}" cy="${tCy}" rx="${sideRx}" ry="${outerRy}" fill="#111827"/>
+        <rect x="${tireX}" y="${topY}" width="${tireW}" height="${outerRy * 2}" fill="#111827"/>
+        <line x1="${tireMidX}" y1="${topY + 1}" x2="${tireMidX}" y2="${botY - 1}" stroke="#ffffff" stroke-width="1.8"/>
+        ${chevrons}
+        <ellipse cx="${tireX}" cy="${tCy}" rx="${sideRx - 2}" ry="${outerRy}" fill="#1f2937" stroke="#0f172a" stroke-width="1.2"/>
+        <ellipse cx="${tireX + tireW}" cy="${tCy}" rx="12" ry="${innerRy}" fill="#374151" stroke="#0f172a" stroke-width="1"/>
+        <ellipse cx="${tireX + tireW + 3}" cy="${tCy}" rx="9.5" ry="${innerRy - 3}" fill="#ffffff" stroke="#111827" stroke-width="1.2"/>
+        <ellipse cx="${tireX + tireW}" cy="${tCy}" rx="${sideRx}" ry="${outerRy}" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+        <ellipse cx="${tireX}" cy="${tCy}" rx="8.5" ry="${innerRy}" fill="#ffffff" stroke="#111827" stroke-width="1.2"/>
+
+        <!-- Вынесенный стальной диск -->
+        <ellipse cx="${rimCx - 12}" cy="${tCy}" rx="${rimRx}" ry="${rimRy}" fill="#ffffff" stroke="#111827" stroke-width="1.6"/>
+        <path d="M ${rimCx - 12} ${tCy - rimRy} L ${rimCx + 6} ${tCy - rimRy} A ${rimRx} ${rimRy} 0 0 1 ${rimCx + 6} ${tCy + rimRy} L ${rimCx - 12} ${tCy + rimRy}" fill="#ffffff" stroke="#111827" stroke-width="1.5"/>
+        <ellipse cx="${rimCx - 10}" cy="${tCy}" rx="${rimRx - 5}" ry="${rimRy - 6}" fill="none" stroke="#475569" stroke-width="1"/>
+        <ellipse cx="${rimCx + 6}" cy="${tCy}" rx="${rimRx}" ry="${rimRy}" fill="#ffffff" stroke="#111827" stroke-width="1.6"/>
+        <ellipse cx="${rimCx + 6}" cy="${tCy}" rx="${rimRx - 3.5}" ry="${rimRy - 4.5}" fill="none" stroke="#111827" stroke-width="1.1"/>
+        ${rimSlots}
+        <ellipse cx="${rimCx + 6}" cy="${tCy}" rx="6.5" ry="13.5" fill="#f1f5f9" stroke="#111827" stroke-width="1.1"/>
+        <ellipse cx="${rimCx + 6}" cy="${tCy}" rx="2.6" ry="5.2" fill="#ffffff" stroke="#111827" stroke-width="1.1"/>
+        ${lugHoles}
+
+        <!-- Размерные линии снаружи (D, d, H, B) -->
+        <line x1="274" y1="${topY}" x2="${tireX + 2}" y2="${topY}" stroke="#c96a2b" stroke-width="1.1"/>
+        <line x1="274" y1="${botY}" x2="${tireX + 2}" y2="${botY}" stroke="#c96a2b" stroke-width="1.1"/>
+        <line x1="298" y1="${dTopY}" x2="${tireX}" y2="${dTopY}" stroke="#c96a2b" stroke-width="1.1"/>
+        <line x1="298" y1="${dBotY}" x2="${tireX}" y2="${dBotY}" stroke="#c96a2b" stroke-width="1.1"/>
+
+        <line x1="280" y1="${topY + 2}" x2="280" y2="${botY - 2}" stroke="#c96a2b" stroke-width="1.3" marker-start="url(#${arrowDefId})" marker-end="url(#${arrowDefId})"/>
+        <text x="272" y="${tCy + 5}" text-anchor="end" font-family="Times New Roman, Georgia, serif" font-size="16" font-style="italic" fill="#111827">D</text>
+
+        <line x1="305" y1="${dTopY + 2}" x2="305" y2="${dBotY - 2}" stroke="#c96a2b" stroke-width="1.3" marker-start="url(#${arrowDefId})" marker-end="url(#${arrowDefId})"/>
+        <text x="297" y="${tCy + 5}" text-anchor="end" font-family="Times New Roman, Georgia, serif" font-size="16" font-style="italic" fill="#111827">d</text>
+
+        <line x1="305" y1="${topY + 2}" x2="305" y2="${dTopY - 2}" stroke="#c96a2b" stroke-width="1.3" marker-start="url(#${arrowDefId})" marker-end="url(#${arrowDefId})"/>
+        <line x1="305" y1="${dBotY + 2}" x2="305" y2="${botY - 2}" stroke="#c96a2b" stroke-width="1.3" marker-start="url(#${arrowDefId})" marker-end="url(#${arrowDefId})"/>
+        <text x="313" y="${(dBotY + botY) / 2 + 5}" text-anchor="start" font-family="Times New Roman, Georgia, serif" font-size="15" font-style="italic" fill="#111827">H</text>
+
+        <line x1="${tireX}" y1="${botY}" x2="${tireX}" y2="${botY + 18}" stroke="#c96a2b" stroke-width="1.1"/>
+        <line x1="${tireX + tireW}" y1="${botY}" x2="${tireX + tireW}" y2="${botY + 18}" stroke="#c96a2b" stroke-width="1.1"/>
+        <line x1="${tireX + 2}" y1="${botY + 12}" x2="${tireX + tireW - 2}" y2="${botY + 12}" stroke="#c96a2b" stroke-width="1.3" marker-start="url(#${arrowDefId})" marker-end="url(#${arrowDefId})"/>
+        <text x="${tireMidX}" y="${botY + 26}" text-anchor="middle" font-family="Times New Roman, Georgia, serif" font-size="15" font-style="italic" fill="#111827">B</text>
+
+        <!-- Рамка таблицы Рис. 1 | Рис. 2 -->
+        <line x1="${splitX}" y1="0" x2="${splitX}" y2="${h}" stroke="#334155" stroke-width="1.2"/>
+        <line x1="0" y1="${footY}" x2="${w}" y2="${footY}" stroke="#334155" stroke-width="1.2"/>
+        <text x="14" y="${footY + 20}" font-family="Times New Roman, Georgia, serif" font-size="15" fill="#111827">Рис. 1</text>
+        <text x="${splitX + 14}" y="${footY + 20}" font-family="Times New Roman, Georgia, serif" font-size="15" fill="#111827">Рис. 2</text>
       </svg>
     </div>`;
+  }
+
+  function makeTireTableHtml(discs, rows) {
+    const trs = rows.map((r) => `<tr>${r.map((cell, i) => `<td style="padding:5px 12px; border:1px solid #475569; background:#ffffff; color:#111827; text-align:center; font-weight:${i === 0 ? 700 : 400}; white-space:nowrap;">${cell}</td>`).join('')}</tr>`).join('');
+    return `<table style="border-collapse:collapse; margin:0 auto; font-size:13.5px; color:#111827; background:#ffffff; font-family:Onest, sans-serif;">
+      <thead>
+        <tr>
+          <th rowspan="2" style="padding:6px 12px; border:1px solid #475569; background:#f8fafc; color:#111827; font-weight:700; text-align:center;">Ширина<br>шины (мм)</th>
+          <th colspan="3" style="padding:5px 12px; border:1px solid #475569; background:#f8fafc; color:#111827; font-weight:700; text-align:center;">Диаметр диска (дюймы)</th>
+        </tr>
+        <tr>
+          ${discs.map((d) => `<th style="padding:4px 12px; border:1px solid #475569; background:#f8fafc; color:#111827; font-weight:700; text-align:center;">${d}</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>${trs}</tbody>
+    </table>`;
   }
 
   function genTiresSet() {
@@ -2233,15 +2354,12 @@
     ]);
 
     const fStr = `${preset.factory.W}/${preset.factory.pct} R${preset.factory.dIn}`;
-    const svgHtml = renderTireSvg();
-    const tableHtml = makeTableHtml(
-      ['Ширина (мм)', `${preset.discs[0]}″`, `${preset.discs[1]}″`, `${preset.discs[2]}″`],
-      preset.rows
-    );
+    const svgHtml = renderTireSvg(fStr);
+    const tableHtml = makeTireTableHtml(preset.discs, preset.rows);
     const contextHtml = `
-      Автомобильное колесо маркируют так: <strong>B/p Rd</strong>, где <strong>B</strong> — ширина шины в мм, <strong>p</strong> — отношение высоты боковины <strong>H</strong> к ширине шины в процентах (H = B · p / 100), <strong>d</strong> — диаметр диска в дюймах (<strong>1 дюйм = 25,4 мм</strong>).
-      Общий диаметр колеса равен <strong>D = 2·H + d</strong>. Завод устанавливает шины с маркировкой <strong>${fStr}</strong>.
-      В таблице указаны разрешённые размеры шин для дисков разного диаметра.
+      Автомобильное колесо, как правило, представляет из себя металлический диск с установленной на него резиновой шиной.
+      На боковине шины наносится маркировка вида <strong>${fStr}</strong> (рис. 1): первое число — ширина шины <em>B</em> (мм), второе число — процентное отношение высоты боковины <em>H</em> к ширине шины (рис. 2), буква <em>R</em> означает радиальную конструкцию, а последнее число — диаметр диска <em>d</em> в дюймах (<strong>1 дюйм = 25,4 мм</strong>).
+      Завод производит автомобили с шинами маркировки <strong>${fStr}</strong>. В таблице показаны разрешённые размеры шин для дисков разного диаметра.
     `.trim();
 
     // №1: Наименьшая или наибольшая ширина для указанного диаметра диска

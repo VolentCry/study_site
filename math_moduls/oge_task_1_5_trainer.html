@@ -203,20 +203,21 @@
 
     .context-panel { position: sticky; top: 80px; }
     .context-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
     }
-    .context-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .context-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 220px; }
     .context-badge {
       font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
       color: var(--vermilion); background: var(--vermilion-light);
-      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--vermilion-border);
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--vermilion-border);
+      white-space: nowrap; flex-shrink: 0;
     }
     .context-title { font: 800 17px/1.25 'Onest', sans-serif; color: var(--indigo-dark); }
     .icon-action-btn {
       padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line);
       background: var(--paper-light); color: var(--indigo); font-size: 12px; font-weight: 700;
-      transition: all .15s;
+      transition: all .15s; white-space: nowrap;
     }
     .icon-action-btn:hover { border-color: var(--indigo); }
 
