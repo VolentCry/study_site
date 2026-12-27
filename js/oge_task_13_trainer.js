@@ -353,32 +353,24 @@
       { val: r2, solid: !isStrict2 }
     ];
 
-    // Генерируем 4 варианта прямых
+    // Генерируем 4 гарантированно РАЗНЫХ варианта прямых из пула всех 5 типов
+    const allPatterns = [
+      { key: 'empty', intervals: [] },
+      { key: 'interval', intervals: [{ from: r1, to: r2 }] },
+      { key: 'ray_left', intervals: [{ from: null, to: r1 }] },
+      { key: 'ray_right', intervals: [{ from: r2, to: null }] },
+      { key: 'outside', intervals: [{ from: null, to: r1 }, { from: r2, to: null }] }
+    ];
+    const correctPat = allPatterns.find(p => p.key === sysType) || allPatterns[0];
+    const distractorPats = shuffle(allPatterns.filter(p => p.key !== correctPat.key)).slice(0, 3);
     const correctOpt = {
       isCorrect: true,
-      svg: renderNumberLineSvg({ points: pointsAll, intervals: correctIntervals })
+      svg: renderNumberLineSvg({ points: pointsAll, intervals: correctPat.intervals })
     };
-
-    // Дистрактор 1: интервал между r1 и r2 (если не он) или луч
-    const d1Intervals = sysType === 'interval' ? [{ from: r2, to: null }] : [{ from: r1, to: r2 }];
-    const distractor1 = {
+    const [distractor1, distractor2, distractor3] = distractorPats.map(p => ({
       isCorrect: false,
-      svg: renderNumberLineSvg({ points: pointsAll, intervals: d1Intervals })
-    };
-
-    // Дистрактор 2: луч влево до r1 или оба луча в разные стороны
-    const d2Intervals = [{ from: null, to: r1 }];
-    const distractor2 = {
-      isCorrect: false,
-      svg: renderNumberLineSvg({ points: pointsAll, intervals: d2Intervals })
-    };
-
-    // Дистрактор 3: объединение лучей или пустая прямая
-    const d3Intervals = sysType === 'empty' ? [{ from: r1, to: r2 }] : [{ from: null, to: r1 }, { from: r2, to: null }];
-    const distractor3 = {
-      isCorrect: false,
-      svg: renderNumberLineSvg({ points: pointsAll, intervals: d3Intervals })
-    };
+      svg: renderNumberLineSvg({ points: pointsAll, intervals: p.intervals })
+    }));
 
     const optionsRaw = shuffle([correctOpt, distractor1, distractor2, distractor3]);
     const correctIdx = optionsRaw.findIndex(o => o.isCorrect);

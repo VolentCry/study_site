@@ -148,10 +148,10 @@
     const tick1Y = toSvgY(1);
     const ticks = `
       <line x1="${tick1X}" y1="${CY - 3}" x2="${tick1X}" y2="${CY + 3}" stroke="${axisColor}" stroke-width="1.5" />
-      <text x="${tick1X - 2}" y="${CY + 13}" font-size="9" font-family="'DM Sans', sans-serif" font-weight="700" fill="var(--muted, #697383)">1</text>
+      <text x="${tick1X - 2}" y="${CY + 13}" font-size="9" font-family="'DM Sans', sans-serif" font-weight="700" fill="#697383">1</text>
       <line x1="${CX - 3}" y1="${tick1Y}" x2="${CX + 3}" y2="${tick1Y}" stroke="${axisColor}" stroke-width="1.5" />
-      <text x="${CX - 11}" y="${tick1Y + 3}" font-size="9" font-family="'DM Sans', sans-serif" font-weight="700" fill="var(--muted, #697383)">1</text>
-      <text x="${CX - 9}" y="${CY + 11}" font-size="9" font-family="'DM Sans', sans-serif" font-weight="600" fill="var(--muted, #697383)">0</text>
+      <text x="${CX - 11}" y="${tick1Y + 3}" font-size="9" font-family="'DM Sans', sans-serif" font-weight="700" fill="#697383">1</text>
+      <text x="${CX - 9}" y="${CY + 11}" font-size="9" font-family="'DM Sans', sans-serif" font-weight="600" fill="#697383">0</text>
     `;
 
     // Контрольные точки

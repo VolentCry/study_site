@@ -72,7 +72,7 @@
     svg += `
       <defs>
         <marker id="axisArrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--indigo, #263f61)"/>
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#263f61"/>
         </marker>
         <filter id="badgeShadow" x="-20%" y="-20%" width="140%" height="140%">
           <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="rgba(38,63,97,0.14)"/>
@@ -88,16 +88,16 @@
       const w = Math.max(2, x2 - x1);
       svg += `
         <rect x="${x1}" y="${yAxis - 18}" width="${w}" height="36" rx="4" fill="rgba(38,63,97,0.08)"/>
-        <rect x="${x1}" y="${yAxis - 18}" width="${w}" height="36" rx="4" fill="none" stroke="var(--indigo, #263f61)" stroke-dasharray="3,3" stroke-width="1.2"/>
+        <rect x="${x1}" y="${yAxis - 18}" width="${w}" height="36" rx="4" fill="none" stroke="#263f61" stroke-dasharray="3,3" stroke-width="1.2"/>
         <!-- Квадратные скобки границ интервала -->
-        <path d="M ${x1 + 4} ${yAxis - 14} L ${x1} ${yAxis - 14} L ${x1} ${yAxis + 14} L ${x1 + 4} ${yAxis + 14}" fill="none" stroke="var(--indigo, #263f61)" stroke-width="2"/>
-        <path d="M ${x2 - 4} ${yAxis - 14} L ${x2} ${yAxis - 14} L ${x2} ${yAxis + 14} L ${x2 - 4} ${yAxis + 14}" fill="none" stroke="var(--indigo, #263f61)" stroke-width="2"/>
+        <path d="M ${x1 + 4} ${yAxis - 14} L ${x1} ${yAxis - 14} L ${x1} ${yAxis + 14} L ${x1 + 4} ${yAxis + 14}" fill="none" stroke="#263f61" stroke-width="2"/>
+        <path d="M ${x2 - 4} ${yAxis - 14} L ${x2} ${yAxis - 14} L ${x2} ${yAxis + 14} L ${x2 - 4} ${yAxis + 14}" fill="none" stroke="#263f61" stroke-width="2"/>
       `;
     }
 
     // Главная ось
     svg += `
-      <line x1="${xStart - 15}" y1="${yAxis}" x2="${xEnd + 22}" y2="${yAxis}" stroke="var(--indigo, #263f61)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#axisArrow)"/>
+      <line x1="${xStart - 15}" y1="${yAxis}" x2="${xEnd + 22}" y2="${yAxis}" stroke="#263f61" stroke-width="2.2" stroke-linecap="round" marker-end="url(#axisArrow)"/>
     `;
 
     // Засечки (ticks) и числовые подписи
@@ -107,8 +107,8 @@
         const isZero = t.val === 0;
         const tickH = isZero ? 14 : 9;
         const strokeW = isZero ? 2.2 : 1.4;
-        const strokeColor = isZero ? 'var(--vermilion, #b7464e)' : 'rgba(38,63,97,0.45)';
-        const textColor = isZero ? 'var(--vermilion, #b7464e)' : 'var(--muted, #697383)';
+        const strokeColor = isZero ? '#b7464e' : 'rgba(38,63,97,0.45)';
+        const textColor = isZero ? '#b7464e' : '#697383';
         
         svg += `
           <line x1="${x}" y1="${yAxis - tickH}" x2="${x}" y2="${yAxis + tickH}" stroke="${strokeColor}" stroke-width="${strokeW}"/>

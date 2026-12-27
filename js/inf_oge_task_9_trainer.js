@@ -116,29 +116,29 @@
       const x2 = (p2.x - (dx / dist) * (r + 4)).toFixed(1);
       const y2 = (p2.y - (dy / dist) * (r + 4)).toFixed(1);
       const faded = u === blockedId || v === blockedId;
-      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${faded ? 'var(--error)' : 'var(--svg-edge)'}" stroke-width="1.9" stroke-dasharray="${faded ? '4 4' : 'none'}" stroke-opacity="${faded ? 0.35 : 0.85}" marker-end="url(#${markerId})" />`;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${faded ? '#b7464e' : '#263f61'}" stroke-width="1.9" stroke-dasharray="${faded ? '4 4' : 'none'}" stroke-opacity="${faded ? 0.45 : 0.9}" marker-end="url(#${markerId})" />`;
     }).join('\n');
 
     const circles = NODES.map((n) => {
-      let stroke = 'var(--svg-node-stroke)';
-      if (n.id === highlightId) stroke = 'var(--warm)';
-      if (n.id === blockedId) stroke = 'var(--error)';
+      let stroke = '#263f61';
+      if (n.id === highlightId) stroke = '#d97706';
+      if (n.id === blockedId) stroke = '#b7464e';
       const valBadge = labelsMap && labelsMap[n.id] !== undefined
-        ? `<text x="${n.x}" y="${n.y - 21}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--warm)">${labelsMap[n.id]}</text>`
+        ? `<text x="${n.x}" y="${n.y - 21}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#d97706">${labelsMap[n.id]}</text>`
         : '';
       return `
-        <circle cx="${n.x}" cy="${n.y}" r="16" fill="var(--svg-node-fill)" stroke="${stroke}" stroke-width="${(n.id === highlightId || n.id === blockedId) ? 2.8 : 2}" />
-        <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="var(--svg-node-text)">${n.name}</text>
+        <circle cx="${n.x}" cy="${n.y}" r="16" fill="#ffffff" stroke="${stroke}" stroke-width="${(n.id === highlightId || n.id === blockedId) ? 2.8 : 2}" />
+        <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#1e293b">${n.name}</text>
         ${valBadge}
       `.trim();
     }).join('\n');
 
     return `
       <div class="inf-svg-wrap">
-        <svg class="inf-svg-graph" viewBox="0 0 550 250" role="img" aria-label="Схема дорог к заданию 9">
+        <svg class="inf-svg-graph" viewBox="0 0 550 250" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;" role="img" aria-label="Схема дорог к заданию 9">
           <defs>
             <marker id="${markerId}" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto">
-              <polygon points="0 0, 7 3.5, 0 7" fill="var(--svg-edge)" />
+              <polygon points="0 0, 7 3.5, 0 7" fill="#263f61" />
             </marker>
           </defs>
           ${lines}
