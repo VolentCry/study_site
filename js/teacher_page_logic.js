@@ -4854,6 +4854,10 @@
             'js/mental_math_1_3_trainer.js',
             'js/oge_task_24_trainer.js',
             'js/oge_task_25_trainer.js',
+            'js/trig_10_11_trainer.js',
+            'js/log_exp_10_11_trainer.js',
+            'js/derivative_10_11_trainer.js',
+            'js/stereometry_10_11_trainer.js',
             'js/triangle_lines_trainer.js',
             'js/triangle_congruence_trainer.js'
         ];
@@ -5447,6 +5451,14 @@
             if (window.PolynomialsTrainer) {
                 t = window.PolynomialsTrainer.generateTask(type);
             }
+        } else if (type.startsWith('trig1011_')) {
+            if (window.Trig1011Trainer) t = window.Trig1011Trainer.generateTask(type.replace(/^trig1011_/, ''));
+        } else if (type.startsWith('log1011_')) {
+            if (window.LogExp1011Trainer) t = window.LogExp1011Trainer.generateTask(type.replace(/^log1011_/, ''));
+        } else if (type.startsWith('der1011_')) {
+            if (window.Derivative1011Trainer) t = window.Derivative1011Trainer.generateTask(type.replace(/^der1011_/, ''));
+        } else if (type.startsWith('stereo1011_')) {
+            if (window.Stereometry1011Trainer) t = window.Stereometry1011Trainer.generateTask(type.replace(/^stereo1011_/, ''));
         } else if (type.startsWith('cp6_')) {
             if (window.CoordPlane6Trainer) {
                 t = window.CoordPlane6Trainer.generateTask(type.replace(/^cp6_/, ''));

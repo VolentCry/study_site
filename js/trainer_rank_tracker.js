@@ -79,6 +79,79 @@
             ]
         },
         {
+            id: 'trig_10_11_trainer',
+            name: 'Тригонометрия: окружность, значения и формулы (10–11 кл.)',
+            shortName: 'Тригонометрия 10–11',
+            subject: 'Математика',
+            category: 'Тригонометрия',
+            classNum: '10–11 класс',
+            url: '../math_moduls/trig_10_11_trainer.html',
+            profileUrl: 'math_moduls/trig_10_11_trainer.html',
+            icon: '◔',
+            description: 'Градусы ↔ радианы, табличные значения с SVG-окружностью, знаки по четвертям, основное тождество, формулы приведения и 2α.',
+            rankTiers: [
+                { min: 30, title: 'Мастер окружности 👑' },
+                { min: 20, title: 'Эксперт синусов 💎' },
+                { min: 10, title: 'Знаток тригонометрии 🥇' },
+                { min: 4,  title: 'Практик 🥈' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'log_exp_10_11_trainer',
+            name: 'Логарифмы и показательные уравнения (10–11 кл.)',
+            shortName: 'Логарифмы 10–11',
+            subject: 'Математика',
+            category: 'Алгебра',
+            classNum: '10–11 класс',
+            url: '../math_moduls/log_exp_10_11_trainer.html',
+            profileUrl: 'math_moduls/log_exp_10_11_trainer.html',
+            icon: '㏒',
+            description: 'Вычисление logₐb, сумма и разность логарифмов, показательные уравнения.',
+            rankTiers: [
+                { min: 25, title: 'Мастер логарифмов 👑' },
+                { min: 14, title: 'Знаток степеней 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'derivative_10_11_trainer',
+            name: 'Производная, касательная и экстремумы (10–11 кл.)',
+            shortName: 'Производная 10–11',
+            subject: 'Математика',
+            category: 'Алгебра',
+            classNum: '10–11 класс',
+            url: '../math_moduls/derivative_10_11_trainer.html',
+            profileUrl: 'math_moduls/derivative_10_11_trainer.html',
+            icon: "f'",
+            description: 'Значение f\'(x₀), угловой коэффициент касательной и точки минимума/максимума.',
+            rankTiers: [
+                { min: 25, title: 'Магистр анализа 👑' },
+                { min: 14, title: 'Исследователь 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'stereometry_10_11_trainer',
+            name: 'Стереометрия: призмы, пирамиды, шар (10–11 кл.)',
+            shortName: 'Стереометрия 10–11',
+            subject: 'Математика',
+            category: 'Геометрия',
+            classNum: '10–11 класс',
+            url: '../math_moduls/stereometry_10_11_trainer.html',
+            profileUrl: 'math_moduls/stereometry_10_11_trainer.html',
+            icon: '◰',
+            description: 'Объёмы и площади поверхностей куба, пирамиды, конуса и шара.',
+            rankTiers: [
+                { min: 25, title: 'Архитектор 3D 👑' },
+                { min: 14, title: 'Мастер объёмов 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'inf_oge_task_14',
             name: 'ОГЭ Информатика · Задание №14 (Электронные таблицы)',
             shortName: 'ОГЭ Инф. №14',
@@ -1516,6 +1589,10 @@
                 else if (path.includes('oge_task_25_trainer')) trainerId = 'oge_task_25';
                 else if (path.includes('inf_oge_task_14_trainer')) trainerId = 'inf_oge_task_14';
                 else if (path.includes('oge_calc_trainer')) trainerId = 'phys_oge_calc';
+                else if (path.includes('trig_10_11_trainer')) trainerId = 'trig_10_11_trainer';
+                else if (path.includes('log_exp_10_11_trainer')) trainerId = 'log_exp_10_11_trainer';
+                else if (path.includes('derivative_10_11_trainer')) trainerId = 'derivative_10_11_trainer';
+                else if (path.includes('stereometry_10_11_trainer')) trainerId = 'stereometry_10_11_trainer';
                 else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
                 else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
                 else if (path.includes('oge_task_3_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_3';
