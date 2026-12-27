@@ -1769,6 +1769,7 @@ def api_teacher_grade_submission(submission_id: int):
     teacher_feedback = payload.get('teacherFeedback') or payload.get('teacher_feedback') or ''
     student_id = payload.get('student_id') or payload.get('studentId')
     homework_id = payload.get('homework_id') or payload.get('homeworkId')
+    manual_scores = payload.get('manualScores') if isinstance(payload.get('manualScores'), dict) else None
 
     if score is None:
         return jsonify({'success': False, 'error': 'Укажите итоговый балл.'}), 400
@@ -1781,13 +1782,172 @@ def api_teacher_grade_submission(submission_id: int):
             teacher_feedback=str(teacher_feedback or ''),
             homework_id=int(homework_id) if homework_id else None,
             student_id=int(student_id) if student_id else None,
-            teacher_id=owner_tid
+            teacher_id=owner_tid,
+            manual_scores=manual_scores
         )
         if not ok:
             return jsonify({'success': False, 'error': 'Работа не найдена или нет прав на проверку.'}), 404
         return jsonify({'success': ok})
     except Exception as e:
         return jsonify({'success': False, 'error': 'Ошибка сохранения оценки.'}), 500
+
+
+# ============================================================================
+# API МАРШРУТЫ: ФОТО РЕШЕНИЙ К ДОМАШНИМ ЗАДАНИЯМ (ЗАЩИЩЁННОЕ ХРАНИЛИЩЕ)
+# ============================================================================
+
+UPLOADS_ROOT = BASE_DIR / 'uploads' / 'submissions'
+ALLOWED_IMAGE_EXT = {
+    'image/webp': '.webp',
+    'image/jpeg': '.jpg',
+    'image/png': '.png'
+}
+MAX_UPLOAD_BYTES = 450 * 1024
+MAX_PHOTOS_PER_TASK = 2
+
+
+@app.route('/api/student/homeworks/<int:homework_id>/attachments', methods=['GET'])
+def api_get_homework_attachments(homework_id: int):
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401
+    user = db.get_user_by_id(user_id)
+    if not user:
+        return jsonify({'success': False, 'error': 'Пользователь не найден.'}), 401
+
+    role = user.get('role', 'student')
+    target_student_id = user_id
+    req_sid = request.args.get('student_id') or request.args.get('studentId')
+    if req_sid and role in ('teacher', 'admin'):
+        target_student_id = int(req_sid)
+        if role != 'admin' and not db.teacher_owns_student(user_id, target_student_id):
+            return jsonify({'success': False, 'error': 'Нет доступа к работе ученика.'}), 403
+
+    sub = db.get_or_create_submission_for_attachment(homework_id, target_student_id)
+    return jsonify({
+        'success': True,
+        'submissionId': sub['id'],
+        'status': sub['status'],
+        'attachments': sub['attachments'],
+        'manualScores': sub['manual_scores']
+    })
+
+
+@app.route('/api/student/homeworks/<int:homework_id>/upload-photo', methods=['POST'])
+def api_upload_homework_photo(homework_id: int):
+    import uuid
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401
+    if _is_rate_limited('hw_upload', f"{_get_client_ip()}|{user_id}", limit=25, window_sec=300):
+        return jsonify({'success': False, 'error': 'Слишком частая загрузка файлов.'}), 429
+
+    task_idx = str(request.form.get('taskIndex', '0')).strip()
+    if not task_idx.isdigit():
+        return jsonify({'success': False, 'error': 'Некорректный номер задачи.'}), 400
+
+    file = request.files.get('photo')
+    if not file:
+        return jsonify({'success': False, 'error': 'Файл не передан.'}), 400
+    ext = ALLOWED_IMAGE_EXT.get((file.mimetype or '').lower())
+    if not ext:
+        return jsonify({'success': False, 'error': 'Разрешены только изображения WebP, JPEG или PNG.'}), 400
+
+    raw_bytes = file.read(MAX_UPLOAD_BYTES + 1)
+    if not raw_bytes:
+        return jsonify({'success': False, 'error': 'Пустой файл.'}), 400
+    if len(raw_bytes) > MAX_UPLOAD_BYTES:
+        return jsonify({'success': False, 'error': 'Файл превышает 450 КБ после сжатия.'}), 400
+
+    sub = db.get_or_create_submission_for_attachment(homework_id, user_id)
+    if sub['status'] == 'checked':
+        return jsonify({'success': False, 'error': 'Работа уже проверена, менять фото нельзя.'}), 400
+
+    attachments = sub['attachments']
+    task_list = list(attachments.get(task_idx, []))
+    if len(task_list) >= MAX_PHOTOS_PER_TASK:
+        return jsonify({'success': False, 'error': f'Максимум {MAX_PHOTOS_PER_TASK} фото на одну задачу.'}), 400
+
+    sub_dir = UPLOADS_ROOT / str(sub['id'])
+    sub_dir.mkdir(parents=True, exist_ok=True)
+    safe_name = f"{uuid.uuid4().hex}{ext}"
+    (sub_dir / safe_name).write_bytes(raw_bytes)
+
+    task_list.append({
+        'filename': safe_name,
+        'uploadedAt': datetime.utcnow().isoformat()
+    })
+    attachments[task_idx] = task_list
+    db.update_submission_attachments(sub['id'], attachments)
+
+    return jsonify({
+        'success': True,
+        'submissionId': sub['id'],
+        'attachments': attachments
+    })
+
+
+@app.route('/api/student/homeworks/<int:homework_id>/attachment', methods=['DELETE'])
+def api_delete_homework_photo(homework_id: int):
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401
+
+    payload = request.get_json(silent=True) or {}
+    task_idx = str(payload.get('taskIndex', '')).strip()
+    filename = Path(str(payload.get('filename', ''))).name
+    if not task_idx.isdigit() or not filename:
+        return jsonify({'success': False, 'error': 'Некорректные параметры.'}), 400
+
+    sub = db.get_or_create_submission_for_attachment(homework_id, user_id)
+    if sub['status'] == 'checked':
+        return jsonify({'success': False, 'error': 'Работа уже проверена.'}), 400
+
+    attachments = sub['attachments']
+    task_list = [it for it in attachments.get(task_idx, []) if it.get('filename') != filename]
+    attachments[task_idx] = task_list
+    db.update_submission_attachments(sub['id'], attachments)
+
+    target = (UPLOADS_ROOT / str(sub['id']) / filename).resolve()
+    try:
+        target.relative_to(UPLOADS_ROOT.resolve())
+        if target.is_file():
+            target.unlink()
+    except (ValueError, OSError):
+        pass
+
+    return jsonify({'success': True, 'attachments': attachments})
+
+
+@app.route('/api/submissions/<int:submission_id>/attachment/<filename>', methods=['GET'])
+def api_serve_submission_attachment(submission_id: int, filename: str):
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401
+    user = db.get_user_by_id(user_id)
+    info = db.get_submission_access_info(submission_id)
+    if not user or not info:
+        abort(404)
+
+    role = user.get('role', 'student')
+    allowed = (
+        role == 'admin'
+        or user_id == info['student_id']
+        or user_id == info['teacher_id']
+        or (role == 'parent' and db.parent_owns_student(user_id, info['student_id']))
+    )
+    if not allowed:
+        abort(403)
+
+    safe_name = Path(filename).name
+    file_path = (UPLOADS_ROOT / str(submission_id) / safe_name).resolve()
+    try:
+        file_path.relative_to(UPLOADS_ROOT.resolve())
+    except ValueError:
+        abort(404)
+    if not file_path.is_file():
+        abort(404)
+    return send_from_directory(str(file_path.parent), safe_name)
 
 
 # ============================================================================

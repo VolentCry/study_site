@@ -440,6 +440,10 @@ def init_db() -> None:
             sub_cols = [row['name'] for row in cursor.fetchall()]
             if 'error_work_json' not in sub_cols:
                 conn.execute("ALTER TABLE homework_submissions ADD COLUMN error_work_json TEXT DEFAULT '{}';")
+            if 'attachments_json' not in sub_cols:
+                conn.execute("ALTER TABLE homework_submissions ADD COLUMN attachments_json TEXT DEFAULT '{}';")
+            if 'manual_scores_json' not in sub_cols:
+                conn.execute("ALTER TABLE homework_submissions ADD COLUMN manual_scores_json TEXT DEFAULT '{}';")
 
             # Миграция: is_completed в lessons для учёта проведённых занятий
             cursor.execute('PRAGMA table_info(lessons);')
@@ -3847,16 +3851,118 @@ def get_homework_submissions_for_teacher(
         conn.close()
 
 
+def parent_owns_student(parent_id: int, student_id: int) -> bool:
+    """Проверяет, привязан ли ученик к данному родителю."""
+    conn = get_db_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT 1 FROM parent_student_links WHERE parent_id = ? AND student_id = ? LIMIT 1",
+            (int(parent_id), int(student_id))
+        )
+        return cur.fetchone() is not None
+    finally:
+        conn.close()
+
+
+def get_submission_access_info(submission_id: int) -> Optional[Dict[str, Any]]:
+    """Возвращает владельцев сдачи ДЗ (student_id, teacher_id, homework_id, attachments, manual_scores, status)."""
+    conn = get_db_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute('''
+            SELECT hs.id, hs.homework_id, hs.student_id, hs.status, hs.attachments_json, hs.manual_scores_json, h.teacher_id
+            FROM homework_submissions hs
+            JOIN homeworks h ON h.id = hs.homework_id
+            WHERE hs.id = ?
+        ''', (int(submission_id),))
+        row = cur.fetchone()
+        if not row:
+            return None
+        try:
+            att = json.loads(row['attachments_json'] or '{}')
+        except Exception:
+            att = {}
+        try:
+            ms = json.loads(row['manual_scores_json'] or '{}')
+        except Exception:
+            ms = {}
+        return {
+            'id': row['id'],
+            'homework_id': row['homework_id'],
+            'student_id': row['student_id'],
+            'teacher_id': row['teacher_id'],
+            'status': row['status'],
+            'attachments': att if isinstance(att, dict) else {},
+            'manual_scores': ms if isinstance(ms, dict) else {}
+        }
+    finally:
+        conn.close()
+
+
+def get_or_create_submission_for_attachment(homework_id: int, student_id: int) -> Dict[str, Any]:
+    """Гарантирует наличие записи homework_submissions (черновик) для прикрепления фото."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    conn = get_db_connection()
+    try:
+        with conn:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT id, status, attachments_json, manual_scores_json FROM homework_submissions WHERE homework_id = ? AND student_id = ?",
+                (int(homework_id), int(student_id))
+            )
+            row = cur.fetchone()
+            if not row:
+                cur.execute(
+                    "INSERT INTO homework_submissions (homework_id, student_id, status, answers_json, attachments_json, manual_scores_json, created_at) VALUES (?, ?, 'draft', '{}', '{}', '{}', ?)",
+                    (int(homework_id), int(student_id), now_iso)
+                )
+                sub_id = cur.lastrowid
+                return {'id': sub_id, 'status': 'draft', 'attachments': {}, 'manual_scores': {}}
+            try:
+                att = json.loads(row['attachments_json'] or '{}')
+            except Exception:
+                att = {}
+            try:
+                ms = json.loads(row['manual_scores_json'] or '{}')
+            except Exception:
+                ms = {}
+            return {
+                'id': row['id'],
+                'status': row['status'],
+                'attachments': att if isinstance(att, dict) else {},
+                'manual_scores': ms if isinstance(ms, dict) else {}
+            }
+    finally:
+        conn.close()
+
+
+def update_submission_attachments(submission_id: int, attachments: Dict[str, Any]) -> bool:
+    conn = get_db_connection()
+    try:
+        with conn:
+            cur = conn.cursor()
+            cur.execute(
+                "UPDATE homework_submissions SET attachments_json = ? WHERE id = ?",
+                (json.dumps(attachments, ensure_ascii=False), int(submission_id))
+            )
+            return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
 def grade_submission(
     submission_id: Optional[int] = None,
     score: int = 0,
     teacher_feedback: str = '',
     homework_id: Optional[int] = None,
     student_id: Optional[int] = None,
-    teacher_id: Optional[int] = None
+    teacher_id: Optional[int] = None,
+    manual_scores: Optional[Dict[str, Any]] = None
 ) -> bool:
-    """Учитель выставляет итоговый балл и оставляет отзыв на работу ученика."""
+    """Учитель выставляет итоговый балл (и опционально ручные оценки 0/1/2 по номерам) и оставляет отзыв."""
     now_iso = datetime.now(timezone.utc).isoformat()
+    manual_json = json.dumps(manual_scores, ensure_ascii=False) if isinstance(manual_scores, dict) else None
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
@@ -3874,14 +3980,24 @@ def grade_submission(
                     )
                     if not cursor.fetchone():
                         return False
-                cursor.execute(
-                    """
-                    UPDATE homework_submissions
-                    SET score = ?, teacher_feedback = ?, status = 'checked', checked_at = ?
-                    WHERE id = ?
-                    """,
-                    (score, teacher_feedback.strip(), now_iso, submission_id)
-                )
+                if manual_json is not None:
+                    cursor.execute(
+                        """
+                        UPDATE homework_submissions
+                        SET score = ?, teacher_feedback = ?, manual_scores_json = ?, status = 'checked', checked_at = ?
+                        WHERE id = ?
+                        """,
+                        (score, teacher_feedback.strip(), manual_json, now_iso, submission_id)
+                    )
+                else:
+                    cursor.execute(
+                        """
+                        UPDATE homework_submissions
+                        SET score = ?, teacher_feedback = ?, status = 'checked', checked_at = ?
+                        WHERE id = ?
+                        """,
+                        (score, teacher_feedback.strip(), now_iso, submission_id)
+                    )
                 return cursor.rowcount > 0
             elif homework_id and student_id:
                 if teacher_id is not None:

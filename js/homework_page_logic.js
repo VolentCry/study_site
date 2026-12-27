@@ -1974,6 +1974,7 @@
                         score,
                         teacher_feedback: feedback,
                         teacherFeedback: feedback,
+                        manualScores: window.__hwManualScores || undefined,
                         student_id: studentId,
                         homework_id: homeworkId
                     })
