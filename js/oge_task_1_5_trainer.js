@@ -1879,19 +1879,1260 @@
     };
   }
 
+  // ==================== СЮЖЕТ 5: ПЛАН МЕСТНОСТИ (ДЕРЕВНИ И ДОРОГИ) ====================
+
+  const ROAD_CONFIGS = [
+    // Двойные пифагоровы тройки: AB и BD образуют прямой угол в B; AD и CD — оба целые!
+    { AB: 9,  CB: 5,  BD: 12, AD: 15, CD: 13 },
+    { AB: 16, CB: 9,  BD: 12, AD: 20, CD: 15 },
+    { AB: 15, CB: 6,  BD: 8,  AD: 17, CD: 10 },
+    { AB: 20, CB: 8,  BD: 15, AD: 25, CD: 17 }
+  ];
+
+  const VILLAGE_NAME_SETS = [
+    ['Берёзовка', 'Дубки', 'Озёрная', 'Сосновка'],
+    ['Калиновка', 'Лесная', 'Речная', 'Полевая'],
+    ['Вязовка', 'Ильинка', 'Ключи', 'Заречье'],
+    ['Ольхово', 'Солнечная', 'Луговая', 'Ясная']
+  ];
+
+  function renderRoadsSvg(cfg, numMap, flip) {
+    const w = 480;
+    const h = 300;
+    const padX = 56;
+    const padY = 46;
+    const cw = w - padX * 2;
+    const ch = h - padY * 2;
+
+    // Масштабируем так, чтобы прямой угол в B выглядел естественно
+    const sx = cw / cfg.AB;
+    const sy = ch / cfg.BD;
+    const scale = Math.min(sx, sy);
+    const drawW = cfg.AB * scale;
+    const drawH = cfg.BD * scale;
+    const ox = (w - drawW) / 2;
+    const oy = (h - drawH) / 2;
+
+    // Координаты деревень (2 ориентации: flip=false -> B внизу-справа, flip=true -> B вверху-слева)
+    const pt = flip
+      ? {
+          B: [ox, oy],
+          C: [ox + cfg.CB * scale, oy],
+          A: [ox + drawW, oy],
+          D: [ox, oy + drawH]
+        }
+      : {
+          B: [ox + drawW, oy + drawH],
+          C: [ox + (cfg.AB - cfg.CB) * scale, oy + drawH],
+          A: [ox, oy + drawH],
+          D: [ox + drawW, oy]
+        };
+
+    const sq = 14;
+    const rightAngleMark = flip
+      ? `<path d="M ${pt.B[0] + sq} ${pt.B[1]} L ${pt.B[0] + sq} ${pt.B[1] + sq} L ${pt.B[0]} ${pt.B[1] + sq}" fill="none" stroke="#475569" stroke-width="1.4"/>`
+      : `<path d="M ${pt.B[0] - sq} ${pt.B[1]} L ${pt.B[0] - sq} ${pt.B[1] - sq} L ${pt.B[0]} ${pt.B[1] - sq}" fill="none" stroke="#475569" stroke-width="1.4"/>`;
+
+    const gridId = 'road-grid-' + Math.random().toString(36).slice(2, 8);
+    const labels = ['A', 'B', 'C', 'D'].map((k) => {
+      const [px, py] = pt[k];
+      return `
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="15" fill="#ffffff" stroke="#111827" stroke-width="2.2"/>
+        <text x="${px.toFixed(1)}" y="${(py + 5.2).toFixed(1)}" text-anchor="middle" font-family="Times New Roman, Georgia, serif" font-size="16" font-weight="700" fill="#111827">${numMap[k]}</text>
+      `;
+    }).join('');
+
+    return `<div style="display:flex; justify-content:center;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Схема дорог между деревнями" style="background:#ffffff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
+        <defs>
+          <pattern id="${gridId}" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.9"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
+        <rect x="0" y="0" width="${w}" height="${h}" fill="url(#${gridId})"/>
+        <!-- Прямой угол на повороте -->
+        ${rightAngleMark}
+        <!-- Лесные и просёлочные дорожки (пунктир) -->
+        <line x1="${pt.A[0]}" y1="${pt.A[1]}" x2="${pt.D[0]}" y2="${pt.D[1]}" stroke="#b7464e" stroke-width="2.2" stroke-dasharray="7,5"/>
+        <line x1="${pt.C[0]}" y1="${pt.C[1]}" x2="${pt.D[0]}" y2="${pt.D[1]}" stroke="#b7464e" stroke-width="2" stroke-dasharray="5,4"/>
+        <!-- Шоссе (жирная сплошная линия) -->
+        <line x1="${pt.A[0]}" y1="${pt.A[1]}" x2="${pt.B[0]}" y2="${pt.B[1]}" stroke="#111827" stroke-width="3.6" stroke-linecap="round"/>
+        <line x1="${pt.B[0]}" y1="${pt.B[1]}" x2="${pt.D[0]}" y2="${pt.D[1]}" stroke="#111827" stroke-width="3.6" stroke-linecap="round"/>
+        <!-- Населённые пункты -->
+        ${labels}
+        <!-- Легенда снизу -->
+        <line x1="78" y1="${h - 14}" x2="112" y2="${h - 14}" stroke="#111827" stroke-width="3.4"/>
+        <text x="120" y="${h - 10}" font-family="Onest, sans-serif" font-size="11.5" font-weight="600" fill="#1e293b">шоссе</text>
+        <line x1="210" y1="${h - 14}" x2="244" y2="${h - 14}" stroke="#b7464e" stroke-width="2.2" stroke-dasharray="6,4"/>
+        <text x="252" y="${h - 10}" font-family="Onest, sans-serif" font-size="11.5" font-weight="600" fill="#1e293b">лесная / просёлочная дорожка</text>
+      </svg>
+    </div>`;
+  }
+
+  function genRoadsSet() {
+    const cfg = pickRandom(ROAD_CONFIGS);
+    const names = shuffle(pickRandom(VILLAGE_NAME_SETS));
+    const nameOf = { A: names[0], B: names[1], C: names[2], D: names[3] };
+    const nums = shuffle([1, 2, 3, 4]);
+    const numMap = { A: nums[0], B: nums[1], C: nums[2], D: nums[3] };
+    const flip = Math.random() < 0.5;
+    const svgHtml = renderRoadsSvg(cfg, numMap, flip);
+
+    const AC = cfg.AB - cfg.CB;
+    const contextHtml = `
+      На схеме изображены четыре населённых пункта: <strong>${nameOf.A}</strong>, <strong>${nameOf.B}</strong>, <strong>${nameOf.C}</strong> и <strong>${nameOf.D}</strong>.
+      По прямому шоссе можно проехать из <strong>${nameOf.A}</strong> в <strong>${nameOf.B}</strong> мимо <strong>${nameOf.C}</strong>; расстояние от <strong>${nameOf.A}</strong> до <strong>${nameOf.C}</strong> равно <strong>${AC} км</strong>, а от <strong>${nameOf.C}</strong> до <strong>${nameOf.B}</strong> — <strong>${cfg.CB} км</strong>.
+      В пункте <strong>${nameOf.B}</strong> шоссе поворачивает под прямым углом и ведёт в <strong>${nameOf.D}</strong> (расстояние <strong>${cfg.BD} км</strong>).
+      От <strong>${nameOf.A}</strong> и <strong>${nameOf.C}</strong> в <strong>${nameOf.D}</strong> также ведут прямые лесные дорожки (показаны пунктиром).
+    `.trim();
+
+    // №1: Сопоставление 4 деревень и цифр
+    const askOrder = shuffle(['A', 'B', 'C', 'D']);
+    const ans1 = askOrder.map((k) => String(numMap[k])).join('');
+    const opt1 = makePermOptions(ans1);
+    const t1 = {
+      subNum: 1,
+      category: 'roads_1',
+      catName: 'Дороги и деревни · №1',
+      answerType: 'digits',
+      questionHtml: `Определите, какими цифрами на схеме обозначены указанные населённые пункты. Запишите 4 цифры без пробелов: ${askOrder.map((k) => `<strong>${nameOf[k]}</strong>`).join(', ')}.`,
+      answer: ans1,
+      displayAnswer: opt1.displayAnswer,
+      options: opt1.options,
+      correctOptionIndex: opt1.correctOptionIndex,
+      hint: `Точка поворота под прямым углом — это ${nameOf.B}. Между ${nameOf.A} и ${nameOf.B} на шоссе лежит ${nameOf.C}.`,
+      solutionSteps: [
+        `Поворот шоссе под прямым углом: <strong>${nameOf.B}</strong> → №${numMap.B}.`,
+        `Точка на шоссе между ${nameOf.A} и ${nameOf.B}: <strong>${nameOf.C}</strong> → №${numMap.C}.`,
+        `Крайние точки: <strong>${nameOf.A}</strong> → №${numMap.A}, <strong>${nameOf.D}</strong> → №${numMap.D}.`,
+        `Последовательность для (${askOrder.map((k) => nameOf[k]).join(', ')}): <strong>${ans1}</strong>.`
+      ]
+    };
+
+    // №2: Расстояние по шоссе от A до D
+    const ans2 = cfg.AB + cfg.BD;
+    const opt2 = makeNumericOptions(ans2, [cfg.AD, cfg.CB + cfg.BD, ans2 + cfg.CB, Math.max(2, ans2 - AC)], { isInteger: true, minVal: 2 });
+    const t2 = {
+      subNum: 2,
+      category: 'roads_2',
+      catName: 'Дороги и деревни · №2',
+      answerType: 'number',
+      questionHtml: `Сколько километров проедут путешественники, если поедут из <strong>${nameOf.A}</strong> в <strong>${nameOf.D}</strong> по <strong>шоссе</strong> (через ${nameOf.B})?`,
+      answer: ans2,
+      displayAnswer: opt2.displayAnswer,
+      options: opt2.options,
+      correctOptionIndex: opt2.correctOptionIndex,
+      hint: `Сложите все отрезки шоссе: ${nameOf.A}–${nameOf.C}, ${nameOf.C}–${nameOf.B} и ${nameOf.B}–${nameOf.D}.`,
+      solutionSteps: [
+        `Отрезок ${nameOf.A}–${nameOf.B}: $${AC} + ${cfg.CB} = ${cfg.AB}$ км.`,
+        `Отрезок ${nameOf.B}–${nameOf.D}: $${cfg.BD}$ км.`,
+        `Весь путь по шоссе: $${cfg.AB} + ${cfg.BD} = \\mathbf{${ans2}}$ км.`
+      ]
+    };
+
+    // №3: Прямое расстояние (AD или CD) по теореме Пифагора
+    const useShort = Math.random() < 0.5;
+    const kStart = useShort ? 'C' : 'A';
+    const leg1 = useShort ? cfg.CB : cfg.AB;
+    const ans3 = useShort ? cfg.CD : cfg.AD;
+    const opt3 = makeNumericOptions(ans3, [leg1 + cfg.BD, ans3 + 2, Math.max(2, ans3 - 2), useShort ? cfg.AD : cfg.CD], { isInteger: true, minVal: 2 });
+    const t3 = {
+      subNum: 3,
+      category: 'roads_3',
+      catName: 'Дороги и деревни · №3',
+      answerType: 'number',
+      questionHtml: `Найдите расстояние от <strong>${nameOf[kStart]}</strong> до <strong>${nameOf.D}</strong> по прямой (по лесной дорожке). Ответ дайте в километрах.`,
+      answer: ans3,
+      displayAnswer: opt3.displayAnswer,
+      options: opt3.options,
+      correctOptionIndex: opt3.correctOptionIndex,
+      hint: `Треугольник ${nameOf[kStart]}–${nameOf.B}–${nameOf.D} прямоугольный (прямой угол в ${nameOf.B}). Примените теорему Пифагора.`,
+      solutionSteps: [
+        `Катеты прямоугольного треугольника: $${leg1}$ км и $${cfg.BD}$ км.`,
+        `По теореме Пифагора: $d = \\sqrt{${leg1}^2 + ${cfg.BD}^2} = \\sqrt{${leg1 * leg1} + ${cfg.BD * cfg.BD}} = \\sqrt{${ans3 * ans3}} = \\mathbf{${ans3}}$ км.`
+      ]
+    };
+
+    // №4: Время в пути в минутах (строго целое число!)
+    // Подберём скорость по грунтовке vDirt так, чтобы (distDirt / vDirt) * 60 было целым
+    const distDirt = cfg.AD;
+    const vDirtPool = [10, 12, 15, 20, 25, 30].filter((v) => (distDirt * 60) % v === 0);
+    const vDirt = pickRandom(vDirtPool.length ? vDirtPool : [15]);
+    const useMix = Math.random() < 0.5 && (AC * 60) % 20 === 0 && (cfg.CD * 60) % 15 === 0;
+    let t4;
+    if (useMix) {
+      const tH = (AC * 60) / 20;
+      const tD = (cfg.CD * 60) / 15;
+      const ans4 = tH + tD;
+      const opt4 = makeNumericOptions(ans4, [ans4 + 5, Math.max(2, ans4 - 5), ans4 + 10, tD, Math.round(ans4 * 1.2)], { isInteger: true, minVal: 1 });
+      t4 = {
+        subNum: 4,
+        category: 'roads_4',
+        catName: 'Дороги и деревни · №4',
+        answerType: 'number',
+        questionHtml: `Сколько <strong>минут</strong> затратят путешественники, если поедут из <strong>${nameOf.A}</strong> в <strong>${nameOf.D}</strong> через <strong>${nameOf.C}</strong> (по шоссе до ${nameOf.C} со скоростью <strong>20 км/ч</strong>, а затем по дорожке в ${nameOf.D} со скоростью <strong>15 км/ч</strong>)?`,
+        answer: ans4,
+        displayAnswer: opt4.displayAnswer,
+        options: opt4.options,
+        correctOptionIndex: opt4.correctOptionIndex,
+        hint: 'Посчитайте время на каждом участке в часах ($t = s / v$) и переведите в минуты (× 60).',
+        solutionSteps: [
+          `Участок ${nameOf.A}–${nameOf.C} (${AC} км, 20 км/ч): $\\frac{${AC}}{20} \\cdot 60 = ${tH}$ мин.`,
+          `Участок ${nameOf.C}–${nameOf.D} (${cfg.CD} км по т. Пифагора, 15 км/ч): $\\frac{${cfg.CD}}{15} \\cdot 60 = ${tD}$ мин.`,
+          `Общее время: $${tH} + ${tD} = \\mathbf{${ans4}}$ мин.`
+        ]
+      };
+    } else {
+      const ans4 = (distDirt * 60) / vDirt;
+      const opt4 = makeNumericOptions(ans4, [ans4 + 6, Math.max(2, ans4 - 6), ans4 + 10, Math.round(ans4 / 2), ans4 + 15], { isInteger: true, minVal: 1 });
+      t4 = {
+        subNum: 4,
+        category: 'roads_4',
+        catName: 'Дороги и деревни · №4',
+        answerType: 'number',
+        questionHtml: `Сколько <strong>минут</strong> затратят велосипедисты, если поедут из <strong>${nameOf.A}</strong> в <strong>${nameOf.D}</strong> напрямую по лесной дорожке со скоростью <strong>${vDirt} км/ч</strong>?`,
+        answer: ans4,
+        displayAnswer: opt4.displayAnswer,
+        options: opt4.options,
+        correctOptionIndex: opt4.correctOptionIndex,
+        hint: 'Найдите длину гипотенузы AD по теореме Пифагора, затем вычислите $t = \\frac{s}{v} \\cdot 60$ минут.',
+        solutionSteps: [
+          `Длина прямой дороги ${nameOf.A}–${nameOf.D}: $\\sqrt{${cfg.AB}^2 + ${cfg.BD}^2} = ${distDirt}$ км.`,
+          `Время в минутах: $\\frac{${distDirt}}{${vDirt}} \\cdot 60 = \\mathbf{${ans4}}$ мин.`
+        ]
+      };
+    }
+
+    // №5: Самый дешёвый продуктовый набор в 4 магазинах
+    const items = [
+      { name: 'Хлеб (1 буханка)', qty: 2, base: 45 },
+      { name: 'Молоко (1 л)', qty: 2, base: 80 },
+      { name: 'Сыр (1 кг)', qty: 0.5, base: 720 },
+      { name: 'Яблоки (1 кг)', qty: 3, base: 110 }
+    ];
+    let storeCosts = [];
+    let prices = [];
+    let guard = 0;
+    do {
+      guard++;
+      prices = items.map((it) => [0, 1, 2, 3].map(() => it.base + pickRandom([-10, -5, 0, 5, 10, 15])));
+      storeCosts = [0, 1, 2, 3].map((si) => Math.round(items.reduce((s, it, ri) => s + it.qty * prices[ri][si], 0)));
+    } while (new Set(storeCosts).size < 4 && guard < 20);
+
+    const ans5 = Math.min.apply(null, storeCosts);
+    const bestStoreIdx = storeCosts.indexOf(ans5);
+    const vOrder = ['A', 'B', 'C', 'D'];
+    const shopTable = makeTableHtml(
+      ['Продукт', nameOf.A, nameOf.B, nameOf.C, nameOf.D],
+      items.map((it, ri) => [it.name, ...prices[ri].map((p) => `${p} руб.`)])
+    );
+    const opt5 = makeNumericOptions(ans5, storeCosts.filter((c) => c !== ans5).concat([ans5 + 20]), { isInteger: true, minVal: 100 });
+    const t5 = {
+      subNum: 5,
+      category: 'roads_5',
+      catName: 'Дороги и деревни · №5',
+      answerType: 'number',
+      questionHtml: `В таблице указана стоимость продуктов в магазинах четырёх деревень. Путешественники хотят купить <strong>2 буханки хлеба, 2 л молока, 0,5 кг сыра и 3 кг яблок</strong>. Сколько рублей будет стоить <strong>самый дешёвый</strong> такой набор?
+        <div style="margin:12px 0; overflow-x:auto;">${shopTable}</div>`,
+      answer: ans5,
+      displayAnswer: opt5.displayAnswer,
+      options: opt5.options,
+      correctOptionIndex: opt5.correctOptionIndex,
+      hint: 'Умножьте цену каждого продукта на нужное количество (сыр — на 0,5!) и сравните суммы по столбцам.',
+      solutionSteps: [
+        ...vOrder.map((k, si) => `${nameOf[k]}: $${storeCosts[si]}$ руб.`),
+        `Самый дешёвый набор — в деревне <strong>${nameOf[vOrder[bestStoreIdx]]}</strong>: <strong>${ans5}</strong> руб.`
+      ]
+    };
+
+    return {
+      theme: 'roads',
+      archived: false,
+      title: 'План местности (дороги и деревни)',
+      icon: '🗺',
+      contextHtml,
+      svgHtml,
+      tableHtml: '',
+      tasks: [t1, t2, t3, t4, t5]
+    };
+  }
+
+  // ==================== СЮЖЕТ 6: ШИНЫ (W/H R D) ====================
+
+  function calcTireDiam(W, pct, dIn) {
+    const H = (W * pct) / 100;
+    const dMm = dIn * 25.4;
+    return { H, dMm, D: 2 * H + dMm };
+  }
+
+  function renderTireSvg() {
+    const w = 440;
+    const h = 230;
+    const cx = 132;
+    const cy = 115;
+    return `<div style="display:flex; justify-content:center;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Схема устройства автомобильного колеса и маркировки шины" style="background:#ffffff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
+        <!-- Колесо (вид сбоку) -->
+        <circle cx="${cx}" cy="${cy}" r="88" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="${cx}" cy="${cy}" r="50" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8"/>
+        <circle cx="${cx}" cy="${cy}" r="14" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
+        <!-- Диаметр D (внешний) -->
+        <line x1="${cx - 98}" y1="${cy - 88}" x2="${cx - 98}" y2="${cy + 88}" stroke="#b7464e" stroke-width="2"/>
+        <line x1="${cx - 103}" y1="${cy - 88}" x2="${cx - 88}" y2="${cy - 88}" stroke="#b7464e" stroke-width="1.5"/>
+        <line x1="${cx - 103}" y1="${cy + 88}" x2="${cx - 88}" y2="${cy + 88}" stroke="#b7464e" stroke-width="1.5"/>
+        <text x="${cx - 112}" y="${cy + 5}" text-anchor="middle" font-family="Times New Roman, serif" font-size="16" font-weight="700" fill="#b7464e">D</text>
+        <!-- Диаметр диска d -->
+        <line x1="${cx + 58}" y1="${cy - 50}" x2="${cx + 58}" y2="${cy + 50}" stroke="#263f61" stroke-width="1.8"/>
+        <line x1="${cx + 50}" y1="${cy - 50}" x2="${cx + 63}" y2="${cy - 50}" stroke="#263f61" stroke-width="1.4"/>
+        <line x1="${cx + 50}" y1="${cy + 50}" x2="${cx + 63}" y2="${cy + 50}" stroke="#263f61" stroke-width="1.4"/>
+        <text x="${cx + 71}" y="${cy + 5}" font-family="Times New Roman, serif" font-size="15" font-weight="700" fill="#263f61">d</text>
+        <!-- Высота боковины H -->
+        <line x1="${cx}" y1="${cy - 88}" x2="${cx}" y2="${cy - 50}" stroke="#f59e0b" stroke-width="3"/>
+        <text x="${cx + 12}" y="${cy - 65}" font-family="Times New Roman, serif" font-size="15" font-weight="700" fill="#b45309">H</text>
+        <!-- Формула и пояснение справа -->
+        <rect x="252" y="28" width="168" height="174" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="336" y="54" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Пример: 195/65 R15</text>
+        <text x="266" y="80" font-family="Onest, sans-serif" font-size="11.5" fill="#1e293b"><tspan font-weight="800" fill="#263f61">B = 195</tspan> — ширина (мм)</text>
+        <text x="266" y="102" font-family="Onest, sans-serif" font-size="11.5" fill="#1e293b"><tspan font-weight="800" fill="#b45309">p = 65%</tspan> → H = B · p / 100</text>
+        <text x="266" y="124" font-family="Onest, sans-serif" font-size="11.5" fill="#1e293b"><tspan font-weight="800" fill="#263f61">d = 15″</tspan> (1 дюйм = 25,4 мм)</text>
+        <line x1="266" y1="142" x2="406" y2="142" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="336" y="166" text-anchor="middle" font-family="Times New Roman, serif" font-size="15" font-weight="700" fill="#b7464e">D = 2·H + d</text>
+        <text x="336" y="186" text-anchor="middle" font-family="Onest, sans-serif" font-size="10.5" fill="#475569">d переводим в мм (× 25,4)</text>
+      </svg>
+    </div>`;
+  }
+
+  function genTiresSet() {
+    const preset = pickRandom([
+      {
+        factory: { W: 195, pct: 60, dIn: 15 },
+        discs: [14, 15, 16],
+        rows: [
+          ['185', '185/65 R14', '185/60 R15', '—'],
+          ['195', '195/60 R14', '195/55 R15', '195/50 R16'],
+          ['205', '—',          '205/50 R15', '205/45 R16'],
+          ['215', '—',          '—',          '215/45 R16']
+        ],
+        pair2: [{ W: 185, pct: 65, dIn: 15 }, { W: 205, pct: 55, dIn: 15 }],
+        alt4: { W: 205, pct: 50, dIn: 16 }
+      },
+      {
+        factory: { W: 205, pct: 55, dIn: 16 },
+        discs: [15, 16, 17],
+        rows: [
+          ['185', '185/65 R15', '—',          '—'],
+          ['195', '195/60 R15', '195/55 R16', '—'],
+          ['205', '205/55 R15', '205/50 R16', '205/45 R17'],
+          ['215', '—',          '215/50 R16', '215/45 R17']
+        ],
+        pair2: [{ W: 195, pct: 60, dIn: 16 }, { W: 215, pct: 50, dIn: 16 }],
+        alt4: { W: 215, pct: 45, dIn: 17 }
+      }
+    ]);
+
+    const fStr = `${preset.factory.W}/${preset.factory.pct} R${preset.factory.dIn}`;
+    const svgHtml = renderTireSvg();
+    const tableHtml = makeTableHtml(
+      ['Ширина (мм)', `${preset.discs[0]}″`, `${preset.discs[1]}″`, `${preset.discs[2]}″`],
+      preset.rows
+    );
+    const contextHtml = `
+      Автомобильное колесо маркируют так: <strong>B/p Rd</strong>, где <strong>B</strong> — ширина шины в мм, <strong>p</strong> — отношение высоты боковины <strong>H</strong> к ширине шины в процентах (H = B · p / 100), <strong>d</strong> — диаметр диска в дюймах (<strong>1 дюйм = 25,4 мм</strong>).
+      Общий диаметр колеса равен <strong>D = 2·H + d</strong>. Завод устанавливает шины с маркировкой <strong>${fStr}</strong>.
+      В таблице указаны разрешённые размеры шин для дисков разного диаметра.
+    `.trim();
+
+    // №1: Наименьшая или наибольшая ширина для указанного диаметра диска
+    const colIdx = randInt(0, 2);
+    const askMin = Math.random() < 0.5;
+    const validWidths = preset.rows.filter((r) => r[colIdx + 1] !== '—').map((r) => Number(r[0]));
+    const ans1 = askMin ? Math.min.apply(null, validWidths) : Math.max.apply(null, validWidths);
+    const opt1 = makeNumericOptions(ans1, [175, 185, 195, 205, 215, 225].filter((v) => v !== ans1), { isInteger: true, minVal: 150 });
+    const t1 = {
+      subNum: 1,
+      category: 'tires_1',
+      catName: 'Шины · №1',
+      answerType: 'number',
+      questionHtml: `Какой <strong>${askMin ? 'наименьшей' : 'наибольшей'} ширины</strong> шины можно устанавливать на автомобиль, если диаметр диска равен <strong>${preset.discs[colIdx]} дюймов</strong>? Ответ дайте в миллиметрах.`,
+      answer: ans1,
+      displayAnswer: opt1.displayAnswer,
+      options: opt1.options,
+      correctOptionIndex: opt1.correctOptionIndex,
+      hint: `Посмотрите на столбец «${preset.discs[colIdx]}″» и выберите ${askMin ? 'верхнюю' : 'нижнюю'} строку, где нет прочерка.`,
+      solutionSteps: [
+        `Для диаметра диска ${preset.discs[colIdx]}″ подходят шины шириной: <strong>${validWidths.join(', ')}</strong> мм.`,
+        `${askMin ? 'Наименьшая' : 'Наибольшая'} из них: <strong>${ans1}</strong> мм.`
+      ]
+    };
+
+    // №2: Разница радиусов двух шин (одинаковый диаметр диска -> d сокращается!)
+    const [pA, pB] = preset.pair2;
+    const calcA = calcTireDiam(pA.W, pA.pct, pA.dIn);
+    const calcB = calcTireDiam(pB.W, pB.pct, pB.dIn);
+    const ans2 = roundToDecimals(Math.abs(calcA.H - calcB.H), 2);
+    const opt2 = makeNumericOptions(ans2, [
+      roundToDecimals(ans2 * 2, 2),
+      roundToDecimals(ans2 + 1.5, 2),
+      roundToDecimals(Math.max(0.5, ans2 - 1), 2),
+      roundToDecimals(ans2 + 2.5, 2)
+    ], { decimals: 2, minVal: 0.1 });
+    const t2 = {
+      subNum: 2,
+      category: 'tires_2',
+      catName: 'Шины · №2',
+      answerType: 'number',
+      questionHtml: `На сколько миллиметров <strong>радиус</strong> колеса с шиной маркировки <strong>${pA.W}/${pA.pct} R${pA.dIn}</strong> отличается от радиуса колеса с шиной маркировки <strong>${pB.W}/${pB.pct} R${pB.dIn}</strong>?`,
+      answer: ans2,
+      displayAnswer: opt2.displayAnswer,
+      options: opt2.options,
+      correctOptionIndex: opt2.correctOptionIndex,
+      hint: 'Так как диаметр диска одинаковый, разница радиусов равна разнице высот боковины $|H_1 - H_2|$.',
+      solutionSteps: [
+        `Высота боковины $H_1 = \\frac{${pA.W} \\cdot ${pA.pct}}{100} = ${formatRuNum(calcA.H, 2)}$ мм.`,
+        `Высота боковины $H_2 = \\frac{${pB.W} \\cdot ${pB.pct}}{100} = ${formatRuNum(calcB.H, 2)}$ мм.`,
+        `Разница радиусов: $|${formatRuNum(calcA.H, 2)} - ${formatRuNum(calcB.H, 2)}| = \\mathbf{${formatRuNum(ans2, 2)}}$ мм.`
+      ]
+    };
+
+    // №3: Диаметр заводского колеса (в мм, округлённый до целого)
+    const calcF = calcTireDiam(preset.factory.W, preset.factory.pct, preset.factory.dIn);
+    const ans3 = Math.round(calcF.D);
+    const opt3 = makeNumericOptions(ans3, [ans3 + 2, ans3 - 2, ans3 + 5, ans3 - 5, Math.round(calcF.H + calcF.dMm)], { isInteger: true, minVal: 400 });
+    const t3 = {
+      subNum: 3,
+      category: 'tires_3',
+      catName: 'Шины · №3',
+      answerType: 'number',
+      questionHtml: `Найдите диаметр колеса автомобиля, выходящего с завода (<strong>${fStr}</strong>). Ответ дайте в миллиметрах и округлите до целого числа.`,
+      answer: ans3,
+      displayAnswer: opt3.displayAnswer,
+      options: opt3.options,
+      correctOptionIndex: opt3.correctOptionIndex,
+      hint: 'Считайте по формуле $D = 2 \\cdot H + d \\cdot 25{,}4$.',
+      solutionSteps: [
+        `Высота боковины: $H = \\frac{${preset.factory.W} \\cdot ${preset.factory.pct}}{100} = ${formatRuNum(calcF.H, 2)}$ мм.`,
+        `Диаметр диска в мм: $d = ${preset.factory.dIn} \\cdot 25{,}4 = ${formatRuNum(calcF.dMm, 1)}$ мм.`,
+        `Диаметр колеса: $D = 2 \\cdot ${formatRuNum(calcF.H, 2)} + ${formatRuNum(calcF.dMm, 1)} = ${formatRuNum(calcF.D, 2)}$ мм → округляем: <strong>${ans3}</strong>.`
+      ]
+    };
+
+    // №4: На сколько % изменится пробег за 1 оборот колеса (равно изменению D в %!)
+    const alt = preset.alt4;
+    const calcAlt = calcTireDiam(alt.W, alt.pct, alt.dIn);
+    const pctChange = ((calcAlt.D - calcF.D) / calcF.D) * 100;
+    const ans4 = roundToDecimals(Math.abs(pctChange), 1);
+    const dir4 = pctChange >= 0 ? 'увеличится' : 'уменьшится';
+    const opt4 = makeNumericOptions(ans4, [
+      roundToDecimals(ans4 + 0.3, 1),
+      roundToDecimals(Math.max(0.1, ans4 - 0.3), 1),
+      roundToDecimals(ans4 + 0.6, 1),
+      roundToDecimals(ans4 + 1.0, 1)
+    ], { decimals: 1, minVal: 0.1 });
+    const t4 = {
+      subNum: 4,
+      category: 'tires_4',
+      catName: 'Шины · №4',
+      answerType: 'number',
+      questionHtml: `На сколько процентов <strong>${dir4}</strong> пробег автомобиля при одном обороте колеса, если заменить заводские шины (<strong>${fStr}</strong>) на шины <strong>${alt.W}/${alt.pct} R${alt.dIn}</strong>? Ответ округлите до десятых.`,
+      answer: ans4,
+      displayAnswer: opt4.displayAnswer,
+      options: opt4.options,
+      correctOptionIndex: opt4.correctOptionIndex,
+      hint: 'Длина окружности $C = \\pi D$, поэтому пробег изменяется ровно на столько же процентов, на сколько изменяется диаметр $D$!',
+      solutionSteps: [
+        `Заводской диаметр: $D_1 = ${formatRuNum(calcF.D, 2)}$ мм.`,
+        `Новый диаметр (${alt.W}/${alt.pct} R${alt.dIn}): $D_2 = 2 \\cdot ${formatRuNum(calcAlt.H, 2)} + ${formatRuNum(calcAlt.dMm, 1)} = ${formatRuNum(calcAlt.D, 2)}$ мм.`,
+        `Изменение в %: $\\frac{|${formatRuNum(calcAlt.D, 2)} - ${formatRuNum(calcF.D, 2)}|}{${formatRuNum(calcF.D, 2)}} \\cdot 100\\% \\approx ${formatRuNum(Math.abs(pctChange), 3)}\\% \\approx \\mathbf{${formatRuNum(ans4, 1)}}\\%$.`
+      ]
+    };
+
+    // №5: Самый выгодный автосервис (дорога + 4 колеса)
+    let svcA, svcB, costA, costB;
+    let g = 0;
+    do {
+      g++;
+      svcA = { name: '«А»', road: pickRandom([200, 250, 300, 350]), rem: pickRandom([60, 70, 80]), chg: pickRandom([200, 220, 250]), bal: pickRandom([150, 180, 200]), ins: pickRandom([60, 70, 80]) };
+      svcB = { name: '«Б»', road: pickRandom([400, 450, 500, 550]), rem: pickRandom([50, 60, 70]), chg: pickRandom([160, 180, 200]), bal: pickRandom([140, 160, 170]), ins: pickRandom([50, 60, 70]) };
+      costA = svcA.road + 4 * (svcA.rem + svcA.chg + svcA.bal + svcA.ins);
+      costB = svcB.road + 4 * (svcB.rem + svcB.chg + svcB.bal + svcB.ins);
+    } while (costA === costB && g < 15);
+
+    const ans5 = Math.min(costA, costB);
+    const svcTable = makeTableHtml(
+      ['Автосервис', 'Дорога туда и обратно', 'Снятие', 'Замена шины', 'Балансировка', 'Установка'],
+      [
+        [svcA.name, `${svcA.road} руб.`, `${svcA.rem} руб.`, `${svcA.chg} руб.`, `${svcA.bal} руб.`, `${svcA.ins} руб.`],
+        [svcB.name, `${svcB.road} руб.`, `${svcB.rem} руб.`, `${svcB.chg} руб.`, `${svcB.bal} руб.`, `${svcB.ins} руб.`]
+      ]
+    );
+    const opt5 = makeNumericOptions(ans5, [Math.max(costA, costB), ans5 + 200, ans5 - 200, ans5 + 400], { isInteger: true, minVal: 500 });
+    const t5 = {
+      subNum: 5,
+      category: 'tires_5',
+      catName: 'Шины · №5',
+      answerType: 'number',
+      questionHtml: `Владелец хочет заменить все <strong>4 колеса</strong> и выбирает между двумя автосервисами (цены на 1 колесо указаны в таблице). Сколько рублей он заплатит за <strong>самый дешёвый</strong> вариант с учётом дороги?
+        <div style="margin:12px 0; overflow-x:auto;">${svcTable}</div>`,
+      answer: ans5,
+      displayAnswer: opt5.displayAnswer,
+      options: opt5.options,
+      correctOptionIndex: opt5.correctOptionIndex,
+      hint: 'Не забудьте умножить стоимость работ на 4 колеса, а затраты на дорогу прибавить один раз!',
+      solutionSteps: [
+        `Сервис ${svcA.name}: $${svcA.road} + 4 \\cdot (${svcA.rem}+${svcA.chg}+${svcA.bal}+${svcA.ins}) = ${costA}$ руб.`,
+        `Сервис ${svcB.name}: $${svcB.road} + 4 \\cdot (${svcB.rem}+${svcB.chg}+${svcB.bal}+${svcB.ins}) = ${costB}$ руб.`,
+        `Самый дешёвый вариант: <strong>${ans5}</strong> руб.`
+      ]
+    };
+
+    return {
+      theme: 'tires',
+      archived: false,
+      title: 'Автомобильные шины (W/H R D)',
+      icon: '🛞',
+      contextHtml,
+      svgHtml,
+      tableHtml,
+      tasks: [t1, t2, t3, t4, t5]
+    };
+  }
+
+  // ==================== СЮЖЕТ 7: ПЕЧЬ ДЛЯ БАНИ ====================
+
+  const ARCH_TRIPLES = [
+    // halfW = w/2, d = R - h, R => h = R - d; strictly halfW^2 + d^2 = R^2
+    { halfW: 12, d: 5,  R: 13 }, // w=24, h=8,  R=13
+    { halfW: 15, d: 8,  R: 17 }, // w=30, h=9,  R=17
+    { halfW: 16, d: 12, R: 20 }, // w=32, h=8,  R=20
+    { halfW: 20, d: 15, R: 25 }, // w=40, h=10, R=25
+    { halfW: 24, d: 7,  R: 25 }, // w=48, h=18, R=25
+    { halfW: 24, d: 10, R: 26 }  // w=48, h=16, R=26
+  ];
+
+  function renderStoveSvg(arch, room) {
+    const w = 480;
+    const h = 230;
+    const wallH = 54;
+    const riseH = 38;
+    const halfW = 68;
+    const cx = 342;
+    const botY = 186;
+    const topWallY = botY - wallH;
+    const peakY = topWallY - riseH;
+    return `<div style="display:flex; justify-content:center;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Схема парного отделения и печи с аркой" style="background:#ffffff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
+        <!-- Слева: схема парного отделения -->
+        <text x="115" y="28" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Парное отделение</text>
+        <polygon points="44,158 148,158 148,74 44,74" fill="#f5ede4" stroke="#7c4a2d" stroke-width="2"/>
+        <polygon points="148,74 186,52 186,136 148,158" fill="#e6d6c5" stroke="#7c4a2d" stroke-width="1.8"/>
+        <polygon points="44,74 82,52 186,52 148,74" fill="#faf5ef" stroke="#7c4a2d" stroke-width="1.8"/>
+        <text x="96" y="177" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">L = ${formatRuNum(room.L, 1)} м</text>
+        <text x="176" y="160" text-anchor="start" font-family="Onest, sans-serif" font-size="11" font-weight="700" fill="#1e293b">${formatRuNum(room.W, 1)} м</text>
+        <text x="36" y="120" text-anchor="end" font-family="Onest, sans-serif" font-size="11" font-weight="700" fill="#1e293b">${formatRuNum(room.H, 1)} м</text>
+        <!-- Справа: арка печи -->
+        <text x="${cx}" y="28" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Кожух печи (вид спереди)</text>
+        <path d="M ${cx - halfW} ${botY} L ${cx - halfW} ${topWallY} Q ${cx} ${peakY - 22} ${cx + halfW} ${topWallY} L ${cx + halfW} ${botY} Z" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2"/>
+        <!-- Топка -->
+        <rect x="${cx - 24}" y="${botY - 36}" width="48" height="36" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+        <!-- Пояснительные линии арки -->
+        <line x1="${cx - halfW}" y1="${topWallY}" x2="${cx + halfW}" y2="${topWallY}" stroke="#263f61" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <line x1="${cx}" y1="${peakY}" x2="${cx}" y2="${topWallY}" stroke="#b7464e" stroke-width="2"/>
+        <line x1="${cx}" y1="${topWallY + 26}" x2="${cx + halfW}" y2="${topWallY}" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <text x="${cx}" y="${botY + 18}" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">ширина ${arch.halfW * 2} см</text>
+        <text x="${cx + 8}" y="${topWallY - 12}" font-family="Onest, sans-serif" font-size="11" font-weight="700" fill="#b7464e">h=${arch.R - arch.d}</text>
+        <text x="${cx + 38}" y="${topWallY + 22}" font-family="Times New Roman, serif" font-size="14" font-weight="700" fill="#0f766e">R = ?</text>
+      </svg>
+    </div>`;
+  }
+
+  function genStoveSet() {
+    const room = pickRandom([
+      { L: 3.5, W: 2.2, H: 2.0 }, // V = 15.4
+      { L: 3.2, W: 2.5, H: 2.0 }, // V = 16.0
+      { L: 3.0, W: 2.4, H: 2.2 }, // V = 15.84
+      { L: 3.5, W: 2.0, H: 2.1 }  // V = 14.7
+    ]);
+    const vol = roundToDecimals(room.L * room.W * room.H, 2);
+    const arch = pickRandom(ARCH_TRIPLES);
+    const archH = arch.R - arch.d;
+    const archW = arch.halfW * 2;
+
+    const stoves = [
+      { num: 1, type: 'Дровяная',     vMin: 8,  vMax: 12, mass: pickRandom([40, 42, 45]), price: pickRandom([18000, 19000, 20000]) },
+      { num: 2, type: 'Дровяная',     vMin: 12, vMax: 18, mass: pickRandom([48, 50, 54]), price: pickRandom([21000, 22000, 24000]) },
+      { num: 3, type: 'Электрическая', vMin: 10, vMax: 17, mass: pickRandom([15, 16, 18]), price: pickRandom([16000, 17000, 17500]) }
+    ];
+    const cableCost = pickRandom([5500, 6000, 6500, 7000]);
+    const woodCost = stoves[1].price;
+    const adjCableCost = (stoves[2].price + cableCost === woodCost) ? cableCost + 500 : cableCost;
+    const elecCost = stoves[2].price + adjCableCost;
+    const svgHtml = renderStoveSvg(arch, room);
+    const tableHtml = makeTableHtml(
+      ['Номер печи', 'Тип', 'Объём (м³)', 'Масса (кг)', 'Цена (руб.)'],
+      stoves.map((s) => [s.num, s.type, `${s.vMin}–${s.vMax}`, s.mass, `${s.price}`])
+    );
+
+    const contextHtml = `
+      Хозяин дачного участка строит баню с парным отделением длиной <strong>${formatRuNum(room.L, 1)} м</strong>, шириной <strong>${formatRuNum(room.W, 1)} м</strong> и высотой <strong>${formatRuNum(room.H, 1)} м</strong>.
+      Для установки электрической печи потребуется подведение специального кабеля стоимостью <strong>${adjCableCost} руб.</strong>
+      В таблице указаны характеристики трёх печей.
+    `.trim();
+
+    // №1: Сопоставление 3 масс (или цен) и номеров печей (3 цифры)
+    const askByMass = Math.random() < 0.5;
+    const vals1 = shuffle(stoves.map((s) => ({ num: s.num, val: askByMass ? s.mass : s.price })));
+    const ans1 = vals1.map((v) => String(v.num)).join('');
+    const opt1 = makePermOptions(ans1);
+    const t1 = {
+      subNum: 1,
+      category: 'stove_1',
+      catName: 'Печь для бани · №1',
+      answerType: 'digits',
+      questionHtml: `Установите соответствие между ${askByMass ? 'массами' : 'ценами'} и номерами печей. Запишите последовательность из 3 цифр без пробелов: ${vals1.map((v) => `<strong>${v.val} ${askByMass ? 'кг' : 'руб.'}</strong>`).join(', ')}.`,
+      answer: ans1,
+      displayAnswer: opt1.displayAnswer,
+      options: opt1.options,
+      correctOptionIndex: opt1.correctOptionIndex,
+      hint: `Сверяйте указанные ${askByMass ? 'массы' : 'цены'} со столбцом «${askByMass ? 'Масса' : 'Цена'}» таблицы.`,
+      solutionSteps: [
+        ...vals1.map((v) => `${v.val} ${askByMass ? 'кг' : 'руб.'} → печь №<strong>${v.num}</strong>.`),
+        `Итоговый ответ: <strong>${ans1}</strong>.`
+      ]
+    };
+
+    // №2: Объём парного отделения (в м³)
+    const opt2 = makeNumericOptions(vol, [roundToDecimals(vol + 1.2, 2), roundToDecimals(vol - 1.2, 2), roundToDecimals(room.L * room.W, 2), roundToDecimals(vol + 2, 2)], { decimals: 2, minVal: 1 });
+    const t2 = {
+      subNum: 2,
+      category: 'stove_2',
+      catName: 'Печь для бани · №2',
+      answerType: 'number',
+      questionHtml: 'Найдите <strong>объём</strong> парного отделения строящейся бани. Ответ дайте в кубических метрах.',
+      answer: vol,
+      displayAnswer: opt2.displayAnswer,
+      options: opt2.options,
+      correctOptionIndex: opt2.correctOptionIndex,
+      hint: 'Объём прямоугольного параллелепипеда равен $V = L \\cdot W \\cdot H$.',
+      solutionSteps: [
+        `$V = ${formatRuNum(room.L, 1)} \\cdot ${formatRuNum(room.W, 1)} \\cdot ${formatRuNum(room.H, 1)} = \\mathbf{${formatRuNum(vol, 2)}}$ м³.`
+      ]
+    };
+
+    // №3: Разница стоимости подходящей дровяной печи (№2) и электрической с кабелем (№3)
+    const ans3 = Math.abs(elecCost - woodCost);
+    const cheaperWord = elecCost > woodCost ? 'дешевле' : 'дороже';
+    const opt3 = makeNumericOptions(ans3, [Math.abs(stoves[2].price - woodCost), ans3 + 500, Math.max(100, ans3 - 500), ans3 + 1000], { isInteger: true, minVal: 100 });
+    const t3 = {
+      subNum: 3,
+      category: 'stove_3',
+      catName: 'Печь для бани · №3',
+      answerType: 'number',
+      questionHtml: `На сколько рублей покупка дровяной печи, <strong>подходящей по объёму</strong> парного отделения, обойдётся ${cheaperWord} электрической с учётом установки кабеля?`,
+      answer: ans3,
+      displayAnswer: opt3.displayAnswer,
+      options: opt3.options,
+      correctOptionIndex: opt3.correctOptionIndex,
+      hint: 'Проверьте, какой из двух дровяных печей подходит объём парной, и прибавьте стоимость кабеля к цене электропечи.',
+      solutionSteps: [
+        `Объём парной ${formatRuNum(vol, 2)} м³: подходит дровяная печь №2 (${stoves[1].vMin}–${stoves[1].vMax} м³), её цена ${woodCost} руб.`,
+        `Электрическая печь №3 с кабелем: $${stoves[2].price} + ${adjCableCost} = ${elecCost}$ руб.`,
+        `Разница: $|${elecCost} - ${woodCost}| = \\mathbf{${ans3}}$ руб.`
+      ]
+    };
+
+    // №4: Скидка на печь №2 + доставка
+    const discPct = pickRandom([10, 15, 20]);
+    const deliv = pickRandom([800, 1000, 1200]);
+    const discPrice = Math.round(stoves[1].price * (100 - discPct) / 100);
+    const ans4 = discPrice + deliv;
+    const opt4 = makeNumericOptions(ans4, [discPrice, stoves[1].price + deliv, ans4 + 500, Math.max(500, ans4 - 500)], { isInteger: true, minVal: 1000 });
+    const t4 = {
+      subNum: 4,
+      category: 'stove_4',
+      catName: 'Печь для бани · №4',
+      answerType: 'number',
+      questionHtml: `На дровяную печь №2 сделали скидку <strong>${discPct}%</strong>, а доставка стоит <strong>${deliv} руб.</strong> Сколько рублей заплатит хозяин за печь с доставкой?`,
+      answer: ans4,
+      displayAnswer: opt4.displayAnswer,
+      options: opt4.options,
+      correctOptionIndex: opt4.correctOptionIndex,
+      hint: `Сначала найдите цену печи со скидкой (${100 - discPct}% от цены), затем прибавьте доставку.`,
+      solutionSteps: [
+        `Цена печи №2 со скидкой ${discPct}%: $${stoves[1].price} \\cdot ${formatRuNum((100 - discPct) / 100, 2)} = ${discPrice}$ руб.`,
+        `Вместе с доставкой: $${discPrice} + ${deliv} = \\mathbf{${ans4}}$ руб.`
+      ]
+    };
+
+    // №5: Радиус закругления арки (точная пифагорова тройка!)
+    const ans5 = arch.R;
+    const opt5 = makeNumericOptions(ans5, [ans5 + 2, ans5 - 2, arch.halfW, ans5 + 5, Math.max(5, ans5 - 4)], { isInteger: true, minVal: 5 });
+    const t5 = {
+      subNum: 5,
+      category: 'stove_5',
+      catName: 'Печь для бани · №5',
+      answerType: 'number',
+      questionHtml: `Ширина кожуха печи равна <strong>${archW} см</strong>, а высота дуги арки (стрела подъёма) над верхним краем боковой стенки составляет <strong>${archH} см</strong>. Найдите <strong>радиус закругления арки R</strong> (в сантиметрах).`,
+      answer: ans5,
+      displayAnswer: opt5.displayAnswer,
+      options: opt5.options,
+      correctOptionIndex: opt5.correctOptionIndex,
+      hint: 'Составьте уравнение по теореме Пифагора: $R^2 = (R - h)^2 + (w/2)^2$.',
+      solutionSteps: [
+        `Половина ширины арки: $\\frac{${archW}}{2} = ${arch.halfW}$ см.`,
+        `По теореме Пифагора: $R^2 = (R - ${archH})^2 + ${arch.halfW}^2$.`,
+        `Раскрываем скобки: $R^2 = R^2 - ${2 * archH}R + ${archH * archH} + ${arch.halfW * arch.halfW}$.`,
+        `$${2 * archH}R = ${archH * archH + arch.halfW * arch.halfW} \\implies R = \\mathbf{${ans5}}$ см.`
+      ]
+    };
+
+    return {
+      theme: 'stove',
+      archived: false,
+      title: 'Печь для бани',
+      icon: '🔥',
+      contextHtml,
+      svgHtml,
+      tableHtml,
+      tasks: [t1, t2, t3, t4, t5]
+    };
+  }
+
+  // ==================== СЮЖЕТ 8 (АРХИВ): ТЕПЛИЦА ====================
+
+  function renderGreenhouseSvg(L, d, pathW, sideW, centerW) {
+    const w = 480;
+    const h = 215;
+    const cx = 128;
+    const baseY = 166;
+    const Rpx = 80;
+    return `<div style="display:flex; justify-content:center;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Схема арочной теплицы" style="background:#ffffff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
+        <!-- Фронтон (полуокружность) -->
+        <text x="${cx}" y="26" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Фронтон (вход)</text>
+        <path d="M ${cx - Rpx} ${baseY} A ${Rpx} ${Rpx} 0 0 1 ${cx + Rpx} ${baseY} Z" fill="#e6f4f1" stroke="#0f766e" stroke-width="2.4"/>
+        <!-- Грядки и дорожки внутри -->
+        <rect x="${cx - Rpx + 4}" y="${baseY - 12}" width="28" height="12" fill="#d9c6a3" stroke="#7c6844" stroke-width="1"/>
+        <rect x="${cx - 24}" y="${baseY - 12}" width="48" height="12" fill="#d9c6a3" stroke="#7c6844" stroke-width="1"/>
+        <rect x="${cx + Rpx - 32}" y="${baseY - 12}" width="28" height="12" fill="#d9c6a3" stroke="#7c6844" stroke-width="1"/>
+        <!-- Дверь по центру -->
+        <rect x="${cx - 18}" y="${baseY - 56}" width="36" height="44" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <text x="${cx}" y="${baseY + 20}" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">d = ${d} см (R = ${d / 2} см)</text>
+        <text x="${cx}" y="${baseY + 36}" text-anchor="middle" font-family="Onest, sans-serif" font-size="10.5" fill="#475569">грядки: ${sideW} | ${centerW} | ${sideW}, дор.: ${pathW}</text>
+        <!-- Каркас (вид сбоку/в перспективе) -->
+        <text x="348" y="26" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Каркас из дуг</text>
+        <path d="M 258 ${baseY} A 34 62 0 0 1 326 ${baseY}" fill="none" stroke="#0f766e" stroke-width="2"/>
+        <path d="M 296 ${baseY - 16} A 34 62 0 0 1 364 ${baseY - 16}" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <path d="M 334 ${baseY - 32} A 34 62 0 0 1 402 ${baseY - 32}" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <path d="M 372 ${baseY - 48} A 34 62 0 0 1 440 ${baseY - 48}" fill="none" stroke="#0f766e" stroke-width="2"/>
+        <line x1="258" y1="${baseY}" x2="372" y2="${baseY - 48}" stroke="#1e293b" stroke-width="2"/>
+        <line x1="326" y1="${baseY}" x2="440" y2="${baseY - 48}" stroke="#1e293b" stroke-width="2"/>
+        <line x1="292" y1="${baseY - 62}" x2="406" y2="${baseY - 110}" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="356" y="${baseY + 20}" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">длина L = ${L} см</text>
+      </svg>
+    </div>`;
+  }
+
+  function genGreenhouseSet() {
+    const preset = pickRandom([
+      { d: 300, L: 400, step: 60, pathW: 40, sideW: 50, centerW: 120 }, // 50+40+120+40+50 = 300
+      { d: 300, L: 500, step: 70, pathW: 50, sideW: 45, centerW: 110 }, // 45+50+110+50+45 = 300
+      { d: 320, L: 450, step: 60, pathW: 40, sideW: 60, centerW: 120 }, // 60+40+120+40+60 = 320
+      { d: 280, L: 600, step: 80, pathW: 40, sideW: 50, centerW: 100 }  // 50+40+100+40+50 = 280
+    ]);
+    const R = preset.d / 2;
+    const svgHtml = renderGreenhouseSvg(preset.L, preset.d, preset.pathW, preset.sideW, preset.centerW);
+    const contextHtml = `
+      <span style="display:inline-block; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e; font-size:11px; font-weight:800; margin-right:6px;">АРХИВ</span>
+      Фермер строит арочную теплицу длиной <strong>L = ${preset.L} см</strong> и шириной <strong>d = ${preset.d} см</strong> (полуокружность радиуса <strong>R = ${R} см</strong>).
+      Внутри теплицы делают три грядки: одну широкую центральную и две одинаковые узкие по бокам, разделённые двумя дорожками шириной <strong>${preset.pathW} см</strong> каждая.
+      Для расчётов принимайте <strong>π ≈ 3,14</strong>.
+    `.trim();
+
+    // №1: Наименьшее количество дуг
+    const spans = Math.ceil(preset.L / preset.step);
+    const ans1 = spans + 1;
+    const opt1 = makeNumericOptions(ans1, [spans, ans1 + 1, Math.max(2, ans1 - 1), ans1 + 2], { isInteger: true, minVal: 2 });
+    const t1 = {
+      subNum: 1,
+      category: 'greenhouse_1',
+      catName: 'Теплица (архив) · №1',
+      answerType: 'number',
+      questionHtml: `Какое наименьшее количество <strong>металлических дуг</strong> нужно заказать, чтобы расстояние между соседними дугами было <strong>не более ${preset.step} см</strong>?`,
+      answer: ans1,
+      displayAnswer: opt1.displayAnswer,
+      options: opt1.options,
+      correctOptionIndex: opt1.correctOptionIndex,
+      hint: 'Разделите длину теплицы на максимальный шаг, округлите вверх (число пролётов) и прибавьте 1 (так как дуги стоят и по краям)!',
+      solutionSteps: [
+        `Число пролётов: $\\lceil ${preset.L} / ${preset.step} \\rceil = ${spans}$.`,
+        `Количество дуг на 1 больше числа пролётов: $${spans} + 1 = \\mathbf{${ans1}}$.`
+      ]
+    };
+
+    // №2: Длина одной полукруглой дуги (в метрах, до десятых)
+    const arcCm = Math.PI * R;
+    const arcExact = 3.14 * R;
+    const ans2 = roundToDecimals(arcExact / 100, 1);
+    const opt2 = makeNumericOptions(ans2, [roundToDecimals(ans2 + 0.3, 1), roundToDecimals(Math.max(0.5, ans2 - 0.3), 1), roundToDecimals(ans2 * 2, 1), roundToDecimals(ans2 + 0.6, 1)], { decimals: 1, minVal: 1 });
+    const t2 = {
+      subNum: 2,
+      category: 'greenhouse_2',
+      catName: 'Теплица (архив) · №2',
+      answerType: 'number',
+      questionHtml: 'Найдите длину одной полукруглой дуги каркаса. Ответ дайте в <strong>метрах</strong> и округлите до десятых (π ≈ 3,14).',
+      answer: ans2,
+      displayAnswer: opt2.displayAnswer,
+      options: opt2.options,
+      correctOptionIndex: opt2.correctOptionIndex,
+      hint: 'Длина полуокружности равна $\\pi R$. Не забудьте перевести сантиметры в метры!',
+      solutionSteps: [
+        `В сантиметрах: $l = \\pi R \\approx 3{,}14 \\cdot ${R} = ${formatRuNum(arcExact, 2)}$ см.`,
+        `В метрах (÷ 100): $${formatRuNum(arcExact / 100, 3)}$ м ≈ <strong>${formatRuNum(ans2, 1)}</strong> м.`
+      ]
+    };
+
+    // №3: Площадь плёнки на крышу с запасом 10% (в м², до целого)
+    const roofM2 = (3.14 * R * preset.L) / 10000;
+    const withMargin = roofM2 * 1.1;
+    const ans3 = Math.round(withMargin);
+    const opt3 = makeNumericOptions(ans3, [Math.round(roofM2), ans3 + 2, Math.max(2, ans3 - 2), ans3 + 4], { isInteger: true, minVal: 2 });
+    const t3 = {
+      subNum: 3,
+      category: 'greenhouse_3',
+      catName: 'Теплица (архив) · №3',
+      answerType: 'number',
+      questionHtml: 'Найдите площадь плёнки, необходимой для покрытия <strong>арочной крыши</strong> (без учёта передней и задней стенок) с запасом <strong>10%</strong>. Ответ дайте в м² и округлите до целого числа.',
+      answer: ans3,
+      displayAnswer: opt3.displayAnswer,
+      options: opt3.options,
+      correctOptionIndex: opt3.correctOptionIndex,
+      hint: 'Развёртка арочной крыши — прямоугольник со сторонами $l = \\pi R$ и $L$. Умножьте на 1,1 для запаса 10%.',
+      solutionSteps: [
+        `Площадь крыши без запаса: $S = \\frac{3{,}14 \\cdot ${R} \\cdot ${preset.L}}{10000} = ${formatRuNum(roofM2, 2)}$ м².`,
+        `С запасом 10%: $${formatRuNum(roofM2, 2)} \\cdot 1{,}1 = ${formatRuNum(withMargin, 2)}$ м² → округляем: <strong>${ans3}</strong>.`
+      ]
+    };
+
+    // №4: Ширина одной узкой грядки (см)
+    const ans4 = preset.sideW;
+    const opt4 = makeNumericOptions(ans4, [ans4 + 10, Math.max(10, ans4 - 10), preset.centerW, ans4 + 5], { isInteger: true, minVal: 10 });
+    const t4 = {
+      subNum: 4,
+      category: 'greenhouse_4',
+      catName: 'Теплица (архив) · №4',
+      answerType: 'number',
+      questionHtml: `Центральная грядка имеет ширину <strong>${preset.centerW} см</strong>, две дорожки — по <strong>${preset.pathW} см</strong>. Найдите ширину одной узкой боковой грядки (в см).`,
+      answer: ans4,
+      displayAnswer: opt4.displayAnswer,
+      options: opt4.options,
+      correctOptionIndex: opt4.correctOptionIndex,
+      hint: 'Вычтите из ширины теплицы центральную грядку и обе дорожки, затем разделите пополам.',
+      solutionSteps: [
+        `На две узкие грядки остаётся: $${preset.d} - ${preset.centerW} - 2 \\cdot ${preset.pathW} = ${2 * preset.sideW}$ см.`,
+        `Ширина одной узкой грядки: $\\frac{${2 * preset.sideW}}{2} = \\mathbf{${ans4}}$ см.`
+      ]
+    };
+
+    // №5: Сколько упаковок плитки 20×20 см на обе дорожки
+    const pathAreaCm2 = 2 * preset.pathW * preset.L;
+    const tileCm2 = 20 * 20;
+    const totalTiles = Math.ceil(pathAreaCm2 / tileCm2);
+    const pack = pickRandom([6, 8, 10]);
+    const ans5 = Math.ceil(totalTiles / pack);
+    const opt5 = makeNumericOptions(ans5, [Math.floor(totalTiles / pack), ans5 + 1, ans5 + 2, Math.max(1, ans5 - 1)], { isInteger: true, minVal: 1 });
+    const t5 = {
+      subNum: 5,
+      category: 'greenhouse_5',
+      catName: 'Теплица (архив) · №5',
+      answerType: 'number',
+      questionHtml: `Обе дорожки внутри теплицы хотят выложить плиткой <strong>20 см × 20 см</strong> (площадь 400 см²). Плитка продаётся в упаковках по <strong>${pack} штук</strong>. Сколько упаковок нужно купить?`,
+      answer: ans5,
+      displayAnswer: opt5.displayAnswer,
+      options: opt5.options,
+      correctOptionIndex: opt5.correctOptionIndex,
+      hint: 'Посчитайте площадь двух дорожек в см², разделите на 400 см² (получите число плиток) и разделите на размер упаковки с округлением вверх.',
+      solutionSteps: [
+        `Площадь двух дорожек: $2 \\cdot ${preset.pathW} \\cdot ${preset.L} = ${pathAreaCm2}$ см².`,
+        `Число плиток: $\\lceil ${pathAreaCm2} / 400 \\rceil = ${totalTiles}$ шт.`,
+        `Упаковок: $\\lceil ${totalTiles} / ${pack} \\rceil = \\mathbf{${ans5}}$.`
+      ]
+    };
+
+    return {
+      theme: 'greenhouse',
+      archived: true,
+      title: 'Теплица (архивный сюжет)',
+      icon: '🌱',
+      contextHtml,
+      svgHtml,
+      tableHtml: '',
+      tasks: [t1, t2, t3, t4, t5]
+    };
+  }
+
+  // ==================== СЮЖЕТ 9 (АРХИВ): ТЕРРАСА / ЛЕСТНИЦА ====================
+
+  const STAIR_PRESETS = [
+    // Все (L, H, rail) — точные пифагоровы тройки!
+    { n: 5,  a: 32, h: 24, L: 160, H: 120, rail: 200 },
+    { n: 6,  a: 40, h: 30, L: 240, H: 180, rail: 300 },
+    { n: 5,  a: 48, h: 20, L: 240, H: 100, rail: 260 },
+    { n: 10, a: 28, h: 21, L: 280, H: 210, rail: 350 }
+  ];
+
+  function renderTerraceSvg(st, W, D) {
+    const w = 480;
+    const h = 215;
+    const sx0 = 42;
+    const sy0 = 166;
+    const stepW = 148 / st.n;
+    const stepH = 98 / st.n;
+    let stairsPath = `M ${sx0} ${sy0}`;
+    for (let i = 0; i < st.n; i++) {
+      stairsPath += ` L ${(sx0 + i * stepW).toFixed(1)} ${(sy0 - (i + 1) * stepH).toFixed(1)}`;
+      stairsPath += ` L ${(sx0 + (i + 1) * stepW).toFixed(1)} ${(sy0 - (i + 1) * stepH).toFixed(1)}`;
+    }
+    stairsPath += ` L ${sx0 + 148} ${sy0} Z`;
+    return `<div style="display:flex; justify-content:center;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Схема лестницы и террасы" style="background:#ffffff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
+        <!-- Вид сбоку: лестница -->
+        <text x="116" y="26" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Лестница (вид сбоку)</text>
+        <path d="${stairsPath}" fill="#f0e1d2" stroke="#7c4a2d" stroke-width="2"/>
+        <!-- Перила (гипотенуза) -->
+        <line x1="${sx0}" y1="${sy0}" x2="${sx0 + 148}" y2="${sy0 - 98}" stroke="#b7464e" stroke-width="2.2" stroke-dasharray="6,4"/>
+        <text x="${sx0 + 74}" y="${sy0 + 18}" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">L = ${st.L} см</text>
+        <text x="${sx0 + 156}" y="${sy0 - 45}" text-anchor="start" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">H = ${st.H} см</text>
+        <text x="${sx0 + 54}" y="${sy0 - 58}" text-anchor="middle" font-family="Onest, sans-serif" font-size="11" font-weight="700" fill="#b7464e">перила = ?</text>
+        <!-- Вид сверху: настил террасы -->
+        <text x="366" y="26" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Настил террасы (вид сверху)</text>
+        <rect x="288" y="64" width="156" height="96" fill="#ece2d0" stroke="#7c4a2d" stroke-width="2"/>
+        <line x1="288" y1="88" x2="444" y2="88" stroke="#c2a288" stroke-width="1"/>
+        <line x1="288" y1="112" x2="444" y2="112" stroke="#c2a288" stroke-width="1"/>
+        <line x1="288" y1="136" x2="444" y2="136" stroke="#c2a288" stroke-width="1"/>
+        <text x="366" y="182" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">${W} см × ${D} см</text>
+      </svg>
+    </div>`;
+  }
+
+  function genTerraceSet() {
+    const st = pickRandom(STAIR_PRESETS);
+    const W = pickRandom([400, 450, 500, 600]);
+    const D = pickRandom([200, 240, 300]);
+    const boardW = pickRandom([20, 25]);
+    const svgHtml = renderTerraceSvg(st, W, D);
+    const contextHtml = `
+      <span style="display:inline-block; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e; font-size:11px; font-weight:800; margin-right:6px;">АРХИВ</span>
+      К дому пристраивают деревянную террасу размером <strong>${W} см × ${D} см</strong> на высоте <strong>H = ${st.H} см</strong>.
+      Ведущая к ней лестница имеет длину проекции <strong>L = ${st.L} см</strong> и состоит из одинаковых ступенек высотой <strong>${st.h} см</strong> и глубиной <strong>${st.a} см</strong>.
+    `.trim();
+
+    // №1: Число ступенек
+    const ans1 = st.n;
+    const opt1 = makeNumericOptions(ans1, [ans1 + 1, Math.max(2, ans1 - 1), ans1 + 2, ans1 + 3], { isInteger: true, minVal: 2 });
+    const t1 = {
+      subNum: 1,
+      category: 'terrace_1',
+      catName: 'Терраса (архив) · №1',
+      answerType: 'number',
+      questionHtml: `Сколько <strong>ступенек</strong> в лестнице, если общая высота подъёма равна <strong>${st.H} см</strong>, а высота одной ступеньки — <strong>${st.h} см</strong>?`,
+      answer: ans1,
+      displayAnswer: opt1.displayAnswer,
+      options: opt1.options,
+      correctOptionIndex: opt1.correctOptionIndex,
+      hint: 'Разделите общую высоту подъёма $H$ на высоту одной ступеньки $h$.',
+      solutionSteps: [`$n = \\frac{${st.H}}{${st.h}} = \\mathbf{${ans1}}$ ступенек.`]
+    };
+
+    // №2: Длина перил (точная пифагорова тройка!)
+    const ans2 = st.rail;
+    const opt2 = makeNumericOptions(ans2, [st.L + st.H, ans2 + 20, Math.max(50, ans2 - 20), ans2 + 40], { isInteger: true, minVal: 50 });
+    const t2 = {
+      subNum: 2,
+      category: 'terrace_2',
+      catName: 'Терраса (архив) · №2',
+      answerType: 'number',
+      questionHtml: 'Найдите длину <strong>наклонного марша (перил)</strong> от основания лестницы до площадки террасы. Ответ дайте в сантиметрах.',
+      answer: ans2,
+      displayAnswer: opt2.displayAnswer,
+      options: opt2.options,
+      correctOptionIndex: opt2.correctOptionIndex,
+      hint: 'Примените теорему Пифагора к прямоугольному треугольнику с катетами $L$ и $H$.',
+      solutionSteps: [
+        `$c = \\sqrt{${st.L}^2 + ${st.H}^2} = \\sqrt{${st.L * st.L + st.H * st.H}} = \\mathbf{${ans2}}$ см.`
+      ]
+    };
+
+    // №3: Площадь настила террасы в м²
+    const ans3 = roundToDecimals((W * D) / 10000, 2);
+    const opt3 = makeNumericOptions(ans3, [roundToDecimals(ans3 + 2, 2), roundToDecimals(Math.max(1, ans3 - 2), 2), roundToDecimals(ans3 + 4, 2), roundToDecimals(ans3 * 1.5, 2)], { decimals: 2, minVal: 1 });
+    const t3 = {
+      subNum: 3,
+      category: 'terrace_3',
+      catName: 'Терраса (архив) · №3',
+      answerType: 'number',
+      questionHtml: 'Найдите <strong>площадь настила террасы</strong>. Ответ дайте в квадратных метрах.',
+      answer: ans3,
+      displayAnswer: opt3.displayAnswer,
+      options: opt3.options,
+      correctOptionIndex: opt3.correctOptionIndex,
+      hint: 'Переведите размеры террасы из см в м (÷ 100) и перемножьте.',
+      solutionSteps: [
+        `В метрах: $${formatRuNum(W / 100, 2)}$ м × $${formatRuNum(D / 100, 2)}$ м.`,
+        `Площадь: $S = \\mathbf{${formatRuNum(ans3, 2)}}$ м².`
+      ]
+    };
+
+    // №4: Количество досок шириной boardW см длиной W см
+    const ans4 = Math.ceil(D / boardW);
+    const opt4 = makeNumericOptions(ans4, [ans4 + 2, Math.max(2, ans4 - 2), ans4 + 4, Math.ceil(W / boardW)], { isInteger: true, minVal: 2 });
+    const t4 = {
+      subNum: 4,
+      category: 'terrace_4',
+      catName: 'Терраса (архив) · №4',
+      answerType: 'number',
+      questionHtml: `Настил выкладывают досками длиной <strong>${W} см</strong> и шириной <strong>${boardW} см</strong> (укладывают вдоль стороны ${W} см). Сколько досок понадобится?`,
+      answer: ans4,
+      displayAnswer: opt4.displayAnswer,
+      options: opt4.options,
+      correctOptionIndex: opt4.correctOptionIndex,
+      hint: 'Разделите поперечную сторону террасы на ширину одной доски.',
+      solutionSteps: [`$N = \\lceil ${D} / ${boardW} \\rceil = \\mathbf{${ans4}}$ досок.`]
+    };
+
+    // №5: Площадь боковой части лестницы (в см²): сумма ступенек a*h*(1+2+...+n) = a*h*n*(n+1)/2
+    const ans5 = st.a * st.h * (st.n * (st.n + 1)) / 2;
+    const triArea = (st.L * st.H) / 2;
+    const opt5 = makeNumericOptions(ans5, [triArea, ans5 + st.a * st.h, Math.max(100, ans5 - st.a * st.h), ans5 * 2], { isInteger: true, minVal: 100 });
+    const t5 = {
+      subNum: 5,
+      category: 'terrace_5',
+      catName: 'Терраса (архив) · №5',
+      answerType: 'number',
+      questionHtml: 'Найдите <strong>площадь одной боковой стенки лестницы</strong> (вся закрашенная ступенчатая фигура на рисунке слева). Ответ дайте в <strong>см²</strong>.',
+      answer: ans5,
+      displayAnswer: opt5.displayAnswer,
+      options: opt5.options,
+      correctOptionIndex: opt5.correctOptionIndex,
+      hint: 'Разобьём лестницу на вертикальные столбцы: 1-я ступенька — $a \\cdot h$, 2-я — $a \\cdot 2h$, …, $n$-я — $a \\cdot nh$.',
+      solutionSteps: [
+        `Площадь одной ячейки ($a \\times h$): $${st.a} \\cdot ${st.h} = ${st.a * st.h}$ см².`,
+        `Число таких ячеек (арифметическая прогрессия): $1 + 2 + \\dots + ${st.n} = \\frac{${st.n}(${st.n}+1)}{2} = ${(st.n * (st.n + 1)) / 2}$.`,
+        `Площадь стенки: $${st.a * st.h} \\cdot ${(st.n * (st.n + 1)) / 2} = \\mathbf{${ans5}}$ см².`
+      ]
+    };
+
+    return {
+      theme: 'terrace',
+      archived: true,
+      title: 'Терраса и лестница (архивный сюжет)',
+      icon: '🪜',
+      contextHtml,
+      svgHtml,
+      tableHtml: '',
+      tasks: [t1, t2, t3, t4, t5]
+    };
+  }
+
+  // ==================== СЮЖЕТ 10 (АРХИВ): ЗОНТ ====================
+
+  const UMBRELLA_TRIPLES = [
+    // halfD = d/2, (R - h), R -> strictly halfD^2 + (R - h)^2 = R^2
+    { halfD: 48, RminusH: 14, R: 50, h: 36, wedges: 8 },
+    { halfD: 40, RminusH: 30, R: 50, h: 20, wedges: 10 },
+    { halfD: 45, RminusH: 24, R: 51, h: 27, wedges: 12 },
+    { halfD: 48, RminusH: 20, R: 52, h: 32, wedges: 8 }
+  ];
+
+  function renderUmbrellaSvg(u) {
+    const w = 480;
+    const h = 215;
+    const cx1 = 122;
+    const cy1 = 114;
+    const r1 = 68;
+    let spokes = '';
+    for (let i = 0; i < u.wedges; i++) {
+      const ang = (Math.PI * 2 * i) / u.wedges;
+      spokes += `<line x1="${cx1}" y1="${cy1}" x2="${(cx1 + Math.cos(ang) * r1).toFixed(1)}" y2="${(cy1 + Math.sin(ang) * r1).toFixed(1)}" stroke="#475569" stroke-width="1.4"/>`;
+    }
+    const cx2 = 352;
+    const botY = 148;
+    return `<div style="display:flex; justify-content:center;">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Схема купола зонта и его разреза" style="background:#ffffff; border-radius:8px; border:1px solid #cbd5e1; max-width:100%; height:auto;">
+        <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff"/>
+        <!-- Вид сверху -->
+        <text x="${cx1}" y="26" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Купол сверху (${u.wedges} клиньев)</text>
+        <circle cx="${cx1}" cy="${cy1}" r="${r1}" fill="#eef2f7" stroke="#263f61" stroke-width="2.2"/>
+        ${spokes}
+        <circle cx="${cx1}" cy="${cy1}" r="3.5" fill="#1e293b"/>
+        <!-- Разрез дуги купола -->
+        <text x="${cx2}" y="26" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" font-weight="800" fill="#1e293b">Разрез купола</text>
+        <path d="M ${cx2 - 86} ${botY} Q ${cx2} 42 ${cx2 + 86} ${botY}" fill="#eef2f7" stroke="#263f61" stroke-width="2.4"/>
+        <line x1="${cx2 - 86}" y1="${botY}" x2="${cx2 + 86}" y2="${botY}" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="5,3"/>
+        <line x1="${cx2}" y1="${botY}" x2="${cx2}" y2="95" stroke="#b7464e" stroke-width="2"/>
+        <line x1="${cx2}" y1="194" x2="${cx2 + 86}" y2="${botY}" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <text x="${cx2}" y="${botY + 18}" text-anchor="middle" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">d = ${u.halfD * 2} см</text>
+        <text x="${cx2 + 8}" y="122" font-family="Onest, sans-serif" font-size="11.5" font-weight="700" fill="#b7464e">h=${u.h}</text>
+        <text x="${cx2 + 52}" y="182" font-family="Times New Roman, serif" font-size="14" font-weight="700" fill="#0f766e">R = ?</text>
+      </svg>
+    </div>`;
+  }
+
+  function genUmbrellaSet() {
+    const u = pickRandom(UMBRELLA_TRIPLES);
+    const d = u.halfD * 2;
+    const edgeCm = pickRandom([36, 40, 42, 44]);
+    const svgHtml = renderUmbrellaSvg(u);
+    const contextHtml = `
+      <span style="display:inline-block; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e; font-size:11px; font-weight:800; margin-right:6px;">АРХИВ</span>
+      Купол зонта состоит из <strong>${u.wedges} одинаковых треугольных клиньев</strong> и представляет собой часть сферы радиуса <strong>R</strong>.
+      Расстояние между концами противоположных спиц (диаметр основания купола) равно <strong>d = ${d} см</strong>, высота купола — <strong>h = ${u.h} см</strong>.
+      Длина основания каждого клина по нижнему краю составляет <strong>${edgeCm} см</strong>. При вычислениях принимайте <strong>π ≈ 3,14</strong>.
+    `.trim();
+
+    // №1: Общая длина нижнего края купола (см)
+    const ans1 = u.wedges * edgeCm;
+    const opt1 = makeNumericOptions(ans1, [ans1 + edgeCm, Math.max(40, ans1 - edgeCm), ans1 + 2 * edgeCm, Math.round(ans1 / 2)], { isInteger: true, minVal: 40 });
+    const t1 = {
+      subNum: 1,
+      category: 'umbrella_1',
+      catName: 'Зонт (архив) · №1',
+      answerType: 'number',
+      questionHtml: `Найдите общую длину нижнего края (периметр) купола зонта, состоящего из <strong>${u.wedges}</strong> клиньев с основанием <strong>${edgeCm} см</strong> каждый (в см).`,
+      answer: ans1,
+      displayAnswer: opt1.displayAnswer,
+      options: opt1.options,
+      correctOptionIndex: opt1.correctOptionIndex,
+      hint: 'Умножьте количество клиньев на длину нижнего края одного клина.',
+      solutionSteps: [`$P = ${u.wedges} \\cdot ${edgeCm} = \\mathbf{${ans1}}$ см.`]
+    };
+
+    // №2: Радиус сферы R купола (точная пифагорова тройка!)
+    const ans2 = u.R;
+    const opt2 = makeNumericOptions(ans2, [ans2 + 2, Math.max(10, ans2 - 2), u.halfD, ans2 + 5], { isInteger: true, minVal: 10 });
+    const t2 = {
+      subNum: 2,
+      category: 'umbrella_2',
+      catName: 'Зонт (архив) · №2',
+      answerType: 'number',
+      questionHtml: `Найдите <strong>радиус сферы R</strong>, частью которой является купол зонта (в см).`,
+      answer: ans2,
+      displayAnswer: opt2.displayAnswer,
+      options: opt2.options,
+      correctOptionIndex: opt2.correctOptionIndex,
+      hint: 'Из прямоугольного треугольника: $R^2 = (R - h)^2 + (d/2)^2$.',
+      solutionSteps: [
+        `Половина диаметра основания: $d/2 = ${u.halfD}$ см.`,
+        `$R^2 = (R - ${u.h})^2 + ${u.halfD}^2 \\implies ${2 * u.h}R = ${u.h * u.h + u.halfD * u.halfD}$.`,
+        `$R = \\mathbf{${ans2}}$ см.`
+      ]
+    };
+
+    // №3: Площадь поверхности купола (S = 2πRh, в см², округлить до целого)
+    const exactS = 2 * 3.14 * u.R * u.h;
+    const ans3 = Math.round(exactS);
+    const opt3 = makeNumericOptions(ans3, [ans3 + 200, Math.max(100, ans3 - 200), Math.round(exactS / 2), ans3 + 500], { isInteger: true, minVal: 100 });
+    const t3 = {
+      subNum: 3,
+      category: 'umbrella_3',
+      catName: 'Зонт (архив) · №3',
+      answerType: 'number',
+      questionHtml: 'Найдите площадь поверхности сферического купола по формуле <strong>S = 2πRh</strong> (π ≈ 3,14). Ответ дайте в см², округлив до целого.',
+      answer: ans3,
+      displayAnswer: opt3.displayAnswer,
+      options: opt3.options,
+      correctOptionIndex: opt3.correctOptionIndex,
+      hint: 'Подставьте найденный радиус $R$ и высоту $h$ в формулу $S = 2\\pi Rh$.',
+      solutionSteps: [
+        `$S = 2 \\cdot 3{,}14 \\cdot ${u.R} \\cdot ${u.h} = ${formatRuNum(exactS, 2)}$ см² → округляем: <strong>${ans3}</strong>.`
+      ]
+    };
+
+    // №4: Площадь одного клина (приближённо как треугольник: 1/2 * edgeCm * slantH)
+    const slantH = pickRandom([48, 50, 52, 54]);
+    const wedgeArea = (edgeCm * slantH) / 2;
+    const ans4 = Math.round(wedgeArea);
+    const opt4 = makeNumericOptions(ans4, [ans4 + 60, Math.max(50, ans4 - 60), wedgeArea * 2, ans4 + 120], { isInteger: true, minVal: 50 });
+    const t4 = {
+      subNum: 4,
+      category: 'umbrella_4',
+      catName: 'Зонт (архив) · №4',
+      answerType: 'number',
+      questionHtml: `Высота каждого треугольного клина на выкройке равна <strong>${slantH} см</strong>, основание — <strong>${edgeCm} см</strong>. Найдите площадь одного клина (в см²).`,
+      answer: ans4,
+      displayAnswer: opt4.displayAnswer,
+      options: opt4.options,
+      correctOptionIndex: opt4.correctOptionIndex,
+      hint: 'Площадь треугольника равна половине произведения основания на высоту.',
+      solutionSteps: [
+        `$S_1 = \\frac{1}{2} \\cdot ${edgeCm} \\cdot ${slantH} = \\mathbf{${ans4}}$ см².`
+      ]
+    };
+
+    // №5: Ткань на всю партию зонтов с запасом 10% (в м², до десятых)
+    const qty = pickRandom([5, 10, 20]);
+    const rawM2 = (u.wedges * wedgeArea * qty) / 10000;
+    const totalM2 = rawM2 * 1.1;
+    const ans5 = roundToDecimals(totalM2, 1);
+    const opt5 = makeNumericOptions(ans5, [roundToDecimals(rawM2, 1), roundToDecimals(ans5 + 0.8, 1), roundToDecimals(Math.max(0.5, ans5 - 0.8), 1), roundToDecimals(ans5 + 1.5, 1)], { decimals: 1, minVal: 0.5 });
+    const t5 = {
+      subNum: 5,
+      category: 'umbrella_5',
+      catName: 'Зонт (архив) · №5',
+      answerType: 'number',
+      questionHtml: `Сколько квадратных метров ткани понадобится для пошива партии из <strong>${qty} зонтов</strong> (площадь одного клина — ${ans4} см², в зонте ${u.wedges} клиньев), если на швы и обрезки уходит <strong>+10%</strong>? Ответ округлите до десятых.`,
+      answer: ans5,
+      displayAnswer: opt5.displayAnswer,
+      options: opt5.options,
+      correctOptionIndex: opt5.correctOptionIndex,
+      hint: 'Переведите см² в м² (÷ 10 000) и умножьте на 1,1.',
+      solutionSteps: [
+        `Чистая площадь ткани: $\\frac{${qty} \\cdot ${u.wedges} \\cdot ${ans4}}{10000} = ${formatRuNum(rawM2, 3)}$ м².`,
+        `С запасом 10%: $${formatRuNum(rawM2, 3)} \\cdot 1{,}1 = ${formatRuNum(totalM2, 3)}$ м² ≈ <strong>${formatRuNum(ans5, 1)}</strong> м².`
+      ]
+    };
+
+    return {
+      theme: 'umbrella',
+      archived: true,
+      title: 'Зонт (архивный сюжет)',
+      icon: '☂',
+      contextHtml,
+      svgHtml,
+      tableHtml: '',
+      tasks: [t1, t2, t3, t4, t5]
+    };
+  }
+
   // ==================== ПУБЛИЧНЫЙ API ====================
 
-  const THEMES = ['paper', 'plot', 'tariff', 'apartment'];
+  const ACTIVE_THEMES = ['paper', 'plot', 'apartment', 'tariff', 'roads', 'tires', 'stove'];
+  const ARCHIVED_THEMES = ['greenhouse', 'terrace', 'umbrella'];
+  const THEMES = ACTIVE_THEMES.concat(ARCHIVED_THEMES);
 
   function generateSet(theme) {
     let t = theme;
     if (!t || t === 'mixed_all' || t === 'all') {
+      t = pickRandom(ACTIVE_THEMES); // по умолчанию в миксе — только актуальные сюжеты ФИПИ
+    } else if (t === 'mixed_with_archive') {
       t = pickRandom(THEMES);
+    } else if (t === 'archived_all') {
+      t = pickRandom(ARCHIVED_THEMES);
     }
     if (t === 'paper') return genPaperSet();
     if (t === 'plot') return genPlotSet();
-    if (t === 'tariff') return genTariffSet();
     if (t === 'apartment') return genApartmentSet();
+    if (t === 'tariff') return genTariffSet();
+    if (t === 'roads') return genRoadsSet();
+    if (t === 'tires') return genTiresSet();
+    if (t === 'stove') return genStoveSet();
+    if (t === 'greenhouse') return genGreenhouseSet();
+    if (t === 'terrace') return genTerraceSet();
+    if (t === 'umbrella') return genUmbrellaSet();
     return genPaperSet();
   }
 
@@ -1900,24 +3141,20 @@
     let theme = 'mixed_all';
     let targetSubNum = null;
 
-    if (cat.startsWith('paper')) {
-      theme = 'paper';
-      const m = cat.match(/_(\d)$/);
-      if (m) targetSubNum = Number(m[1]);
-    } else if (cat.startsWith('plot')) {
-      theme = 'plot';
-      const m = cat.match(/_(\d)$/);
-      if (m) targetSubNum = Number(m[1]);
-    } else if (cat.startsWith('tariff')) {
-      theme = 'tariff';
-      const m = cat.match(/_(\d)$/);
-      if (m) targetSubNum = Number(m[1]);
-    } else if (cat.startsWith('apartment')) {
-      theme = 'apartment';
-      const m = cat.match(/_(\d)$/);
-      if (m) targetSubNum = Number(m[1]);
-    } else if (cat === 'task_1' || cat === 'task_2' || cat === 'task_3' || cat === 'task_4' || cat === 'task_5') {
-      targetSubNum = Number(cat.slice(-1));
+    if (cat === 'archived_all' || cat === 'mixed_with_archive') {
+      theme = cat;
+    } else {
+      for (const th of THEMES) {
+        if (cat.startsWith(th)) {
+          theme = th;
+          const m = cat.match(/_(\d)$/);
+          if (m) targetSubNum = Number(m[1]);
+          break;
+        }
+      }
+      if (cat === 'task_1' || cat === 'task_2' || cat === 'task_3' || cat === 'task_4' || cat === 'task_5') {
+        targetSubNum = Number(cat.slice(-1));
+      }
     }
 
     const setObj = generateSet(theme);
@@ -1928,6 +3165,7 @@
     return {
       id: `oge1_5_${setObj.theme}_${chosen.subNum}_${Math.random().toString(36).slice(2, 7)}`,
       theme: setObj.theme,
+      archived: Boolean(setObj.archived),
       themeTitle: setObj.title,
       subNum: chosen.subNum,
       category: chosen.category,
@@ -1983,6 +3221,8 @@
 
   return {
     THEMES,
+    ACTIVE_THEMES,
+    ARCHIVED_THEMES,
     generateSet,
     generateTask,
     checkAnswer

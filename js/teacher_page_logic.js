@@ -5054,7 +5054,13 @@
                     'oge1_5_paper': 'paper',
                     'oge1_5_plot': 'plot',
                     'oge1_5_apartment': 'apartment',
-                    'oge1_5_tariff': 'tariff'
+                    'oge1_5_tariff': 'tariff',
+                    'oge1_5_roads': 'roads',
+                    'oge1_5_tires': 'tires',
+                    'oge1_5_stove': 'stove',
+                    'oge1_5_greenhouse': 'greenhouse',
+                    'oge1_5_terrace': 'terrace',
+                    'oge1_5_umbrella': 'umbrella'
                 };
                 t = window.OgeTask1_5Trainer.generateTask(catMap[type] || 'mixed_all');
             }
