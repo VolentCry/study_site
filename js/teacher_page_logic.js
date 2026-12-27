@@ -4737,6 +4737,7 @@
         if (constructorAssetsPromise) return constructorAssetsPromise;
 
         const trainerScripts = [
+            'js/oge_task_1_5_trainer.js',
             'js/oge_task_6_trainer.js',
             'js/oge_task_7_trainer.js',
             'js/oge_task_8_trainer.js',
@@ -5046,6 +5047,16 @@
         } else if (type === 'phys_oge2_all' && window.PhysOgeTask2Trainer) {
             const rawTask = window.PhysOgeTask2Trainer.generateTask('all');
             if (rawTask) t = createPhysicsOgeHomeworkTask(rawTask, 2, window.PhysOgeTask2Trainer.shuffle);
+        } else if (type.startsWith('oge1_5_')) {
+            if (window.OgeTask1_5Trainer) {
+                const catMap = {
+                    'oge1_5_all': 'mixed_all',
+                    'oge1_5_paper': 'paper',
+                    'oge1_5_plot': 'plot',
+                    'oge1_5_tariff': 'tariff'
+                };
+                t = window.OgeTask1_5Trainer.generateTask(catMap[type] || 'mixed_all');
+            }
         } else if (type.startsWith('oge6_')) {
             if (window.OgeTask6Trainer) {
                 const catMap = {

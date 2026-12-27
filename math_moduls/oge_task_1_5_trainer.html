@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2eb" />
+  <title>Тренажёр ОГЭ №1–5 · Практические задачи · НЕШкола</title>
+  <meta name="description" content="Тренажёр ОГЭ по математике №1–5: листы бумаги (A0–A6), план участка и тарифы мобильной связи. Связанные сюжетные задачи, SVG-чертежи, подсказки и пошаговый разбор." />
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../assets/katex/katex.min.css" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';var r=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',r);document.documentElement.dataset.theme=r;}catch(e){}})();</script>
+  <link rel="stylesheet" href="../css/math_theme_support.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f5f2eb;
+      --paper-light: #fbf9f4;
+      --paper-card: #ffffff;
+      --ink: #202a3a;
+      --muted: #647082;
+      --indigo: #263f61;
+      --indigo-soft: #e6ebf2;
+      --indigo-dark: #19273c;
+      --vermilion: #b7464e;
+      --vermilion-light: #fbf0f1;
+      --vermilion-border: rgba(183,70,78,.28);
+      --emerald: #0f766e;
+      --emerald-light: #ecfdf5;
+      --emerald-border: rgba(15,118,110,.3);
+      --gold: #b45309;
+      --gold-light: #fffbeb;
+      --line: rgba(38,63,97,.18);
+      --shadow-sm: 0 2px 8px rgba(38,63,97,.06);
+      --shadow-md: 0 8px 24px rgba(38,63,97,.09);
+      --shadow-lg: 0 16px 40px rgba(38,63,97,.14);
+      --r-md: 14px;
+      --r-lg: 20px;
+    }
+
+    [data-theme="dark"] {
+      --paper: #0b0f19;
+      --paper-light: #121826;
+      --paper-card: #182032;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #60a5fa;
+      --indigo-soft: rgba(96,165,250,0.14);
+      --indigo-dark: #f8fafc;
+      --vermilion: #f87171;
+      --vermilion-light: rgba(248,113,113,0.14);
+      --vermilion-border: rgba(248,113,113,0.35);
+      --emerald: #34d399;
+      --emerald-light: rgba(52,211,153,0.14);
+      --emerald-border: rgba(52,211,153,0.32);
+      --gold: #fbbf24;
+      --gold-light: rgba(251,191,36,0.12);
+      --line: rgba(255,255,255,0.13);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.32);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.42);
+      --shadow-lg: 0 16px 40px rgba(0,0,0,0.55);
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Onest', -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 15%, rgba(229,181,184,.12) 0%, transparent 35%),
+        radial-gradient(circle at 90% 80%, rgba(200,149,108,.12) 0%, transparent 40%);
+    }
+
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* NAV */
+    .site-nav {
+      position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 8px 4vw;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: rgba(251,249,244,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
+    }
+    [data-theme="dark"] .site-nav { background: rgba(11,15,25,.92); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1px solid var(--vermilion); color: var(--vermilion); font: 700 17px 'Unbounded', 'Onest', serif;
+      background: var(--paper-light); border-radius: 6px;
+    }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { color: var(--indigo); font: 700 16px 'Unbounded', 'Onest', serif; line-height: 1.1; }
+    .brand-sub { color: var(--muted); font-size: 11px; font-weight: 600; }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); color: var(--indigo); font-size: 12px; font-weight: 700;
+      text-decoration: none; border-radius: 8px; background: var(--paper-light); transition: all .2s;
+    }
+    .nav-btn:hover { border-color: var(--vermilion); color: var(--vermilion); background: var(--paper-card); }
+    .theme-toggle-btn {
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--paper-light); color: var(--indigo); display: grid; place-items: center;
+    }
+    .theme-toggle-btn:hover { border-color: var(--vermilion); color: var(--vermilion); }
+    [data-theme="light"] .icon-sun, :root:not([data-theme="dark"]) .icon-sun { display: none; }
+    [data-theme="dark"] .icon-moon { display: none; }
+    .xp-counter {
+      font-size: 11px; font-weight: 800; background: var(--vermilion-light); color: var(--vermilion);
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--vermilion-border);
+    }
+
+    /* MAIN */
+    .trainer-shell {
+      max-width: 1260px; margin: 0 auto; width: 100%; padding: 26px 4vw 64px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+
+    .trainer-header { text-align: center; }
+    .trainer-kicker {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+      background: var(--vermilion-light); border: 1px solid var(--vermilion-border);
+      color: var(--vermilion); font-size: 11px; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; border-radius: 999px; margin-bottom: 10px;
+    }
+    .trainer-title {
+      font: 900 clamp(24px, 3.8vw, 36px)/1.2 'Unbounded', 'Onest', serif;
+      color: var(--indigo-dark); margin-bottom: 8px;
+    }
+    .trainer-subtitle {
+      max-width: 720px; margin: 0 auto; color: var(--muted); font-size: 14px; line-height: 1.55;
+    }
+
+    /* STATS */
+    .stats-dashboard {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      background: var(--paper-light); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 12px 16px; box-shadow: var(--shadow-sm);
+    }
+    .stat-box { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .stat-icon {
+      width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+      background: var(--indigo-soft); color: var(--indigo); font-size: 18px; flex-shrink: 0;
+    }
+    .stat-box.streak-box .stat-icon { background: var(--vermilion-light); color: var(--vermilion); }
+    .stat-info { display: flex; flex-direction: column; min-width: 0; }
+    .stat-num { font: 700 15px/1.2 'Unbounded', 'Onest', serif; color: var(--indigo-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* CONTROLS BAR */
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .pill-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .cat-btn, .mode-btn {
+      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: var(--paper-light); color: var(--muted); border: 1px solid var(--line);
+      transition: all .18s ease;
+    }
+    .cat-btn:hover, .mode-btn:hover { color: var(--indigo-dark); border-color: var(--indigo); }
+    .cat-btn.active {
+      background: #263f61; color: #fff; border-color: #263f61;
+      box-shadow: 0 2px 8px rgba(38,63,97,.22);
+    }
+    [data-theme="dark"] .cat-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    .mode-btn.active {
+      background: var(--vermilion); color: #fff; border-color: var(--vermilion);
+    }
+    [data-theme="dark"] .mode-btn.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+    /* SPLIT LAYOUT */
+    .split-grid {
+      display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.98fr); gap: 20px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: var(--paper-card); border: 1px solid var(--line);
+      border-radius: var(--r-lg); padding: 22px; box-shadow: var(--shadow-md);
+    }
+
+    .context-panel { position: sticky; top: 80px; }
+    .context-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+    }
+    .context-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .context-badge {
+      font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--vermilion); background: var(--vermilion-light);
+      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--vermilion-border);
+    }
+    .context-title { font: 800 17px/1.25 'Onest', sans-serif; color: var(--indigo-dark); }
+    .icon-action-btn {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--paper-light); color: var(--indigo); font-size: 12px; font-weight: 700;
+      transition: all .15s;
+    }
+    .icon-action-btn:hover { border-color: var(--indigo); }
+
+    .context-body { display: flex; flex-direction: column; gap: 14px; }
+    .context-panel.collapsed .context-body { display: none; }
+    .context-text { font-size: 14.2px; line-height: 1.62; color: var(--ink); }
+    .context-svg-wrap { position: relative; cursor: zoom-in; }
+    .context-svg-wrap svg { display: block; width: 100%; height: auto; }
+    .zoom-hint {
+      position: absolute; right: 10px; bottom: 10px;
+      background: rgba(15,23,42,0.78); color: #ffffff;
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      pointer-events: none;
+    }
+    .context-table-wrap { overflow-x: auto; }
+
+    /* TASK STEPPER */
+    .stepper-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .step-pills { display: flex; align-items: center; gap: 6px; }
+    .step-pill {
+      min-width: 40px; height: 36px; padding: 0 10px; border-radius: 10px;
+      font-size: 13px; font-weight: 800; border: 1.5px solid var(--line);
+      background: var(--paper-light); color: var(--muted); transition: all .16s;
+    }
+    .step-pill:hover { border-color: var(--indigo); color: var(--indigo-dark); }
+    .step-pill.current {
+      border-color: var(--indigo); background: #263f61; color: #fff;
+      box-shadow: 0 2px 8px rgba(38,63,97,.25);
+    }
+    [data-theme="dark"] .step-pill.current { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    .step-pill.solved { background: var(--emerald-light); border-color: var(--emerald); color: var(--emerald); }
+    .step-pill.wrong { background: var(--vermilion-light); border-color: var(--vermilion); color: var(--vermilion); }
+
+    .answer-mode-switch {
+      display: inline-flex; background: var(--indigo-soft); border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .am-btn {
+      padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--muted);
+    }
+    .am-btn.active { background: var(--paper-card); color: var(--indigo-dark); box-shadow: var(--shadow-sm); }
+
+    .task-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
+    }
+    .task-num-tag { font-size: 12px; font-weight: 800; color: var(--vermilion); text-transform: uppercase; letter-spacing: .07em; }
+    .task-cat-tag {
+      font-size: 11.5px; font-weight: 700; color: var(--indigo); background: var(--indigo-soft);
+      padding: 3px 10px; border-radius: 999px;
+    }
+
+    .task-question {
+      font-size: 15.5px; line-height: 1.62; color: var(--ink); margin-bottom: 18px;
+    }
+    .task-question table { margin: 12px auto; }
+
+    /* OPTIONS GRID */
+    .options-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    .opt-btn {
+      padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--line);
+      background: var(--paper-light); color: var(--ink);
+      font-size: 15.5px; font-weight: 700; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: all .15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--indigo); transform: translateY(-1px); }
+    .opt-key {
+      width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+      background: var(--indigo-soft); color: var(--indigo); font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .opt-btn.correct { background: var(--emerald-light); border-color: var(--emerald); color: var(--emerald); }
+    .opt-btn.correct .opt-key { background: var(--emerald); color: #fff; }
+    .opt-btn.wrong { background: var(--vermilion-light); border-color: var(--vermilion); color: var(--vermilion); }
+    .opt-btn.wrong .opt-key { background: var(--vermilion); color: #fff; }
+
+    /* MANUAL INPUT */
+    .answer-row {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .answer-input {
+      flex: 1 1 180px; height: 48px; padding: 0 16px; border-radius: 12px;
+      border: 2px solid var(--line); background: var(--paper-light); color: var(--ink);
+      font-size: 17px; font-weight: 700; outline: none; transition: border-color .15s;
+    }
+    .answer-input:focus { border-color: var(--indigo); }
+    .answer-input.correct { border-color: var(--emerald); background: var(--emerald-light); color: var(--emerald); }
+    .answer-input.wrong { border-color: var(--vermilion); background: var(--vermilion-light); color: var(--vermilion); }
+
+    .btn-primary {
+      height: 48px; padding: 0 22px; border-radius: 12px;
+      background: #263f61; color: #fff; font-size: 14px; font-weight: 800;
+      transition: all .16s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { background: #1d314d; transform: translateY(-1px); }
+    [data-theme="dark"] .btn-primary { background: #3b82f6; }
+    [data-theme="dark"] .btn-primary:hover { background: #2563eb; }
+    .btn-next {
+      height: 48px; padding: 0 22px; border-radius: 12px;
+      background: var(--emerald); color: #fff; font-size: 14px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    .feedback-banner {
+      display: none; padding: 12px 14px; border-radius: 12px; font-size: 13.8px; line-height: 1.5;
+      margin-bottom: 14px; border: 1px solid transparent;
+    }
+    .feedback-banner.show { display: block; }
+    .feedback-banner.success { background: var(--emerald-light); border-color: var(--emerald-border); color: var(--emerald); }
+    .feedback-banner.error { background: var(--vermilion-light); border-color: var(--vermilion-border); color: var(--vermilion); }
+
+    .set-complete-banner {
+      display: none; padding: 16px; border-radius: 14px; margin-bottom: 14px;
+      background: var(--gold-light); border: 1.5px solid var(--gold); color: var(--ink);
+    }
+    .set-complete-banner.show { display: block; }
+    .set-complete-banner h3 { font-size: 16px; margin-bottom: 4px; color: var(--indigo-dark); }
+    .set-complete-banner p { font-size: 13.5px; color: var(--muted); margin-bottom: 10px; }
+
+    .card-tools {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .tool-btn {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--paper-light); color: var(--indigo); font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tool-btn:hover { border-color: var(--vermilion); color: var(--vermilion); }
+
+    .hint-panel, .solution-panel {
+      display: none; margin-top: 12px; padding: 13px 15px; border-radius: 12px;
+      font-size: 13.8px; line-height: 1.6;
+    }
+    .hint-panel.open, .solution-panel.open { display: block; }
+    .hint-panel { background: var(--gold-light); border: 1px solid rgba(180,83,9,.3); color: var(--ink); }
+    .solution-panel { background: var(--indigo-soft); border: 1px solid var(--line); color: var(--ink); }
+    .solution-panel ol { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+
+    /* CHEATSHEET */
+    .cheat-card {
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden;
+    }
+    .cheat-header {
+      width: 100%; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 14px; font-weight: 800; color: var(--indigo-dark); text-align: left;
+    }
+    .cheat-body { display: none; padding: 0 18px 18px; border-top: 1px solid var(--line); }
+    .cheat-card.open .cheat-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding-top: 14px; }
+    .cheat-col {
+      padding: 12px 14px; border-radius: 10px; background: var(--paper-light); border: 1px solid var(--line);
+      font-size: 13px; line-height: 1.55;
+    }
+    .cheat-col h4 { font-size: 13.5px; color: var(--vermilion); margin-bottom: 6px; }
+
+    /* ZOOM MODAL */
+    .zoom-modal {
+      position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center;
+      padding: 20px; background: rgba(15,23,42,0.75); backdrop-filter: blur(4px);
+    }
+    .zoom-modal.open { display: flex; }
+    .zoom-dialog {
+      position: relative; max-width: 920px; width: 100%; max-height: 90vh; overflow: auto;
+      background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: var(--shadow-lg);
+    }
+    .zoom-dialog svg { width: 100%; height: auto; display: block; }
+    .zoom-close {
+      position: sticky; top: 0; float: right; width: 34px; height: 34px; border-radius: 999px;
+      background: #1e293b; color: #fff; font-size: 18px; font-weight: 700; display: grid; place-items: center;
+    }
+
+    /* TOAST */
+    .milestone-toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(24px);
+      background: #1e293b; color: #fff; padding: 11px 20px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: all .25s ease; z-index: 250; box-shadow: var(--shadow-lg);
+    }
+    .milestone-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .split-grid { grid-template-columns: 1fr; }
+      .context-panel { position: static; }
+      .stats-dashboard { grid-template-columns: repeat(2, 1fr); }
+      .cheat-card.open .cheat-body { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .panel-card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <a href="../index.html" class="brand">
+      <span class="brand-mark">数</span>
+      <span class="brand-text">
+        <span class="brand-name">НЕШкола</span>
+        <span class="brand-sub">ОГЭ Математика · №1–5</span>
+      </span>
+    </a>
+    <nav class="nav-actions">
+      <a class="nav-btn" href="../pages/maths/math_9.html">← 9 класс</a>
+      <a class="nav-btn" href="../pages/maths/oge_roadmap.html">Роадмап</a>
+      <a class="nav-btn" href="../pages/maths/oge_marathon_line.html">Марафон</a>
+      <a class="nav-btn" href="../profile.html">Профиль</a>
+      <span class="xp-counter" id="nav-xp-badge">0 XP</span>
+      <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Переключить тему" title="Светлая / тёмная тема">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="trainer-shell">
+    <header class="trainer-header">
+      <span class="trainer-kicker">Часть 1 · 5 баллов · MVP</span>
+      <h1 class="trainer-title">Задания №1–5: практические задачи</h1>
+      <p class="trainer-subtitle">Решай связанный блок из 5 заданий на одном общем условии, плане или графике — прямо как на реальном ОГЭ. Доступны сюжеты: листы бумаги (A0–A6), план участка и тарифы связи.</p>
+    </header>
+
+    <section class="stats-dashboard" aria-label="Статистика тренажёра">
+      <div class="stat-box streak-box">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-info"><span class="stat-num" id="stat-streak">0</span><span class="stat-label">Текущая серия</span></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-info"><span class="stat-num" id="stat-max-streak">0</span><span class="stat-label">Лучшая серия</span></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info"><span class="stat-num" id="stat-total">0</span><span class="stat-label">Всего решено</span></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">🎖</div>
+        <div class="stat-info"><span class="stat-num" id="stat-rank">Не начат</span><span class="stat-label">Звание</span></div>
+      </div>
+    </section>
+
+    <section class="controls-row" aria-label="Фильтры сюжетов и режимов">
+      <div class="pill-group" id="theme-filter">
+        <button type="button" class="cat-btn active" data-theme="mixed_all">🎲 Все сюжеты</button>
+        <button type="button" class="cat-btn" data-theme="paper">📄 Листы бумаги</button>
+        <button type="button" class="cat-btn" data-theme="plot">🏡 План участка</button>
+        <button type="button" class="cat-btn" data-theme="tariff">📱 Тарифы связи</button>
+      </div>
+      <div class="pill-group" id="mode-filter">
+        <button type="button" class="mode-btn active" data-mode="set">Весь блок 1–5</button>
+        <button type="button" class="mode-btn" data-mode="1">№1</button>
+        <button type="button" class="mode-btn" data-mode="2">№2</button>
+        <button type="button" class="mode-btn" data-mode="3">№3</button>
+        <button type="button" class="mode-btn" data-mode="4">№4</button>
+        <button type="button" class="mode-btn" data-mode="5">№5</button>
+      </div>
+    </section>
+
+    <section class="split-grid">
+      <!-- ЛЕВАЯ КОЛОНКА: ОБЩЕЕ УСЛОВИЕ, ЧЕРТЁЖ, ТАБЛИЦА -->
+      <aside class="panel-card context-panel" id="context-panel">
+        <div class="context-head">
+          <div class="context-title-wrap">
+            <span class="context-badge" id="ctx-badge">Сюжет</span>
+            <h2 class="context-title" id="ctx-title">Загрузка…</h2>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="icon-action-btn" id="btn-toggle-ctx">Свернуть</button>
+            <button type="button" class="icon-action-btn" id="btn-new-set" title="Сгенерировать новый вариант 1–5">↻ Новый</button>
+          </div>
+        </div>
+        <div class="context-body">
+          <div class="context-text" id="ctx-text"></div>
+          <div class="context-svg-wrap" id="ctx-svg-wrap" title="Нажмите, чтобы увеличить чертёж">
+            <div id="ctx-svg"></div>
+            <span class="zoom-hint">🔍 Увеличить</span>
+          </div>
+          <div class="context-table-wrap" id="ctx-table"></div>
+        </div>
+      </aside>
+
+      <!-- ПРАВАЯ КОЛОНКА: ТЕКУЩЕЕ ЗАДАНИЕ №1–5 -->
+      <article class="panel-card">
+        <div class="stepper-row">
+          <div class="step-pills" id="step-pills" role="tablist" aria-label="Задания варианта">
+            <button type="button" class="step-pill current" data-step="0">№1</button>
+            <button type="button" class="step-pill" data-step="1">№2</button>
+            <button type="button" class="step-pill" data-step="2">№3</button>
+            <button type="button" class="step-pill" data-step="3">№4</button>
+            <button type="button" class="step-pill" data-step="4">№5</button>
+          </div>
+          <div class="answer-mode-switch" role="group" aria-label="Режим ответа">
+            <button type="button" class="am-btn active" data-am="input">Ввод</button>
+            <button type="button" class="am-btn" data-am="choice">4 варианта</button>
+          </div>
+        </div>
+
+        <div class="set-complete-banner" id="set-complete-banner">
+          <h3 id="set-complete-title">Вариант завершён!</h3>
+          <p id="set-complete-text"></p>
+          <button type="button" class="btn-primary" id="btn-next-set">Новый вариант №1–5 →</button>
+        </div>
+
+        <div class="task-meta">
+          <span class="task-num-tag" id="task-num-tag">Задание №1</span>
+          <span class="task-cat-tag" id="task-cat-tag">—</span>
+        </div>
+
+        <div class="task-question" id="task-question"></div>
+
+        <!-- ВАРИАНТЫ ОТВЕТА -->
+        <div class="options-grid" id="options-grid" style="display:none;"></div>
+
+        <!-- РУЧНОЙ ВВОД -->
+        <div class="answer-row" id="manual-row">
+          <input type="text" id="answer-input" class="answer-input" placeholder="Введите ответ (число или цифры)" autocomplete="off" aria-label="Ваш ответ" />
+          <button type="button" class="btn-primary" id="btn-check">Проверить</button>
+          <button type="button" class="btn-next" id="btn-next" style="display:none;">Далее →</button>
+        </div>
+
+        <div class="feedback-banner" id="feedback-banner"></div>
+
+        <div class="card-tools">
+          <button type="button" class="tool-btn" id="btn-hint"><span>🧭</span> Подсказка</button>
+          <button type="button" class="tool-btn" id="btn-solution"><span>💡</span> Разбор решения</button>
+          <button type="button" class="tool-btn" id="btn-skip-next"><span>↻</span> Другой вариант</button>
+        </div>
+
+        <div class="hint-panel" id="hint-panel"></div>
+        <div class="solution-panel" id="solution-panel"></div>
+      </article>
+    </section>
+
+    <!-- ШПАРГАЛКА -->
+    <section class="cheat-card" id="cheat-card">
+      <button type="button" class="cheat-header" id="cheat-header">
+        <span>📖 Шпаргалка по заданиям №1–5 (листы, участок, тарифы)</span>
+        <span id="cheat-toggle-label">Открыть ▼</span>
+      </button>
+      <div class="cheat-body">
+        <div class="cheat-col">
+          <h4>📄 Листы бумаги (A0–A6)</h4>
+          <p>• Чем больше цифра формата, тем меньше лист.<br>
+             • Из одного листа Aₙ получается <strong>2^(m−n)</strong> листов Aₘ.<br>
+             • Отношение сторон: длина / ширина ≈ <strong>1,4</strong>; ширина / длина ≈ <strong>0,7</strong>.<br>
+             • Площадь листа A0 = <strong>1 м²</strong>.</p>
+        </div>
+        <div class="cheat-col">
+          <h4>🏡 План участка</h4>
+          <p>• Всегда проверяй масштаб: при <strong>1 кл. = 2 м</strong> площадь одной клетки равна <strong>4 м²</strong> (4 плитки 1×1 м).<br>
+             • Упаковки плитки округляй только <strong>вверх</strong>.<br>
+             • Расстояние между углами ищи по <strong>теореме Пифагора</strong>.<br>
+             • Окупаемость: разница установки ÷ экономия за 1 час.</p>
+        </div>
+        <div class="cheat-col">
+          <h4>📱 Тарифы связи</h4>
+          <p>• Внимательно разделяй оси: <strong>минуты — левая ось</strong>, <strong>ГБ — правая ось</strong>.<br>
+             • Переплата считается только за превышение лимита (ГБ — целыми пакетами по 0,5 ГБ).<br>
+             • Изменение в %: |новое − старое| ÷ старое × 100%.<br>
+             • За год складывай 12 × абонентская плата + все переплаты.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ZOOM MODAL -->
+  <div class="zoom-modal" id="zoom-modal" role="dialog" aria-modal="true" aria-label="Увеличенный чертёж">
+    <div class="zoom-dialog">
+      <button type="button" class="zoom-close" id="zoom-close" aria-label="Закрыть">×</button>
+      <div id="zoom-content" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div class="milestone-toast" id="milestone-toast"></div>
+
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../js/math_render.js"></script>
+  <script src="../js/trainer_rank_tracker.js"></script>
+  <script src="../js/trainer_timed_mode.js"></script>
+  <script src="../js/oge_task_1_5_trainer.js"></script>
+  <script src="../js/math_theme_toggle.js" defer></script>
+  <script>
+    (function () {
+      const TRAINER_ID = 'oge_task_1_5';
+      const T = window.OgeTask1_5Trainer;
+
+      let currentTheme = 'mixed_all';
+      let currentMode = 'set'; // 'set' | '1'..'5'
+      let answerMode = 'input'; // 'input' | 'choice'
+      let currentSet = null;
+      let activeStep = 0; // 0..4
+      let stepStates = [null, null, null, null, null]; // null | 'correct' | 'wrong'
+      let audioCtx = null;
+
+      // DOM
+      const ctxPanel = document.getElementById('context-panel');
+      const ctxBadge = document.getElementById('ctx-badge');
+      const ctxTitle = document.getElementById('ctx-title');
+      const ctxText = document.getElementById('ctx-text');
+      const ctxSvg = document.getElementById('ctx-svg');
+      const ctxSvgWrap = document.getElementById('ctx-svg-wrap');
+      const ctxTable = document.getElementById('ctx-table');
+      const stepPills = document.getElementById('step-pills');
+      const taskNumTag = document.getElementById('task-num-tag');
+      const taskCatTag = document.getElementById('task-cat-tag');
+      const taskQuestion = document.getElementById('task-question');
+      const optionsGrid = document.getElementById('options-grid');
+      const manualRow = document.getElementById('manual-row');
+      const answerInput = document.getElementById('answer-input');
+      const btnCheck = document.getElementById('btn-check');
+      const btnNext = document.getElementById('btn-next');
+      const feedbackBanner = document.getElementById('feedback-banner');
+      const hintPanel = document.getElementById('hint-panel');
+      const solutionPanel = document.getElementById('solution-panel');
+      const setCompleteBanner = document.getElementById('set-complete-banner');
+      const setCompleteTitle = document.getElementById('set-complete-title');
+      const setCompleteText = document.getElementById('set-complete-text');
+      const statStreak = document.getElementById('stat-streak');
+      const statMaxStreak = document.getElementById('stat-max-streak');
+      const statTotal = document.getElementById('stat-total');
+      const statRank = document.getElementById('stat-rank');
+      const navXpBadge = document.getElementById('nav-xp-badge');
+      const toast = document.getElementById('milestone-toast');
+      const zoomModal = document.getElementById('zoom-modal');
+      const zoomContent = document.getElementById('zoom-content');
+
+      function renderLatex(el) {
+        if (window.StudyMath && typeof window.StudyMath.renderMathInElement === 'function') {
+          window.StudyMath.renderMathInElement(el);
+        }
+      }
+
+      function playTone(freq, type, dur) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+
+      function syncStats() {
+        if (window.TrainerTracker) {
+          const rec = window.TrainerTracker.getTrainerRecords()[TRAINER_ID] || { maxStreak: 0, totalSolved: 0, maxRank: 'Не начат' };
+          statMaxStreak.textContent = rec.maxStreak || 0;
+          statTotal.textContent = rec.totalSolved || 0;
+          statRank.textContent = rec.maxRank || 'Не начат';
+          if (typeof window.TrainerTracker.getSessionStreak === 'function') {
+            statStreak.textContent = window.TrainerTracker.getSessionStreak(TRAINER_ID) || 0;
+          }
+        }
+        try {
+          navXpBadge.textContent = (parseInt(localStorage.getItem('user_xp') || '0', 10) || 0) + ' XP';
+        } catch (e) {}
+      }
+
+      function updateStepPills() {
+        stepPills.querySelectorAll('.step-pill').forEach((btn) => {
+          const idx = Number(btn.dataset.step);
+          btn.classList.remove('current', 'solved', 'wrong');
+          if (currentMode !== 'set') {
+            btn.style.display = (String(idx + 1) === currentMode) ? 'inline-flex' : 'none';
+            if (String(idx + 1) === currentMode) btn.classList.add('current');
+          } else {
+            btn.style.display = 'inline-flex';
+            if (stepStates[idx] === 'correct') btn.classList.add('solved');
+            else if (stepStates[idx] === 'wrong') btn.classList.add('wrong');
+            if (idx === activeStep) btn.classList.add('current');
+          }
+          btn.style.alignItems = 'center';
+          btn.style.justifyContent = 'center';
+        });
+      }
+
+      function renderContext() {
+        ctxBadge.textContent = `${currentSet.icon} Сюжет`;
+        ctxTitle.textContent = currentSet.title;
+        ctxText.innerHTML = currentSet.contextHtml || '';
+        ctxSvg.innerHTML = currentSet.svgHtml || '';
+        ctxSvgWrap.style.display = currentSet.svgHtml ? 'block' : 'none';
+        ctxTable.innerHTML = currentSet.tableHtml || '';
+        ctxTable.style.display = currentSet.tableHtml ? 'block' : 'none';
+      }
+
+      function renderActiveTask() {
+        const task = currentSet.tasks[activeStep];
+        if (!task) return;
+        const state = stepStates[activeStep];
+
+        updateStepPills();
+        taskNumTag.textContent = `Задание №${task.subNum}`;
+        taskCatTag.textContent = task.catName;
+        taskQuestion.innerHTML = task.questionHtml;
+        renderLatex(taskQuestion);
+
+        hintPanel.classList.remove('open');
+        hintPanel.innerHTML = `<strong>Подсказка:</strong> ${task.hint || ''}`;
+        solutionPanel.classList.remove('open');
+        solutionPanel.innerHTML = `<strong>Пошаговый разбор:</strong><ol>${(task.solutionSteps || []).map((s) => `<li>${s}</li>`).join('')}</ol>`;
+        renderLatex(solutionPanel);
+
+        feedbackBanner.className = 'feedback-banner';
+        feedbackBanner.innerHTML = '';
+
+        // Answer UI
+        if (answerMode === 'choice') {
+          optionsGrid.style.display = 'grid';
+          manualRow.style.display = 'none';
+          optionsGrid.innerHTML = (task.options || []).map((opt, idx) => {
+            const cls = state !== null
+              ? (idx === task.correctOptionIndex ? ' correct' : '')
+              : '';
+            return `<button type="button" class="opt-btn${cls}" data-idx="${idx}" ${state !== null ? 'disabled' : ''}>
+              <span class="opt-key">${idx + 1}</span>
+              <span>${opt}</span>
+            </button>`;
+          }).join('');
+          optionsGrid.querySelectorAll('.opt-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (stepStates[activeStep] !== null) return;
+              const idx = Number(btn.dataset.idx);
+              evaluateAnswer(task.options[idx], idx);
+            });
+          });
+        } else {
+          optionsGrid.style.display = 'none';
+          manualRow.style.display = 'flex';
+          answerInput.value = '';
+          answerInput.disabled = state !== null;
+          answerInput.className = 'answer-input' + (state === 'correct' ? ' correct' : (state === 'wrong' ? ' wrong' : ''));
+          answerInput.placeholder = task.answerType === 'digits'
+            ? 'Например: 3142 (без пробелов)'
+            : 'Введите число';
+          btnCheck.style.display = state === null ? 'inline-flex' : 'none';
+          btnNext.style.display = state !== null ? 'inline-flex' : 'none';
+          if (state === null) setTimeout(() => { try { answerInput.focus({ preventScroll: true }); } catch (e) {} }, 20);
+        }
+
+        if (state === 'correct') {
+          feedbackBanner.className = 'feedback-banner show success';
+          feedbackBanner.innerHTML = `✅ <strong>Верно!</strong> Ответ: <strong>${task.displayAnswer}</strong>.`;
+        } else if (state === 'wrong') {
+          feedbackBanner.className = 'feedback-banner show error';
+          feedbackBanner.innerHTML = `❌ <strong>Неверно.</strong> Правильный ответ: <strong>${task.displayAnswer}</strong>. Откройте «Разбор решения» ниже.`;
+          solutionPanel.classList.add('open');
+        }
+
+        checkSetCompletionBanner();
+      }
+
+      function checkSetCompletionBanner() {
+        if (currentMode !== 'set') {
+          setCompleteBanner.classList.remove('show');
+          return;
+        }
+        const answeredCount = stepStates.filter((s) => s !== null).length;
+        if (answeredCount === 5) {
+          const correctCount = stepStates.filter((s) => s === 'correct').length;
+          setCompleteTitle.textContent = `Вариант №1–5 завершён: ${correctCount} из 5 баллов!`;
+          setCompleteText.textContent = correctCount === 5
+            ? 'Идеальный результат! За этот блок на ОГЭ вы получаете максимум — 5 первичных баллов.'
+            : 'Откройте разборы для отмеченных красным номеров, затем переходите к новому варианту.';
+          setCompleteBanner.classList.add('show');
+        } else {
+          setCompleteBanner.classList.remove('show');
+        }
+      }
+
+      function evaluateAnswer(userRaw, chosenIdx) {
+        const task = currentSet.tasks[activeStep];
+        if (!task || stepStates[activeStep] !== null) return;
+
+        if (answerMode === 'input' && !String(userRaw || '').trim()) {
+          answerInput.focus();
+          return;
+        }
+
+        const isOk = T.checkAnswer(task, userRaw);
+        stepStates[activeStep] = isOk ? 'correct' : 'wrong';
+
+        if (answerMode === 'choice') {
+          optionsGrid.querySelectorAll('.opt-btn').forEach((btn) => {
+            const idx = Number(btn.dataset.idx);
+            btn.disabled = true;
+            if (idx === task.correctOptionIndex) btn.classList.add('correct');
+            else if (idx === chosenIdx && !isOk) btn.classList.add('wrong');
+          });
+        } else {
+          answerInput.disabled = true;
+          answerInput.className = 'answer-input ' + (isOk ? 'correct' : 'wrong');
+          btnCheck.style.display = 'none';
+          btnNext.style.display = 'inline-flex';
+        }
+
+        if (isOk) {
+          playTone(587, 'sine', 0.14);
+          setTimeout(() => playTone(880, 'sine', 0.2), 110);
+          feedbackBanner.className = 'feedback-banner show success';
+          feedbackBanner.innerHTML = `✅ <strong>Верно!</strong> Ответ: <strong>${task.displayAnswer}</strong> (+10 XP).`;
+          try {
+            const xp = parseInt(localStorage.getItem('user_xp') || '0', 10) || 0;
+            localStorage.setItem('user_xp', String(xp + 10));
+          } catch (e) {}
+          if (window.TrainerTimedMode && window.TrainerTimedMode.isActive) {
+            window.TrainerTimedMode.recordAttempt(true);
+          }
+          if (window.TrainerTracker) {
+            const res = window.TrainerTracker.recordAttempt(TRAINER_ID, true);
+            statStreak.textContent = res.currentStreak;
+            syncStats();
+            if (res.currentStreak === 5) showToast('🔥 Серия 5! Целый блок ОГЭ позади!');
+            if (res.currentStreak === 15) showToast('⚡ Серия 15! Практические задачи даются легко!');
+            if (res.currentStreak === 25) showToast('👑 Серия 25! Мастер практических задач!');
+          }
+        } else {
+          playTone(220, 'triangle', 0.24);
+          feedbackBanner.className = 'feedback-banner show error';
+          feedbackBanner.innerHTML = `❌ <strong>Неверно.</strong> Правильный ответ: <strong>${task.displayAnswer}</strong>.`;
+          solutionPanel.classList.add('open');
+          if (window.TrainerTimedMode && window.TrainerTimedMode.isActive) {
+            window.TrainerTimedMode.recordAttempt(false);
+          }
+          if (window.TrainerTracker) {
+            window.TrainerTracker.recordAttempt(TRAINER_ID, false);
+            statStreak.textContent = 0;
+            syncStats();
+          }
+        }
+
+        updateStepPills();
+        checkSetCompletionBanner();
+      }
+
+      function advanceNext() {
+        if (currentMode !== 'set') {
+          loadNewSet();
+          return;
+        }
+        const nextUnanswered = stepStates.findIndex((s, i) => i > activeStep && s === null);
+        if (nextUnanswered !== -1) {
+          activeStep = nextUnanswered;
+          renderActiveTask();
+          return;
+        }
+        const anyUnanswered = stepStates.findIndex((s) => s === null);
+        if (anyUnanswered !== -1) {
+          activeStep = anyUnanswered;
+          renderActiveTask();
+          return;
+        }
+        loadNewSet();
+      }
+
+      function loadNewSet() {
+        currentSet = T.generateSet(currentTheme);
+        stepStates = [null, null, null, null, null];
+        activeStep = currentMode === 'set' ? 0 : Math.max(0, Math.min(4, Number(currentMode) - 1));
+        setCompleteBanner.classList.remove('show');
+        renderContext();
+        renderActiveTask();
+      }
+
+      // Events
+      document.getElementById('theme-filter').querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('theme-filter').querySelectorAll('.cat-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentTheme = btn.dataset.theme;
+          loadNewSet();
+        });
+      });
+
+      document.getElementById('mode-filter').querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('mode-filter').querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMode = btn.dataset.mode;
+          if (currentMode === 'set') {
+            renderActiveTask();
+          } else {
+            activeStep = Number(currentMode) - 1;
+            renderActiveTask();
+          }
+        });
+      });
+
+      document.querySelectorAll('.am-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.am-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          answerMode = btn.dataset.am;
+          renderActiveTask();
+        });
+      });
+
+      stepPills.querySelectorAll('.step-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeStep = Number(btn.dataset.step);
+          renderActiveTask();
+        });
+      });
+
+      btnCheck.addEventListener('click', () => evaluateAnswer(answerInput.value, -1));
+      btnNext.addEventListener('click', advanceNext);
+      document.getElementById('btn-new-set').addEventListener('click', loadNewSet);
+      document.getElementById('btn-next-set').addEventListener('click', loadNewSet);
+      document.getElementById('btn-skip-next').addEventListener('click', loadNewSet);
+
+      document.getElementById('btn-hint').addEventListener('click', () => hintPanel.classList.toggle('open'));
+      document.getElementById('btn-solution').addEventListener('click', () => solutionPanel.classList.toggle('open'));
+
+      document.getElementById('btn-toggle-ctx').addEventListener('click', (e) => {
+        const isCol = ctxPanel.classList.toggle('collapsed');
+        e.currentTarget.textContent = isCol ? 'Показать' : 'Свернуть';
+      });
+
+      answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          if (stepStates[activeStep] !== null) advanceNext();
+          else evaluateAnswer(answerInput.value, -1);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && zoomModal.classList.contains('open')) {
+          zoomModal.classList.remove('open');
+          return;
+        }
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (answerMode === 'choice' && stepStates[activeStep] === null && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btn = optionsGrid.querySelector(`[data-idx="${idx}"]`);
+          if (btn && !btn.disabled) btn.click();
+        } else if (stepStates[activeStep] !== null && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          advanceNext();
+        }
+      });
+
+      // Zoom modal (закрытие только кнопкой × или Esc)
+      ctxSvgWrap.addEventListener('click', () => {
+        if (!currentSet || !currentSet.svgHtml) return;
+        zoomContent.innerHTML = currentSet.svgHtml;
+        zoomModal.classList.add('open');
+      });
+      document.getElementById('zoom-close').addEventListener('click', () => zoomModal.classList.remove('open'));
+
+      // Cheat sheet
+      const cheatCard = document.getElementById('cheat-card');
+      const cheatToggleLabel = document.getElementById('cheat-toggle-label');
+      document.getElementById('cheat-header').addEventListener('click', () => {
+        const isOpen = cheatCard.classList.toggle('open');
+        cheatToggleLabel.textContent = isOpen ? 'Скрыть ▲' : 'Открыть ▼';
+      });
+
+      syncStats();
+      if (window.TrainerTimedMode) {
+        window.TrainerTimedMode.init({
+          trainerId: TRAINER_ID,
+          title: 'Задания №1–5',
+          onNextTask: advanceNext
+        });
+      }
+      loadNewSet();
+    })();
+  </script>
+  <script src="../js/auth_sync.js"></script>
+</body>
+</html>

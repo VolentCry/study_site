@@ -639,6 +639,26 @@
             ]
         },
         {
+            id: 'oge_task_1_5',
+            name: 'ОГЭ №1–5 · Практические задачи',
+            shortName: 'ОГЭ Задания 1–5',
+            subject: 'Математика',
+            category: 'ОГЭ 9 класс',
+            classNum: '9 класс',
+            url: '../math_moduls/oge_task_1_5_trainer.html',
+            profileUrl: 'math_moduls/oge_task_1_5_trainer.html',
+            icon: '🏡',
+            description: 'Сюжетные задачи ФИПИ (MVP): листы бумаги (A0–A6), план участка с плиткой и теоремой Пифагора, тарифы мобильной связи.',
+            rankTiers: [
+                { min: 25, title: 'Мастер практики ОГЭ 👑' },
+                { min: 18, title: 'Архитектор сюжетов 🧙' },
+                { min: 12, title: 'Аналитик графиков 💎' },
+                { min: 7,  title: 'Знаток ОГЭ 🥇' },
+                { min: 4,  title: 'Точный практик 🥈' },
+                { min: 1,  title: 'Ученик ОГЭ 🥉' }
+            ]
+        },
+        {
             id: 'oge_task_6',
             name: 'ОГЭ №6 · Числа и дроби',
             shortName: 'ОГЭ Задание 6',
@@ -1273,6 +1293,7 @@
                 else if (path.includes('triangle_congruence')) trainerId = 'triangle_congruence';
                 else if (path.includes('math_theory_quiz')) trainerId = 'math_theory_quiz';
                 else if (path.includes('divisors_advanced_5')) trainerId = 'divisors_advanced_5';
+                else if (path.includes('oge_task_1_5_trainer')) trainerId = 'oge_task_1_5';
                 else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
                 else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
                 else if (path.includes('oge_task_3_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_3';

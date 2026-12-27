@@ -23,11 +23,13 @@
     {
       id: '1_5',
       taskNum: '1–5',
-      title: 'Практические задачи (Шины, План, Печи)',
+      title: 'Практические задачи (Листы, Участок, Тарифы)',
       count: 25,
-      active: false,
-      icon: '🏠',
-      desc: 'Блок прикладных задач ОГЭ: планы квартир, участков, печи, шины, тарифы.'
+      active: true,
+      icon: '🏡',
+      trainer: 'OgeTask1_5Trainer',
+      category: 'mixed_all',
+      desc: 'Прикладные задачи ОГЭ (MVP): листы бумаги (A0–A6), планы участков и тарифы мобильной связи.'
     },
     {
       id: 6,
@@ -348,7 +350,7 @@
     const strUser = String(userRaw !== undefined && userRaw !== null ? userRaw : '').trim();
 
     // Задания с объектом задачи в checkAnswer
-    if (config.id === 19 || config.id === 20 || config.id === 21 || config.id === 22 || config.id === 23) {
+    if (config.id === '1_5' || config.id === 19 || config.id === 20 || config.id === 21 || config.id === 22 || config.id === 23) {
       const res = trainer.checkAnswer(strUser, taskObj);
       if (typeof res === 'boolean') return res;
       if (res && typeof res === 'object') return !!res.isCorrect;
