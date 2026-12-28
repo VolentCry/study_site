@@ -33,6 +33,8 @@ PARENT_CODE_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 TEACHER_TIERS = ('basic', 'full')
 TEACHER_BASIC_MAX_CLASSES = 2
 TEACHER_BASIC_MAX_STUDENTS_PER_CLASS = 5
+TEACHER_BASIC_MAX_ACTIVE_HOMEWORKS = 30
+TEACHER_BASIC_MAX_TASKS_PER_HW = 50
 
 
 class TariffLimitError(ValueError):
@@ -53,6 +55,8 @@ def get_teacher_tariff(user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             'isUnlimited': True,
             'maxClasses': None,
             'maxStudentsPerClass': None,
+            'maxActiveHomeworks': None,
+            'maxTasksPerHomework': None,
             'label': 'Безлимит (Админ)'
         }
     if role == 'teacher' and raw_tier == 'full':
@@ -61,6 +65,8 @@ def get_teacher_tariff(user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             'isUnlimited': True,
             'maxClasses': None,
             'maxStudentsPerClass': None,
+            'maxActiveHomeworks': None,
+            'maxTasksPerHomework': None,
             'label': 'Полный'
         }
     return {
@@ -68,6 +74,8 @@ def get_teacher_tariff(user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         'isUnlimited': False,
         'maxClasses': TEACHER_BASIC_MAX_CLASSES,
         'maxStudentsPerClass': TEACHER_BASIC_MAX_STUDENTS_PER_CLASS,
+        'maxActiveHomeworks': TEACHER_BASIC_MAX_ACTIVE_HOMEWORKS,
+        'maxTasksPerHomework': TEACHER_BASIC_MAX_TASKS_PER_HW,
         'label': 'Базовый'
     }
 
@@ -2926,7 +2934,8 @@ def create_homework(
     student_id: Optional[int] = None,
     hw_type: str = 'homework',
     pass_threshold: Optional[int] = None,
-    conspect_url: str = ''
+    conspect_url: str = '',
+    enforce_limits: bool = True
 ) -> Dict[str, Any]:
     """Создаёт новое домашнее задание или контрольную точку для класса."""
     title_clean = str(title).strip()
@@ -2972,6 +2981,29 @@ def create_homework(
         cursor = conn.cursor()
         with conn:
             cursor = conn.cursor()
+            if enforce_limits:
+                cursor.execute('SELECT role, teacher_tier FROM users WHERE id = ?', (teacher_id,))
+                owner = cursor.fetchone()
+                owner_role = (owner['role'] if owner else 'teacher') or 'teacher'
+                owner_tier = (owner['teacher_tier'] if owner else 'basic') or 'basic'
+                if owner_role != 'admin' and owner_tier != 'full':
+                    if len(tasks) > TEACHER_BASIC_MAX_TASKS_PER_HW:
+                        raise TariffLimitError(
+                            f"На базовом тарифе в одном Д/З может быть не более {TEACHER_BASIC_MAX_TASKS_PER_HW} заданий. "
+                            f"Для перехода на полный тариф обратитесь к администратору.",
+                            code='HW_TASKS_LIMIT_REACHED'
+                        )
+                    cursor.execute(
+                        'SELECT COUNT(*) AS cnt FROM homeworks WHERE teacher_id = ? AND (is_deleted IS NULL OR is_deleted = 0)',
+                        (teacher_id,)
+                    )
+                    active_hw_count = int(cursor.fetchone()['cnt'] or 0)
+                    if active_hw_count >= TEACHER_BASIC_MAX_ACTIVE_HOMEWORKS:
+                        raise TariffLimitError(
+                            f"На базовом тарифе можно иметь не более {TEACHER_BASIC_MAX_ACTIVE_HOMEWORKS} активных Д/З. "
+                            f"Удалите старые задания или обратитесь к администратору для перехода на полный тариф.",
+                            code='HW_LIMIT_REACHED'
+                        )
             conspect_clean = str(conspect_url or '').strip()
             cursor.execute(
                 """
@@ -3017,7 +3049,8 @@ def update_homework(
     class_id: Optional[int] = None,
     hw_type: Optional[str] = None,
     pass_threshold: Optional[int] = None,
-    conspect_url: Optional[str] = None
+    conspect_url: Optional[str] = None,
+    enforce_limits: bool = True
 ) -> Dict[str, Any]:
     """Обновляет существующее домашнее задание или контрольную точку учителя."""
     title_clean = str(title).strip()
@@ -3068,17 +3101,29 @@ def update_homework(
         with conn:
             if teacher_id is not None:
                 cursor.execute(
-                    "SELECT id, class_id, COALESCE(hw_type, 'homework') as hw_type, pass_threshold FROM homeworks WHERE id = ? AND teacher_id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
+                    "SELECT id, teacher_id, class_id, COALESCE(hw_type, 'homework') as hw_type, pass_threshold FROM homeworks WHERE id = ? AND teacher_id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
                     (homework_id, teacher_id)
                 )
             else:
                 cursor.execute(
-                    "SELECT id, class_id, COALESCE(hw_type, 'homework') as hw_type, pass_threshold FROM homeworks WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
+                    "SELECT id, teacher_id, class_id, COALESCE(hw_type, 'homework') as hw_type, pass_threshold FROM homeworks WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)",
                     (homework_id,)
                 )
             row = cursor.fetchone()
             if not row:
                 raise ValueError("Домашнее задание не найдено или у вас нет прав на его редактирование.")
+
+            if enforce_limits:
+                cursor.execute('SELECT role, teacher_tier FROM users WHERE id = ?', (row['teacher_id'],))
+                owner = cursor.fetchone()
+                owner_role = (owner['role'] if owner else 'teacher') or 'teacher'
+                owner_tier = (owner['teacher_tier'] if owner else 'basic') or 'basic'
+                if owner_role != 'admin' and owner_tier != 'full' and len(tasks) > TEACHER_BASIC_MAX_TASKS_PER_HW:
+                    raise TariffLimitError(
+                        f"На базовом тарифе в одном Д/З может быть не более {TEACHER_BASIC_MAX_TASKS_PER_HW} заданий. "
+                        f"Для перехода на полный тариф обратитесь к администратору.",
+                        code='HW_TASKS_LIMIT_REACHED'
+                    )
 
             final_hw_type = clean_hw_type if clean_hw_type is not None else row['hw_type']
             if final_hw_type == 'checkpoint':

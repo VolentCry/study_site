@@ -361,16 +361,16 @@
 
     function getCurrentTariff() {
         if (currentTeacher && currentTeacher.role === 'admin') {
-            return { tier: 'full', isUnlimited: true, maxClasses: null, maxStudentsPerClass: null, label: 'Безлимит (Админ)' };
+            return { tier: 'full', isUnlimited: true, maxClasses: null, maxStudentsPerClass: null, maxActiveHomeworks: null, maxTasksPerHomework: null, label: 'Безлимит (Админ)' };
         }
         if (currentTeacher && currentTeacher.tariff && typeof currentTeacher.tariff === 'object') {
             return currentTeacher.tariff;
         }
         const rawTier = (currentTeacher && currentTeacher.teacherTier) || 'basic';
         if (rawTier === 'full') {
-            return { tier: 'full', isUnlimited: true, maxClasses: null, maxStudentsPerClass: null, label: 'Полный' };
+            return { tier: 'full', isUnlimited: true, maxClasses: null, maxStudentsPerClass: null, maxActiveHomeworks: null, maxTasksPerHomework: null, label: 'Полный' };
         }
-        return { tier: 'basic', isUnlimited: false, maxClasses: 2, maxStudentsPerClass: 5, label: 'Базовый' };
+        return { tier: 'basic', isUnlimited: false, maxClasses: 2, maxStudentsPerClass: 5, maxActiveHomeworks: 30, maxTasksPerHomework: 50, label: 'Базовый' };
     }
 
     function updateTariffUI(classesCount) {
@@ -387,7 +387,7 @@
             } else {
                 tierPill.textContent = `Базовый тариф: до ${tariff.maxClasses} кл. · до ${tariff.maxStudentsPerClass} уч./кл.`;
                 tierPill.className = 'badge badge-tier-basic';
-                tierPill.title = 'Для снятия ограничений обратитесь к администратору';
+                tierPill.title = `До ${tariff.maxClasses} кл., до ${tariff.maxStudentsPerClass} уч./кл., до ${tariff.maxActiveHomeworks || 30} активных Д/З и до ${tariff.maxTasksPerHomework || 50} заданий в Д/З`;
             }
         }
 

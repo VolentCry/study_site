@@ -1767,9 +1767,12 @@ def api_teacher_homeworks():
             student_id=student_id,
             hw_type=str(hw_type),
             pass_threshold=pass_threshold,
-            conspect_url=str(conspect_url or '')
+            conspect_url=str(conspect_url or ''),
+            enforce_limits=(teacher.get('role') != 'admin')
         )
         return jsonify({'success': True, 'homework': hw})
+    except db.TariffLimitError as e:
+        return jsonify({'success': False, 'error': str(e), 'code': e.code}), 403
     except ValueError as e:
         return jsonify({'success': False, 'error': str(e)}), 400
     except Exception as e:
@@ -1835,9 +1838,12 @@ def api_teacher_homework_detail(homework_id: int):
                 class_id=class_id,
                 hw_type=str(hw_type) if hw_type is not None else None,
                 pass_threshold=pass_threshold,
-                conspect_url=str(conspect_url) if conspect_url is not None else None
+                conspect_url=str(conspect_url) if conspect_url is not None else None,
+                enforce_limits=(teacher.get('role') != 'admin')
             )
             return jsonify({'success': True, 'homework': hw})
+        except db.TariffLimitError as e:
+            return jsonify({'success': False, 'error': str(e), 'code': e.code}), 403
         except ValueError as e:
             return jsonify({'success': False, 'error': str(e)}), 400
         except Exception as e:
