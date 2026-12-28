@@ -10,6 +10,7 @@ import json
 import calendar
 import sqlite3
 import random
+import secrets
 import string
 from collections import Counter
 from datetime import datetime, timezone, date, timedelta
@@ -609,6 +610,27 @@ def init_db() -> None:
                 ON diagnostic_leads(status, created_at DESC);
             ''')
 
+            # 15. Одноразовые инвайт-ссылки для приглашения учителей (управляет только администратор)
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS teacher_invites (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    token TEXT UNIQUE NOT NULL,
+                    tier TEXT NOT NULL DEFAULT 'basic',
+                    note TEXT NOT NULL DEFAULT '',
+                    created_by INTEGER,
+                    created_at TEXT NOT NULL,
+                    expires_at TEXT,
+                    used_by INTEGER,
+                    used_at TEXT,
+                    is_revoked INTEGER NOT NULL DEFAULT 0,
+                    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+                    FOREIGN KEY (used_by) REFERENCES users(id) ON DELETE SET NULL
+                );
+            ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_teacher_invites_token ON teacher_invites(token);
+            ''')
+
             # Auto-heal: recalculate user_xp and total_solved for records with metrics
             try:
                 cur_heal = conn.cursor()
@@ -956,6 +978,239 @@ def set_user_teacher_tier(user_id: int, tier: str) -> bool:
                 (clean_tier, user_id)
             )
             return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
+def _compute_invite_status(row: Any, now_dt: Optional[datetime] = None) -> str:
+    """Вычисляет статус одноразовой инвайт-ссылки."""
+    if int(row['is_revoked'] or 0):
+        return 'revoked'
+    if row['used_by'] is not None or row['used_at']:
+        return 'used'
+    expires_at = row['expires_at']
+    if expires_at:
+        try:
+            exp_dt = datetime.fromisoformat(str(expires_at).replace('Z', '+00:00'))
+            if exp_dt.tzinfo is None:
+                exp_dt = exp_dt.replace(tzinfo=timezone.utc)
+            cur = now_dt or datetime.now(timezone.utc)
+            if cur >= exp_dt:
+                return 'expired'
+        except Exception:
+            pass
+    return 'active'
+
+
+def create_teacher_invite(
+    created_by: Optional[int],
+    tier: str = 'basic',
+    note: str = '',
+    expires_days: Optional[int] = 7
+) -> Dict[str, Any]:
+    """Создаёт одноразовую инвайт-ссылку для активации роли учителя."""
+    clean_tier = (tier or 'basic').strip().lower()
+    if clean_tier not in TEACHER_TIERS:
+        raise ValueError("Некорректный тариф инвайта. Допустимые значения: basic, full.")
+    clean_note = str(note or '').strip()[:120]
+    now_dt = datetime.now(timezone.utc)
+    now_iso = now_dt.isoformat()
+    expires_at = None
+    if expires_days is not None:
+        try:
+            days_int = int(expires_days)
+            if days_int > 0:
+                days_int = min(days_int, 365)
+                expires_at = (now_dt + timedelta(days=days_int)).isoformat()
+        except (ValueError, TypeError):
+            expires_at = (now_dt + timedelta(days=7)).isoformat()
+
+    token = secrets.token_urlsafe(18)
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        with conn:
+            cursor.execute(
+                '''
+                INSERT INTO teacher_invites (token, tier, note, created_by, created_at, expires_at, is_revoked)
+                VALUES (?, ?, ?, ?, ?, ?, 0)
+                ''',
+                (token, clean_tier, clean_note, created_by, now_iso, expires_at)
+            )
+            inv_id = cursor.lastrowid
+        return {
+            'id': inv_id,
+            'token': token,
+            'tier': clean_tier,
+            'tierLabel': 'Полный' if clean_tier == 'full' else 'Базовый 2×5',
+            'note': clean_note,
+            'createdBy': created_by,
+            'createdAt': now_iso,
+            'expiresAt': expires_at,
+            'usedBy': None,
+            'usedByUsername': None,
+            'usedByName': None,
+            'usedAt': None,
+            'isRevoked': False,
+            'status': 'active'
+        }
+    finally:
+        conn.close()
+
+
+def list_teacher_invites() -> List[Dict[str, Any]]:
+    """Возвращает список всех инвайт-ссылок для администратора."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            '''
+            SELECT ti.*,
+                   cu.username AS created_by_username,
+                   uu.username AS used_by_username,
+                   uu.display_name AS used_by_name
+            FROM teacher_invites ti
+            LEFT JOIN users cu ON cu.id = ti.created_by
+            LEFT JOIN users uu ON uu.id = ti.used_by
+            ORDER BY ti.id DESC
+            '''
+        )
+        now_dt = datetime.now(timezone.utc)
+        out: List[Dict[str, Any]] = []
+        for row in cursor.fetchall():
+            tier_val = row['tier'] if row['tier'] in TEACHER_TIERS else 'basic'
+            out.append({
+                'id': row['id'],
+                'token': row['token'],
+                'tier': tier_val,
+                'tierLabel': 'Полный' if tier_val == 'full' else 'Базовый 2×5',
+                'note': row['note'] or '',
+                'createdBy': row['created_by'],
+                'createdByUsername': row['created_by_username'] or '',
+                'createdAt': row['created_at'],
+                'expiresAt': row['expires_at'],
+                'usedBy': row['used_by'],
+                'usedByUsername': row['used_by_username'] or '',
+                'usedByName': row['used_by_name'] or '',
+                'usedAt': row['used_at'],
+                'isRevoked': bool(row['is_revoked']),
+                'status': _compute_invite_status(row, now_dt)
+            })
+        return out
+    finally:
+        conn.close()
+
+
+def revoke_teacher_invite(invite_id: int) -> bool:
+    """Отзывает неиспользованную инвайт-ссылку."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        with conn:
+            cursor.execute(
+                'UPDATE teacher_invites SET is_revoked = 1 WHERE id = ? AND used_by IS NULL',
+                (invite_id,)
+            )
+            return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
+def get_teacher_invite_preview(token: str) -> Dict[str, Any]:
+    """Публичная безопасная проверка инвайт-ссылки (без раскрытия заметок и создателя)."""
+    clean_token = str(token or '').strip()
+    if not clean_token or len(clean_token) > 128:
+        return {'valid': False, 'status': 'not_found', 'error': 'Ссылка-приглашение не найдена.'}
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            'SELECT token, tier, expires_at, used_by, used_at, is_revoked FROM teacher_invites WHERE token = ?',
+            (clean_token,)
+        )
+        row = cursor.fetchone()
+        if not row:
+            return {'valid': False, 'status': 'not_found', 'error': 'Ссылка-приглашение не найдена или недействительна.'}
+        status = _compute_invite_status(row)
+        tier_val = row['tier'] if row['tier'] in TEACHER_TIERS else 'basic'
+        tier_label = 'Полный тариф (без ограничений)' if tier_val == 'full' else f'Базовый тариф (до {TEACHER_BASIC_MAX_CLASSES} классов и до {TEACHER_BASIC_MAX_STUDENTS_PER_CLASS} учеников в классе)'
+        if status == 'revoked':
+            return {'valid': False, 'status': 'revoked', 'error': 'Эта ссылка-приглашение была отозвана администратором.'}
+        if status == 'used':
+            return {'valid': False, 'status': 'used', 'error': 'Эта ссылка-приглашение уже была использована.'}
+        if status == 'expired':
+            return {'valid': False, 'status': 'expired', 'error': 'Срок действия этой ссылки-приглашения истёк.'}
+        return {
+            'valid': True,
+            'status': 'active',
+            'tier': tier_val,
+            'tierLabel': tier_label,
+            'expiresAt': row['expires_at']
+        }
+    finally:
+        conn.close()
+
+
+def accept_teacher_invite(token: str, user_id: int) -> Dict[str, Any]:
+    """Атомарно активирует одноразовую инвайт-ссылку и выдаёт пользователю роль учителя."""
+    clean_token = str(token or '').strip()
+    if not clean_token or len(clean_token) > 128:
+        raise ValueError("Некорректная ссылка-приглашение.")
+
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        with conn:
+            cursor.execute('SELECT id, username, display_name, role, teacher_tier FROM users WHERE id = ?', (user_id,))
+            user = cursor.fetchone()
+            if not user:
+                raise ValueError("Пользователь не найден.")
+            if (user['role'] or 'student') in ('teacher', 'admin'):
+                raise ValueError("У вашего аккаунта уже есть доступ преподавателя.")
+
+            cursor.execute(
+                'SELECT id, token, tier, expires_at, used_by, used_at, is_revoked FROM teacher_invites WHERE token = ?',
+                (clean_token,)
+            )
+            inv = cursor.fetchone()
+            if not inv:
+                raise ValueError("Ссылка-приглашение не найдена или недействительна.")
+            status = _compute_invite_status(inv)
+            if status == 'revoked':
+                raise ValueError("Эта ссылка-приглашение была отозвана администратором.")
+            if status == 'used':
+                raise ValueError("Эта ссылка-приглашение уже была использована.")
+            if status == 'expired':
+                raise ValueError("Срок действия этой ссылки-приглашения истёк.")
+
+            tier_val = inv['tier'] if inv['tier'] in TEACHER_TIERS else 'basic'
+            now_iso = datetime.now(timezone.utc).isoformat()
+
+            cursor.execute(
+                '''
+                UPDATE teacher_invites
+                SET used_by = ?, used_at = ?
+                WHERE id = ? AND used_by IS NULL AND is_revoked = 0
+                ''',
+                (user_id, now_iso, inv['id'])
+            )
+            if cursor.rowcount == 0:
+                raise ValueError("Эта ссылка-приглашение уже была использована.")
+
+            cursor.execute(
+                "UPDATE users SET role = 'teacher', teacher_tier = ? WHERE id = ?",
+                (tier_val, user_id)
+            )
+
+        updated = {
+            'id': user['id'],
+            'username': user['username'],
+            'displayName': user['display_name'],
+            'role': 'teacher',
+            'teacherTier': tier_val,
+        }
+        updated['tariff'] = get_teacher_tariff(updated)
+        return updated
     finally:
         conn.close()
 

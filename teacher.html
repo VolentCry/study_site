@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex, nofollow">
 
     <link rel="preload" as="style" href="assets/fonts/fonts.css">
-    <link rel="preload" as="style" href="css/teacher_page_style.css?v=10">
+    <link rel="preload" as="style" href="css/teacher_page_style.css?v=11">
     <link rel="stylesheet" href="assets/fonts/fonts.css">
     <link rel="stylesheet" href="assets/katex/katex.min.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/methodical_plan.css?v=4" media="print" onload="this.media='all'">
@@ -18,7 +18,7 @@
         <link rel="stylesheet" href="assets/katex/katex.min.css">
         <link rel="stylesheet" href="css/methodical_plan.css?v=4">
     </noscript>
-    <link rel="stylesheet" href="css/teacher_page_style.css?v=10">
+    <link rel="stylesheet" href="css/teacher_page_style.css?v=11">
     <link rel="canonical" href="https://my-neshkola.ru/teacher.html">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23B993D6%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
 </head>
@@ -61,37 +61,181 @@
     <!-- MAIN APP CONTENT -->
     <main id="main" class="shell">
 
-        <!-- GATE 1: GUEST USER (NOT LOGGED IN) -->
-        <section id="gate-guest" class="gate-card">
-            <div class="gate-icon">🔐</div>
-            <h2 class="gate-title">Вход для преподавателей</h2>
-            <p class="gate-desc">
-                Админ-панель доступна только авторизованным учителям платформы. Войдите в свой аккаунт или зарегистрируйтесь.
-            </p>
-            <button type="button" class="btn btn-emerald" id="gate-login-btn" style="width: 100%;">
-                Войти или создать аккаунт
-            </button>
-        </section>
-
-        <!-- GATE 2: LOGGED IN BUT NOT TEACHER (STUDENT / PARENT) -->
-        <section id="gate-student" class="gate-card hidden">
-            <div class="gate-icon" id="gate-role-icon">🎓</div>
-            <h2 class="gate-title" id="gate-role-title">Доступ только для преподавателей</h2>
-            <p class="gate-desc" id="gate-role-desc">
-                Ваш текущий аккаунт зарегистрирован со статусом <strong id="gate-current-role-label">Ученик</strong>. Панель преподавателя недоступна для этой роли — статус учителя назначает только администратор платформы.
-            </p>
-            <div id="gate-parent-hint" class="hidden" style="margin-bottom:12px;">
-                <a href="profile.html" class="btn btn-secondary" style="width:100%; justify-content:center; text-decoration:none;">
-                    👨‍👩‍👧 Перейти в кабинет родителя
-                </a>
+        <!-- LANDING PAGE: СТАНЬ НАШИМ ПРЕПОДАВАТЕЛЕМ (ДЛЯ ГОСТЕЙ, УЧЕНИКОВ И РОДИТЕЛЕЙ) -->
+        <section id="teacher-landing" class="teacher-landing">
+            <!-- Блок приглашения по одноразовой инвайт-ссылке (показывается, если есть ?invite=...) -->
+            <div id="landing-invite-banner" class="landing-invite-banner hidden" role="status" aria-live="polite">
+                <div class="landing-invite-main">
+                    <div class="landing-invite-icon" id="landing-invite-icon">✉️</div>
+                    <div>
+                        <div class="landing-invite-title" id="landing-invite-title">Проверка приглашения…</div>
+                        <div class="landing-invite-desc" id="landing-invite-desc">Подождите секунду, проверяем вашу одноразовую ссылку.</div>
+                    </div>
+                </div>
+                <div class="landing-invite-actions" id="landing-invite-actions"></div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
-                <a href="profile.html" class="btn btn-emerald" style="width:100%; justify-content:center; text-decoration:none;">
-                    👤 Перейти в мой профиль
-                </a>
-                <a href="index.html" class="btn btn-secondary" style="width:100%; justify-content:center; text-decoration:none;">
-                    ← На главную
-                </a>
+
+            <!-- Hero -->
+            <div class="landing-hero">
+                <div class="landing-hero-copy">
+                    <span class="landing-eyebrow">🎓 Для преподавателей и репетиторов</span>
+                    <h1 class="landing-title">Станьте преподавателем <span>НЕШколы</span></h1>
+                    <p class="landing-lead">
+                        Один рабочий кабинет для занятий, домашних заданий, проверки решений и учёта оплат — без таблиц, переписок в мессенджерах и рутины.
+                    </p>
+
+                    <!-- ACTION AREA: GUEST -->
+                    <div id="gate-guest" class="landing-cta-box">
+                        <div class="landing-cta-row">
+                            <button type="button" class="btn btn-emerald" id="gate-login-btn">
+                                Войти в аккаунт
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="gate-register-btn">
+                                Создать аккаунт
+                            </button>
+                        </div>
+                        <p class="landing-cta-note">
+                            Доступ преподавателя выдаётся по персональной одноразовой инвайт-ссылке от администратора. Если вы уже получили ссылку — откройте её и войдите в аккаунт.
+                        </p>
+                    </div>
+
+                    <!-- ACTION AREA: LOGGED IN BUT NOT TEACHER (STUDENT / PARENT) -->
+                    <div id="gate-student" class="landing-cta-box hidden">
+                        <div class="landing-current-role">
+                            <span id="gate-role-icon">🎓</span>
+                            <span>
+                                Вы вошли как <strong id="gate-current-role-label">Ученик</strong>.
+                                Статус преподавателя активируется по одноразовой инвайт-ссылке или через администратора.
+                            </span>
+                        </div>
+                        <div id="gate-parent-hint" class="hidden" style="margin-bottom:10px;">
+                            <a href="profile.html" class="btn btn-secondary btn-sm" style="text-decoration:none;">
+                                👨‍👩‍👧 Перейти в кабинет родителя
+                            </a>
+                        </div>
+                        <div class="landing-cta-row">
+                            <a href="profile.html" class="btn btn-emerald" style="text-decoration:none;">
+                                👤 Мой профиль
+                            </a>
+                            <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">
+                                ← На главную
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="landing-hero-preview" aria-hidden="true">
+                    <div class="landing-preview-card">
+                        <div class="landing-preview-head">
+                            <span class="landing-preview-dot"></span>
+                            <span>Кабинет преподавателя</span>
+                            <span class="badge badge-teacher" style="margin-left:auto;">Онлайн</span>
+                        </div>
+                        <div class="landing-preview-metrics">
+                            <div><strong>2</strong><span>класса на старте</span></div>
+                            <div><strong>5</strong><span>учеников в классе</span></div>
+                            <div><strong>24/7</strong><span>автопроверка Д/З</span></div>
+                        </div>
+                        <ul class="landing-preview-list">
+                            <li>✓ Расписание и постоянные недельные слоты</li>
+                            <li>✓ Конструктор Д/З и контрольных точек</li>
+                            <li>✓ Учёт проведённых и оплаченных уроков</li>
+                            <li>✓ Прозрачные отчёты для родителей</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Возможности -->
+            <div class="landing-section">
+                <h2 class="landing-section-title">Что входит в кабинет преподавателя</h2>
+                <div class="landing-features-grid">
+                    <article class="landing-feature-card">
+                        <div class="landing-feature-icon">🏫</div>
+                        <h3>Классы и досье учеников</h3>
+                        <p>Объединяйте учеников в классы, отслеживайте XP, решённые задачи, класс обучения и личные заметки.</p>
+                    </article>
+                    <article class="landing-feature-card">
+                        <div class="landing-feature-icon">🛠️</div>
+                        <h3>Конструктор Д/З</h3>
+                        <p>Собирайте домашние задания и контрольные точки из тренажёров ОГЭ и банка задач за пару минут.</p>
+                    </article>
+                    <article class="landing-feature-card">
+                        <div class="landing-feature-icon">📝</div>
+                        <h3>Проверка работ</h3>
+                        <p>Удобная очередь сданных решений с мгновенными уведомлениями, комментариями и историей проверок.</p>
+                    </article>
+                    <article class="landing-feature-card">
+                        <div class="landing-feature-icon">📅</div>
+                        <h3>Расписание и шаблоны</h3>
+                        <p>Групповые и индивидуальные уроки, перенос сдвигом, повторение недельного расписания и привязка Д/З.</p>
+                    </article>
+                    <article class="landing-feature-card">
+                        <div class="landing-feature-icon">💳</div>
+                        <h3>Учёт оплат и квитанции</h3>
+                        <p>Фиксируйте стоимость, предоплату и задолженности по каждому ученику, печатайте аккуратные квитанции.</p>
+                    </article>
+                    <article class="landing-feature-card">
+                        <div class="landing-feature-icon">👨‍👩‍👧</div>
+                        <h3>Связь с родителями</h3>
+                        <p>Родители подключаются по коду ученика и видят прогресс, выполненные задания и помесячный отчёт.</p>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Тарифы -->
+            <div class="landing-section">
+                <h2 class="landing-section-title">Тарифы для преподавателей</h2>
+                <div class="landing-tariffs-grid">
+                    <div class="landing-tariff-card">
+                        <div class="landing-tariff-head">
+                            <span class="badge badge-tier-basic">По умолчанию</span>
+                            <h3>Базовый</h3>
+                        </div>
+                        <p class="landing-tariff-price">Бесплатно</p>
+                        <ul class="landing-tariff-list">
+                            <li>До <strong>2 классов</strong></li>
+                            <li>До <strong>5 учеников</strong> в одном классе</li>
+                            <li>Полный доступ к конструктору Д/З и расписанию</li>
+                            <li>Учёт оплат, квитанции и отчёты для родителей</li>
+                        </ul>
+                    </div>
+                    <div class="landing-tariff-card is-featured">
+                        <div class="landing-tariff-head">
+                            <span class="badge badge-tier-full">⭐ Без лимитов</span>
+                            <h3>Полный</h3>
+                        </div>
+                        <p class="landing-tariff-price">По согласованию</p>
+                        <ul class="landing-tariff-list">
+                            <li><strong>Неограниченное</strong> число классов</li>
+                            <li><strong>Неограниченное</strong> число учеников в классе</li>
+                            <li>Все инструменты базового тарифа</li>
+                            <li>Повышение тарифа администратором в один клик</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Как начать -->
+            <div class="landing-section">
+                <h2 class="landing-section-title">Как получить доступ</h2>
+                <div class="landing-steps-grid">
+                    <div class="landing-step-card">
+                        <span class="landing-step-num">1</span>
+                        <h3>Зарегистрируйтесь</h3>
+                        <p>Создайте обычный аккаунт на платформе — на это уйдёт меньше минуты.</p>
+                    </div>
+                    <div class="landing-step-card">
+                        <span class="landing-step-num">2</span>
+                        <h3>Получите инвайт-ссылку</h3>
+                        <p>Администратор создаст для вас персональную одноразовую ссылку с базовым или полным тарифом.</p>
+                    </div>
+                    <div class="landing-step-card">
+                        <span class="landing-step-num">3</span>
+                        <h3>Активируйте кабинет</h3>
+                        <p>Откройте ссылку, нажмите «Принять приглашение» — и сразу создавайте первый класс.</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -264,8 +408,54 @@
                 </div>
             </section>
 
-            <!-- PANE 2: ВСЕ ПОЛЬЗОВАТЕЛИ САЙТА -->
+            <!-- PANE 2: ВСЕ ПОЛЬЗОВАТЕЛИ САЙТА (ТОЛЬКО АДМИН) -->
             <section id="pane-users" class="tab-pane hidden" role="tabpanel">
+                <!-- ОДНОРАЗОВЫЕ ИНВАЙТ-ССЫЛКИ ДЛЯ УЧИТЕЛЕЙ -->
+                <div class="admin-invites-card" id="admin-invites-card">
+                    <div class="admin-invites-head">
+                        <div>
+                            <h3 class="admin-invites-title">🔗 Одноразовые инвайт-ссылки для учителей</h3>
+                            <p class="admin-invites-desc">Создайте персональную ссылку: после активации она автоматически сгорает и выдаёт роль учителя с выбранным тарифом.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-invites">🔄 Обновить</button>
+                    </div>
+                    <form id="form-create-invite" class="admin-invites-form">
+                        <select id="invite-tier-select" class="form-select" aria-label="Тариф приглашения">
+                            <option value="basic">Базовый тариф (2×5)</option>
+                            <option value="full">Полный тариф (без лимитов)</option>
+                        </select>
+                        <select id="invite-expires-select" class="form-select" aria-label="Срок действия ссылки">
+                            <option value="1">Действует 1 день</option>
+                            <option value="7" selected>Действует 7 дней</option>
+                            <option value="30">Действует 30 дней</option>
+                            <option value="never">Без ограничения срока</option>
+                        </select>
+                        <input type="text" id="invite-note-input" class="search-input admin-invite-note" placeholder="Заметка (кому ссылка, напр. Анна Иванова)" maxlength="120">
+                        <button type="submit" class="btn btn-emerald btn-sm" id="btn-create-invite">➕ Создать ссылку</button>
+                    </form>
+                    <div id="invite-created-box" class="invite-created-box hidden">
+                        <input type="text" id="invite-created-url" class="invite-created-url" readonly>
+                        <button type="button" class="btn btn-emerald btn-sm" id="btn-copy-created-invite">📋 Скопировать</button>
+                    </div>
+                    <div class="table-responsive" id="admin-invites-table-wrap" style="margin-top:12px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Тариф</th>
+                                    <th>Статус</th>
+                                    <th>Заметка</th>
+                                    <th>Срок</th>
+                                    <th>Использовал</th>
+                                    <th style="text-align:right;">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-invites-tbody">
+                                <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:1rem;">Загрузка ссылок…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div class="users-filter-card" style="background:var(--surface-card); border:1px solid var(--line); border-radius:var(--r-md); padding:1.1rem; margin-bottom:1.25rem; display:flex; flex-direction:column; gap:0.85rem;">
                     <!-- Row 1: Search, Role buttons, Counter badge, Reset -->
                     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
@@ -2107,6 +2297,6 @@
     <script src="assets/katex/katex.min.js" defer></script>
     <script src="js/math_render.js" defer></script>
     <script src="js/timezone_utils.js?v=1" defer></script>
-    <script src="js/teacher_page_logic.js?v=12" defer></script>
+    <script src="js/teacher_page_logic.js?v=13" defer></script>
 </body>
 </html>

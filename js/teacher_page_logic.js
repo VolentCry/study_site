@@ -135,8 +135,122 @@
         }
     }
 
+    function getPendingInviteToken() {
+        try {
+            const urlToken = new URLSearchParams(window.location.search).get('invite');
+            if (urlToken && urlToken.trim()) {
+                const clean = urlToken.trim();
+                sessionStorage.setItem('pending_teacher_invite', clean);
+                return clean;
+            }
+            return (sessionStorage.getItem('pending_teacher_invite') || '').trim();
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function clearPendingInviteToken() {
+        try {
+            sessionStorage.removeItem('pending_teacher_invite');
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('invite')) {
+                url.searchParams.delete('invite');
+                window.history.replaceState({}, '', url.toString());
+            }
+        } catch (e) {}
+    }
+
+    async function renderLandingInviteBanner(gate) {
+        const banner = document.getElementById('landing-invite-banner');
+        const iconEl = document.getElementById('landing-invite-icon');
+        const titleEl = document.getElementById('landing-invite-title');
+        const descEl = document.getElementById('landing-invite-desc');
+        const actionsEl = document.getElementById('landing-invite-actions');
+        if (!banner || !iconEl || !titleEl || !descEl || !actionsEl) return;
+
+        const token = getPendingInviteToken();
+        if (!token) {
+            banner.classList.add('hidden');
+            return;
+        }
+
+        banner.classList.remove('hidden', 'is-error');
+        iconEl.textContent = '✉️';
+        titleEl.textContent = 'Проверка приглашения…';
+        descEl.textContent = 'Проверяем вашу одноразовую инвайт-ссылку.';
+        actionsEl.innerHTML = '';
+
+        try {
+            const res = await fetch(`/api/teacher-invites/preview?token=${encodeURIComponent(token)}`, { cache: 'no-store' });
+            const d = await res.json();
+            if (!res.ok || !d.valid) {
+                banner.classList.add('is-error');
+                iconEl.textContent = '⚠️';
+                titleEl.textContent = 'Приглашение недоступно';
+                descEl.textContent = d.error || 'Ссылка недействительна или уже использована.';
+                actionsEl.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" id="btn-dismiss-invite">Скрыть</button>';
+                document.getElementById('btn-dismiss-invite')?.addEventListener('click', () => {
+                    clearPendingInviteToken();
+                    banner.classList.add('hidden');
+                });
+                return;
+            }
+
+            iconEl.textContent = '🎉';
+            titleEl.textContent = 'Вы приглашены стать преподавателем НЕШколы!';
+            const expText = d.expiresAt ? ` · Действует до ${formatDate(d.expiresAt)}` : '';
+            descEl.textContent = `Тариф: ${d.tierLabel || (d.tier === 'full' ? 'Полный' : 'Базовый 2×5')}${expText}`;
+
+            if (gate === 'guest') {
+                actionsEl.innerHTML = `
+                    <button type="button" class="btn btn-emerald btn-sm" id="btn-invite-login">Войти и принять</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-invite-register">Создать аккаунт</button>
+                `;
+                document.getElementById('btn-invite-login')?.addEventListener('click', () => {
+                    if (window.AuthSync) window.AuthSync.openModal('login');
+                });
+                document.getElementById('btn-invite-register')?.addEventListener('click', () => {
+                    if (window.AuthSync) window.AuthSync.openModal('register');
+                });
+            } else {
+                actionsEl.innerHTML = `<button type="button" class="btn btn-emerald btn-sm" id="btn-accept-invite">✅ Принять приглашение</button>`;
+                document.getElementById('btn-accept-invite')?.addEventListener('click', async (ev) => {
+                    const btn = ev.currentTarget;
+                    btn.disabled = true;
+                    btn.textContent = 'Активация…';
+                    try {
+                        const accRes = await fetch('/api/teacher-invites/accept', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ token })
+                        });
+                        const accData = await safeParseJsonResponse(accRes);
+                        if (!accRes.ok || !accData.success) {
+                            throw new Error(accData.error || 'Не удалось активировать приглашение.');
+                        }
+                        clearPendingInviteToken();
+                        showToast('Добро пожаловать в кабинет преподавателя!');
+                        window.location.href = '/teacher.html';
+                    } catch (err) {
+                        banner.classList.add('is-error');
+                        titleEl.textContent = 'Не удалось активировать приглашение';
+                        descEl.textContent = err.message || 'Ошибка активации.';
+                        btn.disabled = false;
+                        btn.textContent = '✅ Принять приглашение';
+                    }
+                });
+            }
+        } catch (err) {
+            banner.classList.add('is-error');
+            iconEl.textContent = '⚠️';
+            titleEl.textContent = 'Ошибка проверки приглашения';
+            descEl.textContent = 'Не удалось связаться с сервером. Попробуйте обновить страницу.';
+        }
+    }
+
     function showGate(gate, userRole = 'student') {
         document.documentElement.classList.remove('has-cached-auth');
+        document.getElementById('teacher-landing')?.classList.remove('hidden');
         document.getElementById('gate-guest').classList.toggle('hidden', gate !== 'guest');
         document.getElementById('gate-student').classList.toggle('hidden', gate !== 'student');
         document.getElementById('teacher-dashboard').classList.add('hidden');
@@ -150,6 +264,8 @@
             if (labelEl) labelEl.textContent = isParent ? 'Родитель' : 'Ученик';
             if (parentHintEl) parentHintEl.classList.toggle('hidden', !isParent);
         }
+
+        renderLandingInviteBanner(gate);
     }
 
     let adminDecorInitialized = false;
@@ -299,6 +415,8 @@
     }
 
     function showDashboard(stats, siteSettings) {
+        clearPendingInviteToken();
+        document.getElementById('teacher-landing')?.classList.add('hidden');
         document.getElementById('gate-guest').classList.add('hidden');
         document.getElementById('gate-student').classList.add('hidden');
         document.getElementById('teacher-dashboard').classList.remove('hidden');
@@ -328,6 +446,9 @@
     // --- Gate 1 Action ---
     document.getElementById('gate-login-btn')?.addEventListener('click', () => {
         if (window.AuthSync) window.AuthSync.openModal('login');
+    });
+    document.getElementById('gate-register-btn')?.addEventListener('click', () => {
+        if (window.AuthSync) window.AuthSync.openModal('register');
     });
 
     // --- Tabs Switching ---
@@ -361,7 +482,10 @@
         if (targetId === 'schedule') loadSchedule();
         if (targetId === 'constructor') loadConstructor();
         if (targetId === 'grading') loadGrading();
-        if (targetId === 'users') loadAllUsers();
+        if (targetId === 'users') {
+            loadAdminInvites();
+            loadAllUsers();
+        }
         if (targetId === 'leads') loadDiagnosticLeads();
     }
 
@@ -1284,6 +1408,159 @@
             applyUsersFiltersAndRender();
         });
     });
+
+    // --- Admin One-Time Teacher Invites ---
+    let adminInvitesBound = false;
+
+    async function copyInviteUrl(url) {
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(url);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            showToast('Ссылка скопирована в буфер обмена');
+        } catch (e) {
+            prompt('Скопируйте ссылку приглашения:', url);
+        }
+    }
+
+    function bindAdminInvitesEvents() {
+        if (adminInvitesBound) return;
+        adminInvitesBound = true;
+
+        document.getElementById('btn-refresh-invites')?.addEventListener('click', () => loadAdminInvites());
+
+        document.getElementById('btn-copy-created-invite')?.addEventListener('click', () => {
+            const url = document.getElementById('invite-created-url')?.value || '';
+            if (url) copyInviteUrl(url);
+        });
+
+        document.getElementById('form-create-invite')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentTeacher || currentTeacher.role !== 'admin') return;
+            const btn = document.getElementById('btn-create-invite');
+            const tier = document.getElementById('invite-tier-select')?.value || 'basic';
+            const expiresRaw = document.getElementById('invite-expires-select')?.value || '7';
+            const note = (document.getElementById('invite-note-input')?.value || '').trim();
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Создание…';
+            }
+            try {
+                const res = await fetch('/api/admin/teacher-invites', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tier,
+                        expiresDays: expiresRaw === 'never' ? null : parseInt(expiresRaw, 10),
+                        note
+                    })
+                });
+                const d = await safeParseJsonResponse(res);
+                if (!res.ok || !d.success) throw new Error(d.error || 'Не удалось создать ссылку');
+
+                const createdBox = document.getElementById('invite-created-box');
+                const createdInput = document.getElementById('invite-created-url');
+                if (createdInput && d.invite && d.invite.inviteUrl) {
+                    createdInput.value = d.invite.inviteUrl;
+                    createdBox?.classList.remove('hidden');
+                }
+                const noteEl = document.getElementById('invite-note-input');
+                if (noteEl) noteEl.value = '';
+                showToast('Инвайт-ссылка создана');
+                loadAdminInvites();
+            } catch (err) {
+                alert('Ошибка создания инвайт-ссылки: ' + err.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '➕ Создать ссылку';
+                }
+            }
+        });
+    }
+
+    async function loadAdminInvites() {
+        if (!currentTeacher || currentTeacher.role !== 'admin') return;
+        bindAdminInvitesEvents();
+        const tbody = document.getElementById('admin-invites-tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:1rem;">Загрузка ссылок…</td></tr>';
+        try {
+            const res = await fetch('/api/admin/teacher-invites', { cache: 'no-store' });
+            const d = await safeParseJsonResponse(res);
+            if (!res.ok || !d.success) throw new Error(d.error || 'Ошибка загрузки');
+            renderAdminInvitesTable(d.invites || []);
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--danger); padding:1rem;">${escapeHtml(err.message || 'Ошибка загрузки')}</td></tr>`;
+        }
+    }
+
+    function renderAdminInvitesTable(invites) {
+        const tbody = document.getElementById('admin-invites-tbody');
+        if (!tbody) return;
+        if (!invites.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:1rem;">Инвайт-ссылки пока не создавались.</td></tr>';
+            return;
+        }
+        const statusMap = {
+            active: { label: 'Активна', cls: 'invite-status-active' },
+            used: { label: 'Использована', cls: 'invite-status-used' },
+            expired: { label: 'Истекла', cls: 'invite-status-expired' },
+            revoked: { label: 'Отозвана', cls: 'invite-status-revoked' }
+        };
+        tbody.innerHTML = invites.map(inv => {
+            const st = statusMap[inv.status] || statusMap.active;
+            const tierBadge = inv.tier === 'full'
+                ? '<span class="badge badge-tier-full">⭐ Полный</span>'
+                : '<span class="badge badge-tier-basic">Базовый 2×5</span>';
+            const expText = inv.expiresAt ? formatDate(inv.expiresAt) : 'Без срока';
+            const usedText = inv.usedByUsername
+                ? `${escapeHtml(inv.usedByName || inv.usedByUsername)} (@${escapeHtml(inv.usedByUsername)})`
+                : '—';
+            const actionsHtml = inv.status === 'active'
+                ? `
+                    <button type="button" class="btn btn-secondary btn-sm btn-copy-invite" data-url="${escapeHtml(inv.inviteUrl)}">📋</button>
+                    <button type="button" class="btn btn-danger-outline btn-sm btn-revoke-invite" data-id="${inv.id}">Отозвать</button>
+                `
+                : '<span style="color:var(--muted); font-size:0.8rem;">—</span>';
+            return `
+                <tr>
+                    <td>${tierBadge}</td>
+                    <td><span class="badge ${st.cls}">${st.label}</span></td>
+                    <td style="font-size:0.84rem; color:var(--muted);">${escapeHtml(inv.note || '—')}</td>
+                    <td style="font-size:0.82rem; color:var(--muted); white-space:nowrap;">${escapeHtml(expText)}</td>
+                    <td style="font-size:0.82rem; color:var(--muted);">${usedText}</td>
+                    <td style="text-align:right; white-space:nowrap;">${actionsHtml}</td>
+                </tr>
+            `;
+        }).join('');
+
+        tbody.querySelectorAll('.btn-copy-invite').forEach(b => {
+            b.addEventListener('click', () => copyInviteUrl(b.getAttribute('data-url') || ''));
+        });
+        tbody.querySelectorAll('.btn-revoke-invite').forEach(b => {
+            b.addEventListener('click', async () => {
+                const id = parseInt(b.getAttribute('data-id'), 10);
+                if (!confirm('Отозвать эту инвайт-ссылку? После отзыва ею нельзя будет воспользоваться.')) return;
+                try {
+                    const res = await fetch(`/api/admin/teacher-invites/${id}`, { method: 'DELETE' });
+                    const d = await safeParseJsonResponse(res);
+                    if (!res.ok || !d.success) throw new Error(d.error || 'Не удалось отозвать');
+                    showToast('Инвайт-ссылка отозвана');
+                    loadAdminInvites();
+                } catch (err) {
+                    alert('Ошибка: ' + err.message);
+                }
+            });
+        });
+    }
 
     document.getElementById('btn-refresh-users')?.addEventListener('click', () => {
         loadAllUsers();

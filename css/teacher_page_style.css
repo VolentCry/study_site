@@ -232,8 +232,383 @@ main.shell {
 }
 
 /* --- GATE SCREENS (UNAUTHORIZED / STUDENT) --- */
-html.has-cached-auth #gate-guest {
+html.has-cached-auth #gate-guest,
+html.has-cached-auth #teacher-landing {
     display: none;
+}
+
+/* --- Teacher Landing ("Стань нашим преподавателем") --- */
+.teacher-landing {
+    max-width: 1120px;
+    margin: 2rem auto 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+}
+.landing-invite-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1.15rem 1.4rem;
+    border-radius: var(--r-lg);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.1);
+}
+.landing-invite-banner.is-error {
+    border-color: rgba(239, 68, 68, 0.45);
+    background: rgba(239, 68, 68, 0.08);
+}
+.landing-invite-main {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+    flex: 1;
+}
+.landing-invite-icon {
+    font-size: 1.75rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+.landing-invite-title {
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: var(--ink);
+    margin-bottom: 2px;
+}
+.landing-invite-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+}
+.landing-invite-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.landing-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+    gap: 2rem;
+    align-items: center;
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 2.5rem;
+}
+.landing-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #10b981;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+}
+.landing-title {
+    font-family: var(--f-display);
+    font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+    line-height: 1.12;
+    font-weight: 800;
+    margin: 0 0 0.9rem;
+    color: var(--ink);
+}
+.landing-title span {
+    color: #10b981;
+}
+.landing-lead {
+    font-size: 1.02rem;
+    line-height: 1.55;
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+    max-width: 56ch;
+}
+.landing-cta-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.landing-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.landing-cta-note {
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.45;
+}
+.landing-current-role {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    background: rgba(148, 163, 184, 0.1);
+    border: 1px solid var(--line);
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.45;
+}
+.landing-preview-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+.landing-preview-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--ink);
+}
+.landing-preview-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+}
+.landing-preview-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.landing-preview-metrics > div {
+    padding: 10px 8px;
+    border-radius: var(--r-sm);
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    text-align: center;
+}
+.landing-preview-metrics strong {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+.landing-preview-metrics span {
+    font-size: 0.72rem;
+    color: var(--muted);
+}
+.landing-preview-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.86rem;
+    color: var(--muted);
+}
+.landing-section-title {
+    font-family: var(--f-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin: 0 0 1.15rem;
+    color: var(--ink);
+}
+.landing-features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+.landing-feature-card {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 1.35rem;
+}
+.landing-feature-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.65rem;
+}
+.landing-feature-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+.landing-feature-card p {
+    margin: 0;
+    font-size: 0.87rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+.landing-tariffs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.landing-tariff-card {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 1.5rem;
+}
+.landing-tariff-card.is-featured {
+    border-color: rgba(245, 158, 11, 0.45);
+}
+.landing-tariff-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 0.5rem;
+}
+.landing-tariff-head h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+.landing-tariff-price {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #10b981;
+    margin: 0 0 1rem;
+}
+.landing-tariff-card.is-featured .landing-tariff-price {
+    color: #f59e0b;
+}
+.landing-tariff-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+.landing-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+.landing-step-card {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 1.35rem;
+}
+.landing-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.16);
+    color: #10b981;
+    font-weight: 800;
+    font-size: 0.9rem;
+    margin-bottom: 0.65rem;
+}
+.landing-step-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+.landing-step-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* --- Admin Invite Links Card --- */
+.admin-invites-card {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 1.15rem;
+    margin-bottom: 1.25rem;
+}
+.admin-invites-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+}
+.admin-invites-title {
+    margin: 0 0 4px;
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+.admin-invites-desc {
+    margin: 0;
+    font-size: 0.83rem;
+    color: var(--muted);
+}
+.admin-invites-form {
+    display: grid;
+    grid-template-columns: 200px 190px minmax(180px, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+}
+.admin-invites-form .form-select,
+.admin-invites-form .admin-invite-note {
+    height: 38px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    border-radius: var(--r-sm);
+}
+.admin-invite-note {
+    padding-left: 12px !important;
+}
+.invite-created-box {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: var(--r-sm);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.08);
+}
+.invite-created-url {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    outline: none;
+}
+.invite-status-active { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); }
+.invite-status-used { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+.invite-status-expired { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid var(--line); }
+.invite-status-revoked { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+html[data-theme="light"] .landing-tariff-card.is-featured .landing-tariff-price { color: #b45309; }
+html[data-theme="light"] .invite-status-used { color: #1d4ed8; }
+html[data-theme="light"] .invite-status-revoked { color: #b91c1c; }
+
+@media (max-width: 900px) {
+    .landing-hero { grid-template-columns: 1fr; padding: 1.75rem; }
+    .landing-features-grid, .landing-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-invites-form { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+    .landing-features-grid, .landing-tariffs-grid, .landing-steps-grid { grid-template-columns: 1fr; }
+    .admin-invites-form { grid-template-columns: 1fr; }
 }
 .gate-card {
     max-width: 520px;

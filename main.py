@@ -699,24 +699,112 @@ def api_admin_set_user_tier(user_id: int):
         return jsonify({'success': False, 'error': str(e)}), 400
 
 
+@app.route('/api/admin/teacher-invites', methods=['GET'])
+def api_admin_list_teacher_invites():
+    """Список всех одноразовых инвайт-ссылок для учителей (только администратор)."""
+    _, err = check_admin_auth()
+    if err:
+        return err
+
+    base_url = request.host_url.rstrip('/')
+    invites = db.list_teacher_invites()
+    for inv in invites:
+        inv['inviteUrl'] = f"{base_url}/teacher.html?invite={inv['token']}"
+    return jsonify({'success': True, 'invites': invites})
+
+
+@app.route('/api/admin/teacher-invites', methods=['POST'])
+def api_admin_create_teacher_invite():
+    """Создаёт одноразовую инвайт-ссылку для приглашения учителя (только администратор)."""
+    admin, err = check_admin_auth()
+    if err:
+        return err
+
+    payload = request.get_json(silent=True) or {}
+    tier = str(payload.get('tier') or 'basic').strip().lower()
+    note = str(payload.get('note') or '').strip()
+    expires_days_raw = payload.get('expiresDays', 7)
+    expires_days = None
+    if expires_days_raw not in (None, '', 0, '0', 'never'):
+        try:
+            expires_days = int(expires_days_raw)
+        except (ValueError, TypeError):
+            return jsonify({'success': False, 'error': 'Некорректный срок действия ссылки.'}), 400
+
+    try:
+        invite = db.create_teacher_invite(
+            created_by=admin['id'],
+            tier=tier,
+            note=note,
+            expires_days=expires_days
+        )
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+
+    base_url = request.host_url.rstrip('/')
+    invite['inviteUrl'] = f"{base_url}/teacher.html?invite={invite['token']}"
+    return jsonify({'success': True, 'invite': invite})
+
+
+@app.route('/api/admin/teacher-invites/<int:invite_id>', methods=['DELETE'])
+def api_admin_revoke_teacher_invite(invite_id: int):
+    """Отзывает неиспользованную инвайт-ссылку (только администратор)."""
+    _, err = check_admin_auth()
+    if err:
+        return err
+
+    ok = db.revoke_teacher_invite(invite_id)
+    if not ok:
+        return jsonify({'success': False, 'error': 'Ссылка не найдена или уже использована.'}), 404
+    return jsonify({'success': True, 'revokedId': invite_id})
+
+
+@app.route('/api/teacher-invites/preview', methods=['GET'])
+def api_teacher_invite_preview():
+    """Публичная проверка одноразовой инвайт-ссылки для страницы приглашения."""
+    if _is_rate_limited('teacher_invite_preview', _get_client_ip(), limit=30, window_sec=300):
+        return jsonify({'success': False, 'valid': False, 'error': 'Слишком много запросов. Попробуйте позже.'}), 429
+
+    token = (request.args.get('token') or '').strip()
+    preview = db.get_teacher_invite_preview(token)
+    return jsonify({'success': True, **preview})
+
+
+@app.route('/api/teacher-invites/accept', methods=['POST'])
+def api_teacher_invite_accept():
+    """Активация одноразовой инвайт-ссылки авторизованным пользователем."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'success': False, 'error': 'Сначала войдите в аккаунт или зарегистрируйтесь.'}), 401
+
+    if _is_rate_limited('teacher_invite_accept', f"{_get_client_ip()}|{user_id}", limit=10, window_sec=600):
+        return jsonify({'success': False, 'error': 'Слишком много попыток активации. Подождите 10 минут.'}), 429
+
+    payload = request.get_json(silent=True) or {}
+    token = str(payload.get('token') or '').strip()
+    try:
+        updated_user = db.accept_teacher_invite(token, int(user_id))
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+
+    session['role'] = 'teacher'
+    return jsonify({'success': True, 'user': updated_user})
+
+
 @app.route('/api/teacher/users/<int:user_id>', methods=['DELETE'])
 def api_teacher_delete_user(user_id: int):
-    """Удаление пользователя учителем/администратором."""
-    teacher, err = check_teacher_auth()
+    """Удаление пользователя (доступно только администратору)."""
+    admin, err = check_admin_auth()
     if err:
         return err
 
     # Защита от удаления своего собственного аккаунта
-    if teacher['id'] == user_id:
+    if admin['id'] == user_id:
         return jsonify({'success': False, 'error': 'Вы не можете удалить свой собственный аккаунт.'}), 400
 
     target_user = db.get_user_by_id(user_id)
     if not target_user:
         return jsonify({'success': False, 'error': 'Пользователь не найден.'}), 404
-
-    # Учитель может удалять только учеников. Администратор может удалять любых пользователей.
-    if teacher.get('role') != 'admin' and target_user.get('role') in ('teacher', 'admin'):
-        return jsonify({'success': False, 'error': 'Учитель может удалять только профили учеников.'}), 403
 
     ok = db.delete_user(user_id)
     if not ok:
