@@ -9,9 +9,12 @@
 
     // --- Theme handling ---
     const themeBtn = document.getElementById('theme-toggle-btn');
-    function applyTheme(th) {
+    function updateThemeBtnIcon(th) {
+        if (themeBtn) themeBtn.textContent = th === 'light' ? '🌙' : '☀️';
+    }
+    function applyTheme(th, sync = true) {
         if (window.StudyTheme) {
-            window.StudyTheme.set(th, true);
+            window.StudyTheme.set(th, sync);
         } else {
             document.documentElement.dataset.theme = th;
             document.documentElement.setAttribute('data-theme', th);
@@ -20,24 +23,27 @@
                 localStorage.setItem('site_theme', th);
             } catch(e) {}
         }
-        if (themeBtn) themeBtn.textContent = th === 'light' ? '🌙' : '☀️';
+        updateThemeBtnIcon(th);
     }
-    const savedTheme = window.StudyTheme ? window.StudyTheme.get() : (localStorage.getItem('profileTheme') || 'dark');
-    applyTheme(savedTheme);
+    const savedTheme = window.StudyTheme
+        ? window.StudyTheme.get()
+        : (localStorage.getItem('profileTheme') || localStorage.getItem('site_theme') || document.documentElement.dataset.theme || 'light');
+    document.documentElement.dataset.theme = savedTheme;
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeBtnIcon(savedTheme);
     if (themeBtn) {
         themeBtn.addEventListener('click', () => {
             if (window.StudyTheme) {
                 const next = window.StudyTheme.toggle(true);
-                if (themeBtn) themeBtn.textContent = next === 'light' ? '🌙' : '☀️';
+                updateThemeBtnIcon(next);
             } else {
-                const cur = document.documentElement.dataset.theme || 'dark';
+                const cur = document.documentElement.dataset.theme || 'light';
                 applyTheme(cur === 'dark' ? 'light' : 'dark');
             }
         });
     }
     window.addEventListener('study-theme-changed', (e) => {
-        const th = e.detail;
-        if (themeBtn) themeBtn.textContent = th === 'light' ? '🌙' : '☀️';
+        updateThemeBtnIcon(e.detail);
     });
 
     // --- Initialize Dashboard ---
