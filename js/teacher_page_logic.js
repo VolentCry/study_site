@@ -257,19 +257,8 @@
     function showGate(gate, userRole = 'student') {
         document.documentElement.classList.remove('has-cached-auth');
         document.getElementById('teacher-landing')?.classList.remove('hidden');
-        document.getElementById('gate-guest').classList.toggle('hidden', gate !== 'guest');
-        document.getElementById('gate-student').classList.toggle('hidden', gate !== 'student');
-        document.getElementById('teacher-dashboard').classList.add('hidden');
-
-        if (gate === 'student') {
-            const isParent = userRole === 'parent';
-            const iconEl = document.getElementById('gate-role-icon');
-            const labelEl = document.getElementById('gate-current-role-label');
-            const parentHintEl = document.getElementById('gate-parent-hint');
-            if (iconEl) iconEl.textContent = isParent ? '👨‍👩‍👧' : '🎓';
-            if (labelEl) labelEl.textContent = isParent ? 'Родитель' : 'Ученик';
-            if (parentHintEl) parentHintEl.classList.toggle('hidden', !isParent);
-        }
+        document.getElementById('gate-guest')?.classList.toggle('hidden', gate !== 'guest');
+        document.getElementById('teacher-dashboard')?.classList.add('hidden');
 
         renderLandingInviteBanner(gate);
     }
@@ -423,9 +412,8 @@
     function showDashboard(stats, siteSettings) {
         clearPendingInviteToken();
         document.getElementById('teacher-landing')?.classList.add('hidden');
-        document.getElementById('gate-guest').classList.add('hidden');
-        document.getElementById('gate-student').classList.add('hidden');
-        document.getElementById('teacher-dashboard').classList.remove('hidden');
+        document.getElementById('gate-guest')?.classList.add('hidden');
+        document.getElementById('teacher-dashboard')?.classList.remove('hidden');
 
         if (currentTeacher) {
             const greet = document.getElementById('teacher-greeting');
