@@ -5335,28 +5335,61 @@ initLevelProgressModal();
    ЧАСОВОЙ ПОЯС ПОЛЬЗОВАТЕЛЯ В ПРОФИЛЕ
    ========================================================================== */
 (function () {
-    document.addEventListener('DOMContentLoaded', async () => {
+    document.addEventListener('DOMContentLoaded', () => {
         if (!window.StudyTZ) return;
         const sel = document.getElementById('profile-tz-select');
         const status = document.getElementById('profile-tz-status');
-        let savedTz = null;
-        try {
-            const res = await fetch('/api/user/timezone', { credentials: 'same-origin', cache: 'no-store' });
-            const d = await res.json().catch(() => ({}));
-            if (res.ok && d.success && d.tzOffsetMin !== null && d.tzOffsetMin !== undefined) {
-                savedTz = Number(d.tzOffsetMin);
-                window.__viewerTzOffsetMin = savedTz;
-            } else {
+        window.__viewerTzOffsetMin = window.StudyTZ.getBrowserOffsetMin();
+        if (sel) {
+            sel.innerHTML = window.StudyTZ.buildSelectOptionsHtml('', true);
+        }
+
+        let loadedForUserId = null;
+        async function loadUserTimezone(user) {
+            if (!user || !user.id || loadedForUserId === user.id) return;
+            loadedForUserId = user.id;
+            let savedTz = null;
+            try {
+                const res = await fetch('/api/user/timezone', { credentials: 'same-origin', cache: 'no-store' });
+                const d = await res.json().catch(() => ({}));
+                if (res.ok && d.success && d.tzOffsetMin !== null && d.tzOffsetMin !== undefined) {
+                    savedTz = Number(d.tzOffsetMin);
+                    window.__viewerTzOffsetMin = savedTz;
+                } else {
+                    window.__viewerTzOffsetMin = window.StudyTZ.getBrowserOffsetMin();
+                }
+            } catch (e) {
                 window.__viewerTzOffsetMin = window.StudyTZ.getBrowserOffsetMin();
             }
-        } catch (e) {
-            window.__viewerTzOffsetMin = window.StudyTZ.getBrowserOffsetMin();
+            if (sel) {
+                sel.innerHTML = window.StudyTZ.buildSelectOptionsHtml(savedTz !== null ? savedTz : '', true);
+            }
         }
+
+        // Не вызываем /api/user/timezone без активной сессии, чтобы не генерировать 401 у гостей
+        const initialUser = (window.AuthSync && typeof window.AuthSync.getUser === 'function')
+            ? window.AuthSync.getUser()
+            : null;
+        if (initialUser) {
+            loadUserTimezone(initialUser);
+        }
+        window.addEventListener('study-auth-changed', (e) => {
+            const u = e && e.detail;
+            if (u && u.id) {
+                loadUserTimezone(u);
+            } else {
+                loadedForUserId = null;
+                window.__viewerTzOffsetMin = window.StudyTZ.getBrowserOffsetMin();
+            }
+        });
+
         if (!sel) return;
-        sel.innerHTML = window.StudyTZ.buildSelectOptionsHtml(savedTz !== null ? savedTz : '', true);
         sel.addEventListener('change', async () => {
             const rawVal = sel.value === '' ? null : Number(sel.value);
             window.__viewerTzOffsetMin = rawVal !== null ? rawVal : window.StudyTZ.getBrowserOffsetMin();
+            if (!window.AuthSync || typeof window.AuthSync.isAuthorized !== 'function' || !window.AuthSync.isAuthorized()) {
+                return;
+            }
             try {
                 const res = await fetch('/api/user/timezone', {
                     method: 'POST',

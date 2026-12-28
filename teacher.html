@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+    <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.dataset.theme=t;if(localStorage.getItem('study_active_user_id')){document.documentElement.classList.add('has-cached-auth');}}catch(e){}})();</script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Панель учителя · НЕШкола</title>
@@ -13,8 +13,11 @@
     <link rel="preload" as="style" href="css/teacher_page_style.css?v=8">
     <link rel="stylesheet" href="assets/fonts/fonts.css">
     <link rel="stylesheet" href="assets/katex/katex.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="assets/katex/katex.min.css"></noscript>
-    <link rel="stylesheet" href="css/methodical_plan.css?v=4">
+    <link rel="stylesheet" href="css/methodical_plan.css?v=4" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="assets/katex/katex.min.css">
+        <link rel="stylesheet" href="css/methodical_plan.css?v=4">
+    </noscript>
     <link rel="stylesheet" href="css/teacher_page_style.css?v=8">
     <link rel="canonical" href="https://my-neshkola.ru/teacher.html">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23B993D6%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
@@ -59,7 +62,7 @@
     <main id="main" class="shell">
 
         <!-- GATE 1: GUEST USER (NOT LOGGED IN) -->
-        <section id="gate-guest" class="gate-card hidden">
+        <section id="gate-guest" class="gate-card">
             <div class="gate-icon">🔐</div>
             <h2 class="gate-title">Вход для преподавателей</h2>
             <p class="gate-desc">

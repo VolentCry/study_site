@@ -134,7 +134,14 @@
         <a href="${smart.url}" style="align-self:flex-start;padding:8px 16px;border-radius:10px;background:#263f61;color:#fff;font-weight:700;font-size:0.86rem;text-decoration:none;">Закрыть пробел →</a>
       </div>
     `;
-    grid.parentNode.insertBefore(card, grid);
+    const slot = document.getElementById('daily-streak-slot');
+    if (slot) {
+      card.style.marginBottom = '0';
+      slot.innerHTML = '';
+      slot.appendChild(card);
+    } else {
+      grid.parentNode.insertBefore(card, grid);
+    }
   }
 
   root.DailyStreak = { getState, recordProgress, mountProfileWidget };
