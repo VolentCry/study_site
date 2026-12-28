@@ -407,6 +407,22 @@
                 ? `Достигнут лимит базового тарифа (${tariff.maxClasses} класса). Обратитесь к администратору для перехода на полный тариф.`
                 : '';
         }
+
+        const proLocked = !tariff.isUnlimited;
+        const tplBtn = document.getElementById('btn-open-apply-template');
+        if (tplBtn) {
+            tplBtn.classList.toggle('btn-limit-reached', proLocked);
+            tplBtn.title = proLocked
+                ? 'Автозаполнение расписания доступно только на полном тарифе.'
+                : '';
+        }
+        const shiftBtn = document.getElementById('btn-open-shift-schedule');
+        if (shiftBtn) {
+            shiftBtn.classList.toggle('btn-limit-reached', proLocked);
+            shiftBtn.title = proLocked
+                ? 'Сдвиг расписания доступен только на полном тарифе.'
+                : '';
+        }
     }
 
     function showDashboard(stats, siteSettings) {
@@ -3124,7 +3140,13 @@
     }
 
     if (btnOpenApplyTemplate) {
-        btnOpenApplyTemplate.addEventListener('click', openApplyTemplateModal);
+        btnOpenApplyTemplate.addEventListener('click', () => {
+            if (!getCurrentTariff().isUnlimited) {
+                alert('Функция «Автозаполнение расписания» доступна только на полном тарифе. Для перехода обратитесь к администратору.');
+                return;
+            }
+            openApplyTemplateModal();
+        });
     }
 
     // =========================================================================
@@ -3427,7 +3449,13 @@
     }
 
     if (btnOpenShiftSchedule) {
-        btnOpenShiftSchedule.addEventListener('click', openShiftScheduleModal);
+        btnOpenShiftSchedule.addEventListener('click', () => {
+            if (!getCurrentTariff().isUnlimited) {
+                alert('Функция «Сдвиг расписания» доступна только на полном тарифе. Для перехода обратитесь к администратору.');
+                return;
+            }
+            openShiftScheduleModal();
+        });
     }
 
 
@@ -3562,6 +3590,11 @@
 
     async function updateLessonMethodicalPlanTopics() {
         if (!lessonPlanTopicGroup || !lessonPlanTopicSelect) return;
+        if (!getCurrentTariff().isUnlimited) {
+            lessonPlanTopicGroup.style.display = 'none';
+            lessonPlanTopicSelect.innerHTML = '<option value="">-- Выберите тему из методического плана --</option>';
+            return;
+        }
         const studentIdVal = lessonTargetStudent ? lessonTargetStudent.value : '';
         if (!studentIdVal) {
             lessonPlanTopicGroup.style.display = 'none';

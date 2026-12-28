@@ -999,12 +999,29 @@ def api_teacher_list_recurring_schedules():
     return jsonify({'success': True, 'schedules': schedules})
 
 
+def require_full_teacher_tier(user, feature_label: str):
+    """Возвращает HTTP 403, если пользователь — учитель на базовом тарифе."""
+    if user.get('role') == 'admin':
+        return None
+    tariff = db.get_teacher_tariff(user)
+    if tariff.get('isUnlimited'):
+        return None
+    return jsonify({
+        'success': False,
+        'code': 'FULL_TARIFF_REQUIRED',
+        'error': f'Функция «{feature_label}» доступна только на полном тарифе. Для перехода обратитесь к администратору.'
+    }), 403
+
+
 @app.route('/api/teacher/recurring-schedules/apply', methods=['POST'])
 def api_teacher_apply_recurring_schedule():
     """Вставляет занятия по постоянному шаблону ученика на неделю или на месяц."""
     teacher, err = check_teacher_auth()
     if err:
         return err
+    tier_err = require_full_teacher_tier(teacher, 'Автозаполнение расписания')
+    if tier_err:
+        return tier_err
 
     data = request.get_json(silent=True) or {}
     student_id_raw = data.get('studentId') or data.get('student_id')
@@ -1038,6 +1055,9 @@ def api_teacher_shift_schedule():
     teacher, err = check_teacher_auth()
     if err:
         return err
+    tier_err = require_full_teacher_tier(teacher, 'Сдвиг расписания')
+    if tier_err:
+        return tier_err
 
     data = request.get_json(silent=True) or {}
     student_id_raw = data.get('studentId') or data.get('student_id')
