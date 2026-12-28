@@ -84,8 +84,12 @@
       elSolved.textContent = st.totalSolved || 0;
       elStreak.textContent = st.currentStreak || 0;
       elBest.textContent = st.maxStreak || 0;
-      const r = window.TrainerTracker.getRank(TRAINER_ID, st.maxStreak || 0);
-      elRank.textContent = r ? r.title : 'Новичок';
+      const r = typeof window.TrainerTracker.getRank === 'function'
+        ? window.TrainerTracker.getRank(TRAINER_ID, st.maxStreak || 0)
+        : (typeof window.TrainerTracker.getRankForStreak === 'function'
+            ? window.TrainerTracker.getRankForStreak(TRAINER_ID, st.maxStreak || 0)
+            : null);
+      elRank.textContent = typeof r === 'string' ? (r || 'Новичок') : (r && r.title ? r.title : 'Новичок');
     }
 
     function applyMode() {

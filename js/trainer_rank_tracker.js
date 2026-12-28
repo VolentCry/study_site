@@ -461,6 +461,222 @@
             ]
         },
         {
+            id: 'phys_oge_task_4',
+            name: 'ОГЭ Физика · Задание №4 (текст с пропусками)',
+            shortName: 'ОГЭ Физика №4',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_4_trainer.html',
+            profileUrl: 'pages/physics/oge_task_4_trainer.html',
+            icon: '📝',
+            description: '24 текста с 4 пропусками (АБВГ) из списка терминов по механике, теплоте, электричеству и оптике.',
+            rankTiers: [
+                { min: 25, title: 'Мастер текстов ОГЭ 👑' },
+                { min: 14, title: 'Эксперт явлений 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_6',
+            name: 'ОГЭ Физика · Задание №6 (механика: расчёты и графики)',
+            shortName: 'ОГЭ Физика №6',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_6_trainer.html',
+            profileUrl: 'pages/physics/oge_task_6_trainer.html',
+            icon: '📐',
+            description: 'Расчётные задачи по механике: графики v(t) и x(t), законы Ньютона, трение, Гук, рычаг и сила Архимеда.',
+            rankTiers: [
+                { min: 25, title: 'Мастер механики 👑' },
+                { min: 14, title: 'Инженер-механик 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_7',
+            name: 'ОГЭ Физика · Задание №7 (импульс, энергия, колебания)',
+            shortName: 'ОГЭ Физика №7',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_7_trainer.html',
+            profileUrl: 'pages/physics/oge_task_7_trainer.html',
+            icon: '🌊',
+            description: 'Законы сохранения импульса и энергии, КПД, мощность, графики колебаний x(t) и звуковые волны.',
+            rankTiers: [
+                { min: 25, title: 'Мастер законов сохранения 👑' },
+                { min: 14, title: 'Исследователь волн 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_8',
+            name: 'ОГЭ Физика · Задание №8 (тепловые явления)',
+            shortName: 'ОГЭ Физика №8',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_8_trainer.html',
+            profileUrl: 'pages/physics/oge_task_8_trainer.html',
+            icon: '🌡️',
+            description: 'Графики нагревания и плавления, конденсация, сгорание топлива с КПД, тепловой баланс и влажность.',
+            rankTiers: [
+                { min: 25, title: 'Мастер термодинамики 👑' },
+                { min: 14, title: 'Теплофизик 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_9',
+            name: 'ОГЭ Физика · Задание №9 (электрические цепи)',
+            shortName: 'ОГЭ Физика №9',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_9_trainer.html',
+            profileUrl: 'pages/physics/oge_task_9_trainer.html',
+            icon: '⚡',
+            description: 'Графики ВАХ I(U), последовательное, параллельное и смешанное соединение, R = ρl/S, работа и мощность тока.',
+            rankTiers: [
+                { min: 25, title: 'Мастер электрических цепей 👑' },
+                { min: 14, title: 'Электротехник 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_10',
+            name: 'ОГЭ Физика · Задание №10 (оптика и электромагнетизм)',
+            shortName: 'ОГЭ Физика №10',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_10_trainer.html',
+            profileUrl: 'pages/physics/oge_task_10_trainer.html',
+            icon: '🔎',
+            description: 'Отражение света, плоские зеркала, формула тонкой линзы, электромагнитные волны и сила Ампера.',
+            rankTiers: [
+                { min: 25, title: 'Мастер оптики 👑' },
+                { min: 14, title: 'Специалист ЭМ-полей 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_11',
+            name: 'ОГЭ Физика · Задание №11 (ядерная и квантовая физика)',
+            shortName: 'ОГЭ Физика №11',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_11_trainer.html',
+            profileUrl: 'pages/physics/oge_task_11_trainer.html',
+            icon: '☢️',
+            description: 'Состав атомных ядер, α- и β-распад, ядерные реакции и графики периода полураспада.',
+            rankTiers: [
+                { min: 25, title: 'Физик-ядерщик 👑' },
+                { min: 14, title: 'Исследователь атома 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_12',
+            name: 'ОГЭ Физика · Задание №12 (изменение величин: механика и теплота)',
+            shortName: 'ОГЭ Физика №12',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_12_trainer.html',
+            profileUrl: 'pages/physics/oge_task_12_trainer.html',
+            icon: '↕️',
+            description: '22 задачи на характер изменения величин (1/2/3) в механических, гидростатических и тепловых процессах.',
+            rankTiers: [
+                { min: 25, title: 'Аналитик процессов 👑' },
+                { min: 14, title: 'Эксперт зависимостей 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_13',
+            name: 'ОГЭ Физика · Задание №13 (изменение величин: цепи, оптика, ядро)',
+            shortName: 'ОГЭ Физика №13',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_13_trainer.html',
+            profileUrl: 'pages/physics/oge_task_13_trainer.html',
+            icon: '🔄',
+            description: '20 задач на изменение величин (1/2/3): цепи с реостатом и ключами, оптика, радиоволны и распады ядер.',
+            rankTiers: [
+                { min: 25, title: 'Мастер анализа цепей 👑' },
+                { min: 14, title: 'Эксперт оптики и поля 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_14',
+            name: 'ОГЭ Физика · Задание №14 (графики и таблицы)',
+            shortName: 'ОГЭ Физика №14',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_14_trainer.html',
+            profileUrl: 'pages/physics/oge_task_14_trainer.html',
+            icon: '📈',
+            description: 'Выбор двух верных утверждений из пяти по графикам движения, нагревания, ВАХ, колебаний и справочным таблицам.',
+            rankTiers: [
+                { min: 20, title: 'Мастер графиков 👑' },
+                { min: 12, title: 'Аналитик данных 💎' },
+                { min: 5,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_15',
+            name: 'ОГЭ Физика · Задание №15 (измерения и погрешность)',
+            shortName: 'ОГЭ Физика №15',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_15_trainer.html',
+            profileUrl: 'pages/physics/oge_task_15_trainer.html',
+            icon: '📏',
+            description: 'Цена деления, показания амперметра, вольтметра, термометра, динамометра и мензурки с учётом погрешности.',
+            rankTiers: [
+                { min: 25, title: 'Метролог-профи 👑' },
+                { min: 14, title: 'Мастер измерений 💎' },
+                { min: 6,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
+            id: 'phys_oge_task_16',
+            name: 'ОГЭ Физика · Задание №16 (анализ экспериментов)',
+            shortName: 'ОГЭ Физика №16',
+            subject: 'Физика',
+            category: 'ОГЭ',
+            classNum: '9 класс',
+            url: '../pages/physics/oge_task_16_trainer.html',
+            profileUrl: 'pages/physics/oge_task_16_trainer.html',
+            icon: '🧪',
+            description: 'Выбор двух выводов из пяти, строго подтверждённых результатами проведённых лабораторных опытов.',
+            rankTiers: [
+                { min: 20, title: 'Экспериментатор-мастер 👑' },
+                { min: 12, title: 'Исследователь 💎' },
+                { min: 5,  title: 'Практик 🥇' },
+                { min: 1,  title: 'Начинающий 🥉' }
+            ]
+        },
+        {
             id: 'divisors_advanced_5',
             name: 'Делители, разложение и решето Эратосфена (5 класс)',
             shortName: 'Делители (повыш.)',
@@ -1588,15 +1804,15 @@
                 else if (path.includes('oge_task_24_trainer')) trainerId = 'oge_task_24';
                 else if (path.includes('oge_task_25_trainer')) trainerId = 'oge_task_25';
                 else if (path.includes('inf_oge_task_14_trainer')) trainerId = 'inf_oge_task_14';
+                else if (path.includes('physics') && /oge_task_(\d+)_trainer/.test(path)) {
+                    const m = path.match(/oge_task_(\d+)_trainer/);
+                    if (m) trainerId = `phys_oge_task_${m[1]}`;
+                }
                 else if (path.includes('oge_calc_trainer')) trainerId = 'phys_oge_calc';
                 else if (path.includes('trig_10_11_trainer')) trainerId = 'trig_10_11_trainer';
                 else if (path.includes('log_exp_10_11_trainer')) trainerId = 'log_exp_10_11_trainer';
                 else if (path.includes('derivative_10_11_trainer')) trainerId = 'derivative_10_11_trainer';
                 else if (path.includes('stereometry_10_11_trainer')) trainerId = 'stereometry_10_11_trainer';
-                else if (path.includes('oge_task_2_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_2';
-                else if (path.includes('oge_task_1_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_1';
-                else if (path.includes('oge_task_3_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_3';
-                else if (path.includes('oge_task_5_trainer') && path.includes('physics')) trainerId = 'phys_oge_task_5';
 
                 if (!trainerId) return;
 

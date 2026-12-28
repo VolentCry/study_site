@@ -4820,6 +4820,18 @@
             'js/oge_task_23_trainer.js',
             'js/phys_oge_task_1_trainer.js',
             'js/phys_oge_task_2_trainer.js',
+            'js/phys_oge_task_4_trainer.js',
+            'js/phys_oge_task_6_trainer.js',
+            'js/phys_oge_task_7_trainer.js',
+            'js/phys_oge_task_8_trainer.js',
+            'js/phys_oge_task_9_trainer.js',
+            'js/phys_oge_task_10_trainer.js',
+            'js/phys_oge_task_11_trainer.js',
+            'js/phys_oge_task_12_trainer.js',
+            'js/phys_oge_task_13_trainer.js',
+            'js/phys_oge_task_14_trainer.js',
+            'js/phys_oge_task_15_trainer.js',
+            'js/phys_oge_task_16_trainer.js',
             'js/inf_oge_task_1_trainer.js',
             'js/inf_oge_task_2_trainer.js',
             'js/inf_oge_task_3_trainer.js',
@@ -5121,6 +5133,16 @@
         } else if (type === 'phys_oge2_all' && window.PhysOgeTask2Trainer) {
             const rawTask = window.PhysOgeTask2Trainer.generateTask('all');
             if (rawTask) t = createPhysicsOgeHomeworkTask(rawTask, 2, window.PhysOgeTask2Trainer.shuffle);
+        } else if (/^phys_oge(\d+)_all$/.test(type)) {
+            const m = type.match(/^phys_oge(\d+)_all$/);
+            const num = m ? Number(m[1]) : 0;
+            const engine = window[`PhysOgeTask${num}Trainer`];
+            if (engine && typeof engine.generateTask === 'function') {
+                t = engine.generateTask('mixed_all');
+                if (t && [4, 12, 13, 14, 15, 16].includes(num)) {
+                    t.forceChoice = true;
+                }
+            }
         } else if (type.startsWith('oge1_5_')) {
             if (window.OgeTask1_5Trainer) {
                 const catMap = {
