@@ -439,37 +439,6 @@ def api_update_user_profile():
 # API МАРШРУТЫ: АДМИН-ПАНЕЛЬ УЧИТЕЛЯ (КЛАССЫ, ДОСЬЕ, ЛЕНТА ЗАДАНИЙ)
 # ============================================================================
 
-@app.route('/api/teacher/become', methods=['POST'])
-def api_teacher_become():
-    """Активация статуса учителя по секретному коду."""
-    user_id = session.get('user_id')
-    if not user_id:
-        return jsonify({'success': False, 'error': 'Требуется авторизация.'}), 401
-
-    payload = request.get_json(silent=True) or {}
-    code = str(payload.get('teacherCode', '')).strip()
-    if _is_rate_limited('teacher_become', f"{_get_client_ip()}|{user_id}", limit=6, window_sec=900):
-        return jsonify({'success': False, 'error': 'Слишком много попыток ввода кода. Подождите 15 минут.'}), 429
-    if not db.verify_teacher_code(code):
-        return jsonify({'success': False, 'error': 'Неверный код доступа учителя.'}), 400
-
-    db.set_user_role(user_id, 'teacher')
-    session['role'] = 'teacher'
-    user = db.get_user_by_id(user_id)
-    tariff = db.get_teacher_tariff(user)
-    return jsonify({
-        'success': True,
-        'user': {
-            'id': user['id'],
-            'username': user['username'],
-            'displayName': user['display_name'],
-            'role': 'teacher',
-            'teacherTier': tariff['tier'],
-            'tariff': tariff
-        }
-    })
-
-
 @app.route('/api/site-settings', methods=['GET'])
 def api_get_site_settings():
     """Публичные настройки оформления сайта (включён ли новогодний декор)."""

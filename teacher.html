@@ -76,22 +76,23 @@
         <!-- GATE 2: LOGGED IN BUT NOT TEACHER (STUDENT / PARENT) -->
         <section id="gate-student" class="gate-card hidden">
             <div class="gate-icon" id="gate-role-icon">🎓</div>
-            <h2 class="gate-title" id="gate-role-title">Активация статуса учителя</h2>
+            <h2 class="gate-title" id="gate-role-title">Доступ только для преподавателей</h2>
             <p class="gate-desc" id="gate-role-desc">
-                Ваш текущий аккаунт зарегистрирован со статусом <strong id="gate-current-role-label">Ученик</strong>. Если вы преподаватель, введите секретный код доступа школы для активации панели управления:
+                Ваш текущий аккаунт зарегистрирован со статусом <strong id="gate-current-role-label">Ученик</strong>. Панель преподавателя недоступна для этой роли — статус учителя назначает только администратор платформы.
             </p>
             <div id="gate-parent-hint" class="hidden" style="margin-bottom:12px;">
                 <a href="profile.html" class="btn btn-secondary" style="width:100%; justify-content:center; text-decoration:none;">
                     👨‍👩‍👧 Перейти в кабинет родителя
                 </a>
             </div>
-            <form id="become-teacher-form" class="gate-input-group">
-                <input type="password" id="teacher-code-input" class="gate-input" placeholder="Секретный код доступа" required autocomplete="current-password" spellcheck="false">
-                <button type="submit" class="btn btn-emerald" id="become-teacher-submit-btn">
-                    Активировать статус учителя
-                </button>
-            </form>
-            <div id="gate-code-error" class="badge-wrong hidden" style="padding: 8px 12px; border-radius: var(--r-sm); margin-top: 10px;"></div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+                <a href="profile.html" class="btn btn-emerald" style="width:100%; justify-content:center; text-decoration:none;">
+                    👤 Перейти в мой профиль
+                </a>
+                <a href="index.html" class="btn btn-secondary" style="width:100%; justify-content:center; text-decoration:none;">
+                    ← На главную
+                </a>
+            </div>
         </section>
 
         <!-- MAIN TEACHER DASHBOARD (WHEN AUTHORIZED) -->
@@ -2097,11 +2098,11 @@
     </div>
 
     <!-- SCRIPTS (Core only; trainer/bank engines lazy-loaded on demand) -->
-    <script src="js/auth_sync.js?v=1.1" defer></script>
+    <script src="js/auth_sync.js?v=1.2" defer></script>
     <script src="js/methodical_plan.js?v=4" defer></script>
     <script src="assets/katex/katex.min.js" defer></script>
     <script src="js/math_render.js" defer></script>
     <script src="js/timezone_utils.js?v=1" defer></script>
-    <script src="js/teacher_page_logic.js?v=10" defer></script>
+    <script src="js/teacher_page_logic.js?v=11" defer></script>
 </body>
 </html>

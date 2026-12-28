@@ -9,7 +9,6 @@ import re
 import json
 import calendar
 import sqlite3
-import hmac
 import random
 import string
 from collections import Counter
@@ -166,15 +165,6 @@ load_env_file()
 USERNAME_REGEX = re.compile(r'^[a-zA-Zа-яА-ЯёЁ0-9_\-]{3,30}$')
 # Запрещённые символы в отображаемом имени (HTML-теги и управляющие символы)
 DISPLAY_NAME_FORBIDDEN_RE = re.compile(r'[<>\x00-\x1f\x7f]')
-
-
-def get_teacher_access_code() -> str:
-    """
-    Возвращает секретный код учителя из переменной окружения TEACHER_CODE.
-    Если переменная не задана, возвращает пустую строку (активация по коду отключена).
-    В кодовой базе дефолтный код отсутствует во избежание утечки прав.
-    """
-    return os.environ.get('TEACHER_CODE', '').strip()
 
 
 def get_db_connection() -> sqlite3.Connection:
@@ -668,20 +658,6 @@ def validate_password(password: str) -> Tuple[bool, str]:
     if len(password) > 128:
         return False, "Пароль слишком длинный (максимум 128 символов)."
     return True, ""
-
-
-def verify_teacher_code(code: str) -> bool:
-    """
-    Проверяет секретный код для активации роли учителя.
-    Если переменная TEACHER_CODE не задана в окружении, функция всегда возвращает False.
-    Для защиты от timing attacks используется hmac.compare_digest.
-    """
-    if not code:
-        return False
-    expected = get_teacher_access_code()
-    if not expected:
-        return False
-    return hmac.compare_digest(code.strip().upper(), expected.upper())
 
 
 def create_user(

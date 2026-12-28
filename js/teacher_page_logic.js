@@ -318,27 +318,6 @@
         if (window.AuthSync) window.AuthSync.openModal('login');
     });
 
-    // --- Gate 2 Action (Become Teacher via Code) ---
-    document.getElementById('become-teacher-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const code = document.getElementById('teacher-code-input').value.trim();
-        const errBox = document.getElementById('gate-code-error');
-        errBox.classList.add('hidden');
-        try {
-            const res = await fetch('/api/teacher/become', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ teacherCode: code })
-            });
-            const d = await res.json();
-            if (!res.ok) throw new Error(d.error || 'Неверный код доступа');
-            window.location.reload();
-        } catch(err) {
-            errBox.textContent = err.message;
-            errBox.classList.remove('hidden');
-        }
-    });
-
     // --- Tabs Switching ---
     const tabBtns = [
         { id: 'classes', btn: document.getElementById('tab-btn-classes'), pane: document.getElementById('pane-classes') },

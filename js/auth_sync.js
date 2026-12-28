@@ -1912,11 +1912,7 @@
                     <a href="/teacher.html" class="settings-btn" style="text-decoration:none; text-align:center; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff !important; box-shadow:0 4px 14px rgba(16,185,129,0.35);">
                         🎓 Панель учителя (Классы)
                     </a>
-                    ` : `
-                    <button type="button" id="quick-become-teacher-btn" class="settings-btn" style="background:rgba(255,255,255,0.06); color:var(--muted); font-size:0.82rem; border:1px dashed var(--line);">
-                        🎓 Войти как учитель
-                    </button>
-                    `}
+                    ` : ''}
                     <button type="button" id="quick-sync-btn" class="settings-btn settings-btn-accent">
                         Синхронизировать сейчас
                     </button>
@@ -1942,30 +1938,6 @@
                 btn.textContent = 'Синхронизировать сейчас';
             }
         });
-        const becomeTeacherBtn = dialog.querySelector('#quick-become-teacher-btn');
-        if (becomeTeacherBtn) {
-            becomeTeacherBtn.addEventListener('click', async () => {
-                const code = prompt('Введите секретный код доступа преподавателя:');
-                if (!code) return;
-                try {
-                    const res = await fetch('/api/teacher/become', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ teacherCode: code })
-                    });
-                    const d = await res.json();
-                    if (!res.ok) throw new Error(d.error || 'Ошибка активации');
-                    if (currentUser) currentUser.role = 'teacher';
-                    updateUIForAuthState();
-                    dialog.close();
-                    showToast('Статус учителя успешно активирован!', 'success');
-                    window.location.href = '/teacher.html';
-                } catch(e) {
-                    alert(e.message);
-                }
-            });
-        }
-
         dialog.querySelector('#quick-logout-btn').addEventListener('click', async () => {
             if (confirm('Вы уверены, что хотите выйти из аккаунта?')) {
                 dialog.close();
