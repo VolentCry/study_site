@@ -2113,14 +2113,27 @@
     };
 
     // Universal Observatory page transitions
+    // Register immediately (before DOMContentLoaded) so pagereveal/pageswap aborted transitions never throw pageerror
+    function swallowAbortedViewTransition(e) {
+        try {
+            const vt = e && e.viewTransition;
+            if (!vt) return;
+            if (vt.ready && typeof vt.ready.catch === 'function') vt.ready.catch(() => {});
+            if (vt.finished && typeof vt.finished.catch === 'function') vt.finished.catch(() => {});
+            if (vt.updateCallbackDone && typeof vt.updateCallbackDone.catch === 'function') vt.updateCallbackDone.catch(() => {});
+        } catch (_) {}
+    }
+    window.addEventListener('pageswap', swallowAbortedViewTransition);
+    window.addEventListener('pagereveal', swallowAbortedViewTransition);
+    window.addEventListener('unhandledrejection', (e) => {
+        const msg = e && e.reason ? String(e.reason.message || e.reason) : '';
+        if (/ViewTransition|Transition was aborted/i.test(msg)) {
+            e.preventDefault();
+        }
+    });
+
     function initPageTransitions() {
         try {
-            if (!document.getElementById('neshkola-vt-style')) {
-                const st = document.createElement('style');
-                st.id = 'neshkola-vt-style';
-                st.textContent = '@view-transition{navigation:auto;}@keyframes neshkola-vt-out{from{opacity:1;transform:translateY(0) scale(1);filter:blur(0);}to{opacity:0;transform:translateY(-10px) scale(0.985);filter:blur(4px);}}@keyframes neshkola-vt-in{from{opacity:0;transform:translateY(14px) scale(1.01);filter:blur(4px);}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0);}}::view-transition-old(root){animation:neshkola-vt-out 0.26s cubic-bezier(0.22,1,0.36,1) both;}::view-transition-new(root){animation:neshkola-vt-in 0.36s cubic-bezier(0.22,1,0.36,1) both;}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;}}';
-                (document.head || document.documentElement).appendChild(st);
-            }
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduced || 'onpagereveal' in window) return;
 

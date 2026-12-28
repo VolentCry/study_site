@@ -6763,8 +6763,11 @@ dialog::backdrop {
     color: #ffffff;
     box-shadow: 0 2px 10px var(--accent-glow);
 }
-.hw-btn-primary:hover {
-    filter: brightness(1.1);
+.hw-btn-primary:hover,
+.lesson-hero-action .hw-action-btn.hw-btn-primary:hover {
+    background: #5b38f5;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(109, 74, 255, 0.36);
 }
 .hw-btn-secondary {
     background: var(--surface-card);
@@ -8452,13 +8455,13 @@ body {
     border: 1px solid transparent;
     text-align: left;
     touch-action: manipulation;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .profile-sidebar .profile-tab-btn:hover {
     color: var(--ink);
     background: var(--surface-hover);
-    transform: none;
+    transform: translateX(3px);
 }
 
 .profile-sidebar .profile-tab-btn.active {
@@ -8469,9 +8472,10 @@ body {
     font-weight: 700;
 }
 .profile-sidebar .profile-tab-btn.active:hover {
-    filter: none;
-    transform: none;
-    box-shadow: none;
+    background: rgba(109, 74, 255, 0.16);
+    border-color: rgba(109, 74, 255, 0.26);
+    transform: translateX(3px);
+    box-shadow: 0 4px 12px rgba(109, 74, 255, 0.14);
 }
 
 /* Sidebar Footer */

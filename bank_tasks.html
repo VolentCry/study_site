@@ -748,6 +748,20 @@
       gap: 0.45rem;
     }
 
+    .btn-outline {
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: var(--surface);
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-outline:hover {
+      background: rgba(167, 139, 250, 0.14);
+      border-color: var(--accent, #8b5cf6);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(109, 74, 255, 0.18);
+    }
+
     .conspect-chip {
       padding: 0.48rem 0.9rem;
       border-radius: var(--r-pill);
@@ -757,18 +771,29 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .conspect-chip:hover {
       border-color: var(--accent-cyan);
+      background: rgba(14, 165, 233, 0.12);
       color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
     }
 
     .conspect-chip.active {
       background: var(--accent-cyan);
       border-color: var(--accent-cyan);
       color: #0b0f19;
+    }
+
+    .conspect-chip.active:hover {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.34);
     }
 
     [data-theme="light"] .conspect-chip.active {
@@ -997,7 +1022,7 @@
                 <span>Выбрать тему и открыть задания</span>
                 <span class="btn-arrow" aria-hidden="true">↓</span>
               </a>
-              <a class="btn btn-outline" href="#conspects-section" style="border:1px solid var(--line);color:var(--ink);background:var(--surface);">
+              <a class="btn btn-outline" href="#conspects-section">
                 <span>Банк конспектов</span>
                 <span class="btn-arrow" aria-hidden="true">↓</span>
               </a>
