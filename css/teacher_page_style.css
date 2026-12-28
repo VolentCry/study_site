@@ -776,9 +776,9 @@ dialog.admin-modal::backdrop {
 }
 .dossier-hud-card {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
     padding: 1.25rem;
     border-radius: var(--r);
     background: rgba(255, 255, 255, 0.03);
@@ -791,21 +791,50 @@ dialog.admin-modal::backdrop {
 }
 .dossier-hud-user {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 14px;
     min-width: 0;
+    width: 100%;
 }
 #dossier-avatar {
     width: 52px;
     height: 52px;
     font-size: 1.4rem;
     flex-shrink: 0;
+    margin-top: 2px;
 }
 .dossier-hud-info {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     min-width: 0;
+    flex: 1;
+}
+.dossier-grade-row {
+    display: flex;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+}
+.dossier-meta-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: nowrap;
+}
+.dossier-meta-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.dossier-meta-select {
+    width: auto;
+    padding: 3px 10px;
+    font-size: 0.82rem;
+    height: 30px;
+    border-radius: var(--r-sm);
 }
 .dossier-name-row {
     display: flex;
@@ -908,11 +937,30 @@ dialog.admin-modal::backdrop {
     color: #4f46e5;
 }
 .dossier-hud-actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    width: 100%;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--line);
+}
+.dossier-hud-actions .btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 0 12px;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+.dossier-hud-actions .dossier-action-plan,
+.dossier-hud-actions .dossier-action-link,
+.dossier-hud-actions .dossier-action-schedule {
+    grid-column: span 2;
+}
+.dossier-hud-actions .dossier-action-report,
+.dossier-hud-actions .dossier-action-password {
+    grid-column: span 3;
 }
 .dossier-section-block {
     margin-bottom: 1.5rem;
@@ -2581,18 +2629,31 @@ sup sup {
     }
     .dossier-hud-actions {
         width: 100%;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
-        justify-content: stretch;
         margin-left: 0;
+        padding-top: 0.75rem;
     }
     .dossier-hud-actions .btn {
-        flex: 1 1 calc(50% - 4px);
+        grid-column: span 1;
         justify-content: center;
         text-align: center;
         padding: 8px 6px;
         font-size: 0.82rem;
         min-height: 38px;
+    }
+    .dossier-hud-actions .dossier-action-schedule {
+        grid-column: 1 / -1;
+    }
+    .dossier-meta-field {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .dossier-meta-select {
+        flex: 1;
+        min-width: 0 !important;
+        max-width: 240px;
     }
     .dossier-billing-card {
         padding: 12px;

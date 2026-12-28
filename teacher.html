@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex, nofollow">
 
     <link rel="preload" as="style" href="assets/fonts/fonts.css">
-    <link rel="preload" as="style" href="css/teacher_page_style.css?v=8">
+    <link rel="preload" as="style" href="css/teacher_page_style.css?v=9">
     <link rel="stylesheet" href="assets/fonts/fonts.css">
     <link rel="stylesheet" href="assets/katex/katex.min.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/methodical_plan.css?v=4" media="print" onload="this.media='all'">
@@ -18,7 +18,7 @@
         <link rel="stylesheet" href="assets/katex/katex.min.css">
         <link rel="stylesheet" href="css/methodical_plan.css?v=4">
     </noscript>
-    <link rel="stylesheet" href="css/teacher_page_style.css?v=8">
+    <link rel="stylesheet" href="css/teacher_page_style.css?v=9">
     <link rel="canonical" href="https://my-neshkola.ru/teacher.html">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23B993D6%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
 </head>
@@ -1340,41 +1340,45 @@
                                 📋 Копировать
                             </button>
                         </div>
-                        <div class="dossier-grade-row" style="display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap;">
-                            <label for="dossier-school-grade" style="font-size: 0.78rem; color: var(--muted); font-weight: 600;">Класс обучения в школе:</label>
-                            <select id="dossier-school-grade" class="form-select" style="width: auto; min-width: 120px; padding: 3px 10px; font-size: 0.82rem; height: 28px; border-radius: var(--r-sm);">
-                                <option value="">Не указан</option>
-                                <option value="1">1 класс</option>
-                                <option value="2">2 класс</option>
-                                <option value="3">3 класс</option>
-                                <option value="4">4 класс</option>
-                                <option value="5">5 класс</option>
-                                <option value="6">6 класс</option>
-                                <option value="7">7 класс</option>
-                                <option value="8">8 класс</option>
-                                <option value="9">9 класс</option>
-                                <option value="10">10 класс</option>
-                                <option value="11">11 класс</option>
-                            </select>
-                            <label for="dossier-tz-offset" style="font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-left: 8px;">Часовой пояс:</label>
-                            <select id="dossier-tz-offset" class="form-select" style="width: auto; min-width: 210px; padding: 3px 10px; font-size: 0.82rem; height: 28px; border-radius: var(--r-sm);"></select>
+                        <div class="dossier-grade-row">
+                            <div class="dossier-meta-field">
+                                <label for="dossier-school-grade" class="dossier-meta-label">Класс обучения:</label>
+                                <select id="dossier-school-grade" class="form-select dossier-meta-select" style="min-width: 118px;">
+                                    <option value="">Не указан</option>
+                                    <option value="1">1 класс</option>
+                                    <option value="2">2 класс</option>
+                                    <option value="3">3 класс</option>
+                                    <option value="4">4 класс</option>
+                                    <option value="5">5 класс</option>
+                                    <option value="6">6 класс</option>
+                                    <option value="7">7 класс</option>
+                                    <option value="8">8 класс</option>
+                                    <option value="9">9 класс</option>
+                                    <option value="10">10 класс</option>
+                                    <option value="11">11 класс</option>
+                                </select>
+                            </div>
+                            <div class="dossier-meta-field">
+                                <label for="dossier-tz-offset" class="dossier-meta-label">Часовой пояс:</label>
+                                <select id="dossier-tz-offset" class="form-select dossier-meta-select" style="min-width: 200px;"></select>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="dossier-hud-actions">
-                    <button type="button" class="btn btn-secondary btn-sm" id="dossier-btn-plan" title="Открыть методический план этого ученика">
+                    <button type="button" class="btn btn-secondary btn-sm dossier-action-plan" id="dossier-btn-plan" title="Открыть методический план этого ученика">
                         📋 Методический план
                     </button>
-                    <button type="button" class="btn btn-secondary btn-sm" id="dossier-btn-link-plan" title="Привязать уже созданный методический план к этому ученику">
+                    <button type="button" class="btn btn-secondary btn-sm dossier-action-link" id="dossier-btn-link-plan" title="Привязать уже созданный методический план к этому ученику">
                         🔗 Привязать план
                     </button>
-                    <button type="button" class="btn btn-secondary btn-sm" id="dossier-btn-recurring-schedule" title="Задать постоянные дни и время занятий на неделю">
-                        🗓️ Задать постоянное расписание...
+                    <button type="button" class="btn btn-secondary btn-sm dossier-action-schedule" id="dossier-btn-recurring-schedule" title="Задать постоянные дни и время занятий на неделю">
+                        🗓️ Постоянное расписание
                     </button>
-                    <button type="button" class="btn btn-emerald btn-sm" id="dossier-btn-scroll-report" title="Сформировать ежемесячный отчёт для родителя в 1 клик">
+                    <button type="button" class="btn btn-emerald btn-sm dossier-action-report" id="dossier-btn-scroll-report" title="Сформировать ежемесячный отчёт для родителя в 1 клик">
                         📨 Отчёт родителю
                     </button>
-                    <button type="button" class="btn btn-secondary btn-sm" id="dossier-btn-reset-password" title="Сбросить пароль ученика и получить временный пароль">
+                    <button type="button" class="btn btn-secondary btn-sm dossier-action-password" id="dossier-btn-reset-password" title="Сбросить пароль ученика и получить временный пароль">
                         🔑 Сбросить пароль
                     </button>
                 </div>
