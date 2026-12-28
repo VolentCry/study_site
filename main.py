@@ -15,7 +15,7 @@ import argparse
 import mimetypes
 from datetime import datetime, timedelta
 from pathlib import Path
-from flask import Flask, send_from_directory, abort, render_template_string, request, jsonify, session
+from flask import Flask, send_from_directory, abort, render_template_string, request, jsonify, session, redirect
 
 import db
 
@@ -2278,6 +2278,38 @@ def index():
     if index_file.is_file():
         return send_from_directory(BASE_DIR, 'index.html')
     abort(404)
+
+
+@app.route('/teacher/board')
+def teacher_board_page():
+    """Онлайн-версия интерактивной доски (только для учителей и администраторов)."""
+    teacher = get_authenticated_teacher()
+    if not teacher:
+        return redirect('/teacher.html')
+    board_dir = BASE_DIR / 'private'
+    if not (board_dir / 'board.html').is_file():
+        abort(404)
+    resp = send_from_directory(board_dir, 'board.html')
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
+@app.route('/teacher/board/download')
+def teacher_board_download():
+    """Прямое скачивание настольной версии интерактивной доски для Windows (только для учителей и админов)."""
+    teacher = get_authenticated_teacher()
+    if not teacher:
+        return redirect('/teacher.html')
+    board_dir = BASE_DIR / 'private'
+    exe_file = board_dir / 'InteractiveDesk.exe'
+    if not exe_file.is_file():
+        abort(404)
+    return send_from_directory(
+        board_dir,
+        'InteractiveDesk.exe',
+        as_attachment=True,
+        download_name='InteractiveDesk.exe'
+    )
 
 
 @app.route('/admin')
