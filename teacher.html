@@ -10,12 +10,12 @@
     <meta name="robots" content="noindex, nofollow">
 
     <link rel="preload" as="style" href="assets/fonts/fonts.css">
-    <link rel="preload" as="style" href="css/teacher_page_style.css?v=7">
+    <link rel="preload" as="style" href="css/teacher_page_style.css?v=8">
     <link rel="stylesheet" href="assets/fonts/fonts.css">
     <link rel="stylesheet" href="assets/katex/katex.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="assets/katex/katex.min.css"></noscript>
     <link rel="stylesheet" href="css/methodical_plan.css?v=4">
-    <link rel="stylesheet" href="css/teacher_page_style.css?v=7">
+    <link rel="stylesheet" href="css/teacher_page_style.css?v=8">
     <link rel="canonical" href="https://my-neshkola.ru/teacher.html">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23B993D6%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
 </head>
@@ -388,6 +388,7 @@
                             <button type="button" class="btn btn-secondary btn-sm schedule-pill-btn" data-pill-type="status" data-pill-value="not_completed">⏳ Предстоящие</button>
                             <button type="button" class="btn btn-secondary btn-sm schedule-pill-btn" data-pill-type="status" data-pill-value="completed">✅ Проведённые</button>
                             <button type="button" class="btn btn-secondary btn-sm schedule-pill-btn" data-pill-type="payment" data-pill-value="unpaid">⚠️ Не оплаченные</button>
+                            <button type="button" class="btn btn-secondary btn-sm schedule-pill-btn" data-pill-type="payment" data-pill-value="trial">🎁 Пробные</button>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
                             <span class="badge" id="schedule-counter-badge" style="background:var(--surface); border:1px solid var(--line); padding:6px 12px; font-size:0.82rem; color:var(--muted); font-weight:600; white-space:nowrap;">
@@ -434,6 +435,7 @@
                                 <option value="">Любая оплата</option>
                                 <option value="paid">💳 Оплаченные занятия</option>
                                 <option value="unpaid">⚠️ Не оплаченные занятия</option>
+                                <option value="trial">🎁 Пробные уроки (бесплатные)</option>
                             </select>
                         </div>
                     </div>
@@ -1664,6 +1666,15 @@
                     <div id="lesson-student-tz-preview" class="hidden" style="margin-top:6px;font-size:0.82rem;font-weight:600;color:#0284c7;"></div>
                 </div>
                 <div class="form-group">
+                    <label class="lesson-trial-checkbox-card" for="lesson-input-trial">
+                        <input type="checkbox" id="lesson-input-trial" class="lesson-trial-checkbox-input">
+                        <span class="lesson-trial-checkbox-text">
+                            <span class="lesson-trial-checkbox-title">🎁 Пробный урок (бесплатный)</span>
+                            <span class="lesson-trial-checkbox-sub">Не учитывается в оплате и не формирует задолженность ученика</span>
+                        </span>
+                    </label>
+                </div>
+                <div class="form-group">
                     <label class="form-label">Прикрепить домашние задания (необязательно)</label>
                     <div id="lesson-attached-hws-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
                     <select id="lesson-attach-hw" class="form-select">
@@ -2088,6 +2099,6 @@
     <script src="assets/katex/katex.min.js" defer></script>
     <script src="js/math_render.js" defer></script>
     <script src="js/timezone_utils.js?v=1" defer></script>
-    <script src="js/teacher_page_logic.js?v=9" defer></script>
+    <script src="js/teacher_page_logic.js?v=10" defer></script>
 </body>
 </html>

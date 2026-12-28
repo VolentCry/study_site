@@ -3373,6 +3373,8 @@
             selectedLessonHomeworkIds = [];
             await populateLessonModalSelects();
             formCreateLesson.reset();
+            const trialCb = document.getElementById('lesson-input-trial');
+            if (trialCb) trialCb.checked = false;
             renderAttachedLessonHomeworks();
             refreshLessonAttachHwSelectOptions();
             document.getElementById('lesson-edit-id').value = '';
@@ -3463,6 +3465,7 @@
             const homeworkIds = [...selectedLessonHomeworkIds];
             const homeworkId = homeworkIds.length > 0 ? homeworkIds[0] : null;
             const notes = document.getElementById('lesson-input-notes').value.trim();
+            const isTrial = Boolean(document.getElementById('lesson-input-trial')?.checked);
 
             if (!classId || !title || !startsAt) {
                 alert('Пожалуйста, заполните класс, название и дату занятия.');
@@ -3485,7 +3488,8 @@
                         starts_at: startsAt,
                         homework_id: homeworkId,
                         homework_ids: homeworkIds,
-                        notes
+                        notes,
+                        is_trial: isTrial
                     })
                 });
                 const data = await res.json();
@@ -3771,11 +3775,13 @@
             filtered = filtered.filter(l => !Boolean(l.isCompleted || l.is_completed));
         }
 
-        // 3. Фильтр по оплате (оплаченные / неоплаченные)
+        // 3. Фильтр по оплате (оплаченные / неоплаченные / пробные бесплатные)
         if (paymentFilter === 'paid') {
-            filtered = filtered.filter(l => Boolean(l.isPaid || l.is_paid));
+            filtered = filtered.filter(l => !Boolean(l.isTrial || l.is_trial) && Boolean(l.isPaid || l.is_paid));
         } else if (paymentFilter === 'unpaid') {
-            filtered = filtered.filter(l => !Boolean(l.isPaid || l.is_paid));
+            filtered = filtered.filter(l => !Boolean(l.isTrial || l.is_trial) && !Boolean(l.isPaid || l.is_paid));
+        } else if (paymentFilter === 'trial') {
+            filtered = filtered.filter(l => Boolean(l.isTrial || l.is_trial));
         }
 
         // 4. Текстовый поиск
@@ -3786,6 +3792,7 @@
                 const sName = (l.student_name || '').toLowerCase();
                 const sUname = (l.student_username || '').toLowerCase();
                 const notes = (l.notes || l.description || '').toLowerCase();
+                const trialTag = (l.isTrial || l.is_trial) ? 'пробный урок бесплатный бесплатно' : '';
                 const hwTitles = (Array.isArray(l.homeworks) && l.homeworks.length > 0)
                     ? l.homeworks.map(h => (h.title || '').toLowerCase()).join(' ')
                     : (l.homework_title || l.homeworkTitle || '').toLowerCase();
@@ -3794,6 +3801,7 @@
                        sName.includes(searchQuery) ||
                        sUname.includes(searchQuery) ||
                        notes.includes(searchQuery) ||
+                       trialTag.includes(searchQuery) ||
                        hwTitles.includes(searchQuery);
             });
         }
@@ -3893,17 +3901,26 @@
 
             const isPast = d && (d.getTime() < Date.now() - 3600000);
             const isCompleted = !!(les.isCompleted || les.is_completed);
-            const isPaid = !!(les.isPaid || les.is_paid);
+            const isTrial = !!(les.isTrial || les.is_trial);
+            const isPaid = !isTrial && !!(les.isPaid || les.is_paid);
             const statusBadge = isCompleted
                 ? '<span class="lesson-status-badge status-completed">✅ Проведено</span>'
                 : (isPast ? '<span class="lesson-status-badge status-past">Прошедший</span>' : '<span class="lesson-status-badge status-planned">Запланирован</span>');
 
-            const paymentBadgeHtml = isPaid
-                ? '<span class="lesson-payment-badge pay-paid" title="Занятие оплачено">💳 Оплачено</span>'
-                : '<span class="lesson-payment-badge pay-unpaid" title="Занятие ещё не оплачено">⚠️ Не оплачено</span>';
+            const paymentBadgeHtml = isTrial
+                ? '<span class="lesson-payment-badge pay-trial" title="Пробный урок проводится бесплатно и не учитывается в оплате">🎁 Пробный · Бесплатно</span>'
+                : (isPaid
+                    ? '<span class="lesson-payment-badge pay-paid" title="Занятие оплачено">💳 Оплачено</span>'
+                    : '<span class="lesson-payment-badge pay-unpaid" title="Занятие ещё не оплачено">⚠️ Не оплачено</span>');
+
+            const paymentActionHtml = isTrial
+                ? `<span class="lesson-action-free-pill" title="Пробный урок проводится бесплатно — оплата не требуется (изменить можно через ✏️)">🎁 Бесплатно</span>`
+                : `<button type="button" class="btn btn-sm ${isPaid ? 'btn-emerald' : 'btn-secondary'} btn-toggle-lesson-paid" data-lesson-id="${les.id}" data-paid="${isPaid ? '1' : '0'}" title="${isPaid ? 'Снять отметку об оплате' : 'Отметить как оплаченное занятие'}">
+                            ${isPaid ? '💳 Оплачено' : '💳 Не оплачено'}
+                        </button>`;
 
             return `
-                <div class="lesson-card ${isToday ? 'lesson-card-today' : ''} ${isCompleted ? 'lesson-card-completed' : ''}" id="lesson-card-${les.id}" style="${isPast && !isCompleted ? 'opacity:0.8;' : ''}">
+                <div class="lesson-card ${isToday ? 'lesson-card-today' : ''} ${isCompleted ? 'lesson-card-completed' : ''} ${isTrial ? 'lesson-card-trial' : ''}" id="lesson-card-${les.id}" style="${isPast && !isCompleted ? 'opacity:0.8;' : ''}">
                     <div class="lesson-time-box">
                         <div class="lesson-time-main">${timeStr}</div>
                         <div class="lesson-time-sub">${todayBadge}${dateStr}</div>
@@ -3926,9 +3943,7 @@
                         <button type="button" class="btn btn-sm ${isCompleted ? 'btn-emerald' : 'btn-secondary'} btn-toggle-lesson-complete" data-lesson-id="${les.id}" data-completed="${isCompleted ? '1' : '0'}" title="${isCompleted ? 'Снять отметку о проведении' : 'Отметить как проведённое занятие'}">
                             ${isCompleted ? '✓ Проведено' : '⏳ Провести'}
                         </button>
-                        <button type="button" class="btn btn-sm ${isPaid ? 'btn-emerald' : 'btn-secondary'} btn-toggle-lesson-paid" data-lesson-id="${les.id}" data-paid="${isPaid ? '1' : '0'}" title="${isPaid ? 'Снять отметку об оплате' : 'Отметить как оплаченное занятие'}">
-                            ${isPaid ? '💳 Оплачено' : '💳 Не оплачено'}
-                        </button>
+                        ${paymentActionHtml}
                         <button type="button" class="btn btn-secondary btn-sm btn-edit-lesson" data-lesson-id="${les.id}" title="Редактировать занятие">
                             ✏️
                         </button>
@@ -4053,6 +4068,8 @@
                 renderAttachedLessonHomeworks();
                 refreshLessonAttachHwSelectOptions();
                 document.getElementById('lesson-input-notes').value = les.notes || les.description || '';
+                const editTrialCb = document.getElementById('lesson-input-trial');
+                if (editTrialCb) editTrialCb.checked = Boolean(les.isTrial || les.is_trial);
 
                 modalCreateLesson.showModal();
             });

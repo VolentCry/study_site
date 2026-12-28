@@ -1212,6 +1212,7 @@ def api_teacher_create_lesson():
         homework_ids = [homework_ids]
     student_id = payload.get('studentId') or payload.get('student_id')
     student_id = int(student_id) if (student_id and str(student_id).isdigit()) else None
+    is_trial = bool(payload.get('isTrial') if 'isTrial' in payload else payload.get('is_trial', False))
 
     if not class_id or not title or not scheduled_at:
         return jsonify({'success': False, 'error': 'Заполните класс, тему и время занятия.'}), 400
@@ -1230,7 +1231,8 @@ def api_teacher_create_lesson():
             description=str(description or ''),
             homework_id=int(homework_id) if (homework_id and str(homework_id).isdigit()) else None,
             student_id=student_id,
-            homework_ids=homework_ids
+            homework_ids=homework_ids,
+            is_trial=is_trial
         )
         return jsonify({'success': True, 'lesson': lesson})
     except ValueError as e:
@@ -1273,6 +1275,11 @@ def api_teacher_update_lesson(lesson_id: int):
         raw_st = payload.get('studentId') if 'studentId' in payload else payload.get('student_id')
         student_id = int(raw_st) if (raw_st and str(raw_st).isdigit()) else None
 
+    is_trial = 'UNCHANGED'
+    if 'isTrial' in payload or 'is_trial' in payload:
+        raw_tr = payload.get('isTrial') if 'isTrial' in payload else payload.get('is_trial')
+        is_trial = bool(raw_tr)
+
     try:
         updated = db.update_lesson(
             lesson_id=lesson_id,
@@ -1284,7 +1291,8 @@ def api_teacher_update_lesson(lesson_id: int):
             description=str(description) if description is not None else None,
             homework_id=homework_id,
             student_id=student_id,
-            homework_ids=homework_ids
+            homework_ids=homework_ids,
+            is_trial=is_trial
         )
         if not updated:
             return jsonify({'success': False, 'error': 'Занятие не найдено или нет прав на изменение.'}), 404
@@ -1337,7 +1345,10 @@ def api_teacher_toggle_lesson_payment(lesson_id: int):
     if is_paid is not None:
         is_paid = bool(is_paid)
 
-    ok = db.toggle_lesson_paid(lesson_id, tid, is_paid)
+    try:
+        ok = db.toggle_lesson_paid(lesson_id, tid, is_paid)
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
     if not ok:
         return jsonify({'success': False, 'error': 'Занятие не найдено или нет прав на изменение.'}), 404
 

@@ -459,6 +459,10 @@ def init_db() -> None:
             if 'is_paid' not in lesson_cols:
                 conn.execute("ALTER TABLE lessons ADD COLUMN is_paid INTEGER DEFAULT 0;")
 
+            # Миграция: is_trial в lessons для пометки бесплатного пробного урока
+            if 'is_trial' not in lesson_cols:
+                conn.execute("ALTER TABLE lessons ADD COLUMN is_trial INTEGER DEFAULT 0;")
+
             # 8. Таблица методических планов занятий
             conn.execute('''
                 CREATE TABLE IF NOT EXISTS methodical_plans (
@@ -1592,7 +1596,8 @@ def get_student_billing(
         # 1. Загружаем все занятия, назначенные лично ученику или его текущим классам (единое условие)
         cursor.execute(
             f"""
-            SELECT l.id, l.scheduled_at, l.is_completed, l.is_paid, l.student_id
+            SELECT l.id, l.scheduled_at, l.is_completed, l.is_paid, l.student_id,
+                   COALESCE(l.is_trial, 0) AS is_trial
             FROM lessons l
             {STUDENT_LESSONS_JOIN_WHERE}
             ORDER BY l.scheduled_at ASC
@@ -1601,14 +1606,22 @@ def get_student_billing(
         )
         lesson_rows = cursor.fetchall()
 
-        # Прошедшими считаются только уроки, которые уже состоялись или отмечены как проведённые.
+        # Пробные уроки являются бесплатными — они не участвуют в расчёте оплат и задолженности.
+        billable_rows = [r for r in lesson_rows if not bool(r['is_trial'])]
+        trial_total_count = sum(1 for r in lesson_rows if bool(r['is_trial']))
+        trial_passed_count = sum(
+            1 for r in lesson_rows
+            if bool(r['is_trial']) and is_lesson_passed(r['scheduled_at'], r['is_completed'], tz_offset_minutes=tz_offset_minutes)
+        )
+
+        # Прошедшими (к оплате) считаются только не-пробные уроки, которые уже состоялись или отмечены как проведённые.
         # Будущие (ещё не прошедшие) уроки сюда не попадают и не формируют долг.
         schedule_passed_count = sum(
-            1 for r in lesson_rows
+            1 for r in billable_rows
             if is_lesson_passed(r['scheduled_at'], r['is_completed'], tz_offset_minutes=tz_offset_minutes)
         )
         schedule_paid_count = sum(
-            1 for r in lesson_rows
+            1 for r in billable_rows
             if bool(r['is_paid'])
         )
 
@@ -1684,6 +1697,8 @@ def get_student_billing(
             'prepaidAmount': prepaid_amount,
             'schedulePassedCount': schedule_passed_count,
             'schedulePaidCount': schedule_paid_count,
+            'trialLessons': trial_passed_count,
+            'trialTotalLessons': trial_total_count,
             'isManualPaid': is_manual_paid,
             'isManualPassed': is_manual_passed,
             'payer': payer,
@@ -1733,7 +1748,8 @@ def update_student_billing(
             # Читаем актуальную картину расписания ученика (единый SQL)
             cursor.execute(
                 f"""
-                SELECT l.id, l.scheduled_at, l.is_completed, l.is_paid, l.student_id
+                SELECT l.id, l.scheduled_at, l.is_completed, l.is_paid, l.student_id,
+                       COALESCE(l.is_trial, 0) AS is_trial
                 FROM lessons l
                 {STUDENT_LESSONS_JOIN_WHERE}
                 ORDER BY l.scheduled_at ASC
@@ -1741,12 +1757,14 @@ def update_student_billing(
                 (student_id, student_id)
             )
             all_lessons = cursor.fetchall()
+            # Пробные уроки бесплатные — исключаем их из расчёта и синхронизации флага оплаты
+            billable_lessons = [r for r in all_lessons if not bool(r['is_trial'])]
             schedule_passed_count = sum(
-                1 for r in all_lessons
+                1 for r in billable_lessons
                 if is_lesson_passed(r['scheduled_at'], r['is_completed'], tz_offset_minutes=tz_offset_minutes)
             )
-            group_paid_count = sum(1 for r in all_lessons if r['student_id'] is None and bool(r['is_paid']))
-            ind_lessons = [r for r in all_lessons if r['student_id'] == student_id]
+            group_paid_count = sum(1 for r in billable_lessons if r['student_id'] is None and bool(r['is_paid']))
+            ind_lessons = [r for r in billable_lessons if r['student_id'] == student_id]
 
             # Синхронизация флага is_paid для индивидуальных уроков ученика с учётом оплаченных групповых
             ind_paid_target = max(0, paid - group_paid_count)
@@ -4251,7 +4269,8 @@ def create_lesson(
     description: str = '',
     homework_id: Optional[int] = None,
     student_id: Optional[int] = None,
-    homework_ids: Optional[List[Any]] = None
+    homework_ids: Optional[List[Any]] = None,
+    is_trial: bool = False
 ) -> Dict[str, Any]:
     """Создаёт урок в расписании (для всего класса или персонально для одного ученика)."""
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -4261,6 +4280,7 @@ def create_lesson(
 
     norm_hw_ids = _normalize_lesson_homework_ids(homework_id=homework_id, homework_ids=homework_ids)
     first_hw_id = norm_hw_ids[0] if norm_hw_ids else None
+    is_trial_int = 1 if bool(is_trial) else 0
 
     conn = get_db_connection()
     try:
@@ -4269,10 +4289,10 @@ def create_lesson(
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO lessons (teacher_id, class_id, title, description, scheduled_at, duration_min, homework_id, student_id, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO lessons (teacher_id, class_id, title, description, scheduled_at, duration_min, homework_id, student_id, is_trial, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (teacher_id, class_id, title_clean, description.strip(), scheduled_at.strip(), duration_min, first_hw_id, student_id, now_iso)
+                (teacher_id, class_id, title_clean, description.strip(), scheduled_at.strip(), duration_min, first_hw_id, student_id, is_trial_int, now_iso)
             )
             lesson_id = cursor.lastrowid
             if norm_hw_ids:
@@ -4293,6 +4313,10 @@ def create_lesson(
                 'homework_ids': attached_ids,
                 'homeworks': attached_hws,
                 'studentId': student_id,
+                'isTrial': bool(is_trial_int),
+                'is_trial': bool(is_trial_int),
+                'isPaid': False,
+                'is_paid': False,
                 'createdAt': now_iso
             }
     finally:
@@ -4309,7 +4333,8 @@ def update_lesson(
     description: Optional[str] = None,
     homework_id: Any = 'UNCHANGED',
     student_id: Any = 'UNCHANGED',
-    homework_ids: Any = 'UNCHANGED'
+    homework_ids: Any = 'UNCHANGED',
+    is_trial: Any = 'UNCHANGED'
 ) -> Optional[Dict[str, Any]]:
     """Обновляет существующее занятие в расписании."""
     conn = get_db_connection()
@@ -4340,17 +4365,22 @@ def update_lesson(
             final_homework_id = current['homework_id']
 
         final_student_id = current['student_id'] if student_id == 'UNCHANGED' else student_id
+        current_is_trial = 1 if ('is_trial' in current.keys() and current['is_trial']) else 0
+        final_is_trial = current_is_trial if is_trial == 'UNCHANGED' else (1 if bool(is_trial) else 0)
+        current_is_paid = 1 if ('is_paid' in current.keys() and current['is_paid']) else 0
+        # Пробный урок бесплатный — сбрасываем отметку об оплате при переводе в пробный
+        final_is_paid = 0 if final_is_trial else current_is_paid
 
         with conn:
             cursor.execute(
                 """
                 UPDATE lessons
                 SET class_id = ?, title = ?, scheduled_at = ?, duration_min = ?,
-                    description = ?, homework_id = ?, student_id = ?
+                    description = ?, homework_id = ?, student_id = ?, is_trial = ?, is_paid = ?
                 WHERE id = ?
                 """,
                 (final_class_id, final_title, final_scheduled_at, final_duration,
-                 final_description, final_homework_id, final_student_id, lesson_id)
+                 final_description, final_homework_id, final_student_id, final_is_trial, final_is_paid, lesson_id)
             )
             if norm_hw_ids is not None:
                 _sync_lesson_homeworks(cursor, lesson_id, norm_hw_ids)
@@ -4377,6 +4407,8 @@ def update_lesson(
         first_hw = attached_hws[0] if attached_hws else None
 
         is_comp = bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False
+        is_pd = bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False
+        is_tr = bool(r['is_trial']) if ('is_trial' in r.keys() and r['is_trial']) else False
         return {
             'id': r['id'],
             'classId': r['class_id'],
@@ -4408,6 +4440,10 @@ def update_lesson(
             'student_username': r['student_username'] or '',
             'isCompleted': is_comp,
             'is_completed': is_comp,
+            'isPaid': is_pd,
+            'is_paid': is_pd,
+            'isTrial': is_tr,
+            'is_trial': is_tr,
             'createdAt': r['created_at'],
             'created_at': r['created_at']
         }
@@ -4528,6 +4564,8 @@ def get_teacher_lessons(teacher_id: int) -> List[Dict[str, Any]]:
                 'is_completed': bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False,
                 'isPaid': bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False,
                 'is_paid': bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False,
+                'isTrial': bool(r['is_trial']) if ('is_trial' in r.keys() and r['is_trial']) else False,
+                'is_trial': bool(r['is_trial']) if ('is_trial' in r.keys() and r['is_trial']) else False,
                 'studentId': r['student_id'],
                 'student_id': r['student_id'],
                 'studentName': eff_student_name,
@@ -4637,7 +4675,9 @@ def get_month_schedule(
                 'isCompleted': bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False,
                 'is_completed': bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False,
                 'isPaid': bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False,
-                'is_paid': bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False
+                'is_paid': bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False,
+                'isTrial': bool(r['is_trial']) if ('is_trial' in r.keys() and r['is_trial']) else False,
+                'is_trial': bool(r['is_trial']) if ('is_trial' in r.keys() and r['is_trial']) else False
             }
             if 'teacher_name' in r.keys():
                 item['teacherName'] = r['teacher_name']
@@ -4762,7 +4802,9 @@ def get_month_schedule(
                 'studentName': row_up['student_name'] if ('student_name' in row_up.keys() and row_up['student_name']) else '',
                 'student_name': row_up['student_name'] if ('student_name' in row_up.keys() and row_up['student_name']) else '',
                 'isPaid': bool(row_up['is_paid']) if ('is_paid' in row_up.keys() and row_up['is_paid']) else False,
-                'is_paid': bool(row_up['is_paid']) if ('is_paid' in row_up.keys() and row_up['is_paid']) else False
+                'is_paid': bool(row_up['is_paid']) if ('is_paid' in row_up.keys() and row_up['is_paid']) else False,
+                'isTrial': bool(row_up['is_trial']) if ('is_trial' in row_up.keys() and row_up['is_trial']) else False,
+                'is_trial': bool(row_up['is_trial']) if ('is_trial' in row_up.keys() and row_up['is_trial']) else False
             }
 
         billing_data = None
@@ -4822,17 +4864,20 @@ def toggle_lesson_paid(lesson_id: int, teacher_id: Optional[int] = None, is_paid
             cursor = conn.cursor()
             if teacher_id:
                 cursor.execute(
-                    "SELECT id, class_id, student_id, is_paid FROM lessons WHERE id = ? AND teacher_id = ?",
+                    "SELECT id, class_id, student_id, is_paid, COALESCE(is_trial, 0) AS is_trial FROM lessons WHERE id = ? AND teacher_id = ?",
                     (lesson_id, teacher_id)
                 )
             else:
                 cursor.execute(
-                    "SELECT id, class_id, student_id, is_paid FROM lessons WHERE id = ?",
+                    "SELECT id, class_id, student_id, is_paid, COALESCE(is_trial, 0) AS is_trial FROM lessons WHERE id = ?",
                     (lesson_id,)
                 )
             row = cursor.fetchone()
             if not row:
                 return False
+
+            if bool(row['is_trial']):
+                raise ValueError('Пробный урок является бесплатным — отметка об оплате не требуется.')
 
             old_paid = 1 if row['is_paid'] else 0
             new_paid = (1 if is_paid else 0) if is_paid is not None else (0 if old_paid else 1)
@@ -4856,13 +4901,13 @@ def toggle_lesson_paid(lesson_id: int, teacher_id: Optional[int] = None, is_paid
                         new_manual_paid = max(0, int(sb['paid_lessons'] or 0) + delta)
                         cursor.execute(
                             f"""
-                            SELECT l.is_paid
+                            SELECT l.is_paid, COALESCE(l.is_trial, 0) AS is_trial
                             FROM lessons l
                             {STUDENT_LESSONS_JOIN_WHERE}
                             """,
                             (sid, sid)
                         )
-                        sched_paid = sum(1 for lr in cursor.fetchall() if bool(lr['is_paid']))
+                        sched_paid = sum(1 for lr in cursor.fetchall() if not bool(lr['is_trial']) and bool(lr['is_paid']))
                         new_is_manual = 0 if new_manual_paid == sched_paid else 1
                         cursor.execute(
                             """
@@ -6257,13 +6302,14 @@ def get_parent_dashboard_data(
         parent_hw_map = _get_lessons_homeworks_map(cursor, parent_lesson_ids, student_id=sid)
         for r in parent_rows:
             is_comp = bool(r['is_completed']) if ('is_completed' in r.keys() and r['is_completed']) else False
-            is_pd = bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False
+            is_tr = bool(r['is_trial']) if ('is_trial' in r.keys() and r['is_trial']) else False
+            is_pd = False if is_tr else (bool(r['is_paid']) if ('is_paid' in r.keys() and r['is_paid']) else False)
 
             if is_comp:
                 completed_count += 1
             if is_pd:
                 paid_count += 1
-            if is_comp and not is_pd:
+            if is_comp and not is_pd and not is_tr:
                 unpaid_count += 1
 
             attached_hws = parent_hw_map.get(r['id'], [])
@@ -6279,6 +6325,8 @@ def get_parent_dashboard_data(
                 'durationMin': r['duration_min'] or 60,
                 'isCompleted': is_comp,
                 'isPaid': is_pd,
+                'isTrial': is_tr,
+                'is_trial': is_tr,
                 'homeworkTitle': first_hw['title'] if first_hw else (r['homework_title'] or ''),
                 'homeworkDeadline': first_hw['deadline'] if first_hw else (r['homework_deadline'] or ''),
                 'homeworkIds': [h['id'] for h in attached_hws],
@@ -6703,7 +6751,7 @@ def build_student_monthly_parent_report(
         lesson_rows = cursor.execute(
             f'''
             SELECT l.id, l.title, l.description, l.scheduled_at, l.duration_min,
-                   l.is_completed, l.is_paid, c.name AS class_name
+                   l.is_completed, l.is_paid, COALESCE(l.is_trial, 0) AS is_trial, c.name AS class_name
             FROM lessons l
             JOIN classes c ON l.class_id = c.id
             {STUDENT_LESSONS_JOIN_WHERE}
@@ -6736,7 +6784,8 @@ def build_student_monthly_parent_report(
                         'scheduledAt': lr['scheduled_at'],
                         'durationMin': int(lr['duration_min'] or 60),
                         'className': lr['class_name'] or '',
-                        'isPaid': bool(lr['is_paid'])
+                        'isPaid': bool(lr['is_paid']),
+                        'isTrial': bool(lr['is_trial'])
                     })
 
         if target_month not in month_stats_map:

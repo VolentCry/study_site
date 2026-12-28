@@ -1375,12 +1375,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const tName = next.teacher_name || next.teacherName || '';
 
         const isIndividual = Boolean(next.student_id);
+        const isTrial = Boolean(next.isTrial || next.is_trial);
         const indBadge = isIndividual ? '<span class="day-badge lesson-ind-badge" style="background:rgba(251, 191, 36, 0.15); color:var(--accent-gold); border-color:rgba(251, 191, 36, 0.4); font-weight:700;">👤 Индивидуально (1-на-1)</span>' : '';
+        const trialBadge = isTrial ? '<span class="day-badge lesson-trial-badge">🎁 Пробный урок · Бесплатно</span>' : '';
 
         nextLessonTitle.textContent = next.title;
         nextLessonTitle.title = next.title || '';
         nextLessonTime.textContent = whenText;
-        nextLessonClass.innerHTML = `<span>🏫 ${escapeHtml(cName)}</span>${indBadge}`;
+        nextLessonClass.innerHTML = `<span>🏫 ${escapeHtml(cName)}</span>${indBadge}${trialBadge}`;
         nextLessonTeacher.textContent = tName ? `Учитель: ${tName}` : '';
 
         if (attachedHws.length > 0) {
@@ -1494,13 +1496,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const indBadge = isInd ? '<span style="font-size:0.72rem; padding:2px 7px; border-radius:9999px; background:rgba(251, 191, 36, 0.15); color:var(--accent-gold); font-weight:700; margin-left:6px; border:1px solid rgba(251, 191, 36, 0.35);">👤 1-на-1</span>' : '';
             const isCompleted = Boolean(les.isCompleted || les.is_completed);
             const completedBadge = isCompleted ? '<span style="font-size:0.72rem; padding:2px 7px; border-radius:9999px; background:rgba(16, 185, 129, 0.15); color:var(--accent-emerald); font-weight:700; margin-left:6px; border:1px solid rgba(16, 185, 129, 0.35);">✅ Проведено</span>' : '';
+            const isTrial = Boolean(les.isTrial || les.is_trial);
             const canSeePaymentBadge = isTeacherUser() || (studentBillingData && studentBillingData.payer === 'student');
-            const isPaid = Boolean(les.isPaid || les.is_paid);
-            const paidBadge = canSeePaymentBadge
-                ? (isPaid
-                    ? '<span style="font-size:0.72rem; padding:2px 7px; border-radius:9999px; background:rgba(16, 185, 129, 0.15); color:var(--accent-emerald); font-weight:700; margin-left:6px; border:1px solid rgba(16, 185, 129, 0.35);">💳 Оплачен</span>'
-                    : '<span style="font-size:0.72rem; padding:2px 7px; border-radius:9999px; background:rgba(239, 68, 68, 0.12); color:var(--danger, #ef4444); font-weight:700; margin-left:6px; border:1px solid rgba(239, 68, 68, 0.3);">⏳ Не оплачен</span>')
-                : '';
+            const isPaid = !isTrial && Boolean(les.isPaid || les.is_paid);
+            const paidBadge = isTrial
+                ? '<span class="day-lesson-trial-badge" title="Пробный урок проводится бесплатно">🎁 Пробный · Бесплатно</span>'
+                : (canSeePaymentBadge
+                    ? (isPaid
+                        ? '<span style="font-size:0.72rem; padding:2px 7px; border-radius:9999px; background:rgba(16, 185, 129, 0.15); color:var(--accent-emerald); font-weight:700; margin-left:6px; border:1px solid rgba(16, 185, 129, 0.35);">💳 Оплачен</span>'
+                        : '<span style="font-size:0.72rem; padding:2px 7px; border-radius:9999px; background:rgba(239, 68, 68, 0.12); color:var(--danger, #ef4444); font-weight:700; margin-left:6px; border:1px solid rgba(239, 68, 68, 0.3);">⏳ Не оплачен</span>')
+                    : '');
 
             htmlItems += `
                 <div class="day-event-card">
@@ -2435,7 +2440,13 @@ async function initParentDashboard(user, selectedStudentId = null) {
                         ${lessons.map(les => {
                             const dateStr = formatDateTimeStr(les.scheduledAt);
                             const isComp = les.isCompleted;
-                            const isPaid = les.isPaid;
+                            const isTrial = Boolean(les.isTrial || les.is_trial);
+                            const isPaid = !isTrial && Boolean(les.isPaid);
+                            const payPillHtml = isTrial
+                                ? `<span class="parent-status-pill status-trial" title="Пробный урок проводится бесплатно">🎁 Пробный · Бесплатно</span>`
+                                : `<span class="parent-status-pill ${isPaid ? 'status-paid' : 'status-unpaid'}">
+                                            ${isPaid ? '💳 Оплачено' : '⏳ Не оплачено'}
+                                        </span>`;
                             return `
                                 <div class="parent-lesson-item">
                                     <div class="parent-lesson-main">
@@ -2450,9 +2461,7 @@ async function initParentDashboard(user, selectedStudentId = null) {
                                         <span class="parent-status-pill ${isComp ? 'status-conducted' : 'status-planned'}">
                                             ${isComp ? '✅ Проведено' : '⏳ Запланировано'}
                                         </span>
-                                        <span class="parent-status-pill ${isPaid ? 'status-paid' : 'status-unpaid'}">
-                                            ${isPaid ? '💳 Оплачено' : '⏳ Не оплачено'}
-                                        </span>
+                                        ${payPillHtml}
                                     </div>
                                 </div>
                             `;

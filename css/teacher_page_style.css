@@ -1382,6 +1382,14 @@ dialog.admin-modal::backdrop {
 .lesson-card-completed {
     border-left: 3px solid var(--accent-emerald);
 }
+.lesson-card-trial:not(.lesson-card-completed):not(.lesson-card-today) {
+    border-left: 3px solid #a855f7;
+    background: linear-gradient(90deg, rgba(168, 85, 247, 0.11) 0%, rgba(168, 85, 247, 0.03) 36%, transparent 55%), var(--surface-card);
+}
+[data-theme="light"] .lesson-card-trial:not(.lesson-card-completed):not(.lesson-card-today) {
+    border-left: 3px solid #9333ea;
+    background: linear-gradient(90deg, rgba(147, 51, 234, 0.09) 0%, rgba(147, 51, 234, 0.02) 36%, transparent 55%), var(--surface-card);
+}
 /* Сегодняшние уроки: подсветка акцентным градиентом слева направо до середины карточки */
 .lesson-card-today {
     background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent) 0%, color-mix(in srgb, var(--accent) 12%, transparent) 22%, color-mix(in srgb, var(--accent) 3%, transparent) 42%, transparent 52%), var(--surface-card);
@@ -1550,6 +1558,85 @@ dialog.admin-modal::backdrop {
     background: rgba(239, 68, 68, 0.14);
     color: var(--danger);
     border: 1px solid rgba(239, 68, 68, 0.35);
+}
+.lesson-payment-badge.pay-trial {
+    background: rgba(168, 85, 247, 0.16);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.4);
+}
+[data-theme="light"] .lesson-payment-badge.pay-trial {
+    background: rgba(147, 51, 234, 0.1);
+    color: #7e22ce;
+    border-color: rgba(147, 51, 234, 0.35);
+}
+.lesson-action-free-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 125px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--r-sm);
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: rgba(168, 85, 247, 0.14);
+    color: #c084fc;
+    border: 1px dashed rgba(168, 85, 247, 0.45);
+    user-select: none;
+    box-sizing: border-box;
+}
+[data-theme="light"] .lesson-action-free-pill {
+    background: rgba(147, 51, 234, 0.08);
+    color: #7e22ce;
+    border-color: rgba(147, 51, 234, 0.38);
+}
+.lesson-trial-checkbox-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    border: 1px solid rgba(168, 85, 247, 0.32);
+    background: rgba(168, 85, 247, 0.08);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.lesson-trial-checkbox-card:hover {
+    border-color: rgba(168, 85, 247, 0.55);
+    background: rgba(168, 85, 247, 0.12);
+}
+[data-theme="light"] .lesson-trial-checkbox-card {
+    border-color: rgba(147, 51, 234, 0.28);
+    background: rgba(147, 51, 234, 0.05);
+}
+[data-theme="light"] .lesson-trial-checkbox-card:hover {
+    border-color: rgba(147, 51, 234, 0.5);
+    background: rgba(147, 51, 234, 0.09);
+}
+.lesson-trial-checkbox-input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: #a855f7;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.lesson-trial-checkbox-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.lesson-trial-checkbox-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+.lesson-trial-checkbox-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    line-height: 1.35;
 }
 [data-theme="light"] .schedule-filter-card {
     background: #ffffff !important;
@@ -2356,7 +2443,8 @@ sup sup {
         border-top: 1px solid var(--line);
     }
     .lesson-actions .btn-toggle-lesson-complete,
-    .lesson-actions .btn-toggle-lesson-paid {
+    .lesson-actions .btn-toggle-lesson-paid,
+    .lesson-actions .lesson-action-free-pill {
         flex: 1 1 calc(50% - 4px);
         min-width: 120px;
         min-height: 40px;
@@ -2372,7 +2460,8 @@ sup sup {
     }
     @media (min-width: 520px) {
         .lesson-actions .btn-toggle-lesson-complete,
-        .lesson-actions .btn-toggle-lesson-paid {
+        .lesson-actions .btn-toggle-lesson-paid,
+        .lesson-actions .lesson-action-free-pill {
             flex: 1 1 auto;
             min-width: 125px;
         }
