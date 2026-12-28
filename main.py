@@ -595,6 +595,9 @@ def api_teacher_add_student(class_id: int):
     if not student:
         return jsonify({'success': False, 'error': 'Ученик не найден в базе данных.'}), 404
 
+    if (student.get('role') or 'student') != 'student':
+        return jsonify({'success': False, 'error': 'В класс можно добавлять только пользователей со статусом «Ученик».'}), 400
+
     try:
         ok = db.add_student_to_class(
             class_id,
@@ -624,21 +627,24 @@ def api_teacher_remove_student(class_id: int, student_id: int):
 
 @app.route('/api/teacher/users', methods=['GET'])
 def api_teacher_get_users():
-    """Каталог всех пользователей платформы для учителя с поиском и фильтром."""
+    """Каталог пользователей: полный список доступен только администратору, учителям — только ученики."""
     teacher, err = check_teacher_auth()
     if err:
         return err
 
     search = request.args.get('q', '').strip()
-    role_filter = request.args.get('role', '').strip()
+    if teacher.get('role') != 'admin':
+        role_filter = 'student'
+    else:
+        role_filter = request.args.get('role', '').strip()
     users = db.get_all_users_for_teacher(teacher['id'], search=search, role_filter=role_filter)
     return jsonify({'success': True, 'users': users})
 
 
 @app.route('/api/teacher/users/<int:user_id>/role', methods=['POST'])
 def api_teacher_set_user_role(user_id: int):
-    """Смена роли пользователя (например, назначить учителем)."""
-    teacher, err = check_teacher_auth()
+    """Смена роли пользователя. Доступно только администратору."""
+    admin, err = check_admin_auth()
     if err:
         return err
 
@@ -648,12 +654,6 @@ def api_teacher_set_user_role(user_id: int):
 
     payload = request.get_json(silent=True) or {}
     new_role = str(payload.get('role') or '').strip().lower()
-
-    if teacher.get('role') != 'admin':
-        if new_role == 'admin':
-            return jsonify({'success': False, 'error': 'Назначать роль администратора может только администратор.'}), 403
-        if target_user.get('role') == 'admin':
-            return jsonify({'success': False, 'error': 'Учитель не может изменять роль администратора.'}), 403
 
     try:
         ok = db.set_user_role(user_id, new_role)
@@ -2102,8 +2102,8 @@ def api_create_diagnostic_lead():
 
 @app.route('/api/teacher/diagnostic-leads', methods=['GET'])
 def api_teacher_list_diagnostic_leads():
-    """Возвращает преподавателю все заявки с экспресс-диагностики."""
-    _, err = check_teacher_auth()
+    """Возвращает администратору все заявки с экспресс-диагностики."""
+    _, err = check_admin_auth()
     if err:
         return err
 
@@ -2118,8 +2118,8 @@ def api_teacher_list_diagnostic_leads():
 
 @app.route('/api/teacher/diagnostic-leads/<int:lead_id>', methods=['PATCH', 'PUT', 'POST'])
 def api_teacher_update_diagnostic_lead(lead_id: int):
-    """Обновляет статус и заметку преподавателя по заявке."""
-    teacher, err = check_teacher_auth()
+    """Обновляет статус и заметку администратора по заявке."""
+    admin, err = check_admin_auth()
     if err:
         return err
 
@@ -2131,7 +2131,7 @@ def api_teacher_update_diagnostic_lead(lead_id: int):
         lead_id=lead_id,
         status=status,
         teacher_note=teacher_note,
-        handled_by=teacher['id'],
+        handled_by=admin['id'],
     )
     if not ok:
         code = 404 if 'не найдена' in err_msg.lower() else 400
@@ -2142,8 +2142,8 @@ def api_teacher_update_diagnostic_lead(lead_id: int):
 
 @app.route('/api/teacher/diagnostic-leads/<int:lead_id>', methods=['DELETE'])
 def api_teacher_delete_diagnostic_lead(lead_id: int):
-    """Удаляет заявку с экспресс-диагностики."""
-    _, err = check_teacher_auth()
+    """Удаляет заявку с экспресс-диагностики (только администратор)."""
+    _, err = check_admin_auth()
     if err:
         return err
 

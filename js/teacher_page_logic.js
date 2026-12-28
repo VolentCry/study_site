@@ -106,7 +106,9 @@
             showDashboard(data.stats, data.siteSettings);
             loadClasses();
             refreshGradingTabBadge();
-            refreshDiagnosticLeadsBadge();
+            if (currentTeacher && currentTeacher.role === 'admin') {
+                refreshDiagnosticLeadsBadge();
+            }
 
             document.getElementById('grading-notify-open-btn')?.addEventListener('click', () => {
                 activeGradingFilter = 'needs_review';
@@ -121,7 +123,9 @@
                 gradingPollTimer = setInterval(() => {
                     if (currentTeacher && !document.hidden) {
                         refreshGradingTabBadge();
-                        refreshDiagnosticLeadsBadge();
+                        if (currentTeacher.role === 'admin') {
+                            refreshDiagnosticLeadsBadge();
+                        }
                     }
                 }, 60000);
             }
@@ -168,8 +172,16 @@
         const isAdmin = Boolean(currentTeacher && currentTeacher.role === 'admin');
         const rolePill = document.getElementById('teacher-role-pill');
         const card = document.getElementById('admin-site-settings-card');
+        const tabBtnUsers = document.getElementById('tab-btn-users');
+        const tabBtnLeads = document.getElementById('tab-btn-leads');
         if (rolePill) rolePill.classList.toggle('hidden', !isAdmin);
         if (card) card.classList.toggle('hidden', !isAdmin);
+        if (tabBtnUsers) tabBtnUsers.classList.toggle('hidden', !isAdmin);
+        if (tabBtnLeads) tabBtnLeads.classList.toggle('hidden', !isAdmin);
+        if (!isAdmin) {
+            document.getElementById('pane-users')?.classList.add('hidden');
+            document.getElementById('pane-leads')?.classList.add('hidden');
+        }
 
         if (!isAdmin) return;
 
@@ -329,6 +341,10 @@
     ];
 
     function switchTab(targetId) {
+        const isAdmin = Boolean(currentTeacher && currentTeacher.role === 'admin');
+        if ((targetId === 'users' || targetId === 'leads') && !isAdmin) {
+            targetId = 'classes';
+        }
         currentTab = targetId;
         tabBtns.forEach(t => {
             const isTarget = t.id === targetId;
@@ -857,15 +873,15 @@
 
     async function loadAddStudentCandidates(search) {
         const list = document.getElementById('add-student-candidates-list');
-        list.innerHTML = '<div style="padding:1rem; text-align:center; color:var(--muted);">Загрузка пользователей...</div>';
+        list.innerHTML = '<div style="padding:1rem; text-align:center; color:var(--muted);">Загрузка учеников...</div>';
         try {
-            const res = await fetch(`/api/teacher/users?q=${encodeURIComponent(search)}`, { cache: 'no-store' });
+            const res = await fetch(`/api/teacher/users?role=student&q=${encodeURIComponent(search)}`, { cache: 'no-store' });
             const d = await res.json();
             if (!d.success) return;
 
-            const users = d.users || [];
+            const users = (d.users || []).filter(u => (u.role || 'student') === 'student');
             if (!users.length) {
-                list.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--muted);">Пользователи не найдены.</div>';
+                list.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--muted);">Ученики не найдены.</div>';
                 return;
             }
 
@@ -1175,18 +1191,22 @@
                         <button type="button" class="btn btn-secondary btn-sm btn-dossier" data-user-id="${u.id}">
                             📊 Досье
                         </button>
+                        `}
+                        ${role === 'student' ? `
                         <button type="button" class="btn btn-emerald btn-sm btn-add-user-to-class" data-user-id="${u.id}" data-name="${escapeHtml(u.displayName || u.username)}" data-uname="${escapeHtml(u.username)}">
                             ➕ В класс
                         </button>
-                        `}
+                        ` : ''}
                         ${(isAdminViewer && isTeacherRow) ? `
                         <button type="button" class="btn btn-sm ${teacherTier === 'full' ? 'btn-secondary' : 'btn-tier-upgrade'} btn-toggle-tier" data-user-id="${u.id}" data-next-tier="${teacherTier === 'full' ? 'basic' : 'full'}" data-name="${escapeHtml(u.displayName || u.username)}" title="${teacherTier === 'full' ? 'Понизить до базового тарифа' : 'Повысить до полного тарифа'}">
                             ${teacherTier === 'full' ? '↩ Базовый' : '⭐ Полный'}
                         </button>
                         ` : ''}
+                        ${isAdminViewer ? `
                         <button type="button" class="btn btn-secondary btn-sm btn-toggle-role" data-user-id="${u.id}" data-role="${role}" title="Сменить роль">
                             👑
                         </button>
+                        ` : ''}
                         ${isSelf ? '' : `
                         <button type="button" class="btn btn-danger-outline btn-sm btn-delete-user" data-user-id="${u.id}" data-name="${escapeHtml(u.displayName || u.username)}" data-uname="${escapeHtml(u.username)}" title="Удалить пользователя">
                             🗑️
@@ -1534,6 +1554,10 @@
     }
 
     async function toggleUserRole(userId, curRole) {
+        if (!currentTeacher || currentTeacher.role !== 'admin') {
+            alert('Назначать роли может только администратор.');
+            return;
+        }
         const nextRole = curRole === 'teacher' ? 'student' : 'teacher';
         const msg = nextRole === 'teacher'
             ? 'Назначить этого пользователя учителем? Он получит доступ к панели учителя.'
@@ -7377,6 +7401,7 @@
     }
 
     async function refreshDiagnosticLeadsBadge() {
+        if (!currentTeacher || currentTeacher.role !== 'admin') return;
         try {
             const res = await fetch('/api/teacher/diagnostic-leads', { cache: 'no-store' });
             if (!res.ok) return;
