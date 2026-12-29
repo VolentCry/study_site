@@ -19,6 +19,7 @@ import json
 import logging
 import os
 import sqlite3
+import subprocess
 import sys
 import threading
 import time
@@ -62,6 +63,7 @@ TUTOR_USERNAME = os.environ.get("TUTOR_USERNAME", "teaking66").strip().lstrip("@
 ADMIN_ID_RAW = os.environ.get("ADMIN_ID", "").strip()
 ADMIN_ID = int(ADMIN_ID_RAW) if ADMIN_ID_RAW.isdigit() else None
 SITE_URL = os.environ.get("SITE_URL", "https://my-neshkola.ru").rstrip("/")
+PROXY_URL = os.environ.get("PROXY_URL", "").strip()
 WARMUP_HOURS = [
     float(x.strip())
     for x in os.environ.get("WARMUP_HOURS", "2,24,48,72").split(",")
@@ -72,18 +74,48 @@ while len(WARMUP_HOURS) < 4:
 
 API_BASE = f"https://api.telegram.org/bot{BOT_TOKEN}"
 DB_LOCK = threading.Lock()
+_OPENER = (
+    urllib.request.build_opener(urllib.request.ProxyHandler({"http": PROXY_URL, "https": PROXY_URL}))
+    if PROXY_URL
+    else urllib.request.build_opener()
+)
 
 
 def tg_call(method: str, payload: dict[str, Any] | None = None, timeout: int = 35) -> dict[str, Any]:
     url = f"{API_BASE}/{method}"
-    data = None
+    raw_bytes = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
+    if PROXY_URL.lower().startswith("socks"):
+        try:
+            proc = subprocess.run(
+                [
+                    "curl", "-sS",
+                    "--max-time", str(timeout),
+                    "--proxy", PROXY_URL,
+                    "-X", "POST",
+                    "-H", "Content-Type: application/json",
+                    *(["--data-binary", "@-"] if raw_bytes is not None else []),
+                    url,
+                ],
+                input=raw_bytes,
+                capture_output=True,
+                timeout=timeout + 5,
+            )
+            if proc.returncode != 0:
+                err_txt = proc.stderr.decode("utf-8", errors="replace").strip()
+                log.warning("Telegram curl error on %s: %s", method, err_txt[:300])
+                return {"ok": False, "description": err_txt}
+            body = proc.stdout.decode("utf-8", errors="replace")
+            return json.loads(body)
+        except Exception as e:
+            log.warning("Telegram API error on %s: %s", method, e)
+            return {"ok": False, "description": str(e)}
+
     headers = {}
-    if payload is not None:
-        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    if raw_bytes is not None:
         headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    req = urllib.request.Request(url, data=raw_bytes, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _OPENER.open(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")

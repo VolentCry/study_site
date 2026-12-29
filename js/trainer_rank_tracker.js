@@ -1991,6 +1991,7 @@
             if (isCorrect) {
                 const total = parseInt(localStorage.getItem('totalSolvedTasks') || '0', 10) || 0;
                 localStorage.setItem('totalSolvedTasks', String(total + 1));
+                maybeShowTelegramCta(trainerId);
             }
 
             window.dispatchEvent(new CustomEvent('study-task-solved', {
@@ -2029,6 +2030,66 @@
     }
 
     // Вспомогательная функция для всплывающего уведомления о подарке
+    let __sessionSolvedForCta = 0;
+    const TG_CTA_BOT = 'screpishik_ege_bot';
+    const TG_CTA_KEY = 'neshkola_tg_cta_dismissed_v1';
+
+    function maybeShowTelegramCta(trainerId) {
+        if (typeof window === 'undefined' || typeof document === 'undefined') return;
+        const path = String(window.location.pathname || '').toLowerCase();
+        if (path.includes('homework.html') || path.includes('teacher.html') || path.includes('profile.html')) return;
+        try {
+            if (localStorage.getItem(TG_CTA_KEY) === '1') return;
+        } catch (e) {}
+
+        __sessionSolvedForCta++;
+        if (__sessionSolvedForCta !== 7) return;
+        if (document.getElementById('neshkola-tg-cta-card')) return;
+
+        const safeId = String(trainerId || 'general').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'general';
+        const botUrl = `https://t.me/${TG_CTA_BOT}?start=trainer_${encodeURIComponent(safeId)}`;
+
+        const card = document.createElement('aside');
+        card.id = 'neshkola-tg-cta-card';
+        card.setAttribute('aria-label', 'Шпаргалка ОГЭ в Telegram');
+        card.style.cssText = [
+            'position:fixed',
+            'right:18px',
+            'bottom:18px',
+            'z-index:9990',
+            'max-width:340px',
+            'width:calc(100vw - 36px)',
+            'background:#ffffff',
+            'color:#1e293b',
+            'border:1px solid #cbd5e1',
+            'border-radius:14px',
+            'box-shadow:0 16px 36px rgba(15,23,42,0.22)',
+            'padding:14px 16px',
+            'font-family:Inter,Segoe UI,Arial,sans-serif',
+            'line-height:1.45',
+            'font-size:14px'
+        ].join(';');
+
+        card.innerHTML =
+            '<button type="button" id="neshkola-tg-cta-close" aria-label="Закрыть" ' +
+            'style="position:absolute;top:8px;right:10px;border:0;background:transparent;color:#64748b;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;">×</button>' +
+            '<div style="font-weight:700;font-size:15px;color:#0f172a;margin:0 22px 6px 0;">Отличный темп — уже 7 задач!</div>' +
+            '<div style="color:#334155;margin-bottom:10px;">Заберите бесплатную шпаргалку ОГЭ с главными формулами или запишитесь на разбор ошибок в Telegram.</div>' +
+            `<a href="${botUrl}" target="_blank" rel="noopener noreferrer" id="neshkola-tg-cta-link" ` +
+            'style="display:inline-flex;align-items:center;gap:6px;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:9px;font-size:13.5px;">Открыть бота в Telegram ↗</a>';
+
+        document.body.appendChild(card);
+
+        const dismiss = () => {
+            try { localStorage.setItem(TG_CTA_KEY, '1'); } catch (e) {}
+            card.remove();
+        };
+        const closeBtn = card.querySelector('#neshkola-tg-cta-close');
+        const ctaLink = card.querySelector('#neshkola-tg-cta-link');
+        if (closeBtn) closeBtn.addEventListener('click', dismiss);
+        if (ctaLink) ctaLink.addEventListener('click', dismiss);
+    }
+
     function showGiftToast(message, type) {
         let toast = document.getElementById('trainer-gift-toast');
         if (!toast) {

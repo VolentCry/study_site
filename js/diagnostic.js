@@ -2,6 +2,7 @@
   'use strict';
 
   const TELEGRAM_USERNAME = 'teaking66';
+  const BOT_USERNAME = 'screpishik_ege_bot';
 
   const TRACKS = {
     math_oge: {
@@ -263,6 +264,7 @@
   const scoreSummaryEl = document.getElementById('diag-score-summary');
   const breakdownListEl = document.getElementById('diag-breakdown-list');
   const tgSendBtn = document.getElementById('diag-tg-send-btn');
+  const tgBotBtn = document.getElementById('diag-bot-btn');
   const restartBtn = document.getElementById('diag-restart-btn');
   const leadForm = document.getElementById('diag-lead-form');
   const leadNameEl = document.getElementById('diag-lead-name');
@@ -474,6 +476,9 @@
     const messageText = messageLines.join('\n');
 
     tgSendBtn.href = 'https://t.me/' + TELEGRAM_USERNAME + '?text=' + encodeURIComponent(messageText);
+    if (tgBotBtn) {
+      tgBotBtn.href = 'https://t.me/' + BOT_USERNAME + '?start=diag_' + encodeURIComponent(track.id);
+    }
 
     lastResultPayload = {
       trackId: track.id,

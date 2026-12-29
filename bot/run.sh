@@ -16,7 +16,7 @@ case "${1:-status}" in
       exit 0
     fi
     cd "$DIR"
-    nohup python3 "$DIR/bot.py" >> "$LOG_FILE" 2>&1 &
+    nohup python3 -u "$DIR/bot.py" >> "$LOG_FILE" 2>&1 &
     echo $! > "$PID_FILE"
     sleep 1
     if is_running; then
