@@ -279,12 +279,12 @@ def send_photo(
             "--max-time", str(timeout),
             "--proxy", PROXY_URL,
             "-X", "POST",
-            "-F", f"chat_id={chat_id}",
-            "-F", "parse_mode=HTML",
-            "-F", f"caption={caption}",
+            "--form-string", f"chat_id={chat_id}",
+            "--form-string", "parse_mode=HTML",
+            "--form-string", f"caption={caption}",
         ]
         if markup_json:
-            cmd.extend(["-F", f"reply_markup={markup_json}"])
+            cmd.extend(["--form-string", f"reply_markup={markup_json}"])
         cmd.extend(["-F", f"photo=@{photo_path}", url])
         try:
             proc = subprocess.run(cmd, capture_output=True, timeout=timeout + 10)
