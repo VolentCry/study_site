@@ -17,7 +17,9 @@ from __future__ import annotations
 import html
 import json
 import logging
+import mimetypes
 import os
+import random
 import sqlite3
 import subprocess
 import sys
@@ -26,12 +28,15 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
 ENV_PATH = BASE_DIR / ".env"
 DB_PATH = BASE_DIR / "neshkola_bot.db"
+CARDS_DIR = BASE_DIR / "cards"
+LAST_CARD_BY_USER: dict[int, Path] = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -236,6 +241,101 @@ def send_message(
     return tg_call("sendMessage", payload)
 
 
+def list_card_files() -> list[Path]:
+    if not CARDS_DIR.exists():
+        return []
+    return sorted(
+        p for p in CARDS_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+    )
+
+
+def pick_random_card(user_id: int) -> Path | None:
+    cards = list_card_files()
+    if not cards:
+        return None
+    if len(cards) == 1:
+        return cards[0]
+    last = LAST_CARD_BY_USER.get(user_id)
+    pool = [c for c in cards if c != last] or cards
+    chosen = random.choice(pool)
+    LAST_CARD_BY_USER[user_id] = chosen
+    return chosen
+
+
+def send_photo(
+    chat_id: int,
+    photo_path: Path,
+    caption: str,
+    reply_markup: dict[str, Any] | None = None,
+    timeout: int = 60,
+) -> dict[str, Any]:
+    url = f"{API_BASE}/sendPhoto"
+    markup_json = json.dumps(reply_markup, ensure_ascii=False) if reply_markup else None
+
+    if PROXY_URL.lower().startswith("socks"):
+        cmd = [
+            "curl", "-sS",
+            "--max-time", str(timeout),
+            "--proxy", PROXY_URL,
+            "-X", "POST",
+            "-F", f"chat_id={chat_id}",
+            "-F", "parse_mode=HTML",
+            "-F", f"caption={caption}",
+        ]
+        if markup_json:
+            cmd.extend(["-F", f"reply_markup={markup_json}"])
+        cmd.extend(["-F", f"photo=@{photo_path}", url])
+        try:
+            proc = subprocess.run(cmd, capture_output=True, timeout=timeout + 10)
+            if proc.returncode != 0:
+                err_txt = proc.stderr.decode("utf-8", errors="replace").strip()
+                log.warning("Telegram curl sendPhoto error: %s", err_txt[:300])
+                return {"ok": False, "description": err_txt}
+            return json.loads(proc.stdout.decode("utf-8", errors="replace"))
+        except Exception as e:
+            log.warning("Telegram sendPhoto error: %s", e)
+            return {"ok": False, "description": str(e)}
+
+    boundary = f"----NeshkolaBoundary{uuid.uuid4().hex}"
+    parts: list[bytes] = []
+
+    def add_field(name: str, value: str) -> None:
+        parts.append(f"--{boundary}\r\n".encode("utf-8"))
+        parts.append(f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode("utf-8"))
+        parts.append(value.encode("utf-8"))
+        parts.append(b"\r\n")
+
+    add_field("chat_id", str(chat_id))
+    add_field("parse_mode", "HTML")
+    add_field("caption", caption)
+    if markup_json:
+        add_field("reply_markup", markup_json)
+
+    ctype = mimetypes.guess_type(photo_path.name)[0] or "application/octet-stream"
+    parts.append(f"--{boundary}\r\n".encode("utf-8"))
+    parts.append(
+        f'Content-Disposition: form-data; name="photo"; filename="{photo_path.name}"\r\n'
+        f"Content-Type: {ctype}\r\n\r\n".encode("utf-8")
+    )
+    parts.append(photo_path.read_bytes())
+    parts.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))
+    body = b"".join(parts)
+
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    try:
+        with _OPENER.open(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        log.warning("Telegram sendPhoto error: %s", e)
+        return {"ok": False, "description": str(e)}
+
+
 def answer_callback(callback_id: str, text: str = "", show_alert: bool = False) -> None:
     tg_call(
         "answerCallbackQuery",
@@ -247,7 +347,7 @@ def main_menu_keyboard() -> dict[str, Any]:
     return {
         "inline_keyboard": [
             [{"text": "🧭 Пройти диагностику (5 мин)", "url": f"{SITE_URL}/diagnostic.html"}],
-            [{"text": "📚 Шпаргалка и роадмап ОГЭ", "callback_data": "get_checklist"}],
+            [{"text": "🎲 Карточка-шпаргалка ОГЭ", "callback_data": "get_checklist"}],
             [{"text": "🚀 Записаться на бесплатный урок", "callback_data": "book_lesson"}],
             [{"text": f"💬 Написать напрямую (@{TUTOR_USERNAME})", "url": f"https://t.me/{TUTOR_USERNAME}"}],
         ]
@@ -263,6 +363,16 @@ def subscribe_keyboard() -> dict[str, Any]:
     rows.append([{"text": "✅ Я подписался — забрать шпаргалку", "callback_data": "check_sub"}])
     return {"inline_keyboard": rows}
 
+
+CHECKLIST_CAPTION = (
+    "<b>🎲 Твоя карточка-шпаргалка ОГЭ — НЕШкола</b>\n\n"
+    "<b>Полезные ссылки:</b>\n"
+    "• <a href=\"{site}/pages/maths/oge_roadmap.html\">Роадмап ОГЭ по математике →</a>\n"
+    "• <a href=\"{site}/math_moduls/oge_full_exam.html\">Полный пробник ОГЭ с проверкой →</a>\n"
+    "• <a href=\"{site}/pages/informatics.html\">Тренажёры информатики ОГЭ №1–16 →</a>\n"
+    "• <a href=\"{site}/pages/physics/oge.html\">Все линии ОГЭ по физике →</a>\n\n"
+    "<i>Сохрани карточку в «Избранное»! Нажми кнопку ниже, чтобы вытянуть ещё одну.</i>"
+)
 
 CHECKLIST_TEXT = (
     "<b>✅ Чек-лист и главные формулы ОГЭ — НЕШкола</b>\n\n"
@@ -346,8 +456,27 @@ WARMUP_MESSAGES = [
 
 def deliver_checklist(chat_id: int, user_id: int) -> None:
     user = get_user(user_id)
-    text = CHECKLIST_TEXT.format(site=SITE_URL)
-    send_message(chat_id, text, reply_markup=main_menu_keyboard())
+    card_path = pick_random_card(user_id)
+    sent_ok = False
+    if card_path is not None:
+        caption = CHECKLIST_CAPTION.format(site=SITE_URL)
+        kb = {
+            "inline_keyboard": [
+                [{"text": "🎲 Ещё карточку-шпаргалку", "callback_data": "get_checklist"}],
+                [{"text": "🧭 Пройти диагностику (5 мин)", "url": f"{SITE_URL}/diagnostic.html"}],
+                [{"text": "🚀 Записаться на бесплатный урок", "callback_data": "book_lesson"}],
+                [{"text": f"💬 Написать напрямую (@{TUTOR_USERNAME})", "url": f"https://t.me/{TUTOR_USERNAME}"}],
+            ]
+        }
+        res = send_photo(chat_id, card_path, caption, reply_markup=kb)
+        sent_ok = bool(res.get("ok"))
+        if sent_ok:
+            log.info("Sent card %s to user %s", card_path.name, user_id)
+
+    if not sent_ok:
+        text = CHECKLIST_TEXT.format(site=SITE_URL)
+        send_message(chat_id, text, reply_markup=main_menu_keyboard())
+
     if user and not user["checklist_sent"]:
         first_delay = int(WARMUP_HOURS[0] * 3600)
         update_user(
