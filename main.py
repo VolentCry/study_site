@@ -89,7 +89,7 @@ def _is_rate_limited(bucket_name: str, key: str, limit: int, window_sec: int) ->
 db.init_db()
 
 PUBLIC_STATIC_DIRS = {'assets', 'css', 'js', 'pages', 'tasks', 'inf_moduls', 'math_moduls'}
-PUBLIC_ROOT_FILES = {'robots.txt', 'sitemap.xml'}
+PUBLIC_ROOT_FILES = {'robots.txt', 'sitemap.xml', 'llms.txt'}
 PUBLIC_ROOT_EXTENSIONS = {'.html', '.htm', '.css', '.ico', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.webmanifest'}
 PUBLIC_ASSET_EXTENSIONS = {
     '.html', '.htm', '.css', '.js', '.mjs', '.json',
