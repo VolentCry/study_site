@@ -174,7 +174,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                const isOk = userAnswer.toLowerCase() === correctAnswer.toLowerCase();
+                if (!correctAnswer) {
+                    return;
+                }
+
+                const normUser = userAnswer.toLowerCase().replace(',', '.').replace(/\s+/g, ' ');
+                const normCorrect = correctAnswer.toLowerCase().replace(',', '.').replace(/\s+/g, ' ');
+                const userNum = Number(normUser);
+                const correctNum = Number(normCorrect);
+                const isNumericBoth = /^-?\d+(?:\.\d+)?$/.test(normUser) && /^-?\d+(?:\.\d+)?$/.test(normCorrect);
+                const isOk = isNumericBoth
+                    ? Math.abs(userNum - correctNum) < 1e-6
+                    : normUser === normCorrect;
                 recordStudyAttempt(isOk);
                 if (isOk) {
                     answerInput.classList.add('correct');
@@ -211,20 +222,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     // --- Логика доступности кнопок навигации ---
-    if (prevButton) {
+    const maxTaskAttr = parseInt(taskBody.dataset.maxTask || '', 10);
+    const maxTask = Number.isFinite(maxTaskAttr) ? maxTaskAttr : 37;
+    if (prevButton && prevButton.tagName === 'A') {
         if (taskId === 1) {
             prevButton.classList.add('disabled');
             prevButton.removeAttribute('href'); // Убираем ссылку
-        } else {
+        } else if (!prevButton.getAttribute('href') || prevButton.getAttribute('href').includes('\\')) {
             prevButton.href = `task${taskId - 1}.html`;
         }
     }
 
-    if (nextButton) {
-        if (taskId === 37) { // Предполагается, что 37 - это последняя задача
+    if (nextButton && nextButton.tagName === 'A' && !/theory\.html$/i.test(window.location.pathname)) {
+        if (taskId >= maxTask) {
             nextButton.classList.add('disabled');
             nextButton.removeAttribute('href'); // Убираем ссылку
-        } else {
+        } else if (!nextButton.getAttribute('href') || nextButton.getAttribute('href').includes('\\')) {
             nextButton.href = `task${taskId + 1}.html`;
         }
     }

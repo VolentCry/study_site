@@ -18,7 +18,7 @@ const ROOT_PAGES = [
   'tasks/tasks.html',
 ];
 
-const SCAN_DIRS = ['pages', 'math_moduls', 'inf_moduls'];
+const SCAN_DIRS = ['pages', 'math_moduls', 'inf_moduls', 'tasks'];
 
 function toPosix(relPath) {
   return relPath.split(path.sep).join('/').replace(/^\/+/, '');
@@ -102,6 +102,10 @@ function hasNoindex(absPath) {
   return /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(head);
 }
 
+function isEmptyFile(absPath) {
+  return fs.statSync(absPath).size === 0;
+}
+
 function walkHtmlFiles(dirPath, acc = []) {
   if (!fs.existsSync(dirPath)) return acc;
   for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
@@ -123,6 +127,8 @@ function getDefaultPriority(relPath) {
     return '0.8';
   }
   if (/\/index\.html$/i.test(relPath)) return '0.8';
+  if (/^tasks\/.*\/theory\.html$/i.test(relPath)) return '0.7';
+  if (/^tasks\/.*\/task\d+\.html$/i.test(relPath)) return '0.6';
   return '0.75';
 }
 
@@ -210,6 +216,10 @@ function main() {
 
   for (const rel of candidateSet) {
     const absPath = path.join(ROOT, rel);
+    if (isEmptyFile(absPath)) {
+      excluded.push(`${rel} (empty)`);
+      continue;
+    }
     if (isDisallowed(rel, disallowRules)) {
       excluded.push(`${rel} (robots.txt)`);
       continue;
