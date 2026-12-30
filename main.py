@@ -2268,6 +2268,117 @@ def api_teacher_delete_diagnostic_lead(lead_id: int):
 
 
 # ============================================================================
+# API МАРШРУТЫ: TELEGRAM-БОТ (НАПОМИНАНИЯ ОБ УРОКАХ И НЕСДЕЛАННЫХ ДЗ)
+# ============================================================================
+
+def _check_bot_secret():
+    expected = os.environ.get('BOT_API_SECRET', '').strip()
+    if not expected:
+        return jsonify({'success': False, 'error': 'BOT_API_SECRET не настроен на сервере.'}), 503
+    provided = str(request.headers.get('X-Bot-Secret') or '').strip()
+    if not provided or not secrets.compare_digest(provided, expected):
+        return jsonify({'success': False, 'error': 'Неверный ключ бота.'}), 401
+    return None
+
+
+@app.route('/api/bot/link', methods=['POST'])
+def api_bot_link_student():
+    """Привязывает Telegram-аккаунт ученика по его коду parent_code (STU-XXXXX)."""
+    err = _check_bot_secret()
+    if err:
+        return err
+    payload = request.get_json(silent=True) or {}
+    try:
+        telegram_id = int(payload.get('telegramId'))
+    except (TypeError, ValueError):
+        return jsonify({'success': False, 'error': 'Некорректный telegramId.'}), 400
+    telegram_username = str(payload.get('telegramUsername') or '').strip()
+    parent_code = str(payload.get('parentCode') or '').strip()
+    ok, msg, link = db.link_telegram_by_parent_code(telegram_id, telegram_username, parent_code)
+    if not ok:
+        return jsonify({'success': False, 'error': msg}), 404
+    return jsonify({'success': True, 'message': msg, 'link': link})
+
+
+@app.route('/api/bot/status', methods=['GET'])
+def api_bot_student_status():
+    """Возвращает статус привязки и настройки напоминаний для telegramId."""
+    err = _check_bot_secret()
+    if err:
+        return err
+    try:
+        telegram_id = int(request.args.get('telegramId', ''))
+    except (TypeError, ValueError):
+        return jsonify({'success': False, 'error': 'Некорректный telegramId.'}), 400
+    link = db.get_telegram_link_by_tg_id(telegram_id)
+    return jsonify({'success': True, 'linked': bool(link), 'link': link})
+
+
+@app.route('/api/bot/prefs', methods=['POST'])
+def api_bot_update_prefs():
+    """Обновляет настройки напоминаний или отвязывает аккаунт."""
+    err = _check_bot_secret()
+    if err:
+        return err
+    payload = request.get_json(silent=True) or {}
+    try:
+        telegram_id = int(payload.get('telegramId'))
+    except (TypeError, ValueError):
+        return jsonify({'success': False, 'error': 'Некорректный telegramId.'}), 400
+    if payload.get('action') == 'unlink':
+        removed = db.unlink_telegram_by_tg_id(telegram_id)
+        return jsonify({'success': True, 'unlinked': removed})
+
+    link = db.update_telegram_reminder_prefs(
+        telegram_id=telegram_id,
+        remind_lessons=payload.get('remindLessons') if 'remindLessons' in payload else None,
+        remind_hw=payload.get('remindHw') if 'remindHw' in payload else None,
+        lesson_lead_min=payload.get('lessonLeadMin') if 'lessonLeadMin' in payload else None,
+    )
+    if not link:
+        return jsonify({'success': False, 'error': 'Аккаунт не привязан.'}), 404
+    return jsonify({'success': True, 'link': link})
+
+
+@app.route('/api/bot/summary', methods=['GET'])
+def api_bot_student_summary():
+    """Возвращает ближайшие уроки (7 дней) и несделанные ДЗ привязанного ученика."""
+    err = _check_bot_secret()
+    if err:
+        return err
+    try:
+        telegram_id = int(request.args.get('telegramId', ''))
+    except (TypeError, ValueError):
+        return jsonify({'success': False, 'error': 'Некорректный telegramId.'}), 400
+    summary = db.get_student_upcoming_summary_for_tg(telegram_id)
+    if not summary:
+        return jsonify({'success': False, 'error': 'Аккаунт не привязан.'}), 404
+    return jsonify({'success': True, **summary})
+
+
+@app.route('/api/bot/reminders/due', methods=['GET'])
+def api_bot_reminders_due():
+    """Возвращает список напоминаний, которые пора отправить прямо сейчас."""
+    err = _check_bot_secret()
+    if err:
+        return err
+    reminders = db.get_due_telegram_reminders()
+    return jsonify({'success': True, 'reminders': reminders})
+
+
+@app.route('/api/bot/reminders/ack', methods=['POST'])
+def api_bot_reminders_ack():
+    """Помечает отправленные напоминания, чтобы не слать их повторно."""
+    err = _check_bot_secret()
+    if err:
+        return err
+    payload = request.get_json(silent=True) or {}
+    keys = payload.get('dedupeKeys') or []
+    marked = db.mark_telegram_reminders_sent(keys if isinstance(keys, list) else [])
+    return jsonify({'success': True, 'marked': marked})
+
+
+# ============================================================================
 # СТАТИЧЕСКИЕ МАРШРУТЫ И ЧПУ
 # ============================================================================
 

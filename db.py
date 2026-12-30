@@ -639,6 +639,32 @@ def init_db() -> None:
                 CREATE INDEX IF NOT EXISTS idx_teacher_invites_token ON teacher_invites(token);
             ''')
 
+            # 16. Привязка Telegram-аккаунтов учеников к напоминаниям об уроках и ДЗ
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS telegram_links (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER UNIQUE NOT NULL,
+                    telegram_id INTEGER UNIQUE NOT NULL,
+                    telegram_username TEXT DEFAULT '',
+                    remind_lessons INTEGER NOT NULL DEFAULT 1,
+                    remind_hw INTEGER NOT NULL DEFAULT 1,
+                    lesson_lead_min INTEGER NOT NULL DEFAULT 60,
+                    hw_remind_hour INTEGER NOT NULL DEFAULT 18,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                );
+            ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_telegram_links_tg ON telegram_links(telegram_id);
+            ''')
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS telegram_reminder_logs (
+                    dedupe_key TEXT PRIMARY KEY,
+                    sent_at TEXT NOT NULL
+                );
+            ''')
+
             # Auto-heal: recalculate user_xp and total_solved for records with metrics
             try:
                 cur_heal = conn.cursor()
@@ -7324,4 +7350,349 @@ def build_student_monthly_parent_report(
         }
     finally:
         conn.close()
+
+
+# ============================================================================
+# TELEGRAM-НАПОМИНАНИЯ ДЛЯ ЗАРЕГИСТРИРОВАННЫХ УЧЕНИКОВ
+# ============================================================================
+
+ALLOWED_LESSON_LEAD_MINUTES = (30, 60, 120, 1440)
+
+
+def _format_tg_link_row(row: sqlite3.Row) -> Dict[str, Any]:
+    return {
+        'userId': row['user_id'],
+        'telegramId': row['telegram_id'],
+        'telegramUsername': row['telegram_username'] or '',
+        'displayName': row['display_name'] if 'display_name' in row.keys() else '',
+        'username': row['username'] if 'username' in row.keys() else '',
+        'remindLessons': bool(row['remind_lessons']),
+        'remindHw': bool(row['remind_hw']),
+        'lessonLeadMin': int(row['lesson_lead_min'] or 60),
+        'hwRemindHour': int(row['hw_remind_hour'] if row['hw_remind_hour'] is not None else 18),
+    }
+
+
+def _parse_naive_local_dt(raw: Any) -> Optional[datetime]:
+    s = str(raw or '').strip()
+    if not s:
+        return None
+    s = s.replace(' ', 'T')
+    if s.endswith('Z'):
+        s = s[:-1]
+    for fmt in ('%Y-%m-%dT%H:%M:%S', '%Y-%m-%dT%H:%M', '%Y-%m-%d'):
+        try:
+            return datetime.strptime(s[:len(fmt) + 2].split('.')[0].split('+')[0], fmt)
+        except Exception:
+            continue
+    return None
+
+
+def link_telegram_by_parent_code(
+    telegram_id: int,
+    telegram_username: str,
+    parent_code: str,
+) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+    code = str(parent_code or '').strip().upper()
+    if not code:
+        return False, 'Введите код ученика вида STU-XXXXX.', None
+
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT id, username, display_name, role, parent_code
+            FROM users
+            WHERE UPPER(parent_code) = ? AND (role = 'student' OR role IS NULL)
+            """,
+            (code,),
+        )
+        student = cursor.fetchone()
+        if not student:
+            return False, 'Ученик с таким кодом не найден. Проверьте код в профиле на сайте (вида STU-XXXXX).', None
+
+        now_iso = now_utc_iso()
+        with conn:
+            # Удаляем старые привязки этого telegram_id или этого student_id, чтобы не было конфликта UNIQUE
+            conn.execute(
+                'DELETE FROM telegram_links WHERE telegram_id = ? OR user_id = ?',
+                (int(telegram_id), int(student['id'])),
+            )
+            conn.execute(
+                """
+                INSERT INTO telegram_links (
+                    user_id, telegram_id, telegram_username,
+                    remind_lessons, remind_hw, lesson_lead_min, hw_remind_hour,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, 1, 1, 60, 18, ?, ?)
+                """,
+                (int(student['id']), int(telegram_id), str(telegram_username or '').strip(), now_iso, now_iso),
+            )
+
+        cursor.execute(
+            """
+            SELECT tl.*, u.display_name, u.username
+            FROM telegram_links tl
+            JOIN users u ON u.id = tl.user_id
+            WHERE tl.telegram_id = ?
+            """,
+            (int(telegram_id),),
+        )
+        row = cursor.fetchone()
+        return True, 'Аккаунт успешно привязан.', _format_tg_link_row(row) if row else None
+    finally:
+        conn.close()
+
+
+def get_telegram_link_by_tg_id(telegram_id: int) -> Optional[Dict[str, Any]]:
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT tl.*, u.display_name, u.username
+            FROM telegram_links tl
+            JOIN users u ON u.id = tl.user_id
+            WHERE tl.telegram_id = ?
+            """,
+            (int(telegram_id),),
+        )
+        row = cursor.fetchone()
+        return _format_tg_link_row(row) if row else None
+    finally:
+        conn.close()
+
+
+def unlink_telegram_by_tg_id(telegram_id: int) -> bool:
+    conn = get_db_connection()
+    try:
+        with conn:
+            cur = conn.execute('DELETE FROM telegram_links WHERE telegram_id = ?', (int(telegram_id),))
+            return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+def update_telegram_reminder_prefs(
+    telegram_id: int,
+    remind_lessons: Optional[bool] = None,
+    remind_hw: Optional[bool] = None,
+    lesson_lead_min: Optional[int] = None,
+) -> Optional[Dict[str, Any]]:
+    updates: List[str] = []
+    params: List[Any] = []
+    if remind_lessons is not None:
+        updates.append('remind_lessons = ?')
+        params.append(1 if remind_lessons else 0)
+    if remind_hw is not None:
+        updates.append('remind_hw = ?')
+        params.append(1 if remind_hw else 0)
+    if lesson_lead_min is not None and int(lesson_lead_min) in ALLOWED_LESSON_LEAD_MINUTES:
+        updates.append('lesson_lead_min = ?')
+        params.append(int(lesson_lead_min))
+
+    if updates:
+        updates.append('updated_at = ?')
+        params.append(now_utc_iso())
+        params.append(int(telegram_id))
+        conn = get_db_connection()
+        try:
+            with conn:
+                conn.execute(
+                    f"UPDATE telegram_links SET {', '.join(updates)} WHERE telegram_id = ?",
+                    params,
+                )
+        finally:
+            conn.close()
+
+    return get_telegram_link_by_tg_id(telegram_id)
+
+
+def get_student_upcoming_summary_for_tg(telegram_id: int) -> Optional[Dict[str, Any]]:
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT tl.*, u.display_name, u.username, u.tz_offset_min
+            FROM telegram_links tl
+            JOIN users u ON u.id = tl.user_id
+            WHERE tl.telegram_id = ?
+            """,
+            (int(telegram_id),),
+        )
+        link = cursor.fetchone()
+        if not link:
+            return None
+
+        student_id = int(link['user_id'])
+        tz_off = link['tz_offset_min']
+        now_local = now_app_local(tz_off).replace(tzinfo=None)
+        horizon = now_local + timedelta(days=7)
+
+        cursor.execute(
+            f"""
+            SELECT l.id, l.title, l.scheduled_at, l.duration_min, l.is_completed,
+                   c.name as class_name
+            FROM lessons l
+            JOIN classes c ON l.class_id = c.id
+            {STUDENT_LESSONS_JOIN_WHERE}
+              AND COALESCE(l.is_completed, 0) = 0
+            ORDER BY l.scheduled_at ASC
+            """,
+            (student_id, student_id),
+        )
+        upcoming_lessons: List[Dict[str, Any]] = []
+        for lr in cursor.fetchall():
+            dt = _parse_naive_local_dt(lr['scheduled_at'])
+            if dt and now_local <= dt <= horizon:
+                upcoming_lessons.append({
+                    'id': lr['id'],
+                    'title': lr['title'],
+                    'className': lr['class_name'],
+                    'scheduledAt': dt.strftime('%d.%m %H:%M'),
+                    'durationMin': int(lr['duration_min'] or 60),
+                })
+
+        all_hw = get_student_homeworks(student_id)
+        unfinished_hw: List[Dict[str, Any]] = []
+        for hw in all_hw:
+            st = (hw.get('submission') or {}).get('status') or 'not_started'
+            if st in ('submitted', 'checked'):
+                continue
+            dl_dt = _parse_naive_local_dt(hw.get('deadlineAt'))
+            unfinished_hw.append({
+                'id': hw['id'],
+                'title': hw['title'],
+                'subject': hw['subject'],
+                'deadline': dl_dt.strftime('%d.%m %H:%M') if dl_dt else '',
+                'overdue': bool(dl_dt and dl_dt < now_local),
+                'status': st,
+            })
+
+        return {
+            'link': _format_tg_link_row(link),
+            'lessons': upcoming_lessons[:6],
+            'homeworks': unfinished_hw[:8],
+            'totalUnfinishedHw': len(unfinished_hw),
+        }
+    finally:
+        conn.close()
+
+
+def get_due_telegram_reminders() -> List[Dict[str, Any]]:
+    """Возвращает список ещё не отправленных напоминаний о ближайших уроках и несделанных ДЗ."""
+    conn = get_db_connection()
+    due: List[Dict[str, Any]] = []
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT tl.*, u.display_name, u.tz_offset_min
+            FROM telegram_links tl
+            JOIN users u ON u.id = tl.user_id
+            WHERE tl.remind_lessons = 1 OR tl.remind_hw = 1
+            """
+        )
+        links = cursor.fetchall()
+        if not links:
+            return []
+
+        cursor.execute('SELECT dedupe_key FROM telegram_reminder_logs')
+        sent_keys = {r['dedupe_key'] for r in cursor.fetchall()}
+
+        for link in links:
+            student_id = int(link['user_id'])
+            tg_id = int(link['telegram_id'])
+            tz_off = link['tz_offset_min']
+            lead_min = int(link['lesson_lead_min'] or 60)
+            hw_hour = int(link['hw_remind_hour'] if link['hw_remind_hour'] is not None else 18)
+            now_local = now_app_local(tz_off).replace(tzinfo=None)
+
+            if link['remind_lessons']:
+                window_end = now_local + timedelta(minutes=lead_min)
+                cursor.execute(
+                    f"""
+                    SELECT l.id, l.title, l.scheduled_at, l.duration_min, c.name as class_name
+                    FROM lessons l
+                    JOIN classes c ON l.class_id = c.id
+                    {STUDENT_LESSONS_JOIN_WHERE}
+                      AND COALESCE(l.is_completed, 0) = 0
+                    ORDER BY l.scheduled_at ASC
+                    """,
+                    (student_id, student_id),
+                )
+                for lr in cursor.fetchall():
+                    dt = _parse_naive_local_dt(lr['scheduled_at'])
+                    if not dt or not (now_local < dt <= window_end):
+                        continue
+                    dkey = f"lesson:{lr['id']}:{tg_id}:{lead_min}:{lr['scheduled_at']}"
+                    if dkey in sent_keys:
+                        continue
+                    mins_left = max(1, int((dt - now_local).total_seconds() // 60))
+                    due.append({
+                        'dedupeKey': dkey,
+                        'telegramId': tg_id,
+                        'type': 'lesson',
+                        'displayName': link['display_name'],
+                        'title': lr['title'],
+                        'className': lr['class_name'],
+                        'scheduledAt': dt.strftime('%d.%m в %H:%M'),
+                        'durationMin': int(lr['duration_min'] or 60),
+                        'minutesLeft': mins_left,
+                    })
+
+            if link['remind_hw'] and hw_hour <= now_local.hour <= 22:
+                today_str = now_local.strftime('%Y-%m-%d')
+                dkey = f"hw_daily:{student_id}:{today_str}"
+                if dkey not in sent_keys:
+                    all_hw = get_student_homeworks(student_id)
+                    unfinished = []
+                    for hw in all_hw:
+                        st = (hw.get('submission') or {}).get('status') or 'not_started'
+                        if st in ('submitted', 'checked'):
+                            continue
+                        dl_dt = _parse_naive_local_dt(hw.get('deadlineAt'))
+                        unfinished.append({
+                            'id': hw['id'],
+                            'title': hw['title'],
+                            'subject': hw['subject'],
+                            'deadline': dl_dt.strftime('%d.%m %H:%M') if dl_dt else '',
+                            'overdue': bool(dl_dt and dl_dt < now_local),
+                        })
+                    if unfinished:
+                        due.append({
+                            'dedupeKey': dkey,
+                            'telegramId': tg_id,
+                            'type': 'homework',
+                            'displayName': link['display_name'],
+                            'items': unfinished[:6],
+                            'totalCount': len(unfinished),
+                        })
+
+        return due
+    finally:
+        conn.close()
+
+
+def mark_telegram_reminders_sent(dedupe_keys: List[str]) -> int:
+    clean = [str(k).strip() for k in (dedupe_keys or []) if str(k).strip()]
+    if not clean:
+        return 0
+    now_iso = now_utc_iso()
+    conn = get_db_connection()
+    try:
+        with conn:
+            conn.executemany(
+                'INSERT OR IGNORE INTO telegram_reminder_logs (dedupe_key, sent_at) VALUES (?, ?)',
+                [(k, now_iso) for k in clean],
+            )
+            # Очищаем очень старые записи (> 60 дней), чтобы таблица не разрасталась
+            cutoff = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()
+            conn.execute('DELETE FROM telegram_reminder_logs WHERE sent_at < ?', (cutoff,))
+        return len(clean)
+    finally:
+        conn.close()
+
 

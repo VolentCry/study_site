@@ -68,6 +68,8 @@ TUTOR_USERNAME = os.environ.get("TUTOR_USERNAME", "teaking66").strip().lstrip("@
 ADMIN_ID_RAW = os.environ.get("ADMIN_ID", "").strip()
 ADMIN_ID = int(ADMIN_ID_RAW) if ADMIN_ID_RAW.isdigit() else None
 SITE_URL = os.environ.get("SITE_URL", "https://my-neshkola.ru").rstrip("/")
+SITE_API_URL = os.environ.get("SITE_API_URL", SITE_URL).rstrip("/")
+BOT_API_SECRET = os.environ.get("BOT_API_SECRET", "").strip()
 PROXY_URL = os.environ.get("PROXY_URL", "").strip()
 WARMUP_HOURS = [
     float(x.strip())
@@ -348,10 +350,162 @@ def main_menu_keyboard() -> dict[str, Any]:
         "inline_keyboard": [
             [{"text": "🧭 Пройти диагностику (5 мин)", "url": f"{SITE_URL}/diagnostic.html"}],
             [{"text": "🎲 Карточка-шпаргалка ОГЭ", "callback_data": "get_checklist"}],
+            [{"text": "🔔 Напоминания об уроках и ДЗ", "callback_data": "reminders_menu"}],
             [{"text": "🚀 Записаться на бесплатный урок", "callback_data": "book_lesson"}],
             [{"text": f"💬 Написать напрямую (@{TUTOR_USERNAME})", "url": f"https://t.me/{TUTOR_USERNAME}"}],
         ]
     }
+
+
+def site_api_call(
+    method: str,
+    endpoint: str,
+    payload: dict[str, Any] | None = None,
+    params: dict[str, Any] | None = None,
+    timeout: int = 15,
+) -> dict[str, Any]:
+    if not BOT_API_SECRET:
+        return {"success": False, "error": "Напоминания пока не подключены к сайту (не задан BOT_API_SECRET)."}
+    url = f"{SITE_API_URL}{endpoint}"
+    if params:
+        url = f"{url}?{urllib.parse.urlencode(params)}"
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
+    headers = {"X-Bot-Secret": BOT_API_SECRET}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method.upper())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", errors="replace")
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError:
+            return {"success": False, "error": f"HTTP {e.code}"}
+    except Exception as e:
+        log.warning("Site API error on %s %s: %s", method, endpoint, e)
+        return {"success": False, "error": str(e)}
+
+
+def _lead_label(minutes: int) -> str:
+    if minutes == 30:
+        return "30 мин"
+    if minutes == 60:
+        return "1 час"
+    if minutes == 120:
+        return "2 часа"
+    if minutes == 1440:
+        return "24 часа"
+    return f"{minutes} мин"
+
+
+def _render_reminders_menu(link: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    name = html.escape(link.get("displayName") or link.get("username") or "ученик")
+    l_on = bool(link.get("remindLessons"))
+    h_on = bool(link.get("remindHw"))
+    lead = int(link.get("lessonLeadMin") or 60)
+    hw_hour = int(link.get("hwRemindHour") if link.get("hwRemindHour") is not None else 18)
+
+    text = (
+        f"<b>🔔 Напоминания для {name}</b>\n\n"
+        f"• Будущие уроки: <b>{'ВКЛ ✅' if l_on else 'ВЫКЛ ⛔'}</b> (за <b>{_lead_label(lead)}</b> до начала)\n"
+        f"• Несделанные ДЗ: <b>{'ВКЛ ✅' if h_on else 'ВЫКЛ ⛔'}</b> (раз в день около {hw_hour}:00)\n\n"
+        "Управлять настройками можно кнопками ниже:"
+    )
+    kb = {
+        "inline_keyboard": [
+            [{"text": f"📚 Уроки: {'ВКЛ' if l_on else 'ВЫКЛ'} (нажмите, чтобы сменить)", "callback_data": f"rem_toggle_l:{0 if l_on else 1}"}],
+            [{"text": f"📝 Несделанные ДЗ: {'ВКЛ' if h_on else 'ВЫКЛ'} (нажмите, чтобы сменить)", "callback_data": f"rem_toggle_h:{0 if h_on else 1}"}],
+            [
+                {"text": ("• 30 мин" if lead == 30 else "30 мин"), "callback_data": "rem_lead:30"},
+                {"text": ("• 1 час" if lead == 60 else "1 час"), "callback_data": "rem_lead:60"},
+                {"text": ("• 2 часа" if lead == 120 else "2 часа"), "callback_data": "rem_lead:120"},
+                {"text": ("• 24 ч" if lead == 1440 else "24 ч"), "callback_data": "rem_lead:1440"},
+            ],
+            [{"text": "📋 Мои ближайшие уроки и ДЗ", "callback_data": "rem_summary"}],
+            [{"text": "🔌 Отвязать аккаунт", "callback_data": "rem_unlink"}],
+            [{"text": "← Главное меню", "callback_data": "main_menu"}],
+        ]
+    }
+    return text, kb
+
+
+def open_reminders_menu(chat_id: int, user_id: int) -> None:
+    if not BOT_API_SECRET:
+        send_message(
+            chat_id,
+            "<b>🔔 Напоминания об уроках и ДЗ</b>\n\n"
+            "Функция пока ожидает настройки связи с сайтом (`BOT_API_SECRET`). Обратитесь к преподавателю @" + TUTOR_USERNAME + ".",
+            reply_markup=main_menu_keyboard(),
+        )
+        return
+
+    res = site_api_call("GET", "/api/bot/status", params={"telegramId": user_id})
+    if not res.get("success"):
+        send_message(
+            chat_id,
+            "Не удалось связаться с сайтом для проверки привязки. Попробуйте чуть позже.",
+            reply_markup=main_menu_keyboard(),
+        )
+        return
+
+    if not res.get("linked"):
+        update_user(user_id, state="ask_student_code")
+        send_message(
+            chat_id,
+            "<b>🔔 Подключение напоминаний об уроках и ДЗ</b>\n\n"
+            "Чтобы получать уведомления о будущих уроках и несделанных домашних заданиях, отправьте одним сообщением ваш <b>код ученика</b> с сайта.\n\n"
+            "Где найти код: откройте <a href=\"" + SITE_URL + "/profile.html\">Профиль на НЕШколе</a> — код вида <code>STU-XXXXX</code> (или спросите у преподавателя).\n\n"
+            "<i>Для отмены отправьте /cancel.</i>",
+        )
+        return
+
+    update_user(user_id, state=None)
+    text, kb = _render_reminders_menu(res["link"])
+    send_message(chat_id, text, reply_markup=kb)
+
+
+def send_student_summary(chat_id: int, user_id: int) -> None:
+    res = site_api_call("GET", "/api/bot/summary", params={"telegramId": user_id})
+    if not res.get("success"):
+        send_message(chat_id, "Сначала привяжите аккаунт ученика — команда /reminders.")
+        return
+
+    lessons = res.get("lessons") or []
+    homeworks = res.get("homeworks") or []
+    total_hw = int(res.get("totalUnfinishedHw") or len(homeworks))
+
+    lines = ["<b>📋 Ваши ближайшие уроки и ДЗ</b>\n"]
+    lines.append("<b>Уроки (ближайшие 7 дней):</b>")
+    if lessons:
+        for l in lessons:
+            title = html.escape(l.get("title") or "Урок")
+            when = html.escape(l.get("scheduledAt") or "")
+            lines.append(f"• <b>{when}</b> — {title} ({l.get('durationMin', 60)} мин)")
+    else:
+        lines.append("• В ближайшие 7 дней уроков не запланировано.")
+
+    lines.append("\n<b>Несделанные ДЗ:</b>")
+    if homeworks:
+        for hw in homeworks:
+            title = html.escape(hw.get("title") or "ДЗ")
+            subj = html.escape(hw.get("subject") or "")
+            dl = f" · до {html.escape(hw['deadline'])}" if hw.get("deadline") else ""
+            mark = "⚠️ просрочено" if hw.get("overdue") else ""
+            lines.append(f"• {title} ({subj}){dl} {mark}".rstrip())
+        if total_hw > len(homeworks):
+            lines.append(f"… и ещё {total_hw - len(homeworks)} задан.")
+    else:
+        lines.append("• Все домашние задания сданы! Отличная работа 🎉")
+
+    kb = {
+        "inline_keyboard": [
+            [{"text": "📝 Открыть ДЗ на сайте", "url": f"{SITE_URL}/homework.html"}],
+            [{"text": "🔔 Настройки напоминаний", "callback_data": "reminders_menu"}],
+        ]
+    }
+    send_message(chat_id, "\n".join(lines), reply_markup=kb)
 
 
 def subscribe_keyboard() -> dict[str, Any]:
@@ -576,6 +730,23 @@ def handle_message(msg: dict[str, Any]) -> None:
         upsert_user(user_id, username, first_name, source)
         update_user(user_id, unsubscribed=0, state=None)
 
+        if source.lower() == "remind":
+            open_reminders_menu(chat_id, user_id)
+            return
+        if source.lower().startswith("link_"):
+            code = source[5:].strip()
+            res = site_api_call(
+                "POST",
+                "/api/bot/link",
+                payload={"telegramId": user_id, "telegramUsername": username, "parentCode": code},
+            )
+            if res.get("success") and res.get("link"):
+                rtext, rkb = _render_reminders_menu(res["link"])
+                send_message(chat_id, "✅ Аккаунт успешно привязан!\n\n" + rtext, reply_markup=rkb)
+            else:
+                send_message(chat_id, f"Не удалось привязать аккаунт: {html.escape(res.get('error', 'проверьте код'))}")
+            return
+
         greeting = (
             f"Привет, {first_name or 'друг'}! 👋\n\n"
             "Это бот <b>НЕШколы</b> — интерактивной платформы по математике, информатике и физике.\n\n"
@@ -626,7 +797,30 @@ def handle_message(msg: dict[str, Any]) -> None:
         start_booking(chat_id, user_id)
         return
 
+    if text == "/reminders":
+        open_reminders_menu(chat_id, user_id)
+        return
+
+    if text == "/cancel":
+        update_user(user_id, state=None)
+        send_message(chat_id, "Отменено.", reply_markup=main_menu_keyboard())
+        return
+
     user = get_user(user_id)
+    if user and user["state"] == "ask_student_code" and text:
+        res = site_api_call(
+            "POST",
+            "/api/bot/link",
+            payload={"telegramId": user_id, "telegramUsername": username, "parentCode": text.strip()},
+        )
+        if res.get("success") and res.get("link"):
+            update_user(user_id, state=None)
+            rtext, rkb = _render_reminders_menu(res["link"])
+            send_message(chat_id, "✅ Аккаунт привязан! Напоминания включены:\n\n" + rtext, reply_markup=rkb)
+        else:
+            err = html.escape(res.get("error") or "Не удалось найти ученика с таким кодом.")
+            send_message(chat_id, f"{err}\n\nПопробуйте ввести код ещё раз или отправьте /cancel.")
+        return
     if user and user["state"] == "ask_time" and text:
         finalize_lead(chat_id, user_id, text[:200])
         return
@@ -670,6 +864,68 @@ def handle_callback(cb: dict[str, Any]) -> None:
         deliver_checklist(chat_id, user_id)
         return
 
+    if data == "main_menu":
+        answer_callback(cb_id)
+        update_user(user_id, state=None)
+        send_message(chat_id, "Главное меню НЕШколы:", reply_markup=main_menu_keyboard())
+        return
+
+    if data == "reminders_menu":
+        answer_callback(cb_id)
+        open_reminders_menu(chat_id, user_id)
+        return
+
+    if data == "rem_summary":
+        answer_callback(cb_id)
+        send_student_summary(chat_id, user_id)
+        return
+
+    if data == "rem_unlink":
+        res = site_api_call("POST", "/api/bot/prefs", payload={"telegramId": user_id, "action": "unlink"})
+        if res.get("success"):
+            answer_callback(cb_id, "Аккаунт отвязан")
+            send_message(chat_id, "🔌 Напоминания отключены, аккаунт отвязан. Вернуть можно через /reminders.", reply_markup=main_menu_keyboard())
+        else:
+            answer_callback(cb_id, "Ошибка отвязки", show_alert=True)
+        return
+
+    if data.startswith("rem_toggle_l:"):
+        val = data.split(":", 1)[1] == "1"
+        res = site_api_call("POST", "/api/bot/prefs", payload={"telegramId": user_id, "remindLessons": val})
+        if res.get("success") and res.get("link"):
+            answer_callback(cb_id, "Уроки: ВКЛ" if val else "Уроки: ВЫКЛ")
+            rtext, rkb = _render_reminders_menu(res["link"])
+            send_message(chat_id, rtext, reply_markup=rkb)
+        else:
+            answer_callback(cb_id, "Не удалось обновить настройку", show_alert=True)
+        return
+
+    if data.startswith("rem_toggle_h:"):
+        val = data.split(":", 1)[1] == "1"
+        res = site_api_call("POST", "/api/bot/prefs", payload={"telegramId": user_id, "remindHw": val})
+        if res.get("success") and res.get("link"):
+            answer_callback(cb_id, "ДЗ: ВКЛ" if val else "ДЗ: ВЫКЛ")
+            rtext, rkb = _render_reminders_menu(res["link"])
+            send_message(chat_id, rtext, reply_markup=rkb)
+        else:
+            answer_callback(cb_id, "Не удалось обновить настройку", show_alert=True)
+        return
+
+    if data.startswith("rem_lead:"):
+        try:
+            lead_min = int(data.split(":", 1)[1])
+        except ValueError:
+            answer_callback(cb_id)
+            return
+        res = site_api_call("POST", "/api/bot/prefs", payload={"telegramId": user_id, "lessonLeadMin": lead_min})
+        if res.get("success") and res.get("link"):
+            answer_callback(cb_id, f"Напоминать за {_lead_label(lead_min)}")
+            rtext, rkb = _render_reminders_menu(res["link"])
+            send_message(chat_id, rtext, reply_markup=rkb)
+        else:
+            answer_callback(cb_id, "Не удалось обновить настройку", show_alert=True)
+        return
+
     if data == "book_lesson":
         answer_callback(cb_id)
         start_booking(chat_id, user_id)
@@ -701,6 +957,73 @@ def handle_callback(cb: dict[str, Any]) -> None:
         return
 
     answer_callback(cb_id)
+
+
+def reminders_worker() -> None:
+    if not BOT_API_SECRET:
+        return
+    while True:
+        try:
+            res = site_api_call("GET", "/api/bot/reminders/due", timeout=20)
+            if res.get("success"):
+                acked: list[str] = []
+                for item in res.get("reminders") or []:
+                    tg_id = item.get("telegramId")
+                    dkey = item.get("dedupeKey")
+                    rtype = item.get("type")
+                    if not tg_id or not dkey:
+                        continue
+                    if rtype == "lesson":
+                        title = html.escape(item.get("title") or "Занятие")
+                        when = html.escape(item.get("scheduledAt") or "")
+                        mins_left = int(item.get("minutesLeft") or 0)
+                        text = (
+                            f"<b>⏰ Скоро урок!</b>\n\n"
+                            f"• <b>{title}</b>\n"
+                            f"• Время: <b>{when}</b> (примерно через {mins_left} мин)\n"
+                            f"• Длительность: {item.get('durationMin', 60)} мин\n\n"
+                            "Подготовь тетрадь и загляни в личный кабинет."
+                        )
+                        kb = {
+                            "inline_keyboard": [
+                                [{"text": "📅 Открыть профиль", "url": f"{SITE_URL}/profile.html"}],
+                                [{"text": "🔔 Настройки напоминаний", "callback_data": "reminders_menu"}],
+                            ]
+                        }
+                    elif rtype == "homework":
+                        items = item.get("items") or []
+                        total_cnt = int(item.get("totalCount") or len(items))
+                        hw_lines = []
+                        for hw in items:
+                            htitle = html.escape(hw.get("title") or "ДЗ")
+                            subj = html.escape(hw.get("subject") or "")
+                            dl = f" · до {html.escape(hw['deadline'])}" if hw.get("deadline") else ""
+                            mark = " ⚠️ просрочено" if hw.get("overdue") else ""
+                            hw_lines.append(f"• {htitle} ({subj}){dl}{mark}")
+                        if total_cnt > len(items):
+                            hw_lines.append(f"… и ещё {total_cnt - len(items)} задан.")
+                        text = (
+                            f"<b>📝 Напоминание о несделанных ДЗ ({total_cnt})</b>\n\n"
+                            + "\n".join(hw_lines)
+                            + "\n\nЗакрой хотя бы одно задание сегодня — так гораздо проще держать темп!"
+                        )
+                        kb = {
+                            "inline_keyboard": [
+                                [{"text": "📝 Перейти к ДЗ", "url": f"{SITE_URL}/homework.html"}],
+                                [{"text": "🔔 Настройки напоминаний", "callback_data": "reminders_menu"}],
+                            ]
+                        }
+                    else:
+                        continue
+
+                    send_res = send_message(int(tg_id), text, reply_markup=kb)
+                    if send_res.get("ok"):
+                        acked.append(str(dkey))
+                if acked:
+                    site_api_call("POST", "/api/bot/reminders/ack", payload={"dedupeKeys": acked}, timeout=20)
+        except Exception as e:
+            log.exception("Reminders worker error: %s", e)
+        time.sleep(60)
 
 
 def warmup_worker() -> None:
@@ -756,6 +1079,12 @@ def main() -> None:
 
     t = threading.Thread(target=warmup_worker, daemon=True)
     t.start()
+    if BOT_API_SECRET:
+        tr = threading.Thread(target=reminders_worker, daemon=True)
+        tr.start()
+        log.info("Фоновая проверка напоминаний об уроках и ДЗ включена (API: %s)", SITE_API_URL)
+    else:
+        log.info("BOT_API_SECRET не задан — напоминания об уроках/ДЗ отключены до настройки")
 
     offset = 0
     while True:
