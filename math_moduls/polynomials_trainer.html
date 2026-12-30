@@ -586,6 +586,7 @@
       let currentCategory = 'all';
       let currentTask = null;
       let hasAnsweredCurrent = false;
+      let wrongAttempts = 0;
       let isManualMode = false;
 
       // Stats
@@ -778,6 +779,7 @@
         if (!window.PolynomialsTrainer) return;
 
         hasAnsweredCurrent = false;
+        wrongAttempts = 0;
         feedbackBanner.style.display = 'none';
         feedbackBanner.className = 'feedback-banner';
         solutionCard.classList.remove('show');
@@ -840,7 +842,27 @@
       });
 
       function finishAnswer(isCorrect, clickedBtn) {
+        if (!isCorrect && wrongAttempts === 0) {
+          wrongAttempts++;
+          hasAnsweredCurrent = false;
+          playErrorSound();
+          if (clickedBtn) {
+            clickedBtn.disabled = true;
+            clickedBtn.classList.add('wrong');
+          }
+          feedbackBanner.style.display = 'flex';
+          feedbackBanner.className = 'feedback-banner show wrong';
+          feedbackIcon.textContent = '↺';
+          const hintPart = currentTask && currentTask.hint ? ` Подсказка: ${currentTask.hint}` : '';
+          feedbackText.innerHTML = `<strong>Пока неверно (попытка 1 из 2).</strong> Проверь ход решения и попробуй ещё раз.${hintPart}`;
+          if (isManualMode && answerInput) {
+            answerInput.focus();
+            answerInput.select();
+          }
+          return;
+        }
         hasAnsweredCurrent = true;
+        feedbackBanner.classList.remove('wrong', 'correct');
 
         const optionBtns = optionsGrid.querySelectorAll('.option-btn');
         optionBtns.forEach((btn, idx) => {

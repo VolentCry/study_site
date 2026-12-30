@@ -634,6 +634,7 @@
 
       let currentEquation = null;
       let hasAnsweredCurrent = false;
+      let wrongAttempts = 0;
 
       // DOM Elements
       const mathContainer = document.getElementById('math-container');
@@ -870,6 +871,7 @@
 
       function loadNewTask() {
         hasAnsweredCurrent = false;
+        wrongAttempts = 0;
         solutionPanel.classList.remove('active');
         theoryPanel.classList.remove('active');
         feedbackBanner.className = 'feedback-banner';
@@ -913,6 +915,17 @@
           feedbackBanner.className = 'feedback-banner error show';
           feedbackBanner.textContent = '⚠️ Ответ должен быть целым числом!';
           answerInput.focus();
+          return;
+        }
+
+        if (!(userAnswer === currentEquation.answer) && wrongAttempts === 0) {
+          wrongAttempts++;
+          answerInput.className = 'answer-input wrong';
+          feedbackBanner.className = 'feedback-banner error show';
+          feedbackBanner.textContent = '↺ Пока неверно (попытка 1 из 2). Подставь своё число в уравнение и проверь знаки при переносе — или открой разбор решения.';
+          playErrorSound();
+          answerInput.focus();
+          answerInput.select();
           return;
         }
 

@@ -811,6 +811,7 @@
       let currentCategory = 'mixed_all';
       let currentTask = null;
       let hasAnsweredCurrent = false;
+      let wrongAttempts = 0;
 
       // Slot selections for matching: A, B, V
       let selectedSlots = { A: '', B: '', V: '' };
@@ -955,6 +956,7 @@
           currentCategory = 'mixed_all';
         }
         hasAnsweredCurrent = false;
+        wrongAttempts = 0;
         currentTask = OgeTask11Trainer.generateTask(currentCategory);
         window._currentTask = currentTask;
         taskContainer.innerHTML = currentTask.questionHtml;
@@ -1037,6 +1039,17 @@
             if (res.currentStreak === 50) showToast('🎁 СЕРИЯ 50! Награда +500 XP разблокирована в профиле!');
           }
         } else {
+          const isTimed = window.TrainerTimedMode && window.TrainerTimedMode.isActive;
+          if (!isTimed && wrongAttempts === 0) {
+            wrongAttempts++;
+            answerInput.className = 'answer-input wrong';
+            playTone(220, 'triangle', 0.2);
+            feedbackBanner.className = 'feedback-banner show error';
+            feedbackBanner.innerHTML = '↺ <strong>Пока неверно (попытка 1 из 2).</strong> Проверь знаки коэффициентов (направление ветвей, наклон или точку пересечения с осью Oy) и попробуй ещё раз.';
+            answerInput.focus();
+            answerInput.select();
+            return;
+          }
           answerInput.className = 'answer-input wrong';
           playTone(220, 'triangle', 0.25);
 

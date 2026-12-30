@@ -590,6 +590,7 @@
       let currentMode = 'full';
       let currentTask = null;
       let isAnswered = false;
+      let wrongAttempts = 0;
       let isSoundMuted = localStorage.getItem('soundMuted') === 'true';
 
       let stats = {
@@ -692,6 +693,7 @@
       // Загрузка нового примера
       function loadProblem() {
         isAnswered = false;
+        wrongAttempts = 0;
         solutionCard.classList.add('hidden');
         solutionContent.innerHTML = '';
         feedbackEl.textContent = '';
@@ -862,6 +864,24 @@
           feedbackEl.textContent = res.error;
           feedbackEl.className = 'trainer-feedback warning';
           playSound('incorrect');
+          return;
+        }
+
+        if (!res.isCorrect && wrongAttempts === 0) {
+          wrongAttempts++;
+          if (wholeIn && !res.isMixedCorrect) wholeIn.classList.add('incorrect-val');
+          if (remIn && !res.isMixedCorrect) remIn.classList.add('incorrect-val');
+          if (decIn && !res.isDecCorrect) decIn.classList.add('incorrect-val');
+          let diagMsg = '↺ Пока неверно (попытка 1 из 2). Проверь деление с остатком и перевод в десятичную дробь, затем попробуй ещё раз.';
+          if (res.isMixedCorrect && !res.isDecCorrect) {
+            diagMsg = '↺ Смешанное число найдено верно! Проверь перевод дробной части в десятичную дробь (попытка 1 из 2).';
+          } else if (!res.isMixedCorrect && res.isDecCorrect) {
+            diagMsg = '↺ Десятичная дробь верна! Проверь выделение целой части и остаток (попытка 1 из 2).';
+          }
+          feedbackEl.textContent = diagMsg;
+          feedbackEl.className = 'trainer-feedback error';
+          playSound('incorrect');
+          if (hintBtn) hintBtn.focus();
           return;
         }
 

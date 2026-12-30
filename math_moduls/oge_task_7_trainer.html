@@ -763,6 +763,7 @@
       let currentCategory = 'mixed_all';
       let currentTask = null;
       let hasAnsweredCurrent = false;
+      let wrongAttempts = 0;
 
       // DOM элементы
       const taskPrompt = document.getElementById('task-prompt');
@@ -849,6 +850,7 @@
           currentCategory = 'mixed_all';
         }
         hasAnsweredCurrent = false;
+        wrongAttempts = 0;
         currentTask = OgeTask7Trainer.generateTask(currentCategory);
 
         taskPrompt.innerHTML = currentTask.text;
@@ -991,10 +993,23 @@
             if (res.currentStreak === 50) showToast('🎁 СЕРИЯ 50! Подарок +500 XP разблокирован в профиле!');
           }
         } else {
+          const isTimed = window.TrainerTimedMode && window.TrainerTimedMode.isActive;
+          const chosenIdx = parseInt(val, 10) - 1;
+          if (!isTimed && wrongAttempts === 0) {
+            wrongAttempts++;
+            answerInput.className = 'answer-input wrong';
+            playTone(220, 'triangle', 0.2);
+            if (cards[chosenIdx]) {
+              cards[chosenIdx].classList.add('wrong');
+            }
+            feedbackBanner.className = 'feedback-banner show error';
+            feedbackBanner.innerHTML = '↺ <strong>Пока неверно (попытка 1 из 2).</strong> Оцени положение точки на числовой прямой и попробуй ещё раз — или открой разбор решения.';
+            answerInput.focus();
+            answerInput.select();
+            return;
+          }
           answerInput.className = 'answer-input wrong';
           playTone(220, 'triangle', 0.25);
-
-          const chosenIdx = parseInt(val, 10) - 1;
           if (cards[chosenIdx]) {
             cards[chosenIdx].classList.add('wrong');
           }

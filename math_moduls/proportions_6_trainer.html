@@ -230,7 +230,8 @@
       let currentCategory = 'mixed_all';
       let currentTask = null;
       let mode = 'choice';
-      let answered = false;
+      let answered = false; wrongAttempts = 0;
+      let wrongAttempts = 0;
 
       const elSolved = document.getElementById('stat-solved');
       const elStreak = document.getElementById('stat-streak');
@@ -283,9 +284,18 @@
 
       function checkChoice(idx, btn) {
         if (answered || !currentTask) return;
+        const ok = idx === currentTask.correctOptionIndex;
+        if (!ok && wrongAttempts === 0) {
+          wrongAttempts++;
+          btn.disabled = true;
+          btn.classList.add('wrong');
+          elHint.classList.add('open');
+          elFeedback.className = 'feedback-box err';
+          elFeedback.textContent = 'Пока неверно (попытка 1 из 2). Посмотри подсказку и попробуй ещё раз.';
+          return;
+        }
         const btns = elOptions.querySelectorAll('.option-btn');
         btns.forEach(b => b.disabled = true);
-        const ok = idx === currentTask.correctOptionIndex;
         btn.classList.add(ok ? 'correct' : 'wrong');
         if (!ok && btns[currentTask.correctOptionIndex]) btns[currentTask.correctOptionIndex].classList.add('correct');
         finishAttempt(ok);
@@ -295,7 +305,17 @@
         if (answered || !currentTask) return;
         const val = elInput.value.trim();
         if (!val) return;
-        finishAttempt(window.Proportions6Trainer.checkAnswer(currentTask, val));
+        const ok = window.Proportions6Trainer.checkAnswer(currentTask, val);
+        if (!ok && wrongAttempts === 0) {
+          wrongAttempts++;
+          elHint.classList.add('open');
+          elFeedback.className = 'feedback-box err';
+          elFeedback.textContent = 'Пока неверно (попытка 1 из 2). Посмотри подсказку и попробуй ещё раз.';
+          elInput.focus();
+          elInput.select();
+          return;
+        }
+        finishAttempt(ok);
       }
 
       function loadNewTask() {

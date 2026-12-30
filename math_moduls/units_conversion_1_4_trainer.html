@@ -618,6 +618,7 @@
       let currentDifficulty = 'easy';
       let currentTask = null;
       let hasAnswered = false;
+      let wrongAttempts = 0;
       let isChoiceMode = false;
       let sessionSolved = 0;
       let totalAttempts = 0;
@@ -712,6 +713,7 @@
       function loadNewTask() {
         if (!window.UnitsConversion14Trainer) return;
         hasAnswered = false;
+        wrongAttempts = 0;
         currentTask = UnitsConversion14Trainer.generateTask(currentCategory, currentDifficulty);
 
         taskTopicBadge.textContent = currentTask.catName;
@@ -747,7 +749,28 @@
       }
 
       function finishAnswer(isCorrect, clickedBtn) {
+        if (!isCorrect && wrongAttempts === 0) {
+          wrongAttempts++;
+          playErrorSound();
+          if (clickedBtn) {
+            clickedBtn.disabled = true;
+            clickedBtn.classList.add('wrong');
+          } else if (answerInput) {
+            answerInput.classList.add('wrong');
+            answerInput.focus();
+            answerInput.select();
+          }
+          if (typeof hintBox !== 'undefined' && hintBox && currentTask && currentTask.hint) {
+            hintBox.innerHTML = `💡 <strong>Подсказка:</strong> ${currentTask.hint}`;
+            hintBox.classList.add('show');
+          }
+          feedbackBanner.className = 'feedback-banner wrong show';
+          feedbackIcon.textContent = '↺';
+          feedbackText.innerHTML = '<strong>Пока неверно (попытка 1 из 2).</strong> Сверь решение с подсказкой и попробуй ещё раз.';
+          return;
+        }
         hasAnswered = true;
+        if (answerInput) answerInput.classList.remove('wrong');
         answerInput.disabled = true;
         submitAnswerBtn.disabled = true;
 

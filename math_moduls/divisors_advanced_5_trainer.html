@@ -533,6 +533,23 @@
 
       function finishAttempt(ok, selectedIdx) {
         if (state.answered) return;
+        if (!ok && !state.wrongAttempts) {
+          state.wrongAttempts = 1;
+          const btns = Array.from(el.optionsGrid.querySelectorAll('.option-btn'));
+          if (typeof selectedIdx === 'number' && btns[selectedIdx]) {
+            btns[selectedIdx].disabled = true;
+            btns[selectedIdx].classList.add('wrong');
+          } else if (el.manualInput) {
+            el.manualInput.focus();
+            el.manualInput.select();
+          }
+          el.feedbackBox.classList.remove('hidden', 'ok', 'bad');
+          el.feedbackBox.classList.add('bad');
+          const hintPart = state.task && state.task.hint ? (' Подсказка: ' + state.task.hint) : '';
+          el.feedbackTitle.textContent = 'Пока неверно (попытка 1 из 2). Проверь делители и попробуй ещё раз.' + hintPart;
+          el.stepsList.innerHTML = '';
+          return;
+        }
         state.answered = true;
         state.total++;
         if (ok) {
@@ -590,6 +607,7 @@
       function nextTask() {
         state.task = API.generateTask(state.category);
         state.answered = false;
+        state.wrongAttempts = 0;
         el.badgeCat.textContent = state.task.catName;
         el.badgeScore.textContent = 'Верно: ' + state.correct + ' / ' + state.total;
         el.streakPill.textContent = 'Серия: ' + state.streak;

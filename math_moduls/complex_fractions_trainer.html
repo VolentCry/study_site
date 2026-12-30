@@ -482,6 +482,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       let currentType = 'complex_fractions_all';
       let currentTask = null;
+      let wrongAttempts = 0;
       window.getCurrentTask = () => currentTask;
       let solvedCount = 0;
       let totalAttempts = 0;
@@ -537,6 +538,7 @@
         solutionDrawer.className = 'solution-drawer';
         solutionDrawer.style.display = 'none';
         hintBox.className = 'hint-box';
+        wrongAttempts = 0;
         hintBox.style.display = 'none';
         hintBox.textContent = currentTask.hint || 'Приведи дроби к удобному виду и соблюдай порядок действий.';
 
@@ -567,6 +569,16 @@
           if (window.AuthSync && typeof window.AuthSync.scheduleSync === 'function') {
             window.AuthSync.scheduleSync(1000);
           }
+        } else if (wrongAttempts === 0) {
+          wrongAttempts++;
+          answerInput.className = 'answer-input wrong';
+          feedbackBanner.className = 'feedback-banner wrong';
+          feedbackBanner.style.display = 'flex';
+          feedbackText.textContent = res.error || 'Пока неверно (попытка 1 из 2). Сверь порядок действий с подсказкой и попробуй ещё раз.';
+          hintBox.style.display = 'block';
+          answerInput.focus();
+          answerInput.select();
+          return;
         } else {
           currentStreak = 0;
           answerInput.className = 'answer-input wrong';

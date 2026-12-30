@@ -663,7 +663,9 @@
       let currentMode = 'set'; // 'set' | '1'..'5'
       let currentSet = null;
       let activeStep = 0; // 0..4
-      let stepStates = [null, null, null, null, null]; // null | 'correct' | 'wrong'
+      let stepStates = [null, null, null, null, null];
+        stepAttempts = [0, 0, 0, 0, 0];
+      let stepAttempts = [0, 0, 0, 0, 0]; // null | 'correct' | 'wrong'
       let audioCtx = null;
 
       // DOM
@@ -844,6 +846,18 @@
         }
 
         const isOk = T.checkAnswer(task, userRaw);
+        const isTimed = window.TrainerTimedMode && window.TrainerTimedMode.isActive;
+        if (!isOk && !isTimed && (stepAttempts[activeStep] || 0) === 0) {
+          stepAttempts[activeStep] = 1;
+          playTone(220, 'triangle', 0.2);
+          answerInput.className = 'answer-input wrong';
+          hintPanel.classList.add('open');
+          feedbackBanner.className = 'feedback-banner show error';
+          feedbackBanner.innerHTML = '↺ <strong>Пока неверно (попытка 1 из 2).</strong> Сверь расчёты с подсказкой ниже и попробуй ещё раз.';
+          answerInput.focus();
+          answerInput.select();
+          return;
+        }
         stepStates[activeStep] = isOk ? 'correct' : 'wrong';
 
         answerInput.disabled = true;
@@ -913,6 +927,7 @@
       function loadNewSet() {
         currentSet = T.generateSet(currentTheme);
         stepStates = [null, null, null, null, null];
+        stepAttempts = [0, 0, 0, 0, 0];
         activeStep = currentMode === 'set' ? 0 : Math.max(0, Math.min(4, Number(currentMode) - 1));
         setCompleteBanner.classList.remove('show');
         renderContext();

@@ -634,6 +634,7 @@
       let currentOp = '+';
       let correctAnswer = 0;
       let hasAnsweredCurrent = false;
+      let wrongAttempts = 0;
 
       // DOM Elements
       const num1El = document.getElementById('num1');
@@ -730,6 +731,7 @@
 
       function generateProblem() {
         hasAnsweredCurrent = false;
+        wrongAttempts = 0;
         solutionPanel.classList.remove('active');
         theoryPanel.classList.remove('active');
         feedbackBanner.className = 'feedback-banner';
@@ -815,6 +817,17 @@
           feedbackBanner.className = 'feedback-banner error show';
           feedbackBanner.textContent = '⚠️ Ответ должен быть числом (например, 2,5)!';
           answerInput.focus();
+          return;
+        }
+
+        if (!(Math.abs((Math.round(userAnswer * 100) / 100) - correctAnswer) < 0.001) && wrongAttempts === 0) {
+          wrongAttempts++;
+          answerInput.className = 'answer-input wrong';
+          feedbackBanner.className = 'feedback-banner error show';
+          feedbackBanner.textContent = '↺ Пока неверно (попытка 1 из 2). Проверь положение запятой и вычисления, затем попробуй ещё раз — или открой разбор решения.';
+          playErrorSound();
+          answerInput.focus();
+          answerInput.select();
           return;
         }
 

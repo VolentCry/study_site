@@ -533,6 +533,7 @@
       let currentCategory = 'mixed_all';
       let currentTask = null;
       let hasAnsweredCurrent = false;
+      let wrongAttempts = 0;
 
       let streak = 0;
       let maxStreak = 0;
@@ -597,6 +598,7 @@
 
       function renderCurrentTask() {
         hasAnsweredCurrent = false;
+        wrongAttempts = 0;
         answerInput.value = '';
         answerInput.className = 'answer-input';
         answerInput.disabled = false;
@@ -657,15 +659,29 @@
           return;
         }
 
+        const isCorrect = window.OgeTask13Trainer.checkAnswer(raw, currentTask.answer);
+        const cards = optionsGrid.querySelectorAll('.option-card');
+        const correctIdx = currentTask.correctOptionIndex;
+        const isTimed = window.TrainerTimedMode && window.TrainerTimedMode.isActive;
+
+        if (!isCorrect && !isTimed && wrongAttempts === 0) {
+          wrongAttempts++;
+          const chosenCard = cards[parseInt(raw, 10) - 1];
+          if (chosenCard) chosenCard.classList.add('wrong');
+          answerInput.className = 'answer-input input-wrong';
+          feedbackBanner.className = 'feedback-banner wrong';
+          feedbackBanner.style.display = 'block';
+          feedbackBanner.innerHTML = '↺ <strong>Пока неверно (попытка 1 из 2).</strong> Проверь знак неравенства и тип точек (выколотые или закрашенные) и попробуй ещё раз.';
+          answerInput.focus();
+          answerInput.select();
+          return;
+        }
+
         hasAnsweredCurrent = true;
         answerInput.disabled = true;
         btnCheck.style.display = 'none';
         btnNext.style.display = 'inline-flex';
         btnNext.focus();
-
-        const isCorrect = window.OgeTask13Trainer.checkAnswer(raw, currentTask.answer);
-        const cards = optionsGrid.querySelectorAll('.option-card');
-        const correctIdx = currentTask.correctOptionIndex;
 
         cards.forEach((card, idx) => {
           if (idx === correctIdx) {

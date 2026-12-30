@@ -286,6 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentIndex = 0;
     let answers = [];
     let questionChecked = false;
+    let questionAttempts = 0;
     let questionStartedAt = 0;
     let hintTimeout;
 
@@ -309,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 button.type = 'button';
                 button.className = 'choice-button';
                 button.textContent = String(choice);
-                button.addEventListener('click', () => saveAnswer(String(choice), choice));
+                button.addEventListener('click', () => saveAnswer(String(choice), choice, button));
                 choiceGrid.appendChild(button);
             });
         }
@@ -328,6 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, 45000);
         questionChecked = false;
+        questionAttempts = 0;
         answerInput.focus();
     }
 
@@ -360,9 +362,28 @@ document.addEventListener('DOMContentLoaded', () => {
         saveAnswer(value.trim(), parsed);
     }
 
-    function saveAnswer(value, parsed) {
-        const [, correctAnswer] = selectedTest.questions[currentIndex];
+    function saveAnswer(value, parsed, clickedButton) {
+        const [, correctAnswer, choices] = selectedTest.questions[currentIndex];
         const isCorrect = (parsed === correctAnswer) || (String(parsed).trim().replace(",", ".") === String(correctAnswer).trim().replace(",", "."));
+        questionAttempts += 1;
+
+        if (!isCorrect && questionAttempts === 1 && (!choices || choices.length > 2)) {
+            clearTimeout(hintTimeout);
+            if (selectedTest.hints && selectedTest.hints[currentIndex]) {
+                hintButton.disabled = false;
+                hintButton.textContent = 'Показать подсказку';
+            }
+            if (clickedButton) {
+                clickedButton.disabled = true;
+            }
+            feedback.textContent = 'Пока неверно (попытка 1 из 2). Проверь вычисления или открой подсказку и попробуй ещё раз.';
+            if (!choices) {
+                answerInput.focus();
+                answerInput.select();
+            }
+            return;
+        }
+
         recordStudyAttempt(isCorrect);
         answers[currentIndex] = {
             value,
@@ -378,9 +399,15 @@ document.addEventListener('DOMContentLoaded', () => {
         answerButton.classList.add('hidden');
         skipButton.classList.add('hidden');
         nextButton.classList.remove('hidden');
+        if (!isCorrect && selectedTest.hints && selectedTest.hints[currentIndex]) {
+            hintText.textContent = selectedTest.hints[currentIndex];
+            hintText.classList.remove('hidden');
+        }
         feedback.textContent = isCorrect
-            ? 'Верно! Отличная работа. Нажми «Следующий вопрос».'
-            : `Пока неверно. Правильный ответ: ${correctAnswer}. Нажми «Следующий вопрос».`;
+            ? (questionAttempts > 1
+                ? 'Верно со второй попытки — ошибка исправлена! Нажми «Следующий вопрос».'
+                : 'Верно! Нажми «Следующий вопрос».')
+            : `Неверно. Правильный ответ: ${correctAnswer}. Изучи подсказку и нажми «Следующий вопрос».`;
         progress.setAttribute('aria-valuenow', String(currentIndex + 1));
         progressBar.style.width = `${((currentIndex + 1) / selectedTest.questions.length) * 100}%`;
     }
