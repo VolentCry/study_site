@@ -109,21 +109,56 @@
       }
     }
 
+    let wrongAttempts = 0;
+
     function finish(ok) {
       answered = true;
       if (window.TrainerTracker) { window.TrainerTracker.recordAttempt(TRAINER_ID, ok); syncStats(); }
       elFb.className = ok ? 'ct-fb ok' : 'ct-fb err';
-      elFb.textContent = ok
-        ? `Верно! Ответ: ${currentTask.displayAnswer}`
-        : `Неверно. Правильный ответ: ${currentTask.displayAnswer}`;
-      if (!ok) elSol.classList.add('open');
+      if (ok) {
+        const strat = currentTask && currentTask.successStrategy ? ` ${currentTask.successStrategy}` : '';
+        const prefix = wrongAttempts > 0 ? 'Верно — ошибка исправлена!' : 'Верно!';
+        elFb.textContent = `${prefix} Ответ: ${currentTask.displayAnswer}.${strat}`;
+      } else {
+        elFb.textContent = `Неверно. Правильный ответ: ${currentTask.displayAnswer}. Изучи разбор ниже.`;
+        elSol.classList.add('open');
+      }
+    }
+
+    function diagnoseManualError(val) {
+      if (window.TrainerFeedbackEngine && typeof window.TrainerFeedbackEngine.diagnoseError === 'function') {
+        return window.TrainerFeedbackEngine.diagnoseError(val, currentTask);
+      }
+      if (engine && typeof engine.diagnoseError === 'function') {
+        return engine.diagnoseError(val, currentTask);
+      }
+      const u = parseFloat(String(val || '').trim().replace(/\s+/g, '').replace(/−|—/g, '-').replace(',', '.'));
+      const c = parseFloat(String(currentTask && currentTask.answer !== undefined ? currentTask.answer : '').trim().replace(/−|—/g, '-').replace(',', '.'));
+      if (!Number.isNaN(u) && !Number.isNaN(c) && c !== 0) {
+        if (Math.abs(u + c) < 0.0001) {
+          return { label: 'Ошибка в знаке', feedback: 'Модуль значения найден верно, но потерян или лишний знак минус.' };
+        }
+        if (Math.abs(u - c * 10) < 0.0001 || Math.abs(u - c / 10) < 0.0001 || Math.abs(u - c * 100) < 0.0001 || Math.abs(u - c / 100) < 0.0001) {
+          return { label: 'Сдвиг разряда / запятой', feedback: 'Цифры похожи на верные, но сбился разряд или перевод единиц.' };
+        }
+      }
+      return null;
     }
 
     function checkChoice(idx, btn) {
       if (answered || !currentTask) return;
-      const btns = elOpts.querySelectorAll('.ct-opt');
-      btns.forEach(b => b.disabled = true);
       const ok = idx === currentTask.correctOptionIndex;
+      const btns = elOpts.querySelectorAll('.ct-opt');
+      if (!ok && wrongAttempts === 0 && btns.length > 2) {
+        wrongAttempts++;
+        btn.disabled = true;
+        btn.classList.add('wrong');
+        if (currentTask.hint) elHint.classList.add('open');
+        elFb.className = 'ct-fb err';
+        elFb.textContent = 'Пока неверно (попытка 1 из 2). Посмотри подсказку и выбери другой вариант.';
+        return;
+      }
+      btns.forEach(b => b.disabled = true);
       btn.classList.add(ok ? 'correct' : 'wrong');
       if (!ok && btns[currentTask.correctOptionIndex]) btns[currentTask.correctOptionIndex].classList.add('correct');
       finish(ok);
@@ -133,12 +168,26 @@
       if (!inputModeAllowed || answered || !currentTask || !elInp) return;
       const val = elInp.value.trim();
       if (!val) return;
-      finish(engine.checkAnswer(currentTask, val));
+      const ok = engine.checkAnswer(currentTask, val);
+      if (!ok && wrongAttempts === 0) {
+        wrongAttempts++;
+        const diag = diagnoseManualError(val);
+        if (currentTask.hint) elHint.classList.add('open');
+        elFb.className = 'ct-fb err';
+        elFb.textContent = (diag && diag.feedback)
+          ? `🔍 ${diag.label}: ${diag.feedback} Исправь и проверь ещё раз.`
+          : 'Пока неверно (попытка 1 из 2). Сверь решение с подсказкой и попробуй ещё раз.';
+        elInp.focus();
+        elInp.select();
+        return;
+      }
+      finish(ok);
     }
 
     function loadNew() {
       currentTask = engine.generateTask(currentCategory);
       answered = false;
+      wrongAttempts = 0;
       elBadge.textContent = currentTask.categoryName || '';
       elQ.innerHTML = currentTask.questionHtml || '';
       elFb.className = 'ct-fb'; elFb.textContent = '';

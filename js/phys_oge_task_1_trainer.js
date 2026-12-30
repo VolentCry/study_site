@@ -660,6 +660,20 @@
         }
     ];
 
+    const LETTERS = ['А', 'Б', 'В'];
+    TASKS.forEach((t) => {
+        if (!t.hint) {
+            t.hint = 'Сначала найдите самую очевидную пару (единицу измерения или прибор), исключите её и сопоставьте оставшиеся два пункта.';
+        }
+        if (!Array.isArray(t.solutionSteps) && Array.isArray(t.left) && Array.isArray(t.right) && typeof t.answer === 'string') {
+            t.solutionSteps = t.left.map((leftItem, idx) => {
+                const digit = parseInt(t.answer[idx], 10);
+                const rightItem = Number.isFinite(digit) && t.right[digit - 1] ? t.right[digit - 1] : '?';
+                return `<strong>${LETTERS[idx] || (idx + 1)})</strong> ${leftItem} → <strong>${digit}</strong> (${rightItem}).`;
+            });
+        }
+    });
+
     function getTasks(category) {
         if (!category || category === 'all') return TASKS.slice();
         return TASKS.filter((t) => t.category === category);

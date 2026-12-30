@@ -1345,6 +1345,9 @@
         };
       }
 
+      let lastAttemptTaskId = null;
+      let currentTaskAttempts = 0;
+
       answerForm.onsubmit = (e) => {
         e.preventDefault();
         if (!currentTopic || !currentTopic.tasks[currentTaskIdx]) return;
@@ -1354,13 +1357,21 @@
         const explBox = document.getElementById('btd-explanation-box');
         const val = input.value.trim();
 
+        if (lastAttemptTaskId !== task.id) {
+          lastAttemptTaskId = task.id;
+          currentTaskAttempts = 0;
+        }
+        currentTaskAttempts += 1;
+
         const isCorrect = verifyAnswer(val, task);
         recordMetric(currentTopic.subjectLabel, task.id, isCorrect);
 
         if (isCorrect) {
           markTaskSolved(task.id);
           feedback.className = 'btd-feedback correct';
-          feedback.innerHTML = '✓ Верно! Отличная работа!';
+          feedback.innerHTML = currentTaskAttempts > 1
+            ? '✓ Верно — ошибка исправлена!'
+            : '✓ Верно!';
           input.classList.remove('is-invalid');
           input.classList.add('is-valid');
 
@@ -1384,7 +1395,18 @@
           updateTopicCardBadges();
         } else {
           feedback.className = 'btd-feedback incorrect';
-          feedback.textContent = 'Пока неверно. Попробуй ещё раз!';
+          const diag = (window.TrainerFeedbackEngine && typeof window.TrainerFeedbackEngine.diagnoseError === 'function')
+            ? window.TrainerFeedbackEngine.diagnoseError(val, task)
+            : null;
+          const baseMsg = (diag && diag.feedback)
+            ? `🔍 ${diag.label}: ${diag.feedback}`
+            : `Пока неверно (попытка ${currentTaskAttempts}). Проверь ход решения и попробуй ещё раз.`;
+
+          feedback.innerHTML = '';
+          const msgSpan = document.createElement('span');
+          msgSpan.textContent = baseMsg;
+          feedback.appendChild(msgSpan);
+
           input.classList.remove('is-valid');
           input.classList.add('is-invalid');
 
@@ -1395,7 +1417,27 @@
             }
           }
 
-          explBox.style.display = 'none';
+          if (task.explanation) {
+            if (currentTaskAttempts >= 2) {
+              explBox.innerHTML = `<strong>💡 Пояснение к решению:</strong><br>${formatBankMath(task.explanation)}`;
+              explBox.style.display = 'block';
+            } else {
+              explBox.style.display = 'none';
+              const showBtn = document.createElement('button');
+              showBtn.type = 'button';
+              showBtn.textContent = 'Показать пояснение';
+              showBtn.style.cssText = 'margin-left:10px;padding:3px 10px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;';
+              showBtn.addEventListener('click', () => {
+                explBox.innerHTML = `<strong>💡 Пояснение к решению:</strong><br>${formatBankMath(task.explanation)}`;
+                explBox.style.display = 'block';
+                showBtn.remove();
+              });
+              feedback.appendChild(showBtn);
+            }
+          } else {
+            explBox.style.display = 'none';
+          }
+
           input.select();
         }
       };
