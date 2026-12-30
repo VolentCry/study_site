@@ -229,9 +229,14 @@
                             <span id="teacher-tier-pill" class="badge hidden"></span>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-emerald" id="open-create-class-modal-btn">
-                        <span>➕ Создать новый класс</span>
-                    </button>
+                    <div class="hero-title-actions">
+                        <button type="button" class="btn btn-secondary" id="open-teacher-tools-modal-btn">
+                            <span>🧰 Инструменты</span>
+                        </button>
+                        <button type="button" class="btn btn-emerald" id="open-create-class-modal-btn">
+                            <span>➕ Создать новый класс</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="metrics-grid">
@@ -266,7 +271,8 @@
                 </div>
 
                 <!-- INTERACTIVE TEACHER BOARD FEATURE BANNER -->
-                <div class="teacher-board-banner" role="region" aria-label="Интерактивная доска для уроков">
+                <div class="teacher-board-banner" id="teacher-board-banner" role="region" aria-label="Интерактивная доска для уроков">
+                    <button type="button" class="teacher-board-dismiss-btn" id="dismiss-teacher-board-banner-btn" title="Скрыть карточку в раздел «Инструменты»" aria-label="Скрыть карточку">×</button>
                     <div class="teacher-board-banner-main">
                         <div class="teacher-board-icon" aria-hidden="true">🖊️</div>
                         <div class="teacher-board-copy">
@@ -2292,6 +2298,35 @@
         </div>
     </div>
 
+    <!-- MODAL: TEACHER TOOLS (NO BACKDROP CLOSE per AGENTS.md) -->
+    <div id="teacher-tools-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="teacher-tools-title" style="position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,0.68);display:none;align-items:center;justify-content:center;padding:16px;">
+        <div class="modal-card" style="background:var(--surface, #1e293b);color:var(--ink, #f1f5f9);border:1px solid var(--line, rgba(148,163,184,0.25));border-radius:16px;max-width:560px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+                <h3 id="teacher-tools-title" style="margin:0;font-size:1.15rem;">🧰 Инструменты преподавателя</h3>
+                <button type="button" id="teacher-tools-close-x" aria-label="Закрыть" style="background:none;border:none;color:var(--muted,#94a3b8);font-size:1.5rem;cursor:pointer;line-height:1;">×</button>
+            </div>
+            <div class="teacher-tools-list" style="display:grid;gap:12px;">
+                <div style="padding:14px;border-radius:12px;border:1px solid rgba(16,185,129,0.32);background:linear-gradient(135deg, rgba(16,185,129,0.10) 0%, rgba(115,83,186,0.10) 100%);">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                        <span style="font-size:1.35rem;" aria-hidden="true">🖊️</span>
+                        <div>
+                            <div style="font-weight:700;font-size:1rem;">Интерактивная доска для уроков</div>
+                            <div style="font-size:0.84rem;color:var(--muted,#94a3b8);line-height:1.4;">Рисование, 2D/3D-фигуры и сечения, формулы LaTeX, графики функций, интегралы и таблицы.</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                        <a href="/teacher/board" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm" style="text-decoration:none;">🚀 Открыть доску онлайн</a>
+                        <a href="/teacher/board/download" class="btn btn-secondary btn-sm" style="text-decoration:none;">💻 Скачать для Windows · 50 МБ</a>
+                        <button type="button" class="btn btn-secondary btn-sm hidden" id="restore-teacher-board-banner-btn">👁️ Вернуть карточку в кабинет</button>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="teacher-tools-close-btn">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
     <!-- SCRIPTS (Core only; trainer/bank engines lazy-loaded on demand) -->
     <script src="js/auth_sync.js?v=1.2" defer></script>
     <script src="js/methodical_plan.js?v=4" defer></script>
@@ -2299,5 +2334,60 @@
     <script src="js/math_render.js" defer></script>
     <script src="js/timezone_utils.js?v=1" defer></script>
     <script src="js/teacher_page_logic.js?v=17" defer></script>
+    <script>
+        (function () {
+            const STORAGE_KEY = 'neshkola_hide_teacher_board_banner';
+            const banner = document.getElementById('teacher-board-banner');
+            const dismissBtn = document.getElementById('dismiss-teacher-board-banner-btn');
+            const restoreBtn = document.getElementById('restore-teacher-board-banner-btn');
+            const openToolsBtn = document.getElementById('open-teacher-tools-modal-btn');
+            const toolsModal = document.getElementById('teacher-tools-modal');
+            const closeX = document.getElementById('teacher-tools-close-x');
+            const closeBtn = document.getElementById('teacher-tools-close-btn');
+
+            function syncBannerState() {
+                let hidden = false;
+                try { hidden = localStorage.getItem(STORAGE_KEY) === '1'; } catch (_) {}
+                if (banner) banner.classList.toggle('hidden', hidden);
+                if (restoreBtn) restoreBtn.classList.toggle('hidden', !hidden);
+            }
+
+            function openToolsModal() {
+                if (!toolsModal) return;
+                syncBannerState();
+                toolsModal.classList.remove('hidden');
+                toolsModal.style.display = 'flex';
+            }
+
+            function closeToolsModal() {
+                if (!toolsModal) return;
+                toolsModal.classList.add('hidden');
+                toolsModal.style.display = 'none';
+            }
+
+            if (dismissBtn) {
+                dismissBtn.addEventListener('click', function () {
+                    try { localStorage.setItem(STORAGE_KEY, '1'); } catch (_) {}
+                    syncBannerState();
+                });
+            }
+            if (restoreBtn) {
+                restoreBtn.addEventListener('click', function () {
+                    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+                    syncBannerState();
+                });
+            }
+            if (openToolsBtn) openToolsBtn.addEventListener('click', openToolsModal);
+            if (closeX) closeX.addEventListener('click', closeToolsModal);
+            if (closeBtn) closeBtn.addEventListener('click', closeToolsModal);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && toolsModal && !toolsModal.classList.contains('hidden')) {
+                    closeToolsModal();
+                }
+            });
+
+            syncBannerState();
+        })();
+    </script>
 </body>
 </html>

@@ -1052,10 +1052,18 @@ html[data-theme="light"] .badge-admin { background: #fef3c7; color: #92400e; bor
 html[data-theme="light"] .badge-tier-full { color: #b45309; background: rgba(245, 158, 11, 0.16); border-color: rgba(180, 83, 9, 0.32); }
 html[data-theme="light"] .btn-tier-upgrade { color: #b45309; background: rgba(245, 158, 11, 0.14); border-color: rgba(180, 83, 9, 0.32); }
 
+.hero-title-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 /* --- Prominent Interactive Board Banner --- */
 .teacher-board-banner {
+    position: relative;
     margin-top: 1.25rem;
-    padding: 1.25rem 1.5rem;
+    padding: 1.25rem 2.75rem 1.25rem 1.5rem;
     border-radius: var(--r-lg);
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(115, 83, 186, 0.12) 100%), var(--surface-card);
     border: 1px solid rgba(16, 185, 129, 0.32);
@@ -1065,6 +1073,32 @@ html[data-theme="light"] .btn-tier-upgrade { color: #b45309; background: rgba(24
     gap: 1.25rem;
     flex-wrap: wrap;
     box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+.teacher-board-dismiss-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.25rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.teacher-board-dismiss-btn:hover {
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--ink);
+    border-color: var(--line);
+}
+[data-theme="dark"] .teacher-board-dismiss-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 [data-theme="dark"] .teacher-board-banner {
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
