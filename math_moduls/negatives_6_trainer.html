@@ -221,6 +221,7 @@
   </main>
 
   <script src="../js/trainer_rank_tracker.js"></script>
+  <script src="../js/trainer_feedback_engine.js"></script>
   <script src="../js/negatives_6_trainer.js"></script>
   <script src="../js/math_theme_toggle.js" defer></script>
   <script src="../js/auth_sync.js"></script>
@@ -308,9 +309,14 @@
         const ok = window.Negatives6Trainer.checkAnswer(currentTask, val);
         if (!ok && wrongAttempts === 0) {
           wrongAttempts++;
+          const diag = window.TrainerFeedbackEngine
+            ? window.TrainerFeedbackEngine.diagnoseError(val, currentTask)
+            : (window.Negatives6Trainer && window.Negatives6Trainer.diagnoseError ? window.Negatives6Trainer.diagnoseError(val, currentTask) : null);
           elHint.classList.add('open');
           elFeedback.className = 'feedback-box err';
-          elFeedback.textContent = 'Пока неверно (попытка 1 из 2). Посмотри подсказку и попробуй ещё раз.';
+          elFeedback.textContent = (diag && diag.feedback)
+            ? `🔍 ${diag.label}: ${diag.feedback}`
+            : 'Пока неверно (попытка 1 из 2). Посмотри подсказку и попробуй ещё раз.';
           elInput.focus();
           elInput.select();
           return;

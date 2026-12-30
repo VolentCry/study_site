@@ -412,6 +412,7 @@
 
   <script src="../js/trainer_rank_tracker.js?v=2.2"></script>
   <script src="../js/trainer_timed_mode.js?v=1.0"></script>
+  <script src="../js/trainer_feedback_engine.js"></script>
   <script src="../js/oge_task_15_trainer.js"></script>
   <script>
     (function () {
@@ -542,8 +543,18 @@
         } else {
           answerInput.className = 'answer-input wrong';
           playTone(220, 'triangle', 0.25);
+          const diag = window.TrainerFeedbackEngine
+            ? window.TrainerFeedbackEngine.diagnoseError(val, currentTask)
+            : (window.OgeTask15Trainer && window.OgeTask15Trainer.diagnoseError ? window.OgeTask15Trainer.diagnoseError(val, currentTask) : null);
           feedbackBanner.className = 'feedback-banner show error';
-          feedbackBanner.innerHTML = '❌ <strong>Пока неверно.</strong> Проверьте углы и вычисления или откройте разбор решения.';
+          if (diag && diag.feedback) {
+            feedbackBanner.innerHTML = `🔍 <strong>${diag.label}:</strong> ${diag.feedback} Исправьте этот шаг и проверьте ещё раз.`;
+          } else {
+            const hintPart = currentTask.hint ? ` Подсказка: ${currentTask.hint}` : '';
+            feedbackBanner.innerHTML = `↺ <strong>Пока неверно.</strong>${hintPart || ' Проверьте углы и вычисления или откройте разбор решения.'}`;
+          }
+          answerInput.focus();
+          answerInput.select();
 
           if (window.TrainerTimedMode && window.TrainerTimedMode.isActive) {
             window.TrainerTimedMode.recordAttempt(false);

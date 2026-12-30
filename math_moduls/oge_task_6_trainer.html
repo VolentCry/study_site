@@ -648,6 +648,7 @@
   <script src="../js/trainer_timed_mode.js"></script>
   <script src="../assets/katex/katex.min.js"></script>
   <script src="../js/math_render.js"></script>
+  <script src="../js/trainer_feedback_engine.js"></script>
   <script src="../js/oge_task_6_trainer.js"></script>
   <script>
     (function() {
@@ -802,8 +803,19 @@
           answerInput.className = 'answer-input wrong';
           playTone(220, 'triangle', 0.25);
 
+          const diag = window.TrainerFeedbackEngine
+            ? window.TrainerFeedbackEngine.diagnoseError(val, currentTask)
+            : (window.OgeTask6Trainer && window.OgeTask6Trainer.diagnoseError ? window.OgeTask6Trainer.diagnoseError(val, currentTask) : null);
+
           feedbackBanner.className = 'feedback-banner show error';
-          feedbackBanner.innerHTML = '❌ <strong>Пока неверно.</strong> Попробуй пересчитать или загляни в разбор решения.';
+          if (diag && diag.feedback) {
+            feedbackBanner.innerHTML = `🔍 <strong>${diag.label}:</strong> ${diag.feedback} Исправь этот шаг и проверь ещё раз.`;
+          } else {
+            const hintPart = currentTask.hint ? ` Подсказка: ${currentTask.hint}` : '';
+            feedbackBanner.innerHTML = `↺ <strong>Пока неверно.</strong>${hintPart || ' Попробуй пересчитать или загляни в разбор решения.'}`;
+          }
+          answerInput.focus();
+          answerInput.select();
 
           if (window.TrainerTimedMode && window.TrainerTimedMode.isActive) {
             window.TrainerTimedMode.recordAttempt(false);

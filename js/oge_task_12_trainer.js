@@ -533,10 +533,67 @@
     everyday: [genTemperature, genWellCost]
   };
 
+  const SUCCESS_STRATEGIES = {
+    physics_energy: 'Верный алгоритм: выразить неизвестную из формулы (или аккуратно подставить известные) и проверить степени/коэффициент 1/2.',
+    electricity: 'Формула мощности/теплоты применена точно, квадрат силы тока/напряжения учтён без ошибок.',
+    geometry_formulas: 'Подстановка в геометрическую формулу и деление на коэффициент выполнены верно.',
+    everyday: 'Линейная формула преобразована верно: сначала вычитание константы, затем деление на коэффициент.'
+  };
+
+  function enrichTask(task) {
+    if (!task) return task;
+    if (!task.hint && Array.isArray(task.solutionSteps) && task.solutionSteps.length > 0) {
+      task.hint = 'Подставь известные величины в формулу и вырази искомую переменную по шагам.';
+    }
+    if (!task.successStrategy) {
+      task.successStrategy = SUCCESS_STRATEGIES[task.category] || 'Подстановка в формулу и вычисления выполнены верно.';
+    }
+    if (!Array.isArray(task.hintLadder) || !task.hintLadder.length) {
+      const ladder = [
+        { level: 1, type: 'strategic', title: 'Подстановка в формулу', text: task.hint }
+      ];
+      if (Array.isArray(task.solutionSteps) && task.solutionSteps.length > 1) {
+        ladder.push({ level: 2, type: 'conceptual', title: 'Первый шаг', text: task.solutionSteps[0] });
+      }
+      task.hintLadder = ladder;
+    }
+    if (!Array.isArray(task.commonErrors)) {
+      task.commonErrors = [];
+    }
+    const ans = Number(task.answer);
+    if (Number.isFinite(ans) && ans > 0) {
+      if (task.category === 'physics_energy' || task.category === 'geometry_formulas') {
+        task.commonErrors.push(
+          { value: ans * 2, tag: 'forgot_div_2', label: 'Забыт коэффициент 1/2', feedback: 'Ответ ровно в 2 раза больше верного — проверь множитель 1/2 (деление на 2) в формуле.' },
+          { value: ans / 2, tag: 'extra_div_2', label: 'Лишнее деление на 2', feedback: 'Ответ ровно в 2 раза меньше верного — проверь, нужно ли умножать или делить на 2 при выражении неизвестной.' }
+        );
+      }
+      if (ans > 1 && ans <= 100 && (task.category === 'physics_energy' || task.category === 'electricity')) {
+        task.commonErrors.push({
+          value: ans * ans,
+          tag: 'forgot_sqrt',
+          label: 'Не извлечён квадратный корень',
+          feedback: 'Похоже, найдена величина в квадрате (v² или I²), но не извлечён квадратный корень.'
+        });
+      }
+    }
+    return task;
+  }
+
+  function diagnoseError(studentVal, task) {
+    if (typeof root !== 'undefined' && root.TrainerFeedbackEngine && typeof root.TrainerFeedbackEngine.diagnoseError === 'function') {
+      return root.TrainerFeedbackEngine.diagnoseError(studentVal, task);
+    }
+    if (!task || !Array.isArray(task.commonErrors)) return null;
+    const parsed = parseFloat(String(studentVal || '').trim().replace(/\s+/g, '').replace(',', '.'));
+    if (isNaN(parsed)) return null;
+    return task.commonErrors.find(e => typeof e.value === 'number' && Math.abs(parsed - e.value) < 0.0001) || null;
+  }
+
   function generateTask(category = 'mixed_all') {
     const cat = String(category || 'mixed_all').trim();
     if (GENERATORS[cat]) {
-      return pickRandom(GENERATORS[cat])();
+      return enrichTask(pickRandom(GENERATORS[cat])());
     }
 
     const allGens = [
@@ -545,7 +602,7 @@
       ...GENERATORS.geometry_formulas,
       ...GENERATORS.everyday
     ];
-    return pickRandom(allGens)();
+    return enrichTask(pickRandom(allGens)());
   }
 
   function checkAnswer(userRaw, correctAnswer) {
@@ -564,6 +621,7 @@
   return {
     generateTask,
     checkAnswer,
+    diagnoseError,
     GENERATORS,
     formatNum
   };

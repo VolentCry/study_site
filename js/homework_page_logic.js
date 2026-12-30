@@ -91,6 +91,9 @@
     }
 
     function diagnoseTaskError(studentVal, task) {
+        if (window.TrainerFeedbackEngine && typeof window.TrainerFeedbackEngine.diagnoseError === 'function') {
+            return window.TrainerFeedbackEngine.diagnoseError(studentVal, task);
+        }
         if (!task || !Array.isArray(task.commonErrors) || !task.commonErrors.length) return null;
         const parsed = parseErrorWorkNum(studentVal);
         if (isNaN(parsed)) return null;

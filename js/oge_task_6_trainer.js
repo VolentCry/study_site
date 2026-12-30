@@ -84,6 +84,19 @@
       `Переводим обыкновенную дробь в десятичную: ${resNum} : ${commonDen} = <strong>${formatNum(answer)}</strong>.`
     ].filter(Boolean);
 
+    const naiveAddDen = (d1 + d2) !== 0 ? (isAdd ? (n1 + n2) / (d1 + d2) : (n1 - n2) / (d1 + d2)) : NaN;
+    const commonErrors = [
+      { value: -answer, tag: 'sign_error', label: 'Ошибка в знаке', feedback: 'Модуль дроби найден верно, но перепутан знак разности.' }
+    ];
+    if (Number.isFinite(naiveAddDen) && Math.abs(naiveAddDen - answer) > 0.0001) {
+      commonErrors.push({
+        value: Math.round(naiveAddDen * 1000000) / 1000000,
+        tag: 'added_denominators',
+        label: 'Сложение знаменателей напрямую',
+        feedback: `Нельзя складывать или вычитать знаменатели напрямую (${d1} и ${d2}). Сначала приведи дроби к общему знаменателю ${commonDen}.`
+      });
+    }
+
     return {
       category: 'common_fractions',
       catName: 'Обыкновенные дроби',
@@ -91,6 +104,7 @@
       answer,
       displayAnswer: formatNum(answer),
       solutionSteps,
+      commonErrors,
       hint: 'Приведи дроби к общему знаменателю и выполни действие в числителе.'
     };
   }
@@ -431,17 +445,58 @@
     return res;
   }
 
+  const SUCCESS_STRATEGIES = {
+    common_fractions: 'Стратегия сработала: общий знаменатель → действие в числителе → сокращение и перевод в десятичную дробь.',
+    multistory_fractions: 'Верный порядок: сначала вычисление в числителе/знаменателе, затем замена главной черты дроби на деление.',
+    decimal_fractions: 'Точность вычислений с запятой и порядком действий выдержана верно.',
+    powers_of_ten_mixed: 'Степени 10 и перевод обыкновенных дробей в десятичные выполнены без сдвига разряда.'
+  };
+
+  function enrichTask(task) {
+    if (!task) return task;
+    if (!task.successStrategy) {
+      task.successStrategy = SUCCESS_STRATEGIES[task.category] || 'Порядок действий и вычисления с дробями выполнены верно.';
+    }
+    if (!Array.isArray(task.hintLadder) || !task.hintLadder.length) {
+      const ladder = [];
+      if (task.hint) ladder.push({ level: 1, type: 'strategic', title: 'Направление решения', text: task.hint });
+      if (Array.isArray(task.solutionSteps) && task.solutionSteps.length > 1) {
+        ladder.push({ level: 2, type: 'conceptual', title: 'Первый шаг', text: task.solutionSteps[0] });
+      }
+      task.hintLadder = ladder;
+    }
+    if (!Array.isArray(task.commonErrors)) {
+      task.commonErrors = [];
+    }
+    return task;
+  }
+
+  function diagnoseError(studentVal, task) {
+    if (typeof root !== 'undefined' && root.TrainerFeedbackEngine && typeof root.TrainerFeedbackEngine.diagnoseError === 'function') {
+      return root.TrainerFeedbackEngine.diagnoseError(studentVal, task);
+    }
+    if (!task || !Array.isArray(task.commonErrors)) return null;
+    const parsed = parseFloat(String(studentVal || '').trim().replace(/\s+/g, '').replace(',', '.'));
+    if (isNaN(parsed)) return null;
+    return task.commonErrors.find(e => typeof e.value === 'number' && Math.abs(parsed - e.value) < 0.0001) || null;
+  }
+
   // Главная функция генерации задачи по фильтру
   function generateTask(category) {
+    let task;
     switch (category) {
       case 'common_fractions':
-        return Math.random() > 0.5 ? genCommonAddSub() : genCommonBrackets();
+        task = Math.random() > 0.5 ? genCommonAddSub() : genCommonBrackets();
+        break;
       case 'multistory_fractions':
-        return genMultistoryFractions();
+        task = genMultistoryFractions();
+        break;
       case 'decimal_fractions':
-        return genDecimalOperations();
+        task = genDecimalOperations();
+        break;
       case 'powers_of_ten_mixed':
-        return genPowersOfTenAndMixed();
+        task = genPowersOfTenAndMixed();
+        break;
       case 'mixed_all':
       default: {
         const generators = [
@@ -451,9 +506,11 @@
           genDecimalOperations,
           genPowersOfTenAndMixed
         ];
-        return pickRandom(generators)();
+        task = pickRandom(generators)();
+        break;
       }
     }
+    return enrichTask(task);
   }
 
   // Проверка ответа пользователя
@@ -471,6 +528,7 @@
   return {
     generateTask,
     checkAnswer,
+    diagnoseError,
     formatNum,
     fracHtml
   };

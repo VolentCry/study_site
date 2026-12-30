@@ -544,17 +544,70 @@
     });
   }
 
+  const SUCCESS_STRATEGIES = {
+    add_sub: 'Правило сложения и вычитания чисел с разными знаками применено точно.',
+    mul_div: 'Правило знаков при умножении/делении («минус на минус даёт плюс») сработало верно.',
+    module: 'Модуль числа всегда неотрицателен — порядок снятия модуля выполнен без ошибок.',
+    brackets: 'Раскрытие скобок с учётом знака «−» перед скобкой выполнено безошибочно.'
+  };
+
+  function enrichTask(task) {
+    if (!task) return task;
+    if (!task.successStrategy) {
+      task.successStrategy = SUCCESS_STRATEGIES[task.category] || 'Знаки и действия с отрицательными числами выполнены верно.';
+    }
+    if (!Array.isArray(task.hintLadder) || !task.hintLadder.length) {
+      const ladder = [];
+      if (task.hint) ladder.push({ level: 1, type: 'strategic', title: 'Правило знаков', text: task.hint });
+      if (Array.isArray(task.solutionSteps) && task.solutionSteps.length > 1) {
+        ladder.push({ level: 2, type: 'conceptual', title: 'Первый шаг', text: task.solutionSteps[0] });
+      }
+      task.hintLadder = ladder;
+    }
+    if (!Array.isArray(task.commonErrors)) {
+      task.commonErrors = [];
+    }
+    const ansNum = Number(String(task.answer).replace('−', '-').replace(',', '.'));
+    if (Number.isFinite(ansNum) && ansNum !== 0) {
+      const signMsg = task.category === 'mul_div'
+        ? 'Число по модулю найдено верно, но перепутан знак: «−» на «−» даёт «+», а разные знаки дают «−».'
+        : task.category === 'brackets'
+          ? 'Значение по модулю верное, но потерян или лишний знак при раскрытии скобок с минусом перед ними.'
+          : 'Число по модулю верное, но знак результата противоположный — проверь, какое слагаемое больше по модулю.';
+      task.commonErrors.push({
+        value: -ansNum,
+        tag: 'sign_error',
+        label: 'Ошибка в знаке',
+        feedback: signMsg
+      });
+    }
+    return task;
+  }
+
+  function diagnoseError(studentVal, task) {
+    if (typeof root !== 'undefined' && root.TrainerFeedbackEngine && typeof root.TrainerFeedbackEngine.diagnoseError === 'function') {
+      return root.TrainerFeedbackEngine.diagnoseError(studentVal, task);
+    }
+    if (!task || !Array.isArray(task.commonErrors)) return null;
+    const parsed = Number(normalizeAnswer(studentVal));
+    if (!Number.isFinite(parsed)) return null;
+    return task.commonErrors.find(e => typeof e.value === 'number' && Math.abs(parsed - e.value) < 0.0001) || null;
+  }
+
   function generateTask(category = 'mixed_all') {
     const cat = String(category || 'mixed_all').trim();
+    let task;
     switch (cat) {
-      case 'add_sub': return genAddSub();
-      case 'mul_div': return genMulDiv();
-      case 'module': return genModule();
-      case 'brackets': return genBrackets();
+      case 'add_sub': task = genAddSub(); break;
+      case 'mul_div': task = genMulDiv(); break;
+      case 'module': task = genModule(); break;
+      case 'brackets': task = genBrackets(); break;
       case 'mixed_all':
       default:
-        return pickRandom([genAddSub, genMulDiv, genModule, genBrackets])();
+        task = pickRandom([genAddSub, genMulDiv, genModule, genBrackets])();
+        break;
     }
+    return enrichTask(task);
   }
 
   function normalizeAnswer(raw) {
@@ -578,6 +631,7 @@
   return {
     generateTask,
     checkAnswer,
+    diagnoseError,
     categories: [
       { id: 'mixed_all', title: 'Все темы' },
       { id: 'add_sub', title: 'Сложение и вычитание' },

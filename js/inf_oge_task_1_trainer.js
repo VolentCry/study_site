@@ -98,6 +98,20 @@
       <p>При этом размер нового предложения в данной кодировке оказался на <strong>${deltaBytes} байт</strong> меньше, чем размер исходного предложения. Напишите в ответе вычеркнутое слово.</p>
     `.trim();
 
+    const forgotCommaWord = chosen.find((w) => w.length === removedChars);
+    const commonErrors = [
+      { value: target.length, tag: 'length_instead_of_word', label: 'Записана длина вместо слова', feedback: 'Длина слова найдена верно, но в ответ нужно записать само слово из списка.' },
+      { value: removedChars, tag: 'chars_instead_of_word', label: 'Записано число символов', feedback: 'Вычтите 2 (запятую и пробел) и напишите само слово из списка, а не число.' }
+    ];
+    if (forgotCommaWord) {
+      commonErrors.push({
+        text: forgotCommaWord,
+        tag: 'forgot_comma_space',
+        label: 'Не вычтены запятая и пробел',
+        feedback: `Вы выбрали слово длиной ${removedChars} букв, но из ${removedChars} удалённых символов нужно вычесть 2 (лишние запятую и пробел).`
+      });
+    }
+
     return {
       category: 'word_delete',
       catName: 'Удаление слова',
@@ -105,6 +119,8 @@
       answer: target,
       displayAnswer: target,
       hint: 'Разделите разницу в байтах на вес одного символа в байтах, затем вычтите 2 (запятую и пробел).',
+      commonErrors,
+      successStrategy: 'Алгоритм отработан верно: вес символа в байтах → число символов → минус запятая и пробел.',
       solutionSteps: [
         `Определим информационный вес одного символа: ${enc.bits} бит : 8 = ${bytesPerChar} байт.`,
         `Найдём, сколько всего символов было удалено из текста: ${deltaBytes} : ${bytesPerChar} = ${removedChars} символов.`,
@@ -136,6 +152,19 @@
       <p>На самом деле Вова сначала сохранил только короткую версию без одного слова, а потом расширил её — размер текста вырос ровно на <strong>${deltaBytes} байт</strong>. Напишите слово, которое было добавлено.</p>
     `.trim();
 
+    const forgotCommaAdd = fullWords.find((w) => w.length === addedChars);
+    const commonErrors = [
+      { value: target.length, tag: 'length_instead_of_word', label: 'Записана длина вместо слова', feedback: 'Длина слова найдена верно, но в ответ нужно записать само добавленное слово.' }
+    ];
+    if (forgotCommaAdd) {
+      commonErrors.push({
+        text: forgotCommaAdd,
+        tag: 'forgot_comma_space',
+        label: 'Не вычтены запятая и пробел',
+        feedback: `Слово «${forgotCommaAdd}» имеет длину ${addedChars}, но вместе со словом добавились запятая и пробел (2 символа) — вычтите их.`
+      });
+    }
+
     return {
       category: 'word_add',
       catName: 'Добавление слова',
@@ -143,6 +172,8 @@
       answer: target,
       displayAnswer: target,
       hint: 'Переведите биты в байты (разделите на 8) и найдите длину добавленного слова с учётом запятой и пробела.',
+      commonErrors,
+      successStrategy: 'Верный порядок: перевести разницу в символы и вычесть 2 служебных знака.',
       solutionSteps: [
         `Вес одного символа в кодировке ${enc.name}: ${enc.bits} : 8 = ${bytesPerChar} байт.`,
         `Количество добавленных символов: ${deltaBytes} : ${bytesPerChar} = ${addedChars} символов.`,
@@ -216,6 +247,12 @@
       answer: totalKb,
       displayAnswer: String(totalKb),
       hint: 'I = K · i. Переведите биты в байты (÷ 8), а байты в Кбайты (÷ 1024).',
+      commonErrors: [
+        { value: totalBytes, tag: 'left_in_bytes', label: 'Ответ остался в байтах', feedback: 'Вы нашли объём в байтах, а в вопросе нужны Кбайты — разделите результат на 1024.' },
+        { value: totalKb * 8, tag: 'bits_instead_of_bytes', label: 'Биты вместо байтов', feedback: `Вы умножили на ${enc.bits} бит вместо ${bytesPerChar} байт — разделите полученный результат на 8.` },
+        { value: Math.round((totalBytes / 1000) * 10000) / 10000, tag: 'div_1000_instead_1024', label: 'Деление на 1000 вместо 1024', feedback: 'В информатике 1 Кбайт = 1024 байта, а не 1000. Разделите объём в байтах на 1024.' }
+      ],
+      successStrategy: 'Формула I = K · i применена точно с верным переводом бит → байт → Кбайт (÷1024).',
       solutionSteps: [
         `Найдём общее количество символов: K = ${pages} · ${linesPerPage} · ${charsPerLine} = ${totalChars}.`,
         `Вес одного символа: i = ${enc.bits} бит = ${bytesPerChar} байт.`,

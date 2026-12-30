@@ -417,19 +417,70 @@
     return res;
   }
 
+  const SUCCESS_STRATEGIES = {
+    powers_numerical: 'Свойства степеней применены верно: при умножении показатели складываются, при делении — вычитаются, при возведении степени в степень — перемножаются.',
+    powers_algebraic: 'Верная стратегия: сначала упростить выражение по свойствам степеней, и только потом подставлять числа.',
+    roots_numerical: 'Свойства квадратных корней (объединение под один корень и разложение на множители) сработали точно.',
+    roots_fsu: 'Формула сокращённого умножения с корнями применена без потери удвоенного произведения и знаков.',
+    roots_algebraic: 'Корни упрощены до подстановки — вычисления остались компактными и точными.'
+  };
+
+  function enrichTask(task) {
+    if (!task) return task;
+    if (!task.successStrategy) {
+      task.successStrategy = SUCCESS_STRATEGIES[task.category] || 'Свойства степеней и корней применены верно.';
+    }
+    if (!Array.isArray(task.hintLadder) || !task.hintLadder.length) {
+      const ladder = [];
+      if (task.hint) ladder.push({ level: 1, type: 'strategic', title: 'Направление решения', text: task.hint });
+      if (Array.isArray(task.solutionSteps) && task.solutionSteps.length > 1) {
+        ladder.push({ level: 2, type: 'conceptual', title: 'Первый шаг', text: task.solutionSteps[0] });
+      }
+      task.hintLadder = ladder;
+    }
+    if (!Array.isArray(task.commonErrors)) {
+      task.commonErrors = [];
+    }
+    if (typeof task.answer === 'number' && Number.isFinite(task.answer) && task.answer > 1 && task.category && task.category.startsWith('roots')) {
+      task.commonErrors.push({
+        value: task.answer * task.answer,
+        tag: 'forgot_sqrt',
+        label: 'Не извлечён квадратный корень',
+        feedback: 'Похоже, ты получил(а) подкоренное выражение, но забыл(а) извлечь из него квадратный корень.'
+      });
+    }
+    return task;
+  }
+
+  function diagnoseError(studentVal, task) {
+    if (typeof root !== 'undefined' && root.TrainerFeedbackEngine && typeof root.TrainerFeedbackEngine.diagnoseError === 'function') {
+      return root.TrainerFeedbackEngine.diagnoseError(studentVal, task);
+    }
+    if (!task || !Array.isArray(task.commonErrors)) return null;
+    const parsed = parseFloat(String(studentVal || '').trim().replace(/\s+/g, '').replace(',', '.'));
+    if (isNaN(parsed)) return null;
+    return task.commonErrors.find(e => typeof e.value === 'number' && Math.abs(parsed - e.value) < 0.0001) || null;
+  }
+
   // Главная функция генерации задачи
   function generateTask(category) {
+    let task;
     switch (category) {
       case 'powers_numerical':
-        return genPowersNumerical();
+        task = genPowersNumerical();
+        break;
       case 'powers_algebraic':
-        return genPowersAlgebraic();
+        task = genPowersAlgebraic();
+        break;
       case 'roots_numerical':
-        return genRootsNumerical();
+        task = genRootsNumerical();
+        break;
       case 'roots_fsu':
-        return genRootsFSU();
+        task = genRootsFSU();
+        break;
       case 'roots_algebraic':
-        return genRootsAlgebraic();
+        task = genRootsAlgebraic();
+        break;
       case 'mixed_all':
       default: {
         const generators = [
@@ -439,9 +490,11 @@
           genRootsFSU,
           genRootsAlgebraic
         ];
-        return pickRandom(generators)();
+        task = pickRandom(generators)();
+        break;
       }
     }
+    return enrichTask(task);
   }
 
   function checkAnswer(userRaw, correctAnswer) {
@@ -455,6 +508,7 @@
   return {
     generateTask,
     checkAnswer,
+    diagnoseError,
     formatNum,
     fracHtml,
     sqrtHtml

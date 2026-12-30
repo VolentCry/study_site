@@ -192,6 +192,7 @@
     let currentCategory = defaultCategory;
     let currentTask = null;
     let hasAnsweredCurrent = false;
+    let attemptCount = 0;
 
     const taskContainer = document.getElementById('task-container');
     const answerInput = document.getElementById('answer-input');
@@ -275,6 +276,7 @@
         currentCategory = 'mixed_all';
       }
       hasAnsweredCurrent = false;
+      attemptCount = 0;
       currentTask = engine.generateTask(currentCategory);
       root._currentTask = currentTask;
 
@@ -321,11 +323,13 @@
       }
 
       const isCorrect = engine.checkAnswer(val, currentTask.answer);
-
-      recordInformaticsMetric(`${trainerId}:${currentTask.category || currentCategory}`, isCorrect, skillId);
+      attemptCount++;
+      const isTimed = Boolean(root.TrainerTimedMode && root.TrainerTimedMode.isActive);
+      const fbEngine = root.TrainerFeedbackEngine;
 
       if (isCorrect) {
         hasAnsweredCurrent = true;
+        recordInformaticsMetric(`${trainerId}:${currentTask.category || currentCategory}`, true, skillId);
         answerInput.className = 'answer-input correct';
         answerInput.disabled = true;
 
@@ -334,10 +338,14 @@
 
         if (feedbackBanner) {
           feedbackBanner.className = 'feedback-banner show success';
-          feedbackBanner.innerHTML = '🎉 <strong>Верно!</strong> Ответ полностью совпадает с эталоном ОГЭ (+5 XP).';
+          const fb = fbEngine
+            ? fbEngine.buildFeedback({ studentVal: val, task: currentTask, isCorrect: true, attemptCount, isTimed })
+            : { title: attemptCount > 1 ? 'Верно — ошибка исправлена!' : 'Верно!', message: currentTask.successStrategy || '' };
+          const msgPart = fb.message ? ` ${fb.message}` : '';
+          feedbackBanner.innerHTML = `✓ <strong>${fb.title}</strong>${msgPart} (+5 XP)`;
         }
 
-        if (root.TrainerTimedMode && root.TrainerTimedMode.isActive) {
+        if (isTimed) {
           root.TrainerTimedMode.recordAttempt(true);
         } else {
           if (btnCheck) btnCheck.style.display = 'none';
@@ -357,8 +365,8 @@
           if (statStreak) statStreak.textContent = res.currentStreak;
           syncStats();
 
-          if (res.currentStreak === 5) showToast('🔥 Серия 5! Отличный разгон в ОГЭ по информатике!');
-          if (res.currentStreak === 10) showToast('⚡ Серия 10! Уровень уверенного балла ОГЭ!');
+          if (res.currentStreak === 5) showToast('🔥 Серия 5! Уверенный темп в ОГЭ по информатике!');
+          if (res.currentStreak === 10) showToast('⚡ Серия 10! Стабильный результат на уровне ОГЭ!');
           if (res.currentStreak === 25) showToast('💎 Серия 25! Высшее звание тренажёра получено!');
           if (res.currentStreak === 50) showToast('🎁 СЕРИЯ 50! Бонус +500 XP разблокирован в профиле!');
         } else {
@@ -368,13 +376,35 @@
         answerInput.className = 'answer-input wrong';
         playTone(220, 'triangle', 0.24);
 
-        if (feedbackBanner) {
-          feedbackBanner.className = 'feedback-banner show error';
-          const hintText = currentTask.hint ? ` Подсказка: ${currentTask.hint}` : '';
-          feedbackBanner.innerHTML = `❌ <strong>Пока неверно.</strong> Проверьте вычисления или откройте пошаговый разбор.${hintText}`;
+        const fb = fbEngine
+          ? fbEngine.buildFeedback({ studentVal: val, task: currentTask, isCorrect: false, attemptCount, maxAttempts: 2, isTimed })
+          : {
+              action: (!isTimed && attemptCount < 2) ? 'retry' : 'reveal',
+              title: (!isTimed && attemptCount < 2) ? `Пока неверно (попытка ${attemptCount} из 2)` : 'Пока неверно.',
+              message: currentTask.hint
+                ? `Подсказка: ${currentTask.hint}`
+                : 'Проверьте вычисления или откройте пошаговый разбор.'
+            };
+
+        if (fb.action === 'retry') {
+          if (feedbackBanner) {
+            feedbackBanner.className = 'feedback-banner show error';
+            feedbackBanner.innerHTML = `↺ <strong>${fb.title}</strong> ${fb.message}`;
+          }
+          answerInput.focus();
+          answerInput.select();
+          return;
         }
 
-        if (root.TrainerTimedMode && root.TrainerTimedMode.isActive) {
+        recordInformaticsMetric(`${trainerId}:${currentTask.category || currentCategory}`, false, skillId);
+
+        if (feedbackBanner) {
+          feedbackBanner.className = 'feedback-banner show error';
+          feedbackBanner.innerHTML = `❌ <strong>${fb.title}</strong> ${fb.message}`;
+        }
+        if (solutionPanel) solutionPanel.classList.add('active');
+
+        if (isTimed) {
           root.TrainerTimedMode.recordAttempt(false);
         }
 

@@ -886,10 +886,71 @@
     parallelogram_angles: [genParallelogramBisector, genParallelogramDiagonals]
   };
 
+  const SUCCESS_STRATEGIES = {
+    angles_triangle: 'Свойства углов треугольника (сумма 180°, смежные углы, равенство углов при основании) применены точно.',
+    lines_similarity: 'Свойства средней линии, медианы и подобия треугольников использованы верно.',
+    right_trig_area: 'Теорема Пифагора, тригонометрия или формула площади треугольника применены без потери множителя 1/2.',
+    parallelogram_angles: 'Свойства параллелограмма (накрест лежащие углы, деление диагоналей пополам) сработали верно.'
+  };
+
+  function enrichTask(task) {
+    if (!task) return task;
+    if (!task.hint && Array.isArray(task.solutionSteps) && task.solutionSteps.length > 0) {
+      task.hint = 'Выпиши данные с чертежа и примени нужное свойство (сумма углов 180°, подобие, Пифагор или площадь).';
+    }
+    if (!task.successStrategy) {
+      task.successStrategy = SUCCESS_STRATEGIES[task.category] || 'Геометрическое свойство и вычисления применены верно.';
+    }
+    if (!Array.isArray(task.hintLadder) || !task.hintLadder.length) {
+      const ladder = [
+        { level: 1, type: 'strategic', title: 'Идея решения', text: task.hint }
+      ];
+      if (Array.isArray(task.solutionSteps) && task.solutionSteps.length > 1) {
+        ladder.push({ level: 2, type: 'conceptual', title: 'Первый шаг', text: task.solutionSteps[0] });
+      }
+      task.hintLadder = ladder;
+    }
+    if (!Array.isArray(task.commonErrors)) {
+      task.commonErrors = [];
+    }
+    const ans = Number(task.answer);
+    if (Number.isFinite(ans) && ans > 0) {
+      if (task.category === 'angles_triangle' || task.category === 'parallelogram_angles') {
+        if (ans < 180 && ans !== 90) {
+          task.commonErrors.push({
+            value: 180 - ans,
+            tag: 'supplementary_angle',
+            label: 'Найден смежный угол',
+            feedback: 'Ты нашёл(ла) смежный угол (180° − искомый). Проверь по условию, какой именно угол спрашивают: внутренний/внешний или острый/тупой.'
+          });
+        }
+      }
+      if (task.category === 'right_trig_area' || task.category === 'lines_similarity') {
+        task.commonErrors.push({
+          value: ans * 2,
+          tag: 'forgot_div_2',
+          label: 'Забыто деление на 2',
+          feedback: 'Ответ ровно в 2 раза больше верного — проверь множитель 1/2 (площадь треугольника или средняя линия).'
+        });
+      }
+    }
+    return task;
+  }
+
+  function diagnoseError(studentVal, task) {
+    if (typeof root !== 'undefined' && root.TrainerFeedbackEngine && typeof root.TrainerFeedbackEngine.diagnoseError === 'function') {
+      return root.TrainerFeedbackEngine.diagnoseError(studentVal, task);
+    }
+    if (!task || !Array.isArray(task.commonErrors)) return null;
+    const parsed = parseFloat(String(studentVal || '').trim().replace(/\s+/g, '').replace(',', '.'));
+    if (isNaN(parsed)) return null;
+    return task.commonErrors.find(e => typeof e.value === 'number' && Math.abs(parsed - e.value) < 0.0001) || null;
+  }
+
   function generateTask(category = 'mixed_all') {
     const cat = String(category || 'mixed_all').trim();
     if (GENERATORS[cat]) {
-      return pickRandom(GENERATORS[cat])();
+      return enrichTask(pickRandom(GENERATORS[cat])());
     }
     const allGens = [
       ...GENERATORS.angles_triangle,
@@ -897,7 +958,7 @@
       ...GENERATORS.right_trig_area,
       ...GENERATORS.parallelogram_angles
     ];
-    return pickRandom(allGens)();
+    return enrichTask(pickRandom(allGens)());
   }
 
   function checkAnswer(userRaw, correctAnswer) {
@@ -916,6 +977,7 @@
   return {
     generateTask,
     checkAnswer,
+    diagnoseError,
     GENERATORS,
     formatNum
   };
