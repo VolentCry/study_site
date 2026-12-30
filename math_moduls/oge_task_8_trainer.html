@@ -794,7 +794,7 @@
           setTimeout(() => playTone(880, 'sine', 0.25), 120);
 
           feedbackBanner.className = 'feedback-banner show success';
-          feedbackBanner.innerHTML = '🎉 <strong>Отлично!</strong> Ответ верный (+5 XP).';
+          feedbackBanner.innerHTML = `✓ <strong>Верно!</strong> ${currentTask && currentTask.successStrategy ? currentTask.successStrategy : 'Свойства степеней и корней применены точно.'} (+5 XP)`;
 
           if (window.TrainerTimedMode && window.TrainerTimedMode.isActive) {
             window.TrainerTimedMode.recordAttempt(true);

@@ -128,11 +128,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (isOk) {
                         if (numeratorInput) numeratorInput.classList.add('correct');
                         if (denominatorInput) denominatorInput.classList.add('correct');
-                        feedbackMessage.textContent = 'Всё правильно! Ты молодец!';
+                        feedbackMessage.textContent = '✓ Верно! Ответ засчитан.';
                         feedbackMessage.style.color = 'green';
                     } else {
                         highlightIncorrect();
-                        feedbackMessage.textContent = 'Ответ неправильный :( Попробуй ещё раз!';
+                        feedbackMessage.textContent = 'Пока неверно. Проверь вычисления и попробуй ещё раз.';
                         feedbackMessage.style.color = 'red';
                     }
                     return;
@@ -151,11 +151,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isOk) {
                     if (numeratorInput) numeratorInput.classList.add('correct');
                     if (denominatorInput) denominatorInput.classList.add('correct');
-                    feedbackMessage.textContent = 'Всё правильно! Ты молодец!';
+                    feedbackMessage.textContent = '✓ Верно! Ответ засчитан.';
                     feedbackMessage.style.color = 'green';
                 } else {
                     highlightIncorrect();
-                    feedbackMessage.textContent = 'Ответ неправильный :( Попробуй ещё раз!';
+                    feedbackMessage.textContent = 'Пока неверно. Проверь вычисления и попробуй ещё раз.';
                     feedbackMessage.style.color = 'red';
                 }
                 return;
@@ -189,11 +189,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 recordStudyAttempt(isOk);
                 if (isOk) {
                     answerInput.classList.add('correct');
-                    feedbackMessage.textContent = 'Всё правильно! Ты молодец!';
+                    feedbackMessage.textContent = '✓ Верно! Ответ засчитан.';
                     feedbackMessage.style.color = 'green';
                 } else {
                     answerInput.classList.add('incorrect');
-                    feedbackMessage.textContent = 'Ответ неправильный :( Попробуй ещё раз!';
+                    feedbackMessage.textContent = 'Пока неверно. Проверь вычисления и попробуй ещё раз.';
                     feedbackMessage.style.color = 'red';
                 }
             }

@@ -518,7 +518,7 @@
           setTimeout(() => playTone(880, 'sine', 0.25), 120);
 
           feedbackBanner.className = 'feedback-banner show success';
-          feedbackBanner.innerHTML = '🎉 <strong>Верно!</strong> Отличная работа с треугольниками (+5 XP).';
+          feedbackBanner.innerHTML = `✓ <strong>Верно!</strong> ${currentTask && currentTask.successStrategy ? currentTask.successStrategy : 'Геометрическое свойство применено верно.'} (+5 XP)`;
 
           if (window.TrainerTimedMode && window.TrainerTimedMode.isActive) {
             window.TrainerTimedMode.recordAttempt(true);
