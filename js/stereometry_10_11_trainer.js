@@ -458,9 +458,11 @@
         rawDistractors: askLat ? [a * ap, 4 * a * ap, a * a + 2 * a * h] : [h + 1, Math.round(Math.hypot(a, h)), a],
         hint: 'Апофема ℓ, высота h и половина стороны основания a/2 образуют прямоугольный треугольник: ℓ² = (a/2)² + h².',
         steps: [
-          `Половина стороны основания: a/2 = ${halfA}.`,
-          `По теореме Пифагора: ℓ = √(${halfA}² + ${h}²) = √(${halfA * halfA + h * h}) = ${ap}.`,
-          ...(askLat ? [`S_бок = (1/2) · P_осн · ℓ = (1/2) · ${4 * a} · ${ap} = ${sLat}.`] : [`Ответ: ℓ = ${ap}.`])
+          `Половина стороны основания: <span class="k-math">\\tfrac{a}{2} = ${halfA}</span>.`,
+          `По теореме Пифагора: <span class="k-math">\\ell = \\sqrt{${halfA}^2 + ${h}^2} = \\sqrt{${halfA * halfA + h * h}} = ${ap}</span>.`,
+          ...(askLat
+            ? [`<span class="k-math">S_{\\text{бок}} = \\tfrac{1}{2} P_{\\text{осн}} \\cdot \\ell = \\tfrac{1}{2} \\cdot ${4 * a} \\cdot ${ap} = ${sLat}</span>.`]
+            : [`Ответ: <span class="k-math">\\ell = ${ap}</span>.`])
         ]
       });
     }

@@ -101,11 +101,23 @@
       placeholder: 'Например: 27 или 2/3 или 0,48',
       cheatHtml: '<strong>Памятка:</strong> куб <span class="k-math">V = a^3</span>, <span class="k-math">S = 6a^2</span> · пирамида/конус <span class="k-math">V = \\tfrac{1}{3} S_{\\text{осн}} h</span> · подобие: площади <span class="k-math">k^2</span>, объёмы <span class="k-math">k^3</span> · шар в цилиндре <span class="k-math">V_{\\text{шар}} : V_{\\text{цил}} = 2 : 3</span> · диагональ <span class="k-math">d^2 = a^2 + b^2 + c^2</span> · 3D <span class="k-math">\\cos\\varphi = \\dfrac{\\vec{a}\\cdot\\vec{b}}{|\\vec{a}|\\cdot|\\vec{b}|}</span>.'
     });
-    window.addEventListener('DOMContentLoaded', function () {
-      if (!window.katex) return;
-      document.querySelectorAll('#ct-cheat .k-math').forEach(function (el) {
-        try { window.katex.render(el.textContent.trim(), el, { throwOnError: false }); } catch (_) {}
+    function renderAllKatex(root) {
+      if (!window.katex || !root) return;
+      root.querySelectorAll('.k-math').forEach(function (el) {
+        if (el.getAttribute('data-k-done') === '1') return;
+        try {
+          window.katex.render(el.textContent.trim(), el, { throwOnError: false });
+          el.setAttribute('data-k-done', '1');
+        } catch (_) {}
       });
+    }
+    window.addEventListener('DOMContentLoaded', function () {
+      const app = document.getElementById('trainer-app');
+      renderAllKatex(app);
+      if (app && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(function () { renderAllKatex(app); })
+          .observe(app, { childList: true, subtree: true });
+      }
     });
   </script>
 </body>
