@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';var r=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',r);document.documentElement.dataset.theme=r;}catch(e){}})();</script>
+  <title>Координатный и векторный метод в 3D · Стереометрия 10–11 класс · НЕШкола</title>
+  <meta name="description" content="Конспект по стереометрии 10–11 класса: координаты и векторы в пространстве, уравнение плоскости, углы между прямыми и плоскостями, расстояние от точки до плоскости." />
+  <link rel="canonical" href="https://my-neshkola.ru/pages/maths/math_10_11_stereo_coords_lesson.html" />
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css" />
+  <link rel="stylesheet" href="../../css/compact_trainer.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="НЕШкола" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:title" content="Координатный и векторный метод в 3D · 10–11 класс · НЕШкола" />
+  <meta property="og:description" content="Полный набор формул для решения стереометрии 2-й части ЕГЭ методом координат." />
+  <meta property="og:url" content="https://my-neshkola.ru/pages/maths/math_10_11_stereo_coords_lesson.html" />
+  <meta property="og:image" content="https://my-neshkola.ru/assets/images/main_page/block_1.jpg" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Координатный и векторный метод в 3D · Стереометрия 10–11 класс",
+      "description": "Длина вектора, скалярное произведение, уравнение плоскости, углы и расстояния в пространстве.",
+      "url": "https://my-neshkola.ru/pages/maths/math_10_11_stereo_coords_lesson.html",
+      "inLanguage": "ru",
+      "isAccessibleForFree": true,
+      "educationalLevel": "10–11 класс",
+      "learningResourceType": "Lesson",
+      "dateModified": "2026-12-31",
+      "provider": { "@type": "EducationalOrganization", "name": "НЕШкола", "url": "https://my-neshkola.ru" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "НЕШкола", "item": "https://my-neshkola.ru/" },
+        { "@type": "ListItem", "position": 2, "name": "Координатный и векторный метод в 3D · 10–11 класс", "item": "https://my-neshkola.ru/pages/maths/math_10_11_stereo_coords_lesson.html" }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="ct-nav">
+    <a class="ct-brand" href="math_10_11.html"><span class="ct-mark">数</span><strong>НЕШкола · 10–11 класс</strong></a>
+    <div class="ct-nav-actions">
+      <a class="ct-nav-btn" href="math_10_11_stereo_angles_lesson.html">← Углы</a>
+      <a class="ct-nav-btn" href="../../math_moduls/stereometry_10_11_trainer.html">Тренажёр →</a>
+      <button type="button" class="ct-nav-btn" id="theme-toggle-btn">🌙</button>
+    </div>
+  </header>
+
+  <main class="ct-shell">
+    <div class="ct-head">
+      <span class="ct-kicker">Конспект · Стереометрия 4/4</span>
+      <h1 class="ct-title">Координатный и векторный метод в 3D</h1>
+      <p class="ct-sub">Надёжный алгебраический план для задач 2-й части ЕГЭ: вместо сложного построения — точный расчёт по координатам.</p>
+    </div>
+
+    <section class="ct-card" style="line-height:1.85;">
+      <h2 style="font-size:1.15rem;margin-bottom:8px;">1. База: точки и векторы в пространстве</h2>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+        <svg viewBox="0 0 230 175" style="width:100%;max-width:230px;height:auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;flex-shrink:0;">
+          <line x1="68" y1="118" x2="210" y2="118" stroke="#334155" stroke-width="1.6"/>
+          <line x1="68" y1="118" x2="68" y2="16" stroke="#334155" stroke-width="1.6"/>
+          <line x1="68" y1="118" x2="18" y2="160" stroke="#334155" stroke-width="1.6"/>
+          <line x1="68" y1="118" x2="168" y2="48" stroke="#b7464e" stroke-width="2.4"/>
+          <line x1="168" y1="48" x2="168" y2="118" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+          <line x1="168" y1="118" x2="136" y2="145" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+          <line x1="68" y1="118" x2="136" y2="145" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4,3"/>
+          <circle cx="168" cy="48" r="3.8" fill="#b7464e" stroke="#fff" stroke-width="1.2"/>
+          <text x="206" y="111" font-size="11.5" font-weight="700" fill="#1e293b">y</text>
+          <text x="74" y="24" font-size="11.5" font-weight="700" fill="#1e293b">z</text>
+          <text x="14" y="150" font-size="11.5" font-weight="700" fill="#1e293b">x</text>
+          <text x="54" y="114" font-size="11" font-weight="700" fill="#475569">O</text>
+          <text x="174" y="46" font-size="11" font-weight="700" fill="#b7464e">M(x;y;z)</text>
+        </svg>
+        <ul style="padding-left:20px;margin:0;flex:1;min-width:240px;">
+          <li>Координаты вектора <span class="k-math">\overrightarrow{AB} = (x_B - x_A;\, y_B - y_A;\, z_B - z_A)</span>.</li>
+          <li>Длина: <span class="k-math">|\vec{a}| = \sqrt{a_x^2 + a_y^2 + a_z^2}</span>.</li>
+          <li>Середина отрезка: <span class="k-math">M\!\left(\tfrac{x_1+x_2}{2};\, \tfrac{y_1+y_2}{2};\, \tfrac{z_1+z_2}{2}\right)</span>.</li>
+          <li>Скалярное произведение: <span class="k-math">\vec{a}\cdot\vec{b} = a_x b_x + a_y b_y + a_z b_z</span>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ct-card" style="line-height:1.9;">
+      <h2 style="font-size:1.15rem;margin-bottom:8px;">2. Уравнение плоскости и вектор нормали</h2>
+      <p>Любая плоскость задаётся уравнением <span class="k-math">Ax + By + Cz + D = 0</span>, где вектор <span class="k-math">\vec{n} = (A;\, B;\, C)</span> перпендикулярен этой плоскости (нормаль).</p>
+      <p style="margin-top:6px;"><strong>Как найти нормаль:</strong> подставить координаты 3 точек плоскости в уравнение <span class="k-math">Ax + By + Cz + D = 0</span>, положить одно удобное число (например <span class="k-math">D = 1</span> или <span class="k-math">D = 0</span>) и решить систему из 3 уравнений.</p>
+    </section>
+
+    <section class="ct-card" style="line-height:1.95;">
+      <h2 style="font-size:1.15rem;margin-bottom:8px;">3. Готовые формулы углов и расстояний</h2>
+      <ul style="padding-left:20px;margin:0;">
+        <li><strong>Угол между двумя прямыми</strong> (направляющие <span class="k-math">\vec{a}, \vec{b}</span>):<br><span class="k-math">\cos\varphi = \dfrac{|\vec{a}\cdot\vec{b}|}{|\vec{a}|\cdot|\vec{b}|}</span></li>
+        <li style="margin-top:8px;"><strong>Угол между двумя плоскостями</strong> (нормали <span class="k-math">\vec{n}_1, \vec{n}_2</span>):<br><span class="k-math">\cos\varphi = \dfrac{|\vec{n}_1\cdot\vec{n}_2|}{|\vec{n}_1|\cdot|\vec{n}_2|}</span></li>
+        <li style="margin-top:8px;"><strong>Угол между прямой и плоскостью</strong> (<span class="k-math">\vec{a}</span> и нормаль <span class="k-math">\vec{n}</span>):<br><span class="k-math">\sin\varphi = \dfrac{|\vec{a}\cdot\vec{n}|}{|\vec{a}|\cdot|\vec{n}|}</span> <span style="color:var(--muted);font-size:0.88rem;">(здесь именно <strong>sin</strong>, не cos!)</span></li>
+        <li style="margin-top:8px;"><strong>Расстояние от точки <span class="k-math">M(x_0;y_0;z_0)</span> до плоскости <span class="k-math">Ax+By+Cz+D=0</span>:</strong><br><span class="k-math">d = \dfrac{|Ax_0 + By_0 + Cz_0 + D|}{\sqrt{A^2 + B^2 + C^2}}</span></li>
+      </ul>
+    </section>
+
+    <section class="ct-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div><strong>Вся серия по стереометрии пройдена!</strong><div style="color:var(--muted);font-size:0.9rem;">Закрепите формулы объёмов и площадей в тренажёре или вернитесь к списку уроков.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="ct-primary" href="../../math_moduls/stereometry_10_11_trainer.html" style="display:inline-flex;align-items:center;text-decoration:none;">Тренажёр стереометрии →</a>
+        <a class="ct-ghost" href="math_10_11_stereo_volumes_lesson.html" style="display:inline-flex;align-items:center;text-decoration:none;">Объёмы (1/4)</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/katex/katex.min.js" defer></script>
+  <script src="../../js/math_theme_toggle.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (!window.katex) return;
+      document.querySelectorAll('.k-math').forEach(function (el) {
+        try { window.katex.render(el.textContent.trim(), el, { throwOnError: false }); } catch (_) {}
+      });
+    });
+  </script>
+</body>
+</html>

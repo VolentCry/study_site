@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{var t=localStorage.getItem('profileTheme')||localStorage.getItem('site_theme')||'light';var r=t==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',r);document.documentElement.dataset.theme=r;}catch(e){}})();</script>
+  <title>Углы и расстояния в пространстве · Стереометрия 10–11 класс · НЕШкола</title>
+  <meta name="description" content="Конспект по стереометрии 10–11 класса: теорема о трёх перпендикулярах, угол между прямой и плоскостью, двугранный угол и расстояние от точки до плоскости." />
+  <link rel="canonical" href="https://my-neshkola.ru/pages/maths/math_10_11_stereo_angles_lesson.html" />
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css" />
+  <link rel="stylesheet" href="../../css/compact_trainer.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="НЕШкола" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:title" content="Углы и расстояния в пространстве · 10–11 класс · НЕШкола" />
+  <meta property="og:description" content="Теорема о трёх перпендикулярах (ТТП), углы между прямыми и плоскостями, метод объёмов для расстояний." />
+  <meta property="og:url" content="https://my-neshkola.ru/pages/maths/math_10_11_stereo_angles_lesson.html" />
+  <meta property="og:image" content="https://my-neshkola.ru/assets/images/main_page/block_1.jpg" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LearningResource",
+      "name": "Углы и расстояния в пространстве · Стереометрия 10–11 класс",
+      "description": "Теорема о трёх перпендикулярах, двугранные углы, угол между прямой и плоскостью и метод объёмов.",
+      "url": "https://my-neshkola.ru/pages/maths/math_10_11_stereo_angles_lesson.html",
+      "inLanguage": "ru",
+      "isAccessibleForFree": true,
+      "educationalLevel": "10–11 класс",
+      "learningResourceType": "Lesson",
+      "dateModified": "2026-12-31",
+      "provider": { "@type": "EducationalOrganization", "name": "НЕШкола", "url": "https://my-neshkola.ru" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "НЕШкола", "item": "https://my-neshkola.ru/" },
+        { "@type": "ListItem", "position": 2, "name": "Углы и расстояния в пространстве · 10–11 класс", "item": "https://my-neshkola.ru/pages/maths/math_10_11_stereo_angles_lesson.html" }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="ct-nav">
+    <a class="ct-brand" href="math_10_11.html"><span class="ct-mark">数</span><strong>НЕШкола · 10–11 класс</strong></a>
+    <div class="ct-nav-actions">
+      <a class="ct-nav-btn" href="math_10_11_stereo_sections_lesson.html">← Сечения</a>
+      <a class="ct-nav-btn" href="math_10_11_stereo_coords_lesson.html">Координаты 3D →</a>
+      <button type="button" class="ct-nav-btn" id="theme-toggle-btn">🌙</button>
+    </div>
+  </header>
+
+  <main class="ct-shell">
+    <div class="ct-head">
+      <span class="ct-kicker">Конспект · Стереометрия 3/4</span>
+      <h1 class="ct-title">Углы и расстояния в пространстве</h1>
+      <p class="ct-sub">Теорема о трёх перпендикулярах, 3 главных типа углов и метод объёмов для быстрого поиска расстояний.</p>
+    </div>
+
+    <section class="ct-card" style="line-height:1.8;">
+      <h2 style="font-size:1.15rem;margin-bottom:8px;">1. Теорема о трёх перпендикулярах (ТТП)</h2>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+        <svg viewBox="0 0 280 175" style="width:100%;max-width:280px;height:auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;flex-shrink:0;">
+          <polygon points="18,142 206,142 262,88 74,88" fill="rgba(38,63,97,0.06)" stroke="#94a3b8" stroke-width="1.4"/>
+          <line x1="126" y1="128" x2="226" y2="96" stroke="#263f61" stroke-width="2.2"/>
+          <line x1="88" y1="26" x2="88" y2="112" stroke="#b7464e" stroke-width="2.4"/>
+          <line x1="88" y1="112" x2="176" y2="112" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3"/>
+          <line x1="88" y1="26" x2="176" y2="112" stroke="#263f61" stroke-width="2.4"/>
+          <path d="M88,101 L99,101 L99,112" fill="none" stroke="#b7464e" stroke-width="1.6"/>
+          <circle cx="88" cy="26" r="3" fill="#1e293b"/>
+          <circle cx="88" cy="112" r="3" fill="#1e293b"/>
+          <circle cx="176" cy="112" r="3" fill="#b7464e"/>
+          <text x="74" y="24" font-size="11.5" font-weight="700" fill="#1e293b">A</text>
+          <text x="73" y="122" font-size="11.5" font-weight="700" fill="#1e293b">H</text>
+          <text x="182" y="124" font-size="11.5" font-weight="700" fill="#b7464e">M</text>
+          <text x="230" y="99" font-size="11" font-weight="700" fill="#263f61">a</text>
+          <text x="32" y="136" font-size="11" font-weight="700" fill="#475569">α</text>
+          <text x="128" y="106" font-size="10.5" fill="#2563eb">пр.</text>
+          <text x="136" y="65" font-size="10.5" fill="#263f61">накл.</text>
+        </svg>
+        <div style="flex:1;min-width:230px;">
+          <p style="margin:0 0 6px;">Прямая <span class="k-math">a</span> лежит в плоскости <span class="k-math">\alpha</span>, <span class="k-math">AH \perp \alpha</span> — перпендикуляр, <span class="k-math">AM</span> — наклонная, <span class="k-math">HM</span> — её проекция.</p>
+          <p style="margin:0;padding:10px 12px;border-radius:10px;background:var(--indigo-soft);font-size:0.95rem;">
+            <span class="k-math">HM \perp a \;\Longleftrightarrow\; AM \perp a</span>
+          </p>
+          <p style="margin:6px 0 0;font-size:0.9rem;color:var(--muted);">Работает в обе стороны: доказали прямой угол для проекции — значит, он прямой и для наклонной (и наоборот).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ct-card" style="line-height:1.8;">
+      <h2 style="font-size:1.15rem;margin-bottom:8px;">2. Три главных типа углов</h2>
+      <ul style="padding-left:20px;margin:0;">
+        <li><strong>Между скрещивающимися прямыми</strong> (<span class="k-math">0^\circ &lt; \varphi \le 90^\circ</span>): параллельно переносим одну прямую так, чтобы они пересеклись, и ищем острый угол (часто через теорему косинусов).</li>
+        <li><strong>Между прямой и плоскостью</strong> (<span class="k-math">0^\circ \le \varphi \le 90^\circ</span>): это угол между самой прямой и её <em>ортогональной проекцией</em> на плоскость (<span class="k-math">\angle AMH</span> на чертеже выше).</li>
+        <li><strong>Двугранный угол (между плоскостями)</strong> (<span class="k-math">0^\circ \le \varphi \le 90^\circ</span>): из одной точки на общем ребре проводим два перпендикуляра в обеих плоскостях — угол между ними и есть линейный угол двугранного угла.</li>
+      </ul>
+    </section>
+
+    <section class="ct-card" style="line-height:1.8;">
+      <h2 style="font-size:1.15rem;margin-bottom:8px;">3. Расстояние от точки до плоскости (метод объёмов)</h2>
+      <p>Если нужно найти расстояние <span class="k-math">d</span> от точки <span class="k-math">M</span> до плоскости треугольника <span class="k-math">ABC</span>, не обязательно строить перпендикуляр — достаточно записать объём пирамиды <span class="k-math">MABC</span> двумя способами:</p>
+      <p style="font-size:1.05rem;margin:8px 0;"><span class="k-math">\tfrac{1}{3} S_{\triangle ABC} \cdot d = V_{MABC} \;\Longrightarrow\; d = \dfrac{3 V_{MABC}}{S_{\triangle ABC}}</span></p>
+      <div style="padding:10px 14px;border-radius:10px;background:var(--indigo-soft);font-size:0.93rem;">
+        <strong>Лайфхак:</strong> в прямоугольном параллелепипеде и кубе объём <span class="k-math">V_{MABC}</span> часто находится мгновенно через другую грань как основание и перпендикулярное ребро как высоту.
+      </div>
+    </section>
+
+    <section class="ct-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div><strong>Дальше: координатный и векторный метод в 3D</strong><div style="color:var(--muted);font-size:0.9rem;">Универсальный алгоритм для задач 2-й части ЕГЭ, когда геометрическое построение неочевидно.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="ct-primary" href="math_10_11_stereo_coords_lesson.html" style="display:inline-flex;align-items:center;text-decoration:none;">Координаты 3D (4/4) →</a>
+        <a class="ct-ghost" href="math_10_11_stereo_sections_lesson.html" style="display:inline-flex;align-items:center;text-decoration:none;">← Сечения</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/katex/katex.min.js" defer></script>
+  <script src="../../js/math_theme_toggle.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (!window.katex) return;
+      document.querySelectorAll('.k-math').forEach(function (el) {
+        try { window.katex.render(el.textContent.trim(), el, { throwOnError: false }); } catch (_) {}
+      });
+    });
+  </script>
+</body>
+</html>
