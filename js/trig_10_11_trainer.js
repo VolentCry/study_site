@@ -75,7 +75,7 @@
     return `<div style="display:inline-block;padding:12px 22px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:12px;color:#1e293b;font-size:1.25rem;font-weight:700;margin:6px 0;">${html}</div>`;
   }
 
-  function buildTask({ category, categoryName, prompt, htmlExtra, answer, distractors, hint, steps, solutionSteps }) {
+  function buildTask({ category, categoryName, prompt, htmlExtra, answer, acceptedAnswers, distractors, hint, steps, solutionSteps }) {
     const ansStr = String(answer);
     const seen = new Set([ansStr]);
     const dist = [];
@@ -98,7 +98,12 @@
       questionHtml: `<div style="margin-bottom:6px;">${prompt}</div>${htmlExtra || ''}`,
       answer: ansStr,
       displayAnswer: ansStr,
-      acceptedAnswers: [ansStr, ansStr.replace('−', '-'), ansStr.replace(',', '.')],
+      acceptedAnswers: Array.from(new Set([
+        ansStr,
+        ansStr.replace('−', '-'),
+        ansStr.replace(',', '.'),
+        ...(Array.isArray(acceptedAnswers) ? acceptedAnswers.map(String) : [])
+      ])),
       options: opts,
       correctOptionIndex: opts.indexOf(ansStr),
       hint,
@@ -134,6 +139,7 @@
       prompt: `Переведите угол <strong>${pair.rad}</strong> радиан в градусы:`,
       htmlExtra: renderUnitCircleSvg(pair.deg),
       answer: `${pair.deg}°`,
+      acceptedAnswers: [`${pair.deg}°`, `${pair.deg}`],
       distractors: wrongs,
       hint: 'Просто замените символ π на 180° и вычислите.',
       solutionSteps: [
