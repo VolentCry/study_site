@@ -3867,6 +3867,18 @@ def submit_homework(homework_id: int, student_id: int, answers: Dict[str, Any]) 
                     if _norm_ratio(nu) == _norm_ratio(nc):
                         return True
 
+                # 1d. Trigonometric expressions (pi/пи -> π, ^2 -> ², a/а -> α, degree symbol)
+                def _norm_trig(s: str) -> str:
+                    res = s.replace(' ', '').replace('−', '-').replace('–', '-').replace(',', '.').replace('°', '').lower()
+                    res = re.sub(r'pi|пи', 'π', res)
+                    res = res.replace('^2', '²')
+                    res = res.replace('a', 'α').replace('а', 'α')
+                    return res
+
+                if any(ch in nc for ch in ('π', 'α', '°')) or any(fn in nc.lower() for fn in ('sin', 'cos', 'tg', 'ctg', 'pi', 'пи')):
+                    if _norm_trig(u_str) == _norm_trig(c_str):
+                        return True
+
                 # 2. System of equations (pairs of coordinates in parentheses)
                 pair_regex = re.compile(r'\(\s*([-+]?\d+(?:\.\d+)?)\s*[;,]\s*([-+]?\d+(?:\.\d+)?)\s*\)')
                 is_c_system = bool(pair_regex.search(nc))

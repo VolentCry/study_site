@@ -630,6 +630,19 @@
         if (!container) container = document.body;
         if (typeof window.katex === 'undefined') return;
 
+        // 0. Process explicit .k-math raw TeX spans (used by 10-11 stereometry/trig modules)
+        container.querySelectorAll('.k-math').forEach(el => {
+            if (el.dataset.katexRendered === 'true' || el.dataset.kDone === '1' || el.querySelector('.katex') || el.closest('.katex')) return;
+            const tex = (el.textContent || '').trim();
+            if (!tex) return;
+            try {
+                window.katex.render(tex, el, { throwOnError: false });
+                el.dataset.katexRendered = 'true';
+                el.dataset.kDone = '1';
+                el.classList.add('katex-ready');
+            } catch (_) {}
+        });
+
         // 1. Process explicit .math-expr elements
         const exprs = container.querySelectorAll('.math-expr, .math-tex, [data-katex]');
         exprs.forEach(el => {

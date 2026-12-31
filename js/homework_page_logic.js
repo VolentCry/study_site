@@ -1397,14 +1397,33 @@
                     );
                     const rawAnsStrForUi = String(task.answer || task.displayAnswer || '');
                     const taskCatStrForUi = `${task.catName || ''} ${task.category || ''} ${task.id || ''} ${task.taskId || ''}`.toLowerCase();
+                    const isTrigTask = Boolean(
+                        !isTask23 && !isTask21 && (
+                            /\btrig_|trig1011|тригоном|радианы|табличные значения|знак и четверть|основное тождество|приведени/i.test(taskCatStrForUi) ||
+                            /[πα]/.test(rawAnsStrForUi)
+                        )
+                    );
                     const isAlgebraExponentTask = Boolean(
-                        !isTask23 && !isTask21 && !isOnlyDigits && (
+                        !isTask23 && !isTask21 && !isTrigTask && !isOnlyDigits && (
                             /\^|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]|<sup>/i.test(rawAnsStrForUi) ||
                             /(monomial|polynomial|fsu|одночлен|многочлен|фсу|степен)/i.test(taskCatStrForUi)
                         )
                     );
                     const quickBarStyle = 'padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface-card, rgba(255,255,255,0.06)); color:var(--ink); font-size:0.84rem; font-weight:700; cursor:pointer; transition:border-color .15s, background .15s;';
-                    const quickBar23 = isTask23 ? `
+                    const quickBar23 = isTrigTask ? `
+                        <div class="hw-quick-chars" style="display:flex; gap:6px; margin-top:8px; align-items:center; flex-wrap:wrap;">
+                            <span style="font-size:0.78rem; color:var(--muted); margin-right:2px;">Символы:</span>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="π" title="Число π (пи)" style="${quickBarStyle}">π</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="α" title="Угол α (альфа)" style="${quickBarStyle}">α</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="²" title="Квадрат" style="${quickBarStyle}">²</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="√" title="Квадратный корень" style="${quickBarStyle}">√</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="+" title="Плюс" style="${quickBarStyle}">+</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="−" title="Минус" style="${quickBarStyle}">−</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="/" title="Дробная черта" style="${quickBarStyle}">/</button>
+                            <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="°" title="Градусы" style="${quickBarStyle}">°</button>
+                        </div>
+                        <div style="margin-top:4px; font-size:0.78rem; color:var(--muted);">Можно вводить <code>pi</code> / <code>пи</code> вместо <code>π</code>, <code>a</code> вместо <code>α</code> и <code>^2</code> вместо <code>²</code>.</div>
+                    ` : (isTask23 ? `
                         <div class="hw-quick-chars" style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
                             <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="√" style="${quickBarStyle}">√ (корень)</button>
                             <button type="button" class="hw-qchar-btn" data-target="input-task-${index}" data-sym="; " style="${quickBarStyle}">; (разделитель)</button>
@@ -1432,14 +1451,14 @@
                                 <span id="alg-preview-${index}" class="hw-alg-preview" style="display:none; padding:2px 8px; border-radius:6px; background:rgba(99,102,241,0.12); color:var(--ink); border:1px solid rgba(99,102,241,0.28); font-weight:700; font-size:0.9rem;"></span>
                             </div>
                         </div>
-                    ` : ''));
+                    ` : '')));
                     answerUiHtml = `
                         <div class="answer-box">
                             <div class="input-group">
                                 <input type="text"
                                     class="answer-input"
                                     id="input-task-${index}"
-                                    placeholder="${isTask23 ? 'Например: 16 или 16√2 или 60; 120' : (isTask21 ? 'Например: 18 или 76,5 или 3:1' : (isAlgebraExponentTask ? 'Например: 20a^2b^6 или 20a²b⁶' : 'Ваш ответ...'))}"
+                                    placeholder="${isTrigTask ? 'Например: 4π/3, 1/2, −0,8 или 240°' : (isTask23 ? 'Например: 16 или 16√2 или 60; 120' : (isTask21 ? 'Например: 18 или 76,5 или 3:1' : (isAlgebraExponentTask ? 'Например: 20a^2b^6 или 20a²b⁶' : 'Ваш ответ...')))}"
                                     value="${escapeHtml(studentVal)}"
                                     autocomplete="off"
                                     autocapitalize="none"
