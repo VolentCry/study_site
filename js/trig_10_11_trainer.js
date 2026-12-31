@@ -262,7 +262,7 @@
     { q: 'Упростите выражение: <strong>cos(π/2 + α)</strong>', ans: '−sin α', d: ['sin α', 'cos α', '−cos α'], h: 'На π/2 функция меняется (cos → sin); II четверть, исходный cos < 0.' },
     { q: 'Упростите выражение: <strong>tg(π + α)</strong>', ans: 'tg α', d: ['−tg α', 'ctg α', '−ctg α'], h: 'На π функция не меняется; III четверть, tg > 0.' },
     { q: 'Запишите формулу синуса двойного угла <strong>sin(2α)</strong>:', ans: '2 sin α cos α', d: ['cos²α − sin²α', 'sin α + cos α', '2 sin α'], h: 'sin(α + α) = sin α cos α + cos α sin α = 2 sin α cos α.' },
-    { q: 'Запишите формулу косинуса двойного угла <strong>cos(2α)</strong>:', ans: 'cos²α − sin²α', d: ['2 sin α cos α', 'sin²α − cos²α', 'cos²α + sin²α'], h: 'cos(α + α) = cos²α − sin²α = 2cos²α − 1 = 1 − 2sin²α.' },
+    { q: 'Запишите формулу косинуса двойного угла <strong>cos(2α)</strong>:', ans: 'cos²α − sin²α', accepted: ['cos²α − sin²α', '2cos²α − 1', '1 − 2sin²α'], d: ['2 sin α cos α', 'sin²α − cos²α', 'cos²α + sin²α'], h: 'cos(α + α) = cos²α − sin²α = 2cos²α − 1 = 1 − 2sin²α.' },
     { q: 'Вычислите <strong>2 · sin 15° · cos 15°</strong>:', ans: '1/2', d: ['√3/2', '√2/2', '1'], h: 'Сверните по формуле двойного угла: 2 sin 15° cos 15° = sin 30°.' }
   ];
 
@@ -273,6 +273,7 @@
       categoryName: 'Формулы приведения и 2α',
       prompt: item.q,
       answer: item.ans,
+      acceptedAnswers: item.accepted,
       distractors: item.d,
       hint: item.h,
       solutionSteps: [item.h, `Ответ: ${item.ans}.`]
@@ -297,7 +298,9 @@
       .replace(/−/g, '-')
       .replace(/,/g, '.')
       .replace(/\s+/g, '')
-      .replace(/pi|пи/g, 'π');
+      .replace(/pi|пи/g, 'π')
+      .replace(/\^2/g, '²')
+      .replace(/[aа]/g, 'α');
   }
 
   function checkAnswer(task, ans) {
