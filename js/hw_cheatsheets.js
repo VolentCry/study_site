@@ -15,7 +15,380 @@
       .replace(/'/g, '&#39;');
   }
 
+  function buildSquaresTableHtml() {
+    let html = '<table class="hwcs-table hwcs-squares-table" aria-label="Таблица квадратов двузначных чисел">';
+    html += '<thead><tr><th>Дес. \\ Ед.</th>';
+    for (let u = 0; u <= 9; u++) {
+      html += `<th data-sq-col="${u}">${u}</th>`;
+    }
+    html += '</tr></thead><tbody>';
+    for (let t = 1; t <= 9; t++) {
+      html += `<tr><th data-sq-row="${t}">${t}</th>`;
+      for (let u = 0; u <= 9; u++) {
+        const n = t * 10 + u;
+        html += `<td data-sq-n="${n}" data-sq-row="${t}" data-sq-col="${u}">${n * n}</td>`;
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    return html;
+  }
+
+  function bindOgeRefInteractions(container) {
+    // Быстрая навигация по разделам внутри drawer
+    container.querySelectorAll('[data-hwcs-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-hwcs-jump');
+        const target = container.querySelector(`[data-hwcs-anchor="${targetId}"]`);
+        if (target && typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Подсветка строки, столбца и результата при клике по таблице квадратов
+    const table = container.querySelector('.hwcs-squares-table');
+    const readout = container.querySelector('[data-hwcs-sq-readout]');
+    if (!table || !readout) return;
+    table.querySelectorAll('td[data-sq-n]').forEach((cell) => {
+      cell.addEventListener('click', () => {
+        const n = Number(cell.getAttribute('data-sq-n'));
+        const row = cell.getAttribute('data-sq-row');
+        const col = cell.getAttribute('data-sq-col');
+        table.querySelectorAll('.hwcs-sq-active, .hwcs-sq-cross').forEach((el) => {
+          el.classList.remove('hwcs-sq-active', 'hwcs-sq-cross');
+        });
+        table.querySelectorAll(`[data-sq-row="${row}"], [data-sq-col="${col}"]`).forEach((el) => {
+          el.classList.add('hwcs-sq-cross');
+        });
+        cell.classList.add('hwcs-sq-active');
+        readout.textContent = `${n}² = ${n * n}   (и √${n * n} = ${n})`;
+      });
+    });
+  }
+
   const LIBRARY = [
+    {
+      id: 'oge_math_ref',
+      group: 'ОГЭ · Справочник',
+      icon: '📋',
+      title: 'Справочные материалы ОГЭ Математика',
+      subtitle: 'Официальный справочник: Алгебра, таблица квадратов, Геометрия и тригонометрия',
+      onMount: bindOgeRefInteractions,
+      html: `
+        <div class="hwcs-jump-nav" aria-label="Разделы справочника">
+          <button type="button" class="hwcs-jump-btn" data-hwcs-jump="alg">Алгебра</button>
+          <button type="button" class="hwcs-jump-btn" data-hwcs-jump="sq">Таблица квадратов</button>
+          <button type="button" class="hwcs-jump-btn" data-hwcs-jump="geom">Геометрия</button>
+          <button type="button" class="hwcs-jump-btn" data-hwcs-jump="areas">Площади фигур</button>
+          <button type="button" class="hwcs-jump-btn" data-hwcs-jump="trig">Тригонометрия</button>
+        </div>
+
+        <div class="hwcs-part-badge" data-hwcs-anchor="alg">📘 АЛГЕБРА</div>
+
+        <div class="hwcs-section">
+          <h4>Квадратное уравнение и парабола</h4>
+          <ul class="hwcs-formula-list">
+            <li><strong>Корни квадратного уравнения:</strong> <span class="hwcs-math">x = \\dfrac{-b \\pm \\sqrt{D}}{2a}</span>, где <span class="hwcs-math">D = b^2 - 4ac</span>.</li>
+            <li><strong>Разложение квадратного трёхчлена:</strong><br>
+              • два корня <span class="hwcs-math">x_1, x_2</span>: <span class="hwcs-math">ax^2 + bx + c = a(x - x_1)(x - x_2)</span>;<br>
+              • единственный корень <span class="hwcs-math">x_0</span>: <span class="hwcs-math">ax^2 + bx + c = a(x - x_0)^2</span>.
+            </li>
+            <li><strong>Абсцисса вершины параболы</strong> <span class="hwcs-math">y = ax^2 + bx + c</span>: <span class="hwcs-math">x_0 = -\\dfrac{b}{2a}</span>.</li>
+          </ul>
+        </div>
+
+        <div class="hwcs-section">
+          <h4>Арифметическая и геометрическая прогрессии</h4>
+          <ul class="hwcs-formula-list">
+            <li><strong><span class="hwcs-math">n</span>-й член арифметической прогрессии</strong> <span class="hwcs-math">(a_n)</span> с <span class="hwcs-math">a_1</span> и разностью <span class="hwcs-math">d</span>:<br><span class="hwcs-math">a_n = a_1 + d(n - 1)</span></li>
+            <li><strong>Сумма первых <span class="hwcs-math">n</span> членов арифметической прогрессии:</strong><br><span class="hwcs-math">S_n = \\dfrac{(a_1 + a_n)n}{2}</span></li>
+            <li><strong><span class="hwcs-math">n</span>-й член геометрической прогрессии</strong> <span class="hwcs-math">b_n</span> с <span class="hwcs-math">b_1</span> и знаменателем <span class="hwcs-math">q</span>:<br><span class="hwcs-math">b_n = b_1 \\cdot q^{n-1}</span></li>
+            <li><strong>Сумма первых <span class="hwcs-math">n</span> членов геометрической прогрессии:</strong><br><span class="hwcs-math">S_n = \\dfrac{(q^n - 1)b_1}{q - 1}</span></li>
+          </ul>
+        </div>
+
+        <div class="hwcs-section">
+          <h4>ФСУ, квадратный корень и степени</h4>
+          <div class="hwcs-grid-2">
+            <div class="hwcs-mini-card">
+              <strong>Формулы сокращённого умножения</strong>
+              <div><span class="hwcs-math">(a + b)^2 = a^2 + 2ab + b^2</span></div>
+              <div><span class="hwcs-math">(a - b)^2 = a^2 - 2ab + b^2</span></div>
+              <div><span class="hwcs-math">a^2 - b^2 = (a - b)(a + b)</span></div>
+            </div>
+            <div class="hwcs-mini-card">
+              <strong>Арифметический квадратный корень</strong>
+              <div><span class="hwcs-math">\\sqrt{ab} = \\sqrt{a}\\cdot\\sqrt{b}</span> &nbsp;<span class="hwcs-note">(<span class="hwcs-math">a\\ge 0,\\ b\\ge 0</span>)</span></div>
+              <div><span class="hwcs-math">\\sqrt{\\dfrac{a}{b}} = \\dfrac{\\sqrt{a}}{\\sqrt{b}}</span> &nbsp;<span class="hwcs-note">(<span class="hwcs-math">a\\ge 0,\\ b&gt;0</span>)</span></div>
+            </div>
+          </div>
+          <div class="hwcs-mini-card" style="margin-top:10px;">
+            <strong>Свойства степени при <span class="hwcs-math">a &gt; 0,\\ b &gt; 0</span></strong>
+            <div class="hwcs-grid-3" style="gap:6px;margin-top:2px;">
+              <div><span class="hwcs-math">a^{-n} = \\dfrac{1}{a^n}</span></div>
+              <div><span class="hwcs-math">a^n \\cdot a^m = a^{n+m}</span></div>
+              <div><span class="hwcs-math">\\dfrac{a^n}{a^m} = a^{n-m}</span></div>
+              <div><span class="hwcs-math">(a^n)^m = a^{nm}</span></div>
+              <div><span class="hwcs-math">(ab)^n = a^n \\cdot b^n</span></div>
+              <div><span class="hwcs-math">\\left(\\dfrac{a}{b}\\right)^n = \\dfrac{a^n}{b^n}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hwcs-section" data-hwcs-anchor="sq">
+          <h4>Таблица квадратов двузначных чисел</h4>
+          <div class="hwcs-table-wrap">${buildSquaresTableHtml()}</div>
+          <div class="hwcs-sq-readout" data-hwcs-sq-readout>Нажмите на любое число в таблице, чтобы подсветить строку и столбец (например, 37² = 1369).</div>
+        </div>
+
+        <div class="hwcs-part-badge" data-hwcs-anchor="geom">📐 ГЕОМЕТРИЯ</div>
+
+        <div class="hwcs-section">
+          <h4>Сумма углов и средние линии</h4>
+          <p style="margin:0 0 10px;">Сумма углов выпуклого <span class="hwcs-math">n</span>-угольника равна <span class="hwcs-math">180^\\circ(n - 2)</span>.</p>
+          <div class="hwcs-grid-2">
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 210 116" aria-label="Средняя линия треугольника ABC">
+                <polygon points="26,96 184,96 118,16" fill="rgba(38,63,97,0.06)" stroke="#263f61" stroke-width="2.1"/>
+                <line x1="72" y1="56" x2="151" y2="56" stroke="#b7464e" stroke-width="2.1"/>
+                <line x1="44" y1="73" x2="54" y2="79" stroke="#263f61" stroke-width="1.6"/>
+                <line x1="90" y1="33" x2="100" y2="39" stroke="#263f61" stroke-width="1.6"/>
+                <line x1="128" y1="38" x2="138" y2="32" stroke="#263f61" stroke-width="1.5"/>
+                <line x1="131" y1="42" x2="141" y2="36" stroke="#263f61" stroke-width="1.5"/>
+                <line x1="161" y1="78" x2="171" y2="72" stroke="#263f61" stroke-width="1.5"/>
+                <line x1="164" y1="82" x2="174" y2="76" stroke="#263f61" stroke-width="1.5"/>
+                <text x="15" y="103" font-size="11" font-weight="700" fill="#1e293b">A</text>
+                <text x="114" y="12" font-size="11" font-weight="700" fill="#1e293b">B</text>
+                <text x="188" y="103" font-size="11" font-weight="700" fill="#1e293b">C</text>
+                <text x="56" y="54" font-size="11" font-weight="700" fill="#b7464e">M</text>
+                <text x="155" y="54" font-size="11" font-weight="700" fill="#b7464e">N</text>
+              </svg>
+              <strong>Средняя линия треугольника</strong>
+              <div class="hwcs-note"><span class="hwcs-math">MN</span> — ср. лин., <span class="hwcs-math">MN \\parallel AC</span></div>
+              <div><span class="hwcs-math">MN = \\dfrac{AC}{2}</span></div>
+            </div>
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 210 116" aria-label="Средняя линия трапеции ABCD">
+                <polygon points="24,96 186,96 150,18 66,18" fill="rgba(38,63,97,0.06)" stroke="#263f61" stroke-width="2.1"/>
+                <line x1="45" y1="57" x2="168" y2="57" stroke="#b7464e" stroke-width="2.1"/>
+                <line x1="30" y1="74" x2="40" y2="79" stroke="#263f61" stroke-width="1.6"/>
+                <line x1="51" y1="35" x2="61" y2="40" stroke="#263f61" stroke-width="1.6"/>
+                <line x1="152" y1="38" x2="162" y2="33" stroke="#263f61" stroke-width="1.5"/>
+                <line x1="154" y1="42" x2="164" y2="37" stroke="#263f61" stroke-width="1.5"/>
+                <line x1="170" y1="77" x2="180" y2="72" stroke="#263f61" stroke-width="1.5"/>
+                <line x1="172" y1="81" x2="182" y2="76" stroke="#263f61" stroke-width="1.5"/>
+                <text x="14" y="103" font-size="11" font-weight="700" fill="#1e293b">A</text>
+                <text x="53" y="16" font-size="11" font-weight="700" fill="#1e293b">B</text>
+                <text x="153" y="16" font-size="11" font-weight="700" fill="#1e293b">C</text>
+                <text x="189" y="103" font-size="11" font-weight="700" fill="#1e293b">D</text>
+                <text x="29" y="56" font-size="11" font-weight="700" fill="#b7464e">M</text>
+                <text x="172" y="56" font-size="11" font-weight="700" fill="#b7464e">N</text>
+              </svg>
+              <strong>Средняя линия трапеции</strong>
+              <div class="hwcs-note"><span class="hwcs-math">BC \\parallel AD</span>, <span class="hwcs-math">MN</span> — ср. лин., <span class="hwcs-math">MN \\parallel AD</span></div>
+              <div><span class="hwcs-math">MN = \\dfrac{BC + AD}{2}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hwcs-section">
+          <h4>Описанная и вписанная окружности правильного треугольника</h4>
+          <div class="hwcs-grid-2">
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 180 120" aria-label="Описанная окружность правильного треугольника">
+                <circle cx="90" cy="62" r="46" fill="rgba(38,63,97,0.05)" stroke="#263f61" stroke-width="2"/>
+                <polygon points="90,16 129.8,85 50.2,85" fill="rgba(37,99,235,0.06)" stroke="#263f61" stroke-width="2"/>
+                <line x1="90" y1="62" x2="129.8" y2="85" stroke="#b7464e" stroke-width="2"/>
+                <circle cx="90" cy="62" r="2.6" fill="#1e293b"/>
+                <text x="104" y="68" font-size="11" font-weight="700" fill="#b7464e">R</text>
+                <text x="115" y="49" font-size="11" font-weight="700" fill="#1e293b">a</text>
+              </svg>
+              <div><span class="hwcs-math">R = \\dfrac{a\\sqrt{3}}{3},\\quad S = \\dfrac{a^2\\sqrt{3}}{4}</span></div>
+            </div>
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 180 120" aria-label="Вписанная окружность правильного треугольника">
+                <polygon points="90,22 135,100 45,100" fill="rgba(15,118,110,0.06)" stroke="#263f61" stroke-width="2"/>
+                <circle cx="90" cy="74" r="26" fill="rgba(38,63,97,0.05)" stroke="#263f61" stroke-width="2"/>
+                <line x1="90" y1="22" x2="90" y2="100" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,3"/>
+                <polyline points="90,92 98,92 98,100" fill="none" stroke="#2563eb" stroke-width="1.4"/>
+                <line x1="90" y1="74" x2="67.5" y2="61" stroke="#b7464e" stroke-width="2"/>
+                <circle cx="90" cy="74" r="2.6" fill="#1e293b"/>
+                <text x="72" y="79" font-size="11" font-weight="700" fill="#b7464e">r</text>
+                <text x="94" y="62" font-size="11" font-weight="700" fill="#2563eb">h</text>
+                <text x="119" y="59" font-size="11" font-weight="700" fill="#1e293b">a</text>
+              </svg>
+              <div><span class="hwcs-math">r = \\dfrac{a\\sqrt{3}}{6},\\quad h = \\dfrac{a\\sqrt{3}}{2}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hwcs-section">
+          <h4>Теоремы синусов и косинусов, круг и окружность</h4>
+          <div class="hwcs-grid-2">
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 210 112" aria-label="Треугольник ABC со сторонами a, b, c">
+                <polygon points="26,92 184,92 124,18" fill="rgba(38,63,97,0.06)" stroke="#263f61" stroke-width="2.1"/>
+                <text x="15" y="98" font-size="11" font-weight="700" fill="#1e293b">A</text>
+                <text x="120" y="13" font-size="11" font-weight="700" fill="#1e293b">B</text>
+                <text x="188" y="98" font-size="11" font-weight="700" fill="#1e293b">C</text>
+                <text x="64" y="50" font-size="11.5" font-weight="700" fill="#b7464e">c</text>
+                <text x="159" y="51" font-size="11.5" font-weight="700" fill="#b7464e">a</text>
+                <text x="102" y="106" font-size="11.5" font-weight="700" fill="#b7464e">b</text>
+              </svg>
+              <div class="hwcs-note">Для <span class="hwcs-math">\\triangle ABC</span> (<span class="hwcs-math">AB=c,\\ AC=b,\\ BC=a</span>):</div>
+              <div><span class="hwcs-math">\\dfrac{a}{\\sin A} = \\dfrac{b}{\\sin B} = \\dfrac{c}{\\sin C} = 2R</span></div>
+              <div><span class="hwcs-math">c^2 = a^2 + b^2 - 2ab\\cos C</span></div>
+            </div>
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 180 112" aria-label="Окружность радиуса r">
+                <circle cx="90" cy="56" r="42" fill="rgba(38,63,97,0.06)" stroke="#263f61" stroke-width="2.1"/>
+                <line x1="90" y1="56" x2="132" y2="56" stroke="#b7464e" stroke-width="2.1"/>
+                <circle cx="90" cy="56" r="2.8" fill="#1e293b"/>
+                <text x="108" y="49" font-size="11.5" font-weight="700" fill="#b7464e">r</text>
+              </svg>
+              <div>Длина окружности: <span class="hwcs-math">C = 2\\pi r</span></div>
+              <div>Площадь круга: <span class="hwcs-math">S = \\pi r^2</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hwcs-section" data-hwcs-anchor="areas">
+          <h4>Площади фигур</h4>
+          <div class="hwcs-grid-2">
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 210 106" aria-label="Параллелограмм">
+                <polygon points="28,84 150,84 182,22 60,22" fill="rgba(38,63,97,0.06)" stroke="#263f61" stroke-width="2.1"/>
+                <line x1="60" y1="22" x2="60" y2="84" stroke="#b7464e" stroke-width="1.9" stroke-dasharray="4,3"/>
+                <polyline points="60,75 69,75 69,84" fill="none" stroke="#b7464e" stroke-width="1.4"/>
+                <path d="M 48 84 A 20 20 0 0 0 37.2 66.2" fill="none" stroke="#0f766e" stroke-width="1.8"/>
+                <text x="88" y="99" font-size="11.5" font-weight="700" fill="#1e293b">a</text>
+                <text x="34" y="49" font-size="11.5" font-weight="700" fill="#1e293b">b</text>
+                <text x="64" y="56" font-size="10.5" font-weight="700" fill="#b7464e">hₐ</text>
+                <text x="48" y="76" font-size="10.5" font-weight="700" fill="#0f766e">γ</text>
+              </svg>
+              <strong>Параллелограмм</strong>
+              <div><span class="hwcs-math">S = ah_a = ab\\sin\\gamma</span></div>
+            </div>
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 210 106" aria-label="Треугольник">
+                <polygon points="28,84 182,84 80,20" fill="rgba(37,99,235,0.06)" stroke="#263f61" stroke-width="2.1"/>
+                <line x1="80" y1="20" x2="80" y2="84" stroke="#b7464e" stroke-width="1.9" stroke-dasharray="4,3"/>
+                <polyline points="80,75 89,75 89,84" fill="none" stroke="#b7464e" stroke-width="1.4"/>
+                <path d="M 48 84 A 20 20 0 0 0 40.6 68.5" fill="none" stroke="#0f766e" stroke-width="1.8"/>
+                <text x="104" y="99" font-size="11.5" font-weight="700" fill="#1e293b">a</text>
+                <text x="43" y="48" font-size="11.5" font-weight="700" fill="#1e293b">b</text>
+                <text x="85" y="56" font-size="10.5" font-weight="700" fill="#b7464e">hₐ</text>
+                <text x="50" y="78" font-size="10.5" font-weight="700" fill="#0f766e">γ</text>
+              </svg>
+              <strong>Треугольник</strong>
+              <div><span class="hwcs-math">S = \\tfrac{1}{2}ah_a = \\tfrac{1}{2}ab\\sin\\gamma</span></div>
+            </div>
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 210 106" aria-label="Трапеция">
+                <polygon points="28,84 182,84 144,22 64,22" fill="rgba(15,118,110,0.06)" stroke="#263f61" stroke-width="2.1"/>
+                <line x1="64" y1="22" x2="64" y2="84" stroke="#b7464e" stroke-width="1.9" stroke-dasharray="4,3"/>
+                <polyline points="64,75 73,75 73,84" fill="none" stroke="#b7464e" stroke-width="1.4"/>
+                <text x="101" y="16" font-size="11.5" font-weight="700" fill="#1e293b">b</text>
+                <text x="101" y="99" font-size="11.5" font-weight="700" fill="#1e293b">a</text>
+                <text x="69" y="57" font-size="11.5" font-weight="700" fill="#b7464e">h</text>
+              </svg>
+              <strong>Трапеция</strong>
+              <div><span class="hwcs-math">S = \\dfrac{a + b}{2} \\cdot h</span></div>
+            </div>
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 210 106" aria-label="Ромб с диагоналями d1 и d2">
+                <polygon points="105,14 176,53 105,92 34,53" fill="rgba(183,70,78,0.06)" stroke="#263f61" stroke-width="2.1"/>
+                <line x1="34" y1="53" x2="176" y2="53" stroke="#b7464e" stroke-width="1.8" stroke-dasharray="4,3"/>
+                <line x1="105" y1="14" x2="105" y2="92" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,3"/>
+                <text x="68" y="48" font-size="11" font-weight="700" fill="#b7464e">d₁</text>
+                <text x="110" y="74" font-size="11" font-weight="700" fill="#2563eb">d₂</text>
+              </svg>
+              <strong>Ромб</strong>
+              <div class="hwcs-note"><span class="hwcs-math">d_1, d_2</span> — диагонали</div>
+              <div><span class="hwcs-math">S = \\tfrac{1}{2}d_1 d_2</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hwcs-section" data-hwcs-anchor="trig">
+          <h4>Прямоугольный треугольник и тригонометрия</h4>
+          <div class="hwcs-grid-2">
+            <div class="hwcs-mini-card">
+              <svg viewBox="0 0 190 116" aria-label="Прямоугольный треугольник с углом α">
+                <polygon points="44,96 140,96 140,20" fill="rgba(38,63,97,0.06)" stroke="#263f61" stroke-width="2.1"/>
+                <polyline points="129,96 129,85 140,85" fill="none" stroke="#b7464e" stroke-width="1.6"/>
+                <path d="M 68 96 A 24 24 0 0 0 62.8 81.1" fill="none" stroke="#0f766e" stroke-width="1.9"/>
+                <text x="89" y="110" font-size="11.5" font-weight="700" fill="#1e293b">b</text>
+                <text x="146" y="61" font-size="11.5" font-weight="700" fill="#1e293b">a</text>
+                <text x="81" y="51" font-size="11.5" font-weight="700" fill="#b7464e">c</text>
+                <text x="72" y="90" font-size="11" font-weight="700" fill="#0f766e">α</text>
+              </svg>
+            </div>
+            <div class="hwcs-mini-card" style="justify-content:center;">
+              <div><span class="hwcs-math">\\sin\\alpha = \\dfrac{a}{c},\\quad \\cos\\alpha = \\dfrac{b}{c},\\quad \\operatorname{tg}\\alpha = \\dfrac{a}{b}</span></div>
+              <div style="margin-top:6px;"><strong>Теорема Пифагора:</strong> <span class="hwcs-math">a^2 + b^2 = c^2</span></div>
+              <div><strong>Основное тождество:</strong> <span class="hwcs-math">\\sin^2\\alpha + \\cos^2\\alpha = 1</span></div>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <strong style="display:block;margin-bottom:6px;font-size:0.88rem;">Некоторые значения тригонометрических функций</strong>
+            <div class="hwcs-table-wrap">
+              <table class="hwcs-table">
+                <thead>
+                  <tr>
+                    <th><span class="hwcs-math">\\alpha</span></th>
+                    <th>0°</th>
+                    <th>30°</th>
+                    <th>45°</th>
+                    <th>60°</th>
+                    <th>90°</th>
+                    <th>180°</th>
+                    <th>270°</th>
+                    <th>360°</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong><span class="hwcs-math">\\sin\\alpha</span></strong></td>
+                    <td><span class="hwcs-math">0</span></td>
+                    <td><span class="hwcs-math">\\tfrac{1}{2}</span></td>
+                    <td><span class="hwcs-math">\\tfrac{\\sqrt{2}}{2}</span></td>
+                    <td><span class="hwcs-math">\\tfrac{\\sqrt{3}}{2}</span></td>
+                    <td><span class="hwcs-math">1</span></td>
+                    <td><span class="hwcs-math">0</span></td>
+                    <td><span class="hwcs-math">-1</span></td>
+                    <td><span class="hwcs-math">0</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong><span class="hwcs-math">\\cos\\alpha</span></strong></td>
+                    <td><span class="hwcs-math">1</span></td>
+                    <td><span class="hwcs-math">\\tfrac{\\sqrt{3}}{2}</span></td>
+                    <td><span class="hwcs-math">\\tfrac{\\sqrt{2}}{2}</span></td>
+                    <td><span class="hwcs-math">\\tfrac{1}{2}</span></td>
+                    <td><span class="hwcs-math">0</span></td>
+                    <td><span class="hwcs-math">-1</span></td>
+                    <td><span class="hwcs-math">0</span></td>
+                    <td><span class="hwcs-math">1</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong><span class="hwcs-math">\\operatorname{tg}\\alpha</span></strong></td>
+                    <td><span class="hwcs-math">0</span></td>
+                    <td><span class="hwcs-math">\\tfrac{\\sqrt{3}}{3}</span></td>
+                    <td><span class="hwcs-math">1</span></td>
+                    <td><span class="hwcs-math">\\sqrt{3}</span></td>
+                    <td>—</td>
+                    <td><span class="hwcs-math">0</span></td>
+                    <td>—</td>
+                    <td><span class="hwcs-math">0</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `
+    },
     {
       id: 'trig_circle',
       group: 'Тригонометрия',
@@ -734,6 +1107,9 @@
       } else if (slot) {
         slot.innerHTML = '<p class="hwcs-note">Интерактивная окружность загружается… Обновите страницу, если виджет не появился.</p>';
       }
+    }
+    if (typeof built.onMount === 'function') {
+      built.onMount(container);
     }
     renderMathInContainer(container);
   }

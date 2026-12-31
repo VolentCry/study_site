@@ -4617,7 +4617,7 @@
     const btnCancelCustomCs = document.getElementById('btn-cancel-custom-cs');
     const btnSaveCustomCs = document.getElementById('btn-save-custom-cs');
     const MAX_HW_CHEATSHEETS = 8;
-    const QUICK_PICK_CS_IDS = ['trig_circle', 'trig_formulas', 'planimetry', 'stereometry', 'fsu_powers_roots', 'quadratic_progressions'];
+    const QUICK_PICK_CS_IDS = ['oge_math_ref', 'trig_circle', 'trig_formulas', 'planimetry', 'stereometry', 'fsu_powers_roots', 'quadratic_progressions'];
     let selectedCheatsheets = [];
 
     function getCheatsheetItemId(item) {

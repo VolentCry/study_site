@@ -23,7 +23,7 @@
 }
 
 .hwcs-drawer {
-    width: min(640px, 100vw);
+    width: min(680px, 100vw);
     height: 100vh;
     background: var(--surface, #101522);
     color: var(--ink, #f8fafc);
@@ -36,7 +36,7 @@
 }
 
 .hwcs-drawer-backdrop.is-modal-center .hwcs-drawer {
-    width: min(720px, 96vw);
+    width: min(760px, 96vw);
     height: auto;
     max-height: 90vh;
     border-left: none;
@@ -297,6 +297,120 @@
     word-break: break-word;
     line-height: 1.65;
     font-size: 0.94rem;
+}
+
+/* Навигация и таблицы для «Справочных материалов ОГЭ» */
+.hwcs-jump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hwcs-jump-btn {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
+    background: rgba(185, 147, 214, 0.1);
+    color: var(--ink, #f8fafc);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hwcs-jump-btn:hover {
+    border-color: #B993D6;
+    background: rgba(185, 147, 214, 0.22);
+}
+
+[data-theme="light"] .hwcs-jump-btn {
+    background: rgba(115, 83, 186, 0.08);
+    color: #3b0764;
+    border-color: rgba(115, 83, 186, 0.28);
+}
+
+[data-theme="light"] .hwcs-jump-btn:hover {
+    background: rgba(115, 83, 186, 0.18);
+    border-color: #7353BA;
+}
+
+.hwcs-part-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--f-display, 'Unbounded', system-ui, sans-serif);
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(185, 147, 214, 0.2), rgba(140, 166, 219, 0.18));
+    border: 1px solid rgba(185, 147, 214, 0.4);
+    color: var(--ink, #f8fafc);
+    margin: 2px 0 -4px;
+}
+
+[data-theme="light"] .hwcs-part-badge {
+    background: linear-gradient(135deg, rgba(115, 83, 186, 0.12), rgba(140, 166, 219, 0.18));
+    border-color: rgba(115, 83, 186, 0.32);
+    color: #3b0764;
+}
+
+.hwcs-squares-table {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+}
+
+.hwcs-squares-table th,
+.hwcs-squares-table td {
+    padding: 5px 4px;
+    min-width: 40px;
+}
+
+.hwcs-squares-table td[data-sq-n] {
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.hwcs-squares-table td[data-sq-n]:hover {
+    background: rgba(185, 147, 214, 0.22);
+}
+
+.hwcs-squares-table .hwcs-sq-cross {
+    background: rgba(140, 166, 219, 0.16);
+}
+
+.hwcs-squares-table td.hwcs-sq-active {
+    background: #7353BA !important;
+    color: #ffffff !important;
+    font-weight: 800;
+}
+
+.hwcs-sq-readout {
+    margin-top: 8px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: rgba(185, 147, 214, 0.1);
+    border: 1px solid rgba(185, 147, 214, 0.28);
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+[data-theme="light"] .hwcs-sq-readout {
+    background: rgba(115, 83, 186, 0.08);
+    border-color: rgba(115, 83, 186, 0.24);
+    color: #3b0764;
+}
+
+.hwcs-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
 }
 
 /* Чипы на странице homework.html и в teacher.html */
