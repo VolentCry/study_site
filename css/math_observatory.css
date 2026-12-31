@@ -1,46 +1,50 @@
 /* НЕШкола — Единый стиль разделов математики (поверх Observatory / main_index_style.css) */
 :root {
-  --accent: #d49272;
-  --accent-2: #b9b560;
-  --accent-glow: rgba(170, 109, 81, 0.3);
-  --accent-cyan: #b9b560;
-  --accent-cyan-glow: rgba(185, 181, 96, 0.24);
-  --math-grad: linear-gradient(135deg, #aa6d51 0%, #b9b560 100%);
-  --math-grad-btn: linear-gradient(135deg, #9c5f43 0%, #989344 100%);
-  --math-border-hover: rgba(185, 181, 96, 0.58);
-  --math-spotlight: rgba(170, 109, 81, 0.16);
+  --accent: #f8e3e8;
+  --accent-2: #c2dae8;
+  --accent-glow: rgba(248, 227, 232, 0.28);
+  --accent-cyan: #c2dae8;
+  --accent-cyan-glow: rgba(194, 218, 232, 0.24);
+  --math-grad: linear-gradient(135deg, #f8e3e8 0%, #c2dae8 100%);
+  --math-grad-btn: linear-gradient(135deg, #f8e3e8 0%, #c2dae8 100%);
+  --math-btn-ink: #18212f;
+  --math-border-hover: rgba(194, 218, 232, 0.62);
+  --math-spotlight: rgba(248, 227, 232, 0.12);
 }
 
 html[data-theme="light"] {
-  --accent: #8f5339;
-  --accent-2: #7e7b31;
-  --accent-glow: rgba(143, 83, 57, 0.2);
-  --accent-cyan: #7e7b31;
-  --accent-cyan-glow: rgba(126, 123, 49, 0.18);
-  --math-grad-btn: linear-gradient(135deg, #aa6d51 0%, #b9b560 100%);
-  --math-border-hover: rgba(143, 83, 57, 0.48);
-  --math-spotlight: rgba(170, 109, 81, 0.1);
+  --accent: #9a4e67;
+  --accent-2: #356c8f;
+  --accent-glow: rgba(154, 78, 103, 0.16);
+  --accent-cyan: #356c8f;
+  --accent-cyan-glow: rgba(53, 108, 143, 0.16);
+  --math-grad: linear-gradient(135deg, #c97f96 0%, #5a95ba 100%);
+  --math-grad-btn: linear-gradient(135deg, #f8e3e8 0%, #c2dae8 100%);
+  --math-btn-ink: #18212f;
+  --math-border-hover: rgba(90, 149, 186, 0.55);
+  --math-spotlight: rgba(194, 218, 232, 0.28);
 }
 
 /* Brand accent in header */
 .brand-beacon {
-  background: var(--math-grad);
-  box-shadow: 0 0 22px rgba(170, 109, 81, 0.38);
+  background: linear-gradient(135deg, #f8e3e8 0%, #c2dae8 100%);
+  color: #18212f;
+  box-shadow: 0 0 22px rgba(194, 218, 232, 0.42);
 }
-.brand-beacon::after { border-color: rgba(185, 181, 96, 0.55); }
-.brand:hover .brand-beacon { box-shadow: 0 0 26px rgba(185, 181, 96, 0.55); }
+.brand-beacon::after { border-color: rgba(248, 227, 232, 0.65); }
+.brand:hover .brand-beacon { box-shadow: 0 0 26px rgba(194, 218, 232, 0.62); }
 .brand-status {
-  background: rgba(170, 109, 81, 0.16);
-  border-color: rgba(185, 181, 96, 0.38);
-  color: #e5dfa3;
+  background: rgba(248, 227, 232, 0.12);
+  border-color: rgba(194, 218, 232, 0.36);
+  color: #f8e3e8;
 }
-.status-dot { background: #b9b560; box-shadow: 0 0 8px #b9b560; }
+.status-dot { background: #c2dae8; box-shadow: 0 0 8px #c2dae8; }
 [data-theme="light"] .brand-status {
-  background: rgba(170, 109, 81, 0.12);
-  border-color: rgba(170, 109, 81, 0.32);
-  color: #7a452d;
+  background: linear-gradient(135deg, rgba(248, 227, 232, 0.72), rgba(194, 218, 232, 0.72));
+  border-color: rgba(53, 108, 143, 0.24);
+  color: #1e293b;
 }
-[data-theme="light"] .status-dot { background: #aa6d51; box-shadow: none; }
+[data-theme="light"] .status-dot { background: #5a95ba; box-shadow: none; }
 
 /* Class selector dropdown inside header */
 .class-dropdown { position: relative; }
@@ -122,8 +126,8 @@ html[data-theme="light"] {
   gap: 8px;
   padding: 0.35rem 0.9rem;
   border-radius: var(--r-pill);
-  border: 1px solid rgba(185, 181, 96, 0.38);
-  background: rgba(170, 109, 81, 0.12);
+  border: 1px solid rgba(194, 218, 232, 0.4);
+  background: rgba(248, 227, 232, 0.1);
   color: var(--accent);
   font-family: var(--f-mono);
   font-size: 0.76rem;
@@ -178,10 +182,11 @@ html[data-theme="light"] {
 }
 .m-btn-primary {
   background: var(--math-grad-btn);
-  color: #ffffff;
-  box-shadow: 0 10px 26px rgba(170, 109, 81, 0.34);
+  color: var(--math-btn-ink);
+  box-shadow: 0 10px 26px rgba(194, 218, 232, 0.28);
+  border-color: rgba(53, 108, 143, 0.16);
 }
-.m-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(185, 181, 96, 0.42); }
+.m-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(248, 227, 232, 0.36); }
 .m-btn-outline {
   background: var(--surface);
   color: var(--ink);
@@ -220,7 +225,7 @@ html[data-theme="light"] {
 }
 [data-theme="light"] .hero-visual-card { box-shadow: 0 20px 48px rgba(15, 23, 42, 0.1); }
 .hero-visual-stage {
-  background: linear-gradient(135deg, #2b1d17 0%, #3a261c 56%, #454220 100%);
+  background: linear-gradient(135deg, #212838 0%, #2d384f 52%, #423344 100%);
   display: grid;
   place-items: center;
   padding: 28px 20px;
@@ -296,8 +301,8 @@ html[data-theme="light"] {
   font-weight: 700;
   font-size: 0.95rem;
 }
-.slider-row input[type="range"] { width: 100%; accent-color: #b9b560; cursor: pointer; }
-[data-theme="light"] .slider-row input[type="range"] { accent-color: #aa6d51; }
+.slider-row input[type="range"] { width: 100%; accent-color: #c2dae8; cursor: pointer; }
+[data-theme="light"] .slider-row input[type="range"] { accent-color: #5a95ba; }
 .math-lab-readout {
   font-family: var(--f-display);
   font-size: clamp(1.05rem, 1.8vw, 1.25rem);
@@ -348,9 +353,9 @@ html[data-theme="light"] {
 .trainer-filter-btn:hover { border-color: var(--accent); color: var(--accent); }
 .trainer-filter-btn.active {
   background: var(--math-grad-btn);
-  border-color: transparent;
-  color: #ffffff;
-  box-shadow: 0 6px 18px rgba(170, 109, 81, 0.32);
+  border-color: rgba(53, 108, 143, 0.2);
+  color: var(--math-btn-ink);
+  box-shadow: 0 6px 18px rgba(194, 218, 232, 0.32);
 }
 .trainer-filter-count {
   min-width: 22px;
@@ -364,12 +369,12 @@ html[data-theme="light"] {
   place-items: center;
 }
 [data-theme="light"] .trainer-filter-btn:not(.active) .trainer-filter-count {
-  background: rgba(170, 109, 81, 0.14);
-  color: #7a452d;
+  background: rgba(194, 218, 232, 0.45);
+  color: #1e293b;
 }
 .trainer-filter-btn.active .trainer-filter-count {
-  background: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
+  background: rgba(24, 33, 47, 0.14);
+  color: #18212f;
 }
 
 /* Trainers grid */
@@ -404,7 +409,7 @@ html[data-theme="light"] {
   height: 44px;
   border-radius: 12px;
   background: var(--math-spotlight);
-  border: 1px solid rgba(185, 181, 96, 0.32);
+  border: 1px solid rgba(194, 218, 232, 0.34);
   color: var(--accent);
   font-family: var(--f-mono);
   font-size: 0.9rem;
@@ -486,12 +491,13 @@ html[data-theme="light"] {
   color: var(--accent-cyan);
   padding: 0.38rem 0.68rem;
   border-radius: 8px;
-  background: rgba(185, 181, 96, 0.1);
-  border: 1px solid rgba(185, 181, 96, 0.28);
+  background: rgba(194, 218, 232, 0.12);
+  border: 1px solid rgba(194, 218, 232, 0.28);
 }
 [data-theme="light"] .n-eq {
-  background: rgba(170, 109, 81, 0.1);
-  border-color: rgba(170, 109, 81, 0.24);
+  background: linear-gradient(135deg, rgba(248, 227, 232, 0.55), rgba(194, 218, 232, 0.55));
+  border-color: rgba(53, 108, 143, 0.2);
+  color: #1e293b;
 }
 .n-open { font-size: 0.86rem; font-weight: 700; color: var(--accent); }
 
