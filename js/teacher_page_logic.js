@@ -586,6 +586,12 @@
 
     let activeClassData = null;
 
+    function formatSchoolGradeLabel(grade) {
+        const val = String(grade || '').trim();
+        if (!val) return '';
+        return /^\d+$/.test(val) ? `${val} класс` : val;
+    }
+
     function buildGradeOptionsHtml(selectedGrade) {
         const sel = String(selectedGrade || '').trim();
         let opts = `<option value=""${sel === '' ? ' selected' : ''}>—</option>`;
@@ -593,6 +599,7 @@
             const gStr = String(g);
             opts += `<option value="${gStr}"${sel === gStr ? ' selected' : ''}>${gStr} класс</option>`;
         }
+        opts += `<option value="Колледж"${sel === 'Колледж' ? ' selected' : ''}>Колледж</option>`;
         return opts;
     }
 
@@ -704,7 +711,7 @@
                         try {
                             const saved = await saveStudentSchoolGrade(uid, val);
                             if (typeof showToast === 'function') {
-                                showToast(saved ? `Класс обучения сохранён: ${saved} класс` : 'Класс обучения очищен');
+                                showToast(saved ? `Класс обучения сохранён: ${formatSchoolGradeLabel(saved)}` : 'Класс обучения очищен');
                             }
                         } catch (err) {
                             alert(err.message);
@@ -2501,7 +2508,7 @@
                             openClassDetail(activeClassId);
                         }
                         if (typeof showToast === 'function') {
-                            showToast(saved ? `Класс обучения сохранён: ${saved} класс` : 'Класс обучения очищен');
+                            showToast(saved ? `Класс обучения сохранён: ${formatSchoolGradeLabel(saved)}` : 'Класс обучения очищен');
                         }
                     } catch (err) {
                         dossierGradeSel.value = prevVal;
