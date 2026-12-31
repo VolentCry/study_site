@@ -110,14 +110,34 @@ html[data-theme="light"] {
 .class-item-desc { font-size: 0.76rem; color: var(--muted); font-weight: 500; }
 .label-short { display: none; }
 
-/* Hero split (matching Physics & Informatics) */
+/* Hero split (with ambient mathematical canvas background like Physics & Informatics) */
 .math-hero {
-  padding: clamp(2.2rem, 5vw, 3.8rem) 0 clamp(2rem, 4vw, 3.2rem);
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2.8rem, 6vw, 4.4rem) 0 clamp(2.4rem, 5vw, 3.6rem);
+  border-bottom: 1px solid var(--line);
+}
+.math-hero-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.math-hero-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.math-hero > .shell {
+  position: relative;
+  z-index: 2;
 }
 .math-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-  gap: clamp(1.5rem, 4vw, 3.2rem);
+  grid-template-columns: 1fr;
+  max-width: 780px;
+  gap: 1.5rem;
   align-items: center;
 }
 .math-kicker {

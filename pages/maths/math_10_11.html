@@ -10,7 +10,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><defs><linearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%2232%22 y2=%2232%22 gradientUnits=%22userSpaceOnUse%22><stop stop-color=%22%237a4854%22/><stop offset=%221%22 stop-color=%22%23f4edda%22/></linearGradient></defs><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22url(%23g)%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
   <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
   <link rel="stylesheet" href="../../css/main_index_style.css?v=8" />
-  <link rel="stylesheet" href="../../css/math_observatory.css?v=4" />
+  <link rel="stylesheet" href="../../css/math_observatory.css?v=5" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="НЕШкола" />
   <meta property="og:locale" content="ru_RU" />
@@ -112,9 +112,13 @@
     </div>
   </header>
 
-  <main id="main-content" class="shell">
-    <!-- HERO -->
+  <main id="main-content">
+    <!-- HERO WITH AMBIENT MATH CANVAS -->
     <section class="math-hero" aria-labelledby="hero-title">
+      <div class="math-hero-canvas-wrap" aria-hidden="true">
+        <canvas id="math-bg-stage"></canvas>
+      </div>
+      <div class="shell">
       <div class="math-hero-grid">
         <div>
           <span class="math-kicker">Старшая школа · Подготовка к ЕГЭ</span>
@@ -131,29 +135,11 @@
             <a class="math-atlas-card" href="math_10_11_stereo_volumes_lesson.html"><span class="atlas-name">IV. Стереометрия</span><span class="atlas-cnt">4 конспекта</span></a>
           </div>
         </div>
-
-        <figure class="hero-visual-card" style="margin:0;">
-          <div class="hero-visual-stage">
-            <svg viewBox="0 0 260 220" width="260" height="220" aria-hidden="true">
-              <line x1="20" y1="110" x2="240" y2="110" stroke="rgba(255,255,255,0.38)" stroke-width="1.4"/>
-              <line x1="130" y1="14" x2="130" y2="206" stroke="rgba(255,255,255,0.38)" stroke-width="1.4"/>
-              <circle cx="130" cy="110" r="76" fill="rgba(122,72,84,0.16)" stroke="#f4edda" stroke-width="2.4"/>
-              <line x1="130" y1="110" x2="195" y2="72" stroke="#f4edda" stroke-width="2.8"/>
-              <line x1="195" y1="72" x2="195" y2="110" stroke="#d9a4b0" stroke-width="2.2" stroke-dasharray="4,3"/>
-              <line x1="195" y1="72" x2="130" y2="72" stroke="#e2ccb0" stroke-width="2.2" stroke-dasharray="4,3"/>
-              <circle cx="195" cy="72" r="5.5" fill="#d9a4b0" stroke="#fff" stroke-width="1.6"/>
-              <text x="199" y="62" fill="#f8fafc" font-size="12" font-weight="700">π/6</text>
-              <text x="201" y="96" fill="#d9a4b0" font-size="11" font-weight="700">sin</text>
-              <text x="155" y="66" fill="#e2ccb0" font-size="11" font-weight="700">cos</text>
-            </svg>
-          </div>
-          <figcaption class="hero-visual-caption">
-            <strong>От окружности до 3D-анализа</strong>
-            <span>4 тренажёра · 9 конспектов</span>
-          </figcaption>
-        </figure>
+      </div>
       </div>
     </section>
+
+    <div class="shell">
 
     <!-- INTERACTIVE TRIG CIRCLE LAB -->
     <section class="math-section" id="lab" aria-labelledby="lab-title">
@@ -297,6 +283,7 @@
         </a>
       </div>
     </section>
+    </div>
   </main>
 
   <!-- UNIFIED SITE FOOTER -->
@@ -415,6 +402,7 @@
       }
     })();
   </script>
+  <script src="../../js/math_bg_canvas.js" defer></script>
   <script src="../../js/math_trainers_filter.js"></script>
   <script src="../../js/auth_sync.js"></script>
   <script src="../../js/math_theme_toggle.js" defer></script>
