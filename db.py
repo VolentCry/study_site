@@ -392,6 +392,8 @@ def init_db() -> None:
                 conn.execute("ALTER TABLE homeworks ADD COLUMN pass_threshold INTEGER;")
             if 'conspect_url' not in hw_cols:
                 conn.execute("ALTER TABLE homeworks ADD COLUMN conspect_url TEXT DEFAULT '';")
+            if 'cheatsheets_json' not in hw_cols:
+                conn.execute("ALTER TABLE homeworks ADD COLUMN cheatsheets_json TEXT DEFAULT '[]';")
             conn.execute('''
                 CREATE INDEX IF NOT EXISTS idx_homeworks_student ON homeworks(student_id);
             ''')
@@ -2949,6 +2951,65 @@ def compute_checkpoint_metrics(
     }
 
 
+MAX_CHEATSHEETS_PER_HW = 8
+MAX_CUSTOM_CHEATSHEET_TITLE = 80
+MAX_CUSTOM_CHEATSHEET_CONTENT = 4000
+
+
+def _normalize_cheatsheets(raw: Any) -> List[Any]:
+    """Нормализует список прикреплённых к Д/З шпаргалок (встроенные ID или пользовательские заметки)."""
+    items: Any = raw
+    if isinstance(raw, str):
+        s = raw.strip()
+        if not s:
+            return []
+        try:
+            items = json.loads(s)
+        except Exception:
+            # Обратная совместимость: одиночный строковый ID
+            if re.match(r'^[a-z0-9_-]{1,64}$', s):
+                return [s]
+            return []
+    if not isinstance(items, list):
+        return []
+
+    result: List[Any] = []
+    seen_ids = set()
+    for item in items:
+        if len(result) >= MAX_CHEATSHEETS_PER_HW:
+            break
+        if isinstance(item, str):
+            cid = item.strip()
+            if cid and re.match(r'^[a-z0-9_-]{1,64}$', cid) and cid not in seen_ids:
+                seen_ids.add(cid)
+                result.append(cid)
+        elif isinstance(item, dict):
+            ctype = str(item.get('type') or '').strip().lower()
+            cid = str(item.get('id') or '').strip()
+            if ctype == 'custom' or ('content' in item and 'title' in item and ctype != 'builtin'):
+                title = str(item.get('title') or '').strip()[:MAX_CUSTOM_CHEATSHEET_TITLE]
+                content = str(item.get('content') or '').strip()[:MAX_CUSTOM_CHEATSHEET_CONTENT]
+                if not title and not content:
+                    continue
+                if not title:
+                    title = 'Шпаргалка от учителя'
+                if not cid or not re.match(r'^[a-zA-Z0-9_-]{1,64}$', cid):
+                    cid = f"custom_{len(result) + 1}_{abs(hash((title, content))) % 100000}"
+                if cid in seen_ids:
+                    continue
+                seen_ids.add(cid)
+                result.append({
+                    'type': 'custom',
+                    'id': cid,
+                    'title': title,
+                    'content': content,
+                })
+            elif cid and re.match(r'^[a-z0-9_-]{1,64}$', cid) and cid not in seen_ids:
+                seen_ids.add(cid)
+                result.append(cid)
+    return result
+
+
 def create_homework(
     teacher_id: int,
     class_id: int,
@@ -2961,6 +3022,7 @@ def create_homework(
     hw_type: str = 'homework',
     pass_threshold: Optional[int] = None,
     conspect_url: str = '',
+    cheatsheets: Optional[Any] = None,
     enforce_limits: bool = True
 ) -> Dict[str, Any]:
     """Создаёт новое домашнее задание или контрольную точку для класса."""
@@ -3031,12 +3093,14 @@ def create_homework(
                             code='HW_LIMIT_REACHED'
                         )
             conspect_clean = str(conspect_url or '').strip()
+            cheatsheets_list = _normalize_cheatsheets(cheatsheets)
+            cheatsheets_json = json.dumps(cheatsheets_list, ensure_ascii=False)
             cursor.execute(
                 """
-                INSERT INTO homeworks (teacher_id, class_id, student_id, title, description, subject, tasks_json, deadline_at, created_at, hw_type, pass_threshold, conspect_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO homeworks (teacher_id, class_id, student_id, title, description, subject, tasks_json, deadline_at, created_at, hw_type, pass_threshold, conspect_url, cheatsheets_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (teacher_id, class_id, student_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, now_iso, clean_hw_type, norm_threshold, conspect_clean)
+                (teacher_id, class_id, student_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, now_iso, clean_hw_type, norm_threshold, conspect_clean, cheatsheets_json)
             )
             hw_id = cursor.lastrowid
             return {
@@ -3053,6 +3117,8 @@ def create_homework(
                 'pass_threshold': norm_threshold,
                 'conspectUrl': conspect_clean,
                 'conspect_url': conspect_clean,
+                'cheatsheets': cheatsheets_list,
+                'cheatsheets_json': cheatsheets_json,
                 'tasksCount': len(tasks),
                 'mandatoryCount': mandatory_count,
                 'bonusCount': bonus_count,
@@ -3076,6 +3142,7 @@ def update_homework(
     hw_type: Optional[str] = None,
     pass_threshold: Optional[int] = None,
     conspect_url: Optional[str] = None,
+    cheatsheets: Optional[Any] = None,
     enforce_limits: bool = True
 ) -> Dict[str, Any]:
     """Обновляет существующее домашнее задание или контрольную точку учителя."""
@@ -3163,13 +3230,15 @@ def update_homework(
                 final_threshold = None
 
             conspect_clean = str(conspect_url).strip() if conspect_url is not None else None
+            cheatsheets_list = _normalize_cheatsheets(cheatsheets) if cheatsheets is not None else None
+            cheatsheets_json = json.dumps(cheatsheets_list, ensure_ascii=False) if cheatsheets_list is not None else None
             cursor.execute(
                 """
                 UPDATE homeworks
-                SET class_id = COALESCE(?, class_id), title = ?, description = ?, subject = ?, tasks_json = ?, deadline_at = ?, student_id = ?, hw_type = ?, pass_threshold = ?, conspect_url = COALESCE(?, conspect_url), updated_at = ?
+                SET class_id = COALESCE(?, class_id), title = ?, description = ?, subject = ?, tasks_json = ?, deadline_at = ?, student_id = ?, hw_type = ?, pass_threshold = ?, conspect_url = COALESCE(?, conspect_url), cheatsheets_json = COALESCE(?, cheatsheets_json), updated_at = ?
                 WHERE id = ?
                 """,
-                (class_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, student_id, final_hw_type, final_threshold, conspect_clean, now_iso, homework_id)
+                (class_id, title_clean, description.strip(), subject.strip(), tasks_json, deadline_at, student_id, final_hw_type, final_threshold, conspect_clean, cheatsheets_json, now_iso, homework_id)
             )
 
             return {
@@ -3183,6 +3252,8 @@ def update_homework(
                 'pass_threshold': final_threshold,
                 'conspectUrl': conspect_clean,
                 'conspect_url': conspect_clean,
+                'cheatsheets': cheatsheets_list,
+                'cheatsheets_json': cheatsheets_json,
                 'tasksCount': len(tasks),
                 'mandatoryCount': mandatory_count,
                 'bonusCount': bonus_count,
@@ -3407,6 +3478,8 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
             'pass_threshold': pass_threshold,
             'conspectUrl': (row['conspect_url'] if 'conspect_url' in row.keys() else '') or '',
             'conspect_url': (row['conspect_url'] if 'conspect_url' in row.keys() else '') or '',
+            'cheatsheets': _normalize_cheatsheets(row['cheatsheets_json'] if 'cheatsheets_json' in row.keys() else '[]'),
+            'cheatsheetsJson': (row['cheatsheets_json'] if 'cheatsheets_json' in row.keys() else '[]') or '[]',
             'deadline': row['deadline_at'],
             'deadlineAt': row['deadline_at'],
             'deadline_at': row['deadline_at'],
@@ -3458,6 +3531,7 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
             r_threshold = r['pass_threshold'] if 'pass_threshold' in r.keys() else None
             if r_hw_type == 'checkpoint' and r_threshold is None:
                 r_threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD
+            r_cheatsheets = _normalize_cheatsheets(r['cheatsheets_json'] if 'cheatsheets_json' in r.keys() else '[]')
             res.append({
                 'id': r['id'],
                 'classId': r['class_id'],
@@ -3472,6 +3546,8 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
                 'hw_type': r_hw_type,
                 'passThreshold': r_threshold,
                 'pass_threshold': r_threshold,
+                'cheatsheets': r_cheatsheets,
+                'cheatsheetsCount': len(r_cheatsheets),
                 'deadlineAt': r['deadline_at'],
                 'deadline': r['deadline_at'],
                 'deadline_at': r['deadline_at'],
@@ -3498,7 +3574,7 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
         cursor.execute(
             """
             SELECT h.id, h.title, h.description, h.subject, h.deadline_at, h.created_at,
-                   COALESCE(h.hw_type, 'homework') as hw_type, h.pass_threshold,
+                   COALESCE(h.hw_type, 'homework') as hw_type, h.pass_threshold, h.cheatsheets_json,
                    c.id as class_id, c.name as class_name, u.display_name as teacher_name,
                    hs.id as submission_id, hs.status as submission_status,
                    hs.score, hs.max_score, hs.teacher_feedback, hs.submitted_at, hs.checked_at,
@@ -3539,6 +3615,7 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
             if r_hw_type == 'checkpoint' and status in ('checked', 'submitted'):
                 cp_m = compute_checkpoint_metrics(sub_dict['score'], sub_dict['maxScore'] or base_max_cnt, r_threshold)
                 sub_dict.update(cp_m)
+            r_cheatsheets = _normalize_cheatsheets(r['cheatsheets_json'] if 'cheatsheets_json' in r.keys() else '[]')
             res.append({
                 'id': r['id'],
                 'title': r['title'],
@@ -3548,6 +3625,7 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
                 'hw_type': r_hw_type,
                 'passThreshold': r_threshold,
                 'pass_threshold': r_threshold,
+                'cheatsheetsCount': len(r_cheatsheets),
                 'deadlineAt': r['deadline_at'],
                 'deadline': r['deadline_at'],
                 'deadline_at': r['deadline_at'],

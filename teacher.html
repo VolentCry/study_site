@@ -19,6 +19,7 @@
         <link rel="stylesheet" href="css/methodical_plan.css?v=4">
     </noscript>
     <link rel="stylesheet" href="css/teacher_page_style.css?v=12">
+    <link rel="stylesheet" href="css/hw_cheatsheets.css?v=1">
     <link rel="canonical" href="https://my-neshkola.ru/teacher.html">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 fill=%22none%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23B993D6%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%23ffffff%22/><ellipse cx=%2216%22 cy=%2216%22 rx=%2211%22 ry=%224%22 transform=%22rotate(-25 16 16)%22 stroke=%22%23ffffff%22 stroke-width=%221.8%22/></svg>" />
 </head>
@@ -750,7 +751,7 @@
                                 <label class="form-label">Инструкция / Комментарий для учеников</label>
                                 <textarea id="hw-input-desc" class="form-textarea" rows="2" placeholder="Запишите решение в тетрадь, а ответы внесите в поля на сайте..."></textarea>
                             </div>
-                            <div class="form-group" style="margin-bottom: 0;">
+                            <div class="form-group">
                                 <label class="form-label" for="hw-input-conspect">📖 Прикрепить конспекты темы</label>
                                 <div style="display:flex; gap:8px; align-items:center;">
                                     <select id="hw-input-conspect" class="form-select" style="flex:1;">
@@ -790,6 +791,29 @@
                                     <button type="button" id="btn-add-conspect" class="btn btn-secondary btn-sm" style="white-space:nowrap;">+ Добавить</button>
                                 </div>
                                 <div id="hw-conspects-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" for="hw-input-cheatsheet">📎 Прикрепить шпаргалку ученику</label>
+                                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                    <select id="hw-input-cheatsheet" class="form-select" style="flex:1; min-width:200px;">
+                                        <option value="">— Выберите шпаргалку (окружность, формулы…) —</option>
+                                    </select>
+                                    <button type="button" id="btn-add-cheatsheet" class="btn btn-secondary btn-sm" style="white-space:nowrap;">+ Добавить</button>
+                                    <button type="button" id="btn-toggle-custom-cheatsheet" class="btn btn-secondary btn-sm" style="white-space:nowrap;" title="Написать свою шпаргалку с формулами">✍️ Своя</button>
+                                </div>
+                                <div id="hw-cheatsheets-quick-picks" class="hwcs-quick-picks" aria-label="Популярные шпаргалки"></div>
+                                <div id="hw-custom-cheatsheet-form" class="hwcs-custom-form" style="display:none;">
+                                    <input type="text" id="hw-custom-cs-title" class="form-input" maxlength="80" placeholder="Название (например: Формулы для задачи №16)">
+                                    <textarea id="hw-custom-cs-content" class="form-textarea" rows="3" maxlength="4000" placeholder="Текст и формулы (можно в LaTeX через $...$, например: $S = \frac{1}{2}ah$)"></textarea>
+                                    <div style="display:flex; gap:8px; justify-content:flex-end;">
+                                        <button type="button" id="btn-cancel-custom-cs" class="btn btn-secondary btn-sm">Отмена</button>
+                                        <button type="button" id="btn-save-custom-cs" class="btn btn-emerald btn-sm">+ Прикрепить</button>
+                                    </div>
+                                </div>
+                                <div id="hw-cheatsheets-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+                                <div style="font-size:0.75rem; color:var(--muted); margin-top:5px;">
+                                    Шпаргалка откроется у ученика прямо поверх домашнего задания без ухода со страницы (до 8 штук).
+                                </div>
                             </div>
                         </div>
 
@@ -2340,7 +2364,9 @@
     <script src="assets/katex/katex.min.js" defer></script>
     <script src="js/math_render.js" defer></script>
     <script src="js/timezone_utils.js?v=1" defer></script>
-    <script src="js/teacher_page_logic.js?v=18" defer></script>
+    <script src="js/trig_circle_widget.js?v=1" defer></script>
+    <script src="js/hw_cheatsheets.js?v=1" defer></script>
+    <script src="js/teacher_page_logic.js?v=19" defer></script>
     <script>
         (function () {
             const STORAGE_KEY = 'neshkola_hide_teacher_board_banner';

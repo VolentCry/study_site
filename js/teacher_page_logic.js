@@ -4604,6 +4604,185 @@
     if (btnAddConspect) {
         btnAddConspect.addEventListener('click', addConspectFromSelect);
     }
+
+    // --- Шпаргалки к домашнему заданию ---
+    const hwInputCheatsheet = document.getElementById('hw-input-cheatsheet');
+    const btnAddCheatsheet = document.getElementById('btn-add-cheatsheet');
+    const hwCheatsheetsList = document.getElementById('hw-cheatsheets-list');
+    const hwCheatsheetsQuickPicks = document.getElementById('hw-cheatsheets-quick-picks');
+    const btnToggleCustomCs = document.getElementById('btn-toggle-custom-cheatsheet');
+    const hwCustomCsForm = document.getElementById('hw-custom-cheatsheet-form');
+    const hwCustomCsTitle = document.getElementById('hw-custom-cs-title');
+    const hwCustomCsContent = document.getElementById('hw-custom-cs-content');
+    const btnCancelCustomCs = document.getElementById('btn-cancel-custom-cs');
+    const btnSaveCustomCs = document.getElementById('btn-save-custom-cs');
+    const MAX_HW_CHEATSHEETS = 8;
+    const QUICK_PICK_CS_IDS = ['trig_circle', 'trig_formulas', 'planimetry', 'stereometry', 'fsu_powers_roots', 'quadratic_progressions'];
+    let selectedCheatsheets = [];
+
+    function getCheatsheetItemId(item) {
+        if (typeof item === 'string') return item;
+        if (item && typeof item === 'object') return String(item.id || '');
+        return '';
+    }
+
+    function populateCheatsheetSelect() {
+        if (!hwInputCheatsheet || !window.HwCheatsheets) return;
+        const groups = new Map();
+        window.HwCheatsheets.LIBRARY.forEach(item => {
+            const g = item.group || 'Другое';
+            if (!groups.has(g)) groups.set(g, []);
+            groups.get(g).push(item);
+        });
+        hwInputCheatsheet.innerHTML = '<option value="">— Выберите шпаргалку (окружность, формулы…) —</option>';
+        groups.forEach((items, groupName) => {
+            const og = document.createElement('optgroup');
+            og.label = groupName;
+            items.forEach(it => {
+                const opt = document.createElement('option');
+                opt.value = it.id;
+                opt.textContent = `${it.icon} ${it.title}`;
+                og.appendChild(opt);
+            });
+            hwInputCheatsheet.appendChild(og);
+        });
+    }
+
+    function renderCheatsheetQuickPicks() {
+        if (!hwCheatsheetsQuickPicks || !window.HwCheatsheets) return;
+        const activeIds = new Set(selectedCheatsheets.map(getCheatsheetItemId));
+        hwCheatsheetsQuickPicks.innerHTML = QUICK_PICK_CS_IDS.map(id => {
+            const item = window.HwCheatsheets.getById(id);
+            if (!item) return '';
+            const cls = activeIds.has(id) ? 'hwcs-quick-pick is-selected' : 'hwcs-quick-pick';
+            return `<button type="button" class="${cls}" data-quick-cs="${escapeHtml(id)}">${activeIds.has(id) ? '✓ ' : '+ '}${escapeHtml(item.icon)} ${escapeHtml(item.title.split(':')[0])}</button>`;
+        }).join('');
+        hwCheatsheetsQuickPicks.querySelectorAll('[data-quick-cs]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-quick-cs');
+                const idx = selectedCheatsheets.findIndex(it => getCheatsheetItemId(it) === id);
+                if (idx >= 0) {
+                    selectedCheatsheets.splice(idx, 1);
+                } else {
+                    if (selectedCheatsheets.length >= MAX_HW_CHEATSHEETS) {
+                        alert(`Можно прикрепить не более ${MAX_HW_CHEATSHEETS} шпаргалок к одному Д/З.`);
+                        return;
+                    }
+                    selectedCheatsheets.push(id);
+                }
+                renderSelectedCheatsheets();
+            });
+        });
+    }
+
+    function renderSelectedCheatsheets() {
+        if (!hwCheatsheetsList) return;
+        hwCheatsheetsList.innerHTML = selectedCheatsheets.map((item, idx) => {
+            const meta = window.HwCheatsheets
+                ? window.HwCheatsheets.getItemMeta(item)
+                : { id: getCheatsheetItemId(item), icon: '📎', title: getCheatsheetItemId(item) };
+            return `
+                <span class="hwcs-teacher-chip">
+                    <span>${escapeHtml(meta.icon)} ${escapeHtml(meta.title)}</span>
+                    <button type="button" data-preview-cs="${idx}" title="Предпросмотр шпаргалки" aria-label="Предпросмотр шпаргалки">👁</button>
+                    <button type="button" data-remove-cs="${idx}" title="Убрать шпаргалку" aria-label="Убрать шпаргалку">×</button>
+                </span>
+            `;
+        }).join('');
+
+        hwCheatsheetsList.querySelectorAll('[data-preview-cs]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-preview-cs'), 10);
+                if (!isNaN(idx) && window.HwCheatsheets) {
+                    const targetId = getCheatsheetItemId(selectedCheatsheets[idx]);
+                    window.HwCheatsheets.openDrawer(selectedCheatsheets, targetId, { mode: 'modal' });
+                }
+            });
+        });
+
+        hwCheatsheetsList.querySelectorAll('[data-remove-cs]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-remove-cs'), 10);
+                if (!isNaN(idx)) {
+                    selectedCheatsheets.splice(idx, 1);
+                    renderSelectedCheatsheets();
+                }
+            });
+        });
+
+        renderCheatsheetQuickPicks();
+    }
+
+    function addCheatsheetFromSelect() {
+        if (!hwInputCheatsheet) return;
+        const val = hwInputCheatsheet.value.trim();
+        if (!val) return;
+        if (selectedCheatsheets.some(it => getCheatsheetItemId(it) === val)) {
+            hwInputCheatsheet.value = '';
+            return;
+        }
+        if (selectedCheatsheets.length >= MAX_HW_CHEATSHEETS) {
+            alert(`Можно прикрепить не более ${MAX_HW_CHEATSHEETS} шпаргалок к одному Д/З.`);
+            hwInputCheatsheet.value = '';
+            return;
+        }
+        selectedCheatsheets.push(val);
+        hwInputCheatsheet.value = '';
+        renderSelectedCheatsheets();
+    }
+
+    function resetCheatsheetsState() {
+        selectedCheatsheets = [];
+        if (hwInputCheatsheet) hwInputCheatsheet.value = '';
+        if (hwCustomCsForm) hwCustomCsForm.style.display = 'none';
+        if (hwCustomCsTitle) hwCustomCsTitle.value = '';
+        if (hwCustomCsContent) hwCustomCsContent.value = '';
+        renderSelectedCheatsheets();
+    }
+
+    populateCheatsheetSelect();
+    renderSelectedCheatsheets();
+
+    if (hwInputCheatsheet) hwInputCheatsheet.addEventListener('change', addCheatsheetFromSelect);
+    if (btnAddCheatsheet) btnAddCheatsheet.addEventListener('click', addCheatsheetFromSelect);
+    if (btnToggleCustomCs && hwCustomCsForm) {
+        btnToggleCustomCs.addEventListener('click', () => {
+            const visible = hwCustomCsForm.style.display !== 'none';
+            hwCustomCsForm.style.display = visible ? 'none' : 'flex';
+            if (!visible && hwCustomCsTitle) hwCustomCsTitle.focus();
+        });
+    }
+    if (btnCancelCustomCs && hwCustomCsForm) {
+        btnCancelCustomCs.addEventListener('click', () => {
+            hwCustomCsForm.style.display = 'none';
+            if (hwCustomCsTitle) hwCustomCsTitle.value = '';
+            if (hwCustomCsContent) hwCustomCsContent.value = '';
+        });
+    }
+    if (btnSaveCustomCs) {
+        btnSaveCustomCs.addEventListener('click', () => {
+            const title = (hwCustomCsTitle ? hwCustomCsTitle.value : '').trim();
+            const content = (hwCustomCsContent ? hwCustomCsContent.value : '').trim();
+            if (!title && !content) {
+                alert('Введите название или текст шпаргалки.');
+                return;
+            }
+            if (selectedCheatsheets.length >= MAX_HW_CHEATSHEETS) {
+                alert(`Можно прикрепить не более ${MAX_HW_CHEATSHEETS} шпаргалок к одному Д/З.`);
+                return;
+            }
+            selectedCheatsheets.push({
+                type: 'custom',
+                id: 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                title: (title || 'Шпаргалка от учителя').slice(0, 80),
+                content: content.slice(0, 4000)
+            });
+            if (hwCustomCsTitle) hwCustomCsTitle.value = '';
+            if (hwCustomCsContent) hwCustomCsContent.value = '';
+            if (hwCustomCsForm) hwCustomCsForm.style.display = 'none';
+            renderSelectedCheatsheets();
+        });
+    }
     const genTrainerType = document.getElementById('gen-trainer-type');
     const genFilterSubject = document.getElementById('gen-filter-subject');
     const genFilterGrade = document.getElementById('gen-filter-grade');
@@ -4973,6 +5152,12 @@
             selectedConspectUrls = parseConspectUrls(hw.conspectUrls || hw.conspect_urls || hw.conspectUrl || hw.conspect_url || '');
             if (hwInputConspect) hwInputConspect.value = '';
             renderSelectedConspects();
+            selectedCheatsheets = window.HwCheatsheets
+                ? window.HwCheatsheets.normalizeList(hw.cheatsheets || hw.cheatsheetsJson || hw.cheatsheets_json || [])
+                : [];
+            if (hwInputCheatsheet) hwInputCheatsheet.value = '';
+            if (hwCustomCsForm) hwCustomCsForm.style.display = 'none';
+            renderSelectedCheatsheets();
             setConstructorHwType(hw.hwType || hw.hw_type || 'homework', hw.passThreshold ?? hw.pass_threshold ?? 70);
 
             constructorDraftTasks = Array.isArray(hw.tasks) ? JSON.parse(JSON.stringify(hw.tasks)) : [];
@@ -5000,6 +5185,7 @@
         selectedConspectUrls = [];
         if (hwInputConspect) hwInputConspect.value = '';
         renderSelectedConspects();
+        resetCheatsheetsState();
         if (hwTargetClass) hwTargetClass.value = '';
         if (hwTargetStudent) hwTargetStudent.innerHTML = '<option value="">👥 Всему классу (все ученики)</option>';
         syncFullBankLink();
@@ -6160,6 +6346,8 @@
             const desc = hwInputDesc.value.trim();
             if (hwInputConspect && hwInputConspect.value.trim()) addConspectFromSelect();
             const conspectUrl = serializeConspectUrls(selectedConspectUrls);
+            if (hwInputCheatsheet && hwInputCheatsheet.value.trim()) addCheatsheetFromSelect();
+            const cheatsheetsPayload = selectedCheatsheets.slice(0, MAX_HW_CHEATSHEETS);
             const hwType = selectedHwType || 'homework';
             const passThreshold = hwType === 'checkpoint'
                 ? Math.max(0, Math.min(100, parseInt(hwInputPassThreshold?.value || '70', 10) || 70))
@@ -6203,6 +6391,7 @@
                             hw_type: hwType,
                             pass_threshold: passThreshold,
                             conspect_url: conspectUrl,
+                            cheatsheets: cheatsheetsPayload,
                             tasks: constructorDraftTasks
                         })
                     });
@@ -6230,6 +6419,7 @@
                             hw_type: hwType,
                             pass_threshold: passThreshold,
                             conspect_url: conspectUrl,
+                            cheatsheets: cheatsheetsPayload,
                             tasks: constructorDraftTasks
                         })
                     });
@@ -6244,6 +6434,7 @@
                         selectedConspectUrls = [];
                         if (hwInputConspect) hwInputConspect.value = '';
                         renderSelectedConspects();
+                        resetCheatsheetsState();
                         setConstructorHwType('homework', 70);
                         if (hwTargetStudent) {
                             hwTargetStudent.innerHTML = '<option value="">👥 Всему классу (все ученики)</option>';

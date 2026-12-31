@@ -821,6 +821,47 @@
             });
         }
 
+        const rawCheatsheets = hwData.cheatsheets || hwData.cheatsheetsJson || hwData.cheatsheets_json || [];
+        const cheatsheetsList = window.HwCheatsheets ? window.HwCheatsheets.normalizeList(rawCheatsheets) : [];
+        const csWrap = document.getElementById('hw-cheatsheets-wrap');
+        const csFab = document.getElementById('btn-hwcs-fab');
+        if (cheatsheetsList.length > 0 && csWrap && window.HwCheatsheets) {
+            csWrap.style.display = 'flex';
+            csWrap.innerHTML = '';
+            const lbl = document.createElement('span');
+            lbl.className = 'hw-cheatsheets-label';
+            lbl.textContent = cheatsheetsList.length === 1 ? 'Шпаргалка:' : 'Шпаргалки:';
+            csWrap.appendChild(lbl);
+            cheatsheetsList.forEach(item => {
+                const meta = window.HwCheatsheets.getItemMeta(item);
+                if (!meta) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'hw-cs-btn';
+                btn.textContent = `${meta.icon} ${meta.title}`;
+                btn.addEventListener('click', () => {
+                    window.HwCheatsheets.openDrawer(cheatsheetsList, meta.id, { mode: 'drawer' });
+                });
+                csWrap.appendChild(btn);
+            });
+            if (csFab) {
+                csFab.textContent = cheatsheetsList.length === 1 ? '📎 Шпаргалка' : `📎 Шпаргалки (${cheatsheetsList.length})`;
+                csFab.onclick = () => {
+                    window.HwCheatsheets.openDrawer(cheatsheetsList, null, { mode: 'drawer' });
+                };
+                if (!csFab.dataset.hwcsScrollBound) {
+                    csFab.dataset.hwcsScrollBound = '1';
+                    const syncFab = () => {
+                        csFab.classList.toggle('is-visible', window.scrollY > 180);
+                    };
+                    window.addEventListener('scroll', syncFab, { passive: true });
+                    syncFab();
+                } else {
+                    csFab.classList.toggle('is-visible', window.scrollY > 180);
+                }
+            }
+        }
+
         const rawCreated = hwData.created_at || hwData.createdAt;
         if (rawCreated) {
             const cd = new Date(rawCreated);

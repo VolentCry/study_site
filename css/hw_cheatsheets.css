@@ -1,0 +1,480 @@
+/* Шпаргалки к домашним заданиям — единые стили для teacher.html и homework.html */
+
+.hwcs-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 4500;
+    background: rgba(9, 12, 19, 0.52);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    justify-content: flex-end;
+    align-items: stretch;
+}
+
+.hwcs-drawer-backdrop.is-open {
+    display: flex;
+}
+
+.hwcs-drawer-backdrop.is-modal-center {
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+.hwcs-drawer {
+    width: min(640px, 100vw);
+    height: 100vh;
+    background: var(--surface, #101522);
+    color: var(--ink, #f8fafc);
+    border-left: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+    box-shadow: -16px 0 48px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: hwcsSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hwcs-drawer-backdrop.is-modal-center .hwcs-drawer {
+    width: min(720px, 96vw);
+    height: auto;
+    max-height: 90vh;
+    border-left: none;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    animation: hwcsPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes hwcsSlideIn {
+    from { transform: translateX(32px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes hwcsPopIn {
+    from { transform: scale(0.96); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.hwcs-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+    background: var(--surface-card, #151b2b);
+    flex-shrink: 0;
+}
+
+.hwcs-drawer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.hwcs-drawer-icon {
+    font-size: 1.35rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.hwcs-drawer-title {
+    margin: 0;
+    font-family: var(--f-display, 'Unbounded', system-ui, sans-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink, #f8fafc);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hwcs-drawer-sub {
+    font-size: 0.78rem;
+    color: var(--muted, #b0bfd4);
+    margin-top: 2px;
+}
+
+.hwcs-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
+    background: transparent;
+    color: var(--ink, #f8fafc);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hwcs-close-btn:hover {
+    background: rgba(185, 147, 214, 0.18);
+    border-color: var(--accent, #B993D6);
+}
+
+.hwcs-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+    background: var(--surface, #101522);
+    flex-shrink: 0;
+}
+
+.hwcs-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+    background: transparent;
+    color: var(--muted-bright, #e2e8f0);
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hwcs-tab:hover {
+    border-color: var(--accent, #B993D6);
+    background: rgba(185, 147, 214, 0.12);
+}
+
+.hwcs-tab.is-active {
+    background: linear-gradient(135deg, rgba(185, 147, 214, 0.28), rgba(140, 166, 219, 0.24));
+    border-color: var(--accent, #B993D6);
+    color: var(--ink, #f8fafc);
+}
+
+[data-theme="light"] .hwcs-tab.is-active {
+    background: linear-gradient(135deg, rgba(115, 83, 186, 0.16), rgba(140, 166, 219, 0.22));
+    border-color: #7353BA;
+    color: #3b0764;
+}
+
+.hwcs-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.hwcs-drawer-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+    background: var(--surface-card, #151b2b);
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    color: var(--muted, #b0bfd4);
+}
+
+/* Внутренние блоки шпаргалок */
+.hwcs-section {
+    background: var(--surface-card, #151b2b);
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+    border-radius: 14px;
+    padding: 13px 15px;
+}
+
+.hwcs-section h4 {
+    margin: 0 0 8px;
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--accent, #B993D6);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+[data-theme="light"] .hwcs-section h4 {
+    color: #5b3ca1;
+}
+
+.hwcs-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 10px;
+}
+
+.hwcs-mini-card {
+    background: var(--surface, #101522);
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+    border-radius: 12px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hwcs-mini-card strong {
+    font-size: 0.88rem;
+    color: var(--ink, #f8fafc);
+}
+
+.hwcs-mini-card svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+}
+
+.hwcs-formula-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.hwcs-formula-list li {
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(185, 147, 214, 0.06);
+    border-left: 2.5px solid var(--accent, #B993D6);
+}
+
+[data-theme="light"] .hwcs-formula-list li {
+    background: rgba(115, 83, 186, 0.06);
+    border-left-color: #7353BA;
+}
+
+.hwcs-note {
+    font-size: 0.82rem;
+    color: var(--muted, #b0bfd4);
+}
+
+.hwcs-table-wrap {
+    overflow-x: auto;
+}
+
+.hwcs-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 0.86rem;
+}
+
+.hwcs-table th,
+.hwcs-table td {
+    padding: 6px 7px;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+}
+
+.hwcs-table th {
+    background: rgba(185, 147, 214, 0.16);
+    color: var(--ink, #f8fafc);
+    font-weight: 700;
+}
+
+[data-theme="light"] .hwcs-table th {
+    background: rgba(115, 83, 186, 0.12);
+    color: #3b0764;
+}
+
+.hwcs-custom-body {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.65;
+    font-size: 0.94rem;
+}
+
+/* Чипы на странице homework.html и в teacher.html */
+.hw-cheatsheets-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 14px;
+}
+
+.hw-cheatsheets-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted, #b0bfd4);
+    margin-right: 2px;
+}
+
+.hw-cs-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid rgba(185, 147, 214, 0.45);
+    background: linear-gradient(135deg, rgba(185, 147, 214, 0.16), rgba(140, 166, 219, 0.14));
+    color: var(--ink, #f8fafc);
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.hw-cs-btn:hover {
+    transform: translateY(-1px);
+    border-color: #B993D6;
+    background: linear-gradient(135deg, rgba(185, 147, 214, 0.28), rgba(140, 166, 219, 0.22));
+}
+
+[data-theme="light"] .hw-cs-btn {
+    border-color: rgba(115, 83, 186, 0.35);
+    background: linear-gradient(135deg, rgba(115, 83, 186, 0.1), rgba(140, 166, 219, 0.14));
+    color: #3b0764;
+}
+
+[data-theme="light"] .hw-cs-btn:hover {
+    border-color: #7353BA;
+    background: linear-gradient(135deg, rgba(115, 83, 186, 0.18), rgba(140, 166, 219, 0.22));
+}
+
+/* Плавающая кнопка быстрого доступа к шпаргалкам при скролле Д/З */
+.hwcs-fab {
+    position: fixed;
+    left: 20px;
+    bottom: 24px;
+    z-index: 250;
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(185, 147, 214, 0.55);
+    background: linear-gradient(135deg, #B993D6 0%, #8CA6DB 100%);
+    color: #0b0d12;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(115, 83, 186, 0.38);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hwcs-fab.is-visible {
+    display: inline-flex;
+}
+
+.hwcs-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(115, 83, 186, 0.5);
+}
+
+/* Чипы в конструкторе учителя */
+.hwcs-teacher-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 10px;
+    border-radius: 9999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: rgba(185, 147, 214, 0.16);
+    color: #e9d5ff;
+    border: 1px solid rgba(185, 147, 214, 0.42);
+}
+
+[data-theme="light"] .hwcs-teacher-chip {
+    background: rgba(115, 83, 186, 0.12);
+    color: #5b21b6;
+    border-color: rgba(115, 83, 186, 0.34);
+}
+
+.hwcs-teacher-chip button {
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.92rem;
+    line-height: 1;
+    padding: 1px 3px;
+    border-radius: 6px;
+    opacity: 0.85;
+}
+
+.hwcs-teacher-chip button:hover {
+    opacity: 1;
+    background: rgba(185, 147, 214, 0.25);
+}
+
+.hwcs-custom-form {
+    margin-top: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px dashed rgba(185, 147, 214, 0.45);
+    background: rgba(185, 147, 214, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hwcs-quick-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+}
+
+.hwcs-quick-pick {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
+    background: transparent;
+    color: var(--muted-bright, #e2e8f0);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.hwcs-quick-pick:hover {
+    border-color: #B993D6;
+    background: rgba(185, 147, 214, 0.14);
+}
+
+.hwcs-quick-pick.is-selected {
+    border-color: #B993D6;
+    background: rgba(185, 147, 214, 0.22);
+    color: #f3e8ff;
+}
+
+[data-theme="light"] .hwcs-quick-pick.is-selected {
+    border-color: #7353BA;
+    background: rgba(115, 83, 186, 0.14);
+    color: #4c1d95;
+}
+
+@media (max-width: 600px) {
+    .hwcs-drawer {
+        width: 100vw;
+        border-left: none;
+    }
+    .hwcs-drawer-body {
+        padding: 12px 12px 24px;
+    }
+    .hwcs-fab {
+        left: 12px;
+        bottom: 14px;
+        padding: 9px 13px;
+        font-size: 0.8rem;
+    }
+}

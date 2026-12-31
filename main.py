@@ -1765,6 +1765,13 @@ def api_teacher_homeworks():
     hw_type = payload.get('hwType') or payload.get('hw_type') or 'homework'
     pass_threshold = payload.get('passThreshold') if 'passThreshold' in payload else payload.get('pass_threshold')
     conspect_url = payload.get('conspectUrl') if 'conspectUrl' in payload else payload.get('conspect_url', '')
+    cheatsheets = (
+        payload.get('cheatsheets')
+        if 'cheatsheets' in payload
+        else payload.get('cheatsheetsJson')
+        if 'cheatsheetsJson' in payload
+        else payload.get('cheatsheets_json')
+    )
 
     if not class_id or not title:
         return jsonify({'success': False, 'error': 'Укажите класс и название домашней работы.'}), 400
@@ -1788,6 +1795,7 @@ def api_teacher_homeworks():
             hw_type=str(hw_type),
             pass_threshold=pass_threshold,
             conspect_url=str(conspect_url or ''),
+            cheatsheets=cheatsheets,
             enforce_limits=(teacher.get('role') != 'admin')
         )
         return jsonify({'success': True, 'homework': hw})
@@ -1822,6 +1830,13 @@ def api_teacher_homework_detail(homework_id: int):
         hw_type = payload.get('hwType') if 'hwType' in payload else payload.get('hw_type')
         pass_threshold = payload.get('passThreshold') if 'passThreshold' in payload else payload.get('pass_threshold')
         conspect_url = payload.get('conspectUrl') if 'conspectUrl' in payload else payload.get('conspect_url')
+        cheatsheets = (
+            payload.get('cheatsheets')
+            if 'cheatsheets' in payload
+            else payload.get('cheatsheetsJson')
+            if 'cheatsheetsJson' in payload
+            else payload.get('cheatsheets_json')
+        )
         student_id = payload.get('studentId') or payload.get('student_id')
         if student_id:
             try:
@@ -1859,6 +1874,7 @@ def api_teacher_homework_detail(homework_id: int):
                 hw_type=str(hw_type) if hw_type is not None else None,
                 pass_threshold=pass_threshold,
                 conspect_url=str(conspect_url) if conspect_url is not None else None,
+                cheatsheets=cheatsheets,
                 enforce_limits=(teacher.get('role') != 'admin')
             )
             return jsonify({'success': True, 'homework': hw})
