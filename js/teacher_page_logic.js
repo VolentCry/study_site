@@ -6174,29 +6174,111 @@
     // One-click OGE Mock Exam (Пробник ОГЭ) builder
     const btnBuildOgeMath = document.getElementById('btn-build-oge-math');
     const btnBuildOgeInf = document.getElementById('btn-build-oge-inf');
+    const probnikIncludePart1_5 = document.getElementById('probnik-include-part1-5');
+    const probnikPart1_5Theme = document.getElementById('probnik-part1-5-theme');
     const probnikIncludePart2 = document.getElementById('probnik-include-part2');
     const probnikMetaHint = document.getElementById('probnik-meta-hint');
 
-    function updateProbnikMetaHint() {
-        if (!probnikMetaHint) return;
-        const withPart2 = !probnikIncludePart2 || probnikIncludePart2.checked;
-        probnikMetaHint.textContent = withPart2
-            ? 'Математика: 18 зад. (№6–23) · Информатика: 10 зад. (№1–10)'
-            : 'Математика: 14 зад. (Часть 1: №6–19) · Информатика: 10 зад. (№1–10)';
+    function getProbnikMathRangeLabel(withPart1_5, withPart2) {
+        const startNum = withPart1_5 ? 1 : 6;
+        const endNum = withPart2 ? 23 : 19;
+        const total = endNum - startNum + 1;
+        return {
+            startNum,
+            endNum,
+            total,
+            rangeText: withPart2 ? `№${startNum}–${endNum}` : `Часть 1: №${startNum}–${endNum}`
+        };
     }
 
+    function updateProbnikMetaHint() {
+        const withPart1_5 = !probnikIncludePart1_5 || probnikIncludePart1_5.checked;
+        const withPart2 = !probnikIncludePart2 || probnikIncludePart2.checked;
+        if (probnikPart1_5Theme) {
+            probnikPart1_5Theme.disabled = !withPart1_5;
+            probnikPart1_5Theme.style.opacity = withPart1_5 ? '1' : '0.5';
+        }
+        const info = getProbnikMathRangeLabel(withPart1_5, withPart2);
+        if (probnikMetaHint) {
+            probnikMetaHint.textContent = `Математика: ${info.total} зад. (${info.rangeText}) · Информатика: 10 зад. (№1–10)`;
+        }
+        if (btnBuildOgeMath) {
+            btnBuildOgeMath.title = `Собрать вариант ОГЭ по математике из всех доступных заданий (№${info.startNum}–${info.endNum})`;
+        }
+    }
+
+    if (probnikIncludePart1_5) {
+        probnikIncludePart1_5.addEventListener('change', updateProbnikMetaHint);
+    }
     if (probnikIncludePart2) {
         probnikIncludePart2.addEventListener('change', updateProbnikMetaHint);
-        updateProbnikMetaHint();
     }
+    updateProbnikMetaHint();
 
     function buildOgeMockExam(mode) {
         const isMath = mode === 'math';
+        const withPart1_5 = isMath && (!probnikIncludePart1_5 || probnikIncludePart1_5.checked);
         const withPart2 = isMath && (!probnikIncludePart2 || probnikIncludePart2.checked);
+        const selectedTheme1_5 = (probnikPart1_5Theme && probnikPart1_5Theme.value) || 'mixed_all';
 
         if (constructorDraftTasks.length > 0) {
             const ok = confirm(`В черновике уже есть ${constructorDraftTasks.length} зад. Заменить текущий список новым пробником ОГЭ?`);
             if (!ok) return;
+        }
+
+        const existingFPs = new Set();
+        const batchFPs = new Set();
+        const assembled = [];
+        const skipped = [];
+        let part1_5Title = '';
+
+        // Общий сюжет для заданий №1–5 (как в настоящем КИМ ОГЭ)
+        if (isMath && withPart1_5) {
+            if (window.OgeTask1_5Trainer && typeof window.OgeTask1_5Trainer.generateSet === 'function') {
+                try {
+                    const setObj = window.OgeTask1_5Trainer.generateSet(selectedTheme1_5);
+                    if (setObj && Array.isArray(setObj.tasks) && setObj.tasks.length > 0) {
+                        part1_5Title = setObj.title || '';
+                        setObj.tasks.forEach(t => {
+                            const label = `ОГЭ №${t.subNum}`;
+                            const qHtml = typeof window.OgeTask1_5Trainer.wrapStandaloneQuestion === 'function'
+                                ? window.OgeTask1_5Trainer.wrapStandaloneQuestion(setObj, t)
+                                : `${setObj.contextHtml || ''}${setObj.svgHtml || ''}${setObj.tableHtml || ''}${t.questionHtml || ''}`;
+                            const task = {
+                                id: `oge1_5_${setObj.theme}_${t.subNum}_${Math.random().toString(36).slice(2, 7)}`,
+                                theme: setObj.theme,
+                                archived: Boolean(setObj.archived),
+                                themeTitle: setObj.title,
+                                subNum: t.subNum,
+                                category: t.category,
+                                catName: t.catName && t.catName.includes(label)
+                                    ? t.catName
+                                    : `${label} · ${setObj.title}${t.catName ? ' — ' + t.catName : ''}`,
+                                answerType: t.answerType,
+                                questionHtml: qHtml,
+                                rawQuestionHtml: t.questionHtml,
+                                contextHtml: setObj.contextHtml,
+                                svgHtml: setObj.svgHtml,
+                                tableHtml: setObj.tableHtml,
+                                answer: t.answer,
+                                displayAnswer: t.displayAnswer,
+                                solutionSteps: t.solutionSteps,
+                                hint: t.hint,
+                                options: t.options,
+                                correctOptionIndex: t.correctOptionIndex
+                            };
+                            assembled.push(task);
+                        });
+                    } else {
+                        skipped.push('ОГЭ №1–5');
+                    }
+                } catch (err) {
+                    console.error('Failed to generate OGE 1-5 set for probnik', err);
+                    skipped.push('ОГЭ №1–5');
+                }
+            } else {
+                skipped.push('ОГЭ №1–5');
+            }
         }
 
         const specList = isMath
@@ -6235,11 +6317,6 @@
                 { type: 'inf_oge10_all', label: 'Инф. ОГЭ №10' }
             ];
 
-        const existingFPs = new Set();
-        const batchFPs = new Set();
-        const assembled = [];
-        const skipped = [];
-
         specList.forEach(spec => {
             const items = generateUniqueTasksForType(spec.type, 1, existingFPs, batchFPs);
             if (items.length > 0) {
@@ -6262,6 +6339,7 @@
 
         constructorDraftTasks = assembled;
 
+        const mathInfo = getProbnikMathRangeLabel(withPart1_5, withPart2);
         if (hwInputSubject) {
             hwInputSubject.value = isMath ? 'Математика' : 'Информатика';
         }
@@ -6269,16 +6347,20 @@
             const curTitle = hwInputTitle.value.trim();
             if (!curTitle || curTitle.startsWith('Пробник ОГЭ')) {
                 hwInputTitle.value = isMath
-                    ? `Пробник ОГЭ по математике (${withPart2 ? '№6–23' : 'Часть 1: №6–19'})`
+                    ? `Пробник ОГЭ по математике (${mathInfo.rangeText})`
                     : 'Пробник ОГЭ по информатике (№1–10)';
             }
         }
         if (hwInputDesc) {
             const curDesc = hwInputDesc.value.trim();
             if (!curDesc || curDesc.startsWith('Пробный вариант ОГЭ')) {
-                hwInputDesc.value = isMath
-                    ? `Пробный вариант ОГЭ по математике из имеющихся заданий (${withPart2 ? '№6–19 — Часть 1, №20–23 — Часть 2' : '№6–19 — Часть 1'}).`
-                    : 'Пробный вариант ОГЭ по информатике: задания №1–10 (Часть 1).';
+                if (isMath) {
+                    const p15Desc = withPart1_5 ? `№1–5 (${part1_5Title || 'общий сюжет'}), ` : '';
+                    const p2Desc = withPart2 ? ', №20–23 — Часть 2' : '';
+                    hwInputDesc.value = `Пробный вариант ОГЭ по математике: ${p15Desc}№6–19 — Часть 1${p2Desc}.`;
+                } else {
+                    hwInputDesc.value = 'Пробный вариант ОГЭ по информатике: задания №1–10 (Часть 1).';
+                }
             }
         }
 

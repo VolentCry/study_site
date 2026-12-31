@@ -3343,6 +3343,7 @@
     ARCHIVED_THEMES,
     generateSet,
     generateTask,
+    wrapStandaloneQuestion,
     checkAnswer
   };
 }));
