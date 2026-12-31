@@ -90,6 +90,15 @@
       if (!seen.has(f)) { seen.add(f); dist.push(f); }
     }
     const opts = shuffle([ansStr, ...dist.slice(0, 3)]);
+    const autoEquiv = [];
+    const key = ansStr.replace('−', '-');
+    if (key === '1/2') autoEquiv.push('0,5', '0.5');
+    else if (key === '-1/2') autoEquiv.push('−0,5', '-0.5');
+    else if (key === '√3/3') autoEquiv.push('1/√3');
+    else if (key === '-√3/3') autoEquiv.push('−1/√3', '-1/√3');
+    else if (key === '√2/2') autoEquiv.push('1/√2');
+    else if (key === '-√2/2') autoEquiv.push('−1/√2', '-1/√2');
+
     return {
       id: `trig_${category}_${Date.now()}_${randInt(100, 999)}`,
       category,
@@ -102,6 +111,7 @@
         ansStr,
         ansStr.replace('−', '-'),
         ansStr.replace(',', '.'),
+        ...autoEquiv,
         ...(Array.isArray(acceptedAnswers) ? acceptedAnswers.map(String) : [])
       ])),
       options: opts,
