@@ -8,6 +8,7 @@
   <meta name="description" content="Конспект для 10–11 класса: определение и ОДЗ логарифма, основные свойства логарифмов и решение показательных уравнений." />
   <link rel="canonical" href="https://my-neshkola.ru/pages/maths/math_10_11_log_exp_lesson.html" />
   <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css" />
   <link rel="stylesheet" href="../../css/compact_trainer.css" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="НЕШкола" />
@@ -76,20 +77,20 @@
       <h1 class="ct-title">Логарифмы и показательная функция</h1>
       <p class="ct-sub">Определение, ОДЗ, свойства логарифмов и решение показательных уравнений.</p>
     </div>
-    <section class="ct-card" style="line-height:1.7;">
+    <section class="ct-card" style="line-height:1.85;">
       <h2 style="font-size:1.15rem;margin-bottom:8px;">1. Определение и ОДЗ</h2>
-      <p><code>logₐb = c &nbsp;⇔&nbsp; aᶜ = b</code> (показатель степени, в которую нужно возвести <code>a</code>, чтобы получить <code>b</code>).</p>
-      <p style="margin-top:6px;"><strong>ОДЗ:</strong> основание <code>a &gt; 0</code>, <code>a ≠ 1</code>; аргумент <code>b &gt; 0</code>.</p>
+      <p><span class="k-math">\log_a b = c \;\Leftrightarrow\; a^c = b</span> (показатель степени, в которую нужно возвести <span class="k-math">a</span>, чтобы получить <span class="k-math">b</span>).</p>
+      <p style="margin-top:6px;"><strong>ОДЗ:</strong> основание <span class="k-math">a &gt; 0</span>, <span class="k-math">a \neq 1</span>; аргумент <span class="k-math">b &gt; 0</span>.</p>
     </section>
-    <section class="ct-card" style="line-height:1.7;">
+    <section class="ct-card" style="line-height:1.85;">
       <h2 style="font-size:1.15rem;margin-bottom:8px;">2. 6 главных свойств</h2>
       <ul style="padding-left:20px;">
-        <li><code>logₐ1 = 0</code>, &nbsp; <code>logₐa = 1</code></li>
-        <li><code>a^(logₐb) = b</code> (основное логарифмическое тождество)</li>
-        <li><code>logₐ(x·y) = logₐx + logₐy</code></li>
-        <li><code>logₐ(x/y) = logₐx − logₐy</code></li>
-        <li><code>logₐ(xⁿ) = n · logₐx</code></li>
-        <li><code>log_(aᵏ)(b) = (1/k) · logₐb</code></li>
+        <li><span class="k-math">\log_a 1 = 0</span>, &nbsp; <span class="k-math">\log_a a = 1</span></li>
+        <li><span class="k-math">a^{\log_a b} = b</span> (основное логарифмическое тождество)</li>
+        <li><span class="k-math">\log_a(x \cdot y) = \log_a x + \log_a y</span></li>
+        <li><span class="k-math">\log_a\!\left(\dfrac{x}{y}\right) = \log_a x - \log_a y</span></li>
+        <li><span class="k-math">\log_a(x^n) = n \cdot \log_a x</span></li>
+        <li><span class="k-math">\log_{a^k}(b) = \dfrac{1}{k} \cdot \log_a b</span></li>
       </ul>
     </section>
     <section class="ct-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -97,6 +98,15 @@
       <a class="ct-primary" href="../../math_moduls/log_exp_10_11_trainer.html" style="display:inline-flex;align-items:center;text-decoration:none;">Тренажёр логарифмов →</a>
     </section>
   </main>
+  <script src="../../assets/katex/katex.min.js" defer></script>
   <script src="../../js/math_theme_toggle.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (!window.katex) return;
+      document.querySelectorAll('.k-math').forEach(function (el) {
+        try { window.katex.render(el.textContent.trim(), el, { throwOnError: false }); } catch (_) {}
+      });
+    });
+  </script>
 </body>
 </html>

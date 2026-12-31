@@ -8,6 +8,7 @@
   <meta name="description" content="Конспект для 10–11 класса: производная и её геометрический смысл, таблица производных, угловой коэффициент касательной и экстремумы." />
   <link rel="canonical" href="https://my-neshkola.ru/pages/maths/math_10_11_derivative_lesson.html" />
   <link rel="stylesheet" href="../../assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css" />
   <link rel="stylesheet" href="../../css/compact_trainer.css" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="НЕШкола" />
@@ -76,25 +77,34 @@
       <h1 class="ct-title">Производная и геометрический смысл</h1>
       <p class="ct-sub">Таблица производных, угловой коэффициент касательной и алгоритм поиска экстремумов.</p>
     </div>
-    <section class="ct-card" style="line-height:1.7;">
+    <section class="ct-card" style="line-height:1.85;">
       <h2 style="font-size:1.15rem;margin-bottom:8px;">1. Таблица производных</h2>
       <ul style="padding-left:20px;">
-        <li><code>(C)' = 0</code> (константа)</li>
-        <li><code>(x)' = 1</code>, &nbsp; <code>(xⁿ)' = n · xⁿ⁻¹</code></li>
-        <li><code>(sin x)' = cos x</code>, &nbsp; <code>(cos x)' = −sin x</code></li>
-        <li><code>(eˣ)' = eˣ</code>, &nbsp; <code>(ln x)' = 1/x</code></li>
+        <li><span class="k-math">(C)' = 0</span> (константа)</li>
+        <li><span class="k-math">(x)' = 1</span>, &nbsp; <span class="k-math">(x^n)' = n \cdot x^{n-1}</span></li>
+        <li><span class="k-math">(\sin x)' = \cos x</span>, &nbsp; <span class="k-math">(\cos x)' = -\sin x</span></li>
+        <li><span class="k-math">(e^x)' = e^x</span>, &nbsp; <span class="k-math">(\ln x)' = \dfrac{1}{x}</span></li>
       </ul>
     </section>
-    <section class="ct-card" style="line-height:1.7;">
+    <section class="ct-card" style="line-height:1.85;">
       <h2 style="font-size:1.15rem;margin-bottom:8px;">2. Геометрический смысл и экстремумы</h2>
-      <p>Угловой коэффициент касательной к графику <code>y = f(x)</code> в точке <code>x₀</code> равен значению производной: <code>k = tg α = f'(x₀)</code>.</p>
-      <p style="margin-top:6px;">Если <code>f'(x) &gt; 0</code> — функция возрастает; если <code>f'(x) &lt; 0</code> — убывает. В точках максимума и минимума <code>f'(x) = 0</code>.</p>
+      <p>Угловой коэффициент касательной к графику <span class="k-math">y = f(x)</span> в точке <span class="k-math">x_0</span> равен значению производной: <span class="k-math">k = \operatorname{tg}\alpha = f'(x_0)</span>.</p>
+      <p style="margin-top:6px;">Если <span class="k-math">f'(x) &gt; 0</span> — функция возрастает; если <span class="k-math">f'(x) &lt; 0</span> — убывает. В точках максимума и минимума <span class="k-math">f'(x) = 0</span>.</p>
     </section>
     <section class="ct-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
       <div><strong>Отработай вычисление производной!</strong></div>
       <a class="ct-primary" href="../../math_moduls/derivative_10_11_trainer.html" style="display:inline-flex;align-items:center;text-decoration:none;">Тренажёр производной →</a>
     </section>
   </main>
+  <script src="../../assets/katex/katex.min.js" defer></script>
   <script src="../../js/math_theme_toggle.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (!window.katex) return;
+      document.querySelectorAll('.k-math').forEach(function (el) {
+        try { window.katex.render(el.textContent.trim(), el, { throwOnError: false }); } catch (_) {}
+      });
+    });
+  </script>
 </body>
 </html>
