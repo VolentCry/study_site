@@ -394,11 +394,18 @@ def init_db() -> None:
                 conn.execute("ALTER TABLE homeworks ADD COLUMN conspect_url TEXT DEFAULT '';")
             if 'cheatsheets_json' not in hw_cols:
                 conn.execute("ALTER TABLE homeworks ADD COLUMN cheatsheets_json TEXT DEFAULT '[]';")
+            if 'is_archived' not in hw_cols:
+                conn.execute("ALTER TABLE homeworks ADD COLUMN is_archived INTEGER DEFAULT 0;")
+            if 'archived_at' not in hw_cols:
+                conn.execute("ALTER TABLE homeworks ADD COLUMN archived_at TEXT;")
             conn.execute('''
                 CREATE INDEX IF NOT EXISTS idx_homeworks_student ON homeworks(student_id);
             ''')
             conn.execute('''
                 CREATE INDEX IF NOT EXISTS idx_homeworks_deleted ON homeworks(is_deleted);
+            ''')
+            conn.execute('''
+                CREATE INDEX IF NOT EXISTS idx_homeworks_archived ON homeworks(is_archived);
             ''')
             conn.execute('''
                 CREATE INDEX IF NOT EXISTS idx_homeworks_type ON homeworks(hw_type);
@@ -3503,13 +3510,114 @@ def get_homework_by_id(homework_id: int, user_id: Optional[int] = None, role: st
         conn.close()
 
 
-def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
-    """Список всех созданных учителем домашних заданий со статистикой сдачи."""
+def get_teacher_archived_homeworks_count(teacher_id: int) -> int:
+    """Возвращает количество архивных Д/З учителя без загрузки их задач в память."""
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
         cursor.execute(
             """
+            SELECT COUNT(*) AS cnt
+            FROM homeworks
+            WHERE teacher_id = ?
+              AND (is_deleted IS NULL OR is_deleted = 0)
+              AND COALESCE(is_archived, 0) = 1
+            """,
+            (teacher_id,)
+        )
+        row = cursor.fetchone()
+        return int(row['cnt']) if row else 0
+    finally:
+        conn.close()
+
+
+def archive_old_homeworks(days: int = 30, teacher_id: Optional[int] = None) -> int:
+    """Переносит в архив Д/З старше `days` дней, сохраняя все сдачи и оценки для досье учеников."""
+    days = max(1, int(days or 30))
+    now_dt = datetime.now(timezone.utc)
+    now_iso = now_dt.isoformat()
+    cutoff_iso = (now_dt - timedelta(days=days)).isoformat()
+    conn = get_db_connection()
+    try:
+        with conn:
+            cursor = conn.cursor()
+            if teacher_id:
+                cursor.execute(
+                    """
+                    UPDATE homeworks
+                    SET is_archived = 1, archived_at = ?
+                    WHERE teacher_id = ?
+                      AND (is_deleted IS NULL OR is_deleted = 0)
+                      AND COALESCE(is_archived, 0) = 0
+                      AND created_at IS NOT NULL
+                      AND created_at < ?
+                    """,
+                    (now_iso, teacher_id, cutoff_iso)
+                )
+            else:
+                cursor.execute(
+                    """
+                    UPDATE homeworks
+                    SET is_archived = 1, archived_at = ?
+                    WHERE (is_deleted IS NULL OR is_deleted = 0)
+                      AND COALESCE(is_archived, 0) = 0
+                      AND created_at IS NOT NULL
+                      AND created_at < ?
+                    """,
+                    (now_iso, cutoff_iso)
+                )
+            return cursor.rowcount
+    finally:
+        conn.close()
+
+
+def set_homework_archived(homework_id: int, archived: bool = True, teacher_id: Optional[int] = None) -> bool:
+    """Вручную отправляет Д/З в архив или восстанавливает его обратно в активный список."""
+    now_iso = now_utc_iso() if archived else None
+    val = 1 if archived else 0
+    conn = get_db_connection()
+    try:
+        with conn:
+            cursor = conn.cursor()
+            if teacher_id:
+                cursor.execute(
+                    """
+                    UPDATE homeworks
+                    SET is_archived = ?, archived_at = ?
+                    WHERE id = ? AND teacher_id = ? AND (is_deleted IS NULL OR is_deleted = 0)
+                    """,
+                    (val, now_iso, homework_id, teacher_id)
+                )
+            else:
+                cursor.execute(
+                    """
+                    UPDATE homeworks
+                    SET is_archived = ?, archived_at = ?
+                    WHERE id = ? AND (is_deleted IS NULL OR is_deleted = 0)
+                    """,
+                    (val, now_iso, homework_id)
+                )
+            return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
+def get_teacher_homeworks(
+    teacher_id: int,
+    include_archived: bool = False,
+    only_archived: bool = False
+) -> List[Dict[str, Any]]:
+    """Список созданных учителем домашних заданий со статистикой сдачи (по умолчанию без архива)."""
+    conn = get_db_connection()
+    try:
+        archive_clause = ""
+        if only_archived:
+            archive_clause = " AND COALESCE(h.is_archived, 0) = 1"
+        elif not include_archived:
+            archive_clause = " AND COALESCE(h.is_archived, 0) = 0"
+        cursor = conn.cursor()
+        cursor.execute(
+            f"""
             SELECT h.*, c.name as class_name,
                    su.display_name as student_name, su.username as student_username,
                    CASE WHEN h.student_id IS NOT NULL THEN 1 ELSE (SELECT COUNT(*) FROM class_members cm WHERE cm.class_id = h.class_id) END as total_students,
@@ -3518,7 +3626,7 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
             FROM homeworks h
             JOIN classes c ON h.class_id = c.id
             LEFT JOIN users su ON h.student_id = su.id
-            WHERE h.teacher_id = ? AND (h.is_deleted IS NULL OR h.is_deleted = 0)
+            WHERE h.teacher_id = ? AND (h.is_deleted IS NULL OR h.is_deleted = 0){archive_clause}
             ORDER BY h.created_at DESC
             """,
             (teacher_id,)
@@ -3532,6 +3640,8 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
             if r_hw_type == 'checkpoint' and r_threshold is None:
                 r_threshold = DEFAULT_CHECKPOINT_PASS_THRESHOLD
             r_cheatsheets = _normalize_cheatsheets(r['cheatsheets_json'] if 'cheatsheets_json' in r.keys() else '[]')
+            r_is_archived = bool(r['is_archived']) if 'is_archived' in r.keys() and r['is_archived'] else False
+            r_archived_at = r['archived_at'] if 'archived_at' in r.keys() else None
             res.append({
                 'id': r['id'],
                 'classId': r['class_id'],
@@ -3553,6 +3663,10 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
                 'deadline_at': r['deadline_at'],
                 'createdAt': r['created_at'],
                 'created_at': r['created_at'],
+                'isArchived': r_is_archived,
+                'is_archived': 1 if r_is_archived else 0,
+                'archivedAt': r_archived_at,
+                'archived_at': r_archived_at,
                 'tasks': tasks,
                 'tasksCount': len(tasks),
                 'mandatoryCount': mandatory_count,
@@ -3566,13 +3680,14 @@ def get_teacher_homeworks(teacher_id: int) -> List[Dict[str, Any]]:
         conn.close()
 
 
-def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
-    """Список всех домашних заданий для классов, в которых состоит ученик."""
+def get_student_homeworks(student_id: int, include_archived: bool = False) -> List[Dict[str, Any]]:
+    """Список домашних заданий для классов, в которых состоит ученик (по умолчанию без архива)."""
     conn = get_db_connection()
     try:
+        archive_clause = "" if include_archived else " AND COALESCE(h.is_archived, 0) = 0"
         cursor = conn.cursor()
         cursor.execute(
-            """
+            f"""
             SELECT h.id, h.title, h.description, h.subject, h.deadline_at, h.created_at,
                    COALESCE(h.hw_type, 'homework') as hw_type, h.pass_threshold, h.cheatsheets_json,
                    c.id as class_id, c.name as class_name, u.display_name as teacher_name,
@@ -3584,7 +3699,7 @@ def get_student_homeworks(student_id: int) -> List[Dict[str, Any]]:
             JOIN class_members cm ON c.id = cm.class_id
             JOIN users u ON h.teacher_id = u.id
             LEFT JOIN homework_submissions hs ON h.id = hs.homework_id AND hs.student_id = ?
-            WHERE cm.student_id = ? AND (h.student_id IS NULL OR h.student_id = ?) AND (h.is_deleted IS NULL OR h.is_deleted = 0)
+            WHERE cm.student_id = ? AND (h.student_id IS NULL OR h.student_id = ?) AND (h.is_deleted IS NULL OR h.is_deleted = 0){archive_clause}
             ORDER BY (h.deadline_at IS NULL), h.deadline_at ASC, h.created_at DESC
             """,
             (student_id, student_id, student_id)

@@ -85,8 +85,12 @@ def _is_rate_limited(bucket_name: str, key: str, limit: int, window_sec: int) ->
             bucket.pop(k, None)
     return False
 
-# Инициализируем SQLite таблицы при старте
+# Инициализируем SQLite таблицы при старте и архивируем старые Д/З (> 30 дней)
 db.init_db()
+try:
+    db.archive_old_homeworks(days=30)
+except Exception:
+    pass
 
 PUBLIC_STATIC_DIRS = {'assets', 'css', 'js', 'pages', 'tasks', 'inf_moduls', 'math_moduls'}
 PUBLIC_ROOT_FILES = {'robots.txt', 'sitemap.xml', 'llms.txt'}
@@ -1744,8 +1748,15 @@ def api_teacher_homeworks():
         return err
 
     if request.method == 'GET':
-        hw_list = db.get_teacher_homeworks(teacher['id'])
-        return jsonify({'success': True, 'homeworks': hw_list})
+        only_archived = request.args.get('archived') in ('1', 'true', 'yes')
+        include_archived = request.args.get('include_archived') in ('1', 'true', 'yes')
+        hw_list = db.get_teacher_homeworks(
+            teacher['id'],
+            include_archived=include_archived,
+            only_archived=only_archived
+        )
+        archived_count = db.get_teacher_archived_homeworks_count(teacher['id'])
+        return jsonify({'success': True, 'homeworks': hw_list, 'archivedCount': archived_count})
 
     payload = request.get_json(silent=True) or {}
     class_id = payload.get('classId') or payload.get('class_id')
@@ -1889,6 +1900,38 @@ def api_teacher_homework_detail(homework_id: int):
     if not hw or (teacher.get('role') != 'admin' and hw.get('teacherId') != teacher['id']):
         return jsonify({'success': False, 'error': 'Домашнее задание не найдено.'}), 404
     return jsonify({'success': True, 'homework': hw})
+
+
+@app.route('/api/teacher/homeworks/archive-old', methods=['POST'])
+def api_teacher_archive_old_homeworks():
+    """Архивирует Д/З старше N дней (по умолчанию 30), сохраняя оценки и сдачи."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+    payload = request.get_json(silent=True) or {}
+    try:
+        days = int(payload.get('days', 30))
+    except (ValueError, TypeError):
+        days = 30
+    days = max(1, min(days, 3650))
+    tid = None if teacher.get('role') == 'admin' else teacher['id']
+    archived_now = db.archive_old_homeworks(days=days, teacher_id=tid)
+    archived_count = db.get_teacher_archived_homeworks_count(teacher['id'])
+    return jsonify({'success': True, 'archived': archived_now, 'archivedCount': archived_count})
+
+
+@app.route('/api/teacher/homeworks/<int:homework_id>/archive', methods=['POST'])
+def api_teacher_toggle_homework_archive(homework_id: int):
+    """Переносит конкретное Д/З в архив или восстанавливает его обратно."""
+    teacher, err = check_teacher_auth()
+    if err:
+        return err
+    payload = request.get_json(silent=True) or {}
+    archived = bool(payload.get('archived', True))
+    tid = None if teacher.get('role') == 'admin' else teacher['id']
+    ok = db.set_homework_archived(homework_id, archived=archived, teacher_id=tid)
+    archived_count = db.get_teacher_archived_homeworks_count(teacher['id'])
+    return jsonify({'success': ok, 'archived': archived, 'archivedCount': archived_count})
 
 
 @app.route('/api/teacher/homeworks/<int:homework_id>/submissions', methods=['GET'])

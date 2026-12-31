@@ -6859,6 +6859,7 @@
     let currentReviewSubmission = null;
 
     let gradingHomeworksCache = [];
+    let gradingArchivedCount = 0;
     let activeGradingFilter = 'all';
     let gradingSearchQuery = '';
 
@@ -6905,11 +6906,44 @@
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.grading-filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                activeGradingFilter = btn.getAttribute('data-filter') || 'all';
+                const nextFilter = btn.getAttribute('data-filter') || 'all';
+                const prevFilter = activeGradingFilter;
+                activeGradingFilter = nextFilter;
                 gradingCurrentPage = 1;
-                renderGradingGrid();
+                if (nextFilter === 'archived' || prevFilter === 'archived') {
+                    loadGrading();
+                } else {
+                    renderGradingGrid();
+                }
             });
         });
+
+        const archiveOldBtn = document.getElementById('btn-archive-old-hw');
+        if (archiveOldBtn) {
+            archiveOldBtn.addEventListener('click', async () => {
+                if (!confirm('Перенести в архив все домашние задания, выданные более 30 дней назад? Все оценки и сданные работы останутся в досье учеников.')) return;
+                archiveOldBtn.disabled = true;
+                try {
+                    const res = await fetch('/api/teacher/homeworks/archive-old', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ days: 30 })
+                    });
+                    const data = await res.json();
+                    if (data && data.success) {
+                        gradingArchivedCount = data.archivedCount || 0;
+                        showToast(data.archived > 0 ? `Перенесено в архив: ${data.archived}` : 'Заданий старше 30 дней не найдено');
+                        loadGrading();
+                    } else {
+                        alert((data && data.error) || 'Не удалось архивировать задания');
+                    }
+                } catch (e) {
+                    alert('Ошибка сети');
+                } finally {
+                    archiveOldBtn.disabled = false;
+                }
+            });
+        }
 
         const searchInput = document.getElementById('grading-search-input');
         if (searchInput) {
@@ -6994,14 +7028,17 @@
         const cntChk = document.getElementById('count-grading-checked');
         const cntPend = document.getElementById('count-grading-pending');
         const cntCp = document.getElementById('count-grading-checkpoints');
+        const cntArch = document.getElementById('count-grading-archived');
 
-        if (cntAll) cntAll.textContent = total;
-        if (cntUnrev) cntUnrev.textContent = unreviewed;
-        if (cntChk) cntChk.textContent = checked;
-        if (cntPend) cntPend.textContent = pending;
-        if (cntCp) cntCp.textContent = checkpoints;
-
-        updateGradingTabBadge(gradingHomeworksCache);
+        if (activeGradingFilter !== 'archived') {
+            if (cntAll) cntAll.textContent = total;
+            if (cntUnrev) cntUnrev.textContent = unreviewed;
+            if (cntChk) cntChk.textContent = checked;
+            if (cntPend) cntPend.textContent = pending;
+            if (cntCp) cntCp.textContent = checkpoints;
+            updateGradingTabBadge(gradingHomeworksCache);
+        }
+        if (cntArch) cntArch.textContent = gradingArchivedCount;
     }
 
     function renderGradingGrid() {
@@ -7009,6 +7046,16 @@
 
         if (gradingHomeworksCache.length === 0) {
             renderPaginationBar('grading-pagination-bar', 0, 1, GRADING_PAGE_SIZE, () => {});
+            if (activeGradingFilter === 'archived') {
+                gradingHwGrid.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:3.5rem 1rem; background:var(--surface-card); border:1px solid var(--line); border-radius:var(--r); color:var(--muted);">
+                        <div style="font-size:2.4rem; margin-bottom:0.75rem;">📦</div>
+                        <div style="font-weight:700; font-size:1.1rem; color:var(--ink); margin-bottom:0.4rem;">Архив пуст</div>
+                        <div style="font-size:0.9rem;">Домашние задания, выданные более 30 дней назад, автоматически попадают сюда — оценки учеников при этом сохраняются.</div>
+                    </div>
+                `;
+                return;
+            }
             gradingHwGrid.innerHTML = `
                 <div style="grid-column:1/-1; text-align:center; padding:3.5rem 1rem; background:var(--surface-card); border:1px solid var(--line); border-radius:var(--r); color:var(--muted);">
                     <div style="font-size:2.5rem; margin-bottom:0.75rem;">📝</div>
@@ -7217,9 +7264,14 @@
                                 👀 Смотреть
                             </a>
                         </div>
-                        <button type="button" class="btn btn-danger-outline btn-sm btn-delete-hw" data-hw-id="${h.id}" title="Удалить Д/З">
-                            🗑️
-                        </button>
+                        <div style="display:flex; gap:0.4rem; align-items:center;">
+                            <button type="button" class="btn btn-secondary btn-sm btn-toggle-archive-hw" data-hw-id="${h.id}" data-archived="${activeGradingFilter === 'archived' ? '1' : '0'}" title="${activeGradingFilter === 'archived' ? 'Восстановить из архива' : 'Отправить в архив'}">
+                                ${activeGradingFilter === 'archived' ? '↩ Восстановить' : '📦'}
+                            </button>
+                            <button type="button" class="btn btn-danger-outline btn-sm btn-delete-hw" data-hw-id="${h.id}" title="Удалить Д/З">
+                                🗑️
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -7249,6 +7301,29 @@
             });
         });
 
+        // Archive / restore HW buttons
+        gradingHwGrid.querySelectorAll('.btn-toggle-archive-hw').forEach(b => {
+            b.addEventListener('click', async () => {
+                const hwId = b.getAttribute('data-hw-id');
+                const currentlyArchived = b.getAttribute('data-archived') === '1';
+                try {
+                    const res = await fetch(`/api/teacher/homeworks/${hwId}/archive`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ archived: !currentlyArchived })
+                    });
+                    const data = await res.json();
+                    if (data && data.success) {
+                        gradingArchivedCount = data.archivedCount || 0;
+                        showToast(currentlyArchived ? 'Задание восстановлено из архива' : 'Задание перенесено в архив');
+                        loadGrading();
+                    } else {
+                        alert((data && data.error) || 'Ошибка при обновлении архива');
+                    }
+                } catch (e) { alert('Ошибка сети'); }
+            });
+        });
+
         // Delete HW buttons
         gradingHwGrid.querySelectorAll('.btn-delete-hw').forEach(b => {
             b.addEventListener('click', async () => {
@@ -7274,7 +7349,10 @@
         gradingHwGrid.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--muted); grid-column:1/-1;">Загрузка домашних заданий...</div>';
 
         try {
-            const res = await fetch('/api/teacher/homeworks', { cache: 'no-store' });
+            const url = activeGradingFilter === 'archived'
+                ? '/api/teacher/homeworks?archived=1'
+                : '/api/teacher/homeworks';
+            const res = await fetch(url, { cache: 'no-store' });
             const data = await res.json();
             if (!data.success) {
                 gradingHwGrid.innerHTML = `<div style="text-align:center; color:var(--danger); grid-column:1/-1;">${data.error || 'Ошибка загрузки заданий'}</div>`;
@@ -7282,6 +7360,9 @@
             }
 
             gradingHomeworksCache = data.homeworks || [];
+            if (typeof data.archivedCount === 'number') {
+                gradingArchivedCount = data.archivedCount;
+            }
             updateGradingCounters();
             renderGradingGrid();
         } catch(err) {
