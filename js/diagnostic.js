@@ -263,9 +263,9 @@
 
     physics: {
       id: 'physics',
-      badge: '7–9 класс',
-      title: 'Физика',
-      shortTitle: 'Физика (7–9 класс)',
+      badge: '7–8 класс',
+      title: 'Физика 7–8 класс',
+      shortTitle: 'Физика (7–8 класс)',
       meta: '6 базовых задач: движение, плотность, давление, мощность, теплота и закон Ома.',
       questions: [
         {
@@ -390,9 +390,10 @@
     });
   }
 
+  const TRACK_ORDER = ['math_oge', 'inf_oge', 'phys_oge', 'math_base', 'physics'];
   function renderTrackCards() {
     trackGrid.innerHTML = '';
-    Object.values(TRACKS).forEach((track) => {
+    TRACK_ORDER.map(id => TRACKS[id]).filter(Boolean).forEach((track) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'diag-track-card' + (track.id === activeTrackId ? ' is-selected' : '');
