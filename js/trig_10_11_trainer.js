@@ -257,7 +257,7 @@
       distractors: [ansSign ? tr.bStr : `−${tr.bStr}`, tr.aStr, `−${tr.aStr}`],
       hint: 'Используйте sin²α + cos²α = 1 и обязательно проверьте знак искомой функции в заданной четверти!',
       solutionSteps: [
-        `Из основного тождества: ${findFn} = ±√(1 − (${givenVal})²) = ±√(1 − ${(tr.a / tr.c) ** 2}) = ±${tr.bStr}.`,
+        `Из основного тождества: ${findFn} = ±√(1 − (${givenVal})²) = ±√(1 − ${((tr.a / tr.c) ** 2).toFixed(2).replace('.', ',')}) = ±${tr.bStr}.`,
         `По условию ${interval} (${isQ2 ? 'II четверть' : 'I четверть'}), поэтому знак ${findFn}: ${ansSign ? '«−»' : '«+»'}.`,
         `Ответ: ${ansVal}.`
       ]
