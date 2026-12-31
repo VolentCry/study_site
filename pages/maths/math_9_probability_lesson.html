@@ -146,6 +146,96 @@
 }
   </script>
   <link rel="stylesheet" href="../../css/math_lesson_observatory.css?v=3" />
+  <style>
+    .tree-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .tree-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tree-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tree-svg-wrap {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    html[data-theme="dark"] .tree-svg-wrap {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .tree-svg-wrap svg {
+      width: 100%;
+      min-width: 560px;
+      max-width: 820px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .tree-leaf-group {
+      cursor: pointer;
+    }
+    .tree-summary {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--paper-card);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tree-summary-main {
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .tree-summary-prob {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--green-light);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.95rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .tree-outcomes-list {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .tree-chip {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--green-light);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+  </style>
 </head>
 <body>
   <nav class="site-nav">
@@ -194,6 +284,41 @@
       <div class="concept-head"><div><span class="concept-num">Концепция 02</span><h2>Лайфхак: противоположное событие $P(\text{не } A) = 1 - P(A)$</h2></div></div>
       <div class="intuition-box">
         Если вероятность того, что батарейка окажется бракованной, равна $0{,}04$, то вероятность купить исправную: $1 - 0{,}04 = 0{,}96$. То же самое с «хотя бы один раз выпадет орёл» из $2$ бросков: проще посчитать, когда орёл НЕ выпадет ни разу (решка + решка = $\frac{1}{4} = 0{,}25$), и вычесть из единицы: $1 - 0{,}25 = 0{,}75$!
+      </div>
+    </section>
+
+    <section class="concept-card" id="sec-tree">
+      <div class="concept-head">
+        <div>
+          <span class="concept-num">Концепция 03</span>
+          <h2>Бинарные деревья: задачи на подброс монетки</h2>
+        </div>
+      </div>
+      <div class="intuition-box">
+        На каждом броске монеты ровно $2$ равновозможных исхода: <strong>орёл (О)</strong> и <strong>решка (Р)</strong>, каждый с вероятностью $0{,}5$. Вдоль одной ветки вероятности <strong>перемножаются</strong>, а подходящие ветки — <strong>складываются</strong>. Нажмите на нужное событие или кликните по любому исходу справа, чтобы подсветить путь.
+      </div>
+      <div class="lab-box">
+        <div class="tree-toolbar">
+          <div class="tree-tabs" role="tablist" aria-label="Число бросков монетки">
+            <button type="button" class="mode-btn active" data-tree-n="2" aria-selected="true">2 броска (4 исхода)</button>
+            <button type="button" class="mode-btn" data-tree-n="3" aria-selected="false">3 броска (8 исходов)</button>
+          </div>
+          <span style="font-size:0.84rem;color:var(--muted);">Клик по исходу справа показывает его путь</span>
+        </div>
+
+        <div class="tree-filters" id="tree-filters" aria-label="Выбор события"></div>
+
+        <div class="tree-svg-wrap">
+          <svg id="coin-tree-svg" viewBox="0 0 760 360" aria-label="Бинарное дерево исходов подброса монетки"></svg>
+        </div>
+
+        <div class="tree-summary" id="tree-summary">
+          <div>
+            <div class="tree-summary-main" id="tree-summary-main"></div>
+            <div class="tree-outcomes-list" id="tree-outcomes-list"></div>
+          </div>
+          <div class="tree-summary-prob" id="tree-summary-prob"></div>
+        </div>
       </div>
     </section>
 
@@ -282,6 +407,226 @@
 
       renderAllInlineTex(document.body);
       updateRolls();
+
+      // Интерактивные бинарные деревья (2 и 3 броска монетки)
+      var TREE_EVENTS = {
+        2: [
+          { id: 'all', label: 'Все исходы', desc: 'Все 4 равновозможных исхода двух бросков. Сумма вероятностей всегда равна 1.', fn: function () { return true; } },
+          { id: 'oo', label: 'Два орла (ОО)', desc: 'Подходит только верхняя ветка: 0,5 · 0,5 = 0,25.', fn: function (s) { return s === 'ОО'; } },
+          { id: 'atleast1o', label: 'Хотя бы 1 орёл', desc: 'Подходят 3 ветки из 4 (проще через противоположное: 1 − P(РР) = 1 − 0,25 = 0,75).', fn: function (s) { return s.indexOf('О') !== -1; } },
+          { id: 'oneeach', label: '1 орёл и 1 решка', desc: 'Порядок не важен: подходят ОР и РО — всего 2 из 4.', fn: function (s) { return s === 'ОР' || s === 'РО'; } },
+          { id: 'same', label: 'Одинаковые стороны', desc: 'Подходят ОО и РР — всего 2 из 4.', fn: function (s) { return s === 'ОО' || s === 'РР'; } }
+        ],
+        3: [
+          { id: 'all', label: 'Все исходы', desc: 'Все 8 равновозможных исходов трёх бросков. Вероятность каждой ветки: 0,5³ = 0,125.', fn: function () { return true; } },
+          { id: 'ooo', label: 'Три орла (ООО)', desc: 'Подходит только одна ветка: 0,5 · 0,5 · 0,5 = 0,125.', fn: function (s) { return s === 'ООО'; } },
+          { id: 'atleast1o', label: 'Хотя бы 1 орёл', desc: 'Подходят 7 веток из 8 (проще через противоположное: 1 − P(РРР) = 1 − 0,125 = 0,875).', fn: function (s) { return s.indexOf('О') !== -1; } },
+          { id: 'exactly2o', label: 'Ровно 2 орла', desc: 'Подходят ООР, ОРО, РОО — ровно 3 ветки из 8.', fn: function (s) { return (s.match(/О/g) || []).length === 2; } },
+          { id: 'alt', label: 'Чередование (ОРО, РОР)', desc: 'Ни разу не выпали две одинаковые стороны подряд: подходят ОРО и РОР.', fn: function (s) { return s === 'ОРО' || s === 'РОР'; } },
+          { id: 'pair', label: 'Два одинаковых подряд', desc: 'Противоположное к чередованию: 1 − 0,25 = 0,75 (6 веток из 8).', fn: function (s) { return s !== 'ОРО' && s !== 'РОР'; } }
+        ]
+      };
+
+      var treeSvg = document.getElementById('coin-tree-svg');
+      var treeFilters = document.getElementById('tree-filters');
+      var treeMain = document.getElementById('tree-summary-main');
+      var treeList = document.getElementById('tree-outcomes-list');
+      var treeProb = document.getElementById('tree-summary-prob');
+      var treeTabs = document.querySelectorAll('[data-tree-n]');
+
+      var treeN = 2;
+      var activeEventId = 'atleast1o';
+      var focusedPath = null;
+
+      function formatRu(num) {
+        return String(Number(num.toFixed(3))).replace('.', ',');
+      }
+
+      function renderTreeFilters() {
+        treeFilters.innerHTML = '';
+        TREE_EVENTS[treeN].forEach(function (ev) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ctrl-btn' + (!focusedPath && ev.id === activeEventId ? ' active' : '');
+          b.textContent = ev.label;
+          b.addEventListener('click', function () {
+            focusedPath = null;
+            activeEventId = ev.id;
+            renderTreeFilters();
+            renderCoinTree();
+          });
+          treeFilters.appendChild(b);
+        });
+      }
+
+      function renderCoinTree() {
+        var n = treeN;
+        var total = Math.pow(2, n);
+        var W = 760;
+        var H = n === 2 ? 270 : 390;
+        treeSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+        var startX = 64;
+        var leafX = n === 2 ? 530 : 570;
+        var stepX = (leafX - startX) / n;
+        var topPad = 48;
+        var botPad = 24;
+        var usableH = H - topPad - botPad;
+
+        var evObj = TREE_EVENTS[n].find(function (e) { return e.id === activeEventId; }) || TREE_EVENTS[n][0];
+        function isPathSelected(path) {
+          if (focusedPath) return path === focusedPath;
+          return evObj.fn(path);
+        }
+
+        // Вычисляем все листья и их координаты
+        var leaves = [];
+        for (var i = 0; i < total; i++) {
+          var seq = '';
+          for (var bit = n - 1; bit >= 0; bit--) {
+            seq += ((i >> bit) & 1) ? 'Р' : 'О';
+          }
+          var y = topPad + (usableH * (i + 0.5)) / total;
+          leaves.push({ seq: seq, y: y, ok: isPathSelected(seq) });
+        }
+
+        // Для каждого узла (префикса) вычисляем y как среднее его потомков и признак подсветки
+        var nodes = {};
+        nodes[''] = { x: startX, y: topPad + usableH / 2, ok: leaves.some(function (l) { return l.ok; }) };
+        for (var depth = 1; depth <= n; depth++) {
+          for (var k = 0; k < Math.pow(2, depth); k++) {
+            var pref = '';
+            for (var b = depth - 1; b >= 0; b--) {
+              pref += ((k >> b) & 1) ? 'Р' : 'О';
+            }
+            var desc = leaves.filter(function (l) { return l.seq.indexOf(pref) === 0; });
+            var avgY = desc.reduce(function (sum, l) { return sum + l.y; }, 0) / desc.length;
+            nodes[pref] = {
+              x: startX + depth * stepX,
+              y: avgY,
+              ok: desc.some(function (l) { return l.ok; })
+            };
+          }
+        }
+
+        var parts = [];
+        // Подписи уровней сверху
+        parts.push('<text x="' + startX + '" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">Старт</text>');
+        for (var lvl = 1; lvl <= n; lvl++) {
+          var lx = startX + lvl * stepX;
+          parts.push('<text x="' + lx + '" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">' + lvl + '-й бросок</text>');
+        }
+        parts.push('<text x="' + (leafX + 94) + '" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">Исход · P</text>');
+
+        // Ветви (сначала невыбранные, потом выбранные поверх)
+        var edges = [];
+        Object.keys(nodes).forEach(function (pref) {
+          if (pref.length >= n) return;
+          var pNode = nodes[pref];
+          ['О', 'Р'].forEach(function (ch) {
+            var childPref = pref + ch;
+            var cNode = nodes[childPref];
+            edges.push({ p: pNode, c: cNode, ch: ch, ok: cNode.ok, depth: childPref.length });
+          });
+        });
+        edges.sort(function (a, b) { return (a.ok ? 1 : 0) - (b.ok ? 1 : 0); });
+
+        edges.forEach(function (e) {
+          var stroke = e.ok ? (e.ch === 'О' ? '#059669' : '#b7464e') : '#cbd5e1';
+          var sw = e.ok ? 2.6 : 1.5;
+          var op = e.ok ? 1 : 0.72;
+          parts.push('<line x1="' + e.p.x + '" y1="' + e.p.y.toFixed(1) + '" x2="' + e.c.x + '" y2="' + e.c.y.toFixed(1) + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round" opacity="' + op + '"/>');
+
+          var mx = (e.p.x + e.c.x) / 2;
+          var my = (e.p.y + e.c.y) / 2 + (e.ch === 'О' ? -7 : 13);
+          if (n === 3 && e.depth === 3) {
+            my = (e.p.y + e.c.y) / 2 + (e.ch === 'О' ? -4 : 11);
+          }
+          var lblColor = e.ok ? (e.ch === 'О' ? '#047857' : '#9f1239') : '#94a3b8';
+          parts.push('<text x="' + mx.toFixed(1) + '" y="' + my.toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + lblColor + '">0,5</text>');
+        });
+
+        // Узлы
+        Object.keys(nodes).forEach(function (pref) {
+          var nd = nodes[pref];
+          if (pref === '') {
+            parts.push('<circle cx="' + nd.x + '" cy="' + nd.y.toFixed(1) + '" r="8" fill="#263f61"/>');
+            return;
+          }
+          var last = pref[pref.length - 1];
+          var r = n === 3 && pref.length === 3 ? 12.5 : 14;
+          var fill = nd.ok ? (last === 'О' ? '#ecfdf5' : '#fef2f2') : '#f8fafc';
+          var st = nd.ok ? (last === 'О' ? '#059669' : '#b7464e') : '#cbd5e1';
+          var tc = nd.ok ? (last === 'О' ? '#065f46' : '#9f1239') : '#94a3b8';
+          parts.push('<circle cx="' + nd.x + '" cy="' + nd.y.toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="' + st + '" stroke-width="2"/>');
+          parts.push('<text x="' + nd.x + '" y="' + (nd.y + 4).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="' + tc + '">' + last + '</text>');
+        });
+
+        // Кликабельные бейджи исходов справа
+        var pillX = leafX + 26;
+        var pillW = 136;
+        var pillH = n === 2 ? 32 : 28;
+        var branchProb = 1 / total;
+        var probText = '1/' + total + ' = ' + formatRu(branchProb);
+
+        leaves.forEach(function (l) {
+          var py = l.y - pillH / 2;
+          var fill = l.ok ? '#ecfdf5' : '#f8fafc';
+          var st = l.ok ? '#059669' : '#e2e8f0';
+          var tc = l.ok ? '#065f46' : '#94a3b8';
+          parts.push('<g class="tree-leaf-group" data-leaf="' + l.seq + '">');
+          parts.push('<line x1="' + (leafX + 14) + '" y1="' + l.y.toFixed(1) + '" x2="' + (pillX - 4) + '" y2="' + l.y.toFixed(1) + '" stroke="' + st + '" stroke-width="1.3" stroke-dasharray="3,2"/>');
+          parts.push('<rect x="' + pillX + '" y="' + py.toFixed(1) + '" width="' + pillW + '" height="' + pillH + '" rx="' + (pillH / 2) + '" fill="' + fill + '" stroke="' + st + '" stroke-width="' + (l.ok ? 1.8 : 1.2) + '"/>');
+          parts.push('<text x="' + (pillX + 16) + '" y="' + (l.y + 4).toFixed(1) + '" font-size="11.5" font-weight="800" font-family="JetBrains Mono, monospace" fill="' + tc + '">' + l.seq + '</text>');
+          parts.push('<text x="' + (pillX + pillW - 12) + '" y="' + (l.y + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace" fill="' + tc + '">' + probText + '</text>');
+          parts.push('</g>');
+        });
+
+        treeSvg.innerHTML = parts.join('');
+        treeSvg.querySelectorAll('[data-leaf]').forEach(function (g) {
+          g.addEventListener('click', function () {
+            var seq = g.getAttribute('data-leaf');
+            focusedPath = (focusedPath === seq) ? null : seq;
+            renderTreeFilters();
+            renderCoinTree();
+          });
+        });
+
+        // Сводка под деревом
+        var matched = leaves.filter(function (l) { return l.ok; });
+        var m = matched.length;
+        var pVal = m / total;
+        if (focusedPath) {
+          var stepsMult = Array(n).fill('0,5').join(' · ');
+          treeMain.innerHTML = '<strong>Выбран исход «' + focusedPath + '»:</strong> вдоль ветки вероятности перемножаются: ' + stepsMult + ' = <strong>' + formatRu(branchProb) + '</strong>.';
+        } else {
+          treeMain.innerHTML = '<strong>' + evObj.label + ':</strong> ' + evObj.desc;
+        }
+        treeProb.textContent = 'P = ' + m + '/' + total + ' = ' + formatRu(pVal);
+        treeList.innerHTML = '<span>Подходят (' + m + '):</span>' + matched.map(function (l) {
+          return '<span class="tree-chip">' + l.seq + '</span>';
+        }).join('');
+      }
+
+      treeTabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var nextN = parseInt(btn.getAttribute('data-tree-n'), 10);
+          if (nextN === treeN) return;
+          treeN = nextN;
+          focusedPath = null;
+          activeEventId = 'atleast1o';
+          treeTabs.forEach(function (b) {
+            var act = parseInt(b.getAttribute('data-tree-n'), 10) === treeN;
+            b.classList.toggle('active', act);
+            b.setAttribute('aria-selected', act ? 'true' : 'false');
+          });
+          renderTreeFilters();
+          renderCoinTree();
+        });
+      });
+
+      renderTreeFilters();
+      renderCoinTree();
     })();
   </script>
   <script src="../../js/math_theme_toggle.js" defer></script>
