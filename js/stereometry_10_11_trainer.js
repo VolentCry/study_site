@@ -193,8 +193,12 @@
       rawDistractors: [isSurface ? a * a * a : 6 * a * a, 4 * a * a, a * a],
       hint: isSurface ? 'У куба 6 одинаковых квадратных граней: S = 6a².' : 'Объём куба: V = a³.',
       steps: [
-        isSurface ? `Площадь одной грани: S₁ = ${a}² = ${a * a}.` : `Объём куба вычисляется по формуле V = a³.`,
-        isSurface ? `Полная поверхность: S = 6 · ${a * a} = ${ans}.` : `V = ${a}³ = ${ans}.`
+        isSurface
+          ? `Площадь одной грани: <span class="k-math">S_1 = ${a}^2 = ${a * a}</span>.`
+          : `Объём куба вычисляется по формуле <span class="k-math">V = a^3</span>.`,
+        isSurface
+          ? `Полная поверхность: <span class="k-math">S = 6 \\cdot ${a * a} = ${ans}</span>.`
+          : `<span class="k-math">V = ${a}^3 = ${ans}</span>.`
       ]
     });
   }
@@ -213,8 +217,8 @@
       rawDistractors: [sBase * h, Math.round((sBase * h) / 2), v + h],
       hint: 'Объём любой пирамиды (и конуса): V = ⅓ · S_осн · h.',
       steps: [
-        'Используем формулу объёма пирамиды: V = (1/3) · S_осн · h.',
-        `V = (1/3) · ${sBase} · ${h} = ${v}.`
+        'Используем формулу объёма пирамиды: <span class="k-math">V = \\tfrac{1}{3} S_{\\text{осн}} \\cdot h</span>.',
+        `<span class="k-math">V = \\tfrac{1}{3} \\cdot ${sBase} \\cdot ${h} = ${v}</span>.`
       ]
     });
   }
@@ -237,8 +241,10 @@
         rawDistractors: [k, isVol ? k * k : k * k * k, 2 * k],
         hint: isVol ? 'Объёмы подобных тел относятся как k³.' : 'Площади подобных тел относятся как k².',
         steps: [
-          `Коэффициент подобия k = ${k}.`,
-          isVol ? `V₂ / V₁ = k³ = ${k}³ = ${ans}.` : `S₂ / S₁ = k² = ${k}² = ${ans}.`
+          `Коэффициент подобия <span class="k-math">k = ${k}</span>.`,
+          isVol
+            ? `<span class="k-math">\\dfrac{V_2}{V_1} = k^3 = ${k}^3 = ${ans}</span>.`
+            : `<span class="k-math">\\dfrac{S_2}{S_1} = k^2 = ${k}^2 = ${ans}</span>.`
         ]
       });
     }
@@ -257,7 +263,9 @@
         rawDistractors: [k, isVol ? k * k : k * k * k, 4 * k],
         hint: isVol ? 'V ~ R³, поэтому отношение объёмов равно k³.' : 'S ~ R², поэтому отношение площадей равно k².',
         steps: [
-          isVol ? `V = (4/3)πR³ → при росте R в ${k} раз объём вырастет в ${k}³ = ${ans} раз.` : `S = 4πR² → при росте R в ${k} раз площадь вырастет в ${k}² = ${ans} раз.`
+          isVol
+            ? `<span class="k-math">V = \\tfrac{4}{3}\\pi R^3</span> → при росте <span class="k-math">R</span> в ${k} раз объём вырастет в <span class="k-math">${k}^3 = ${ans}</span> раз.`
+            : `<span class="k-math">S = 4\\pi R^2</span> → при росте <span class="k-math">R</span> в ${k} раз площадь вырастет в <span class="k-math">${k}^2 = ${ans}</span> раз.`
         ]
       });
     }
@@ -280,9 +288,9 @@
         rawDistractors: [k * m, k, k * k],
         hint: 'Подставьте новые размеры в формулу V = πR²h: радиус возводится в квадрат!',
         steps: [
-          `V₁ = πR²h.`,
-          `V₂ = π(${k}R)² · (h/${m}) = (${k * k}/${m}) · πR²h = ${ans} · V₁.`,
-          `Ответ: в ${ans} раз.`
+          `<span class="k-math">V_1 = \\pi R^2 h</span>.`,
+          `<span class="k-math">V_2 = \\pi (${k}R)^2 \\cdot \\dfrac{h}{${m}} = \\dfrac{${k * k}}{${m}} \\pi R^2 h = ${ans} V_1</span>.`,
+          `Ответ: в <span class="k-math">${ans}</span> раз.`
         ]
       });
     }
@@ -299,8 +307,8 @@
       rawDistractors: [vSmall * k, vSmall * k * k, vSmall * (k * k + 1)],
       hint: `Весь конус и отсечённый подобны с коэффициентом k = ${k}. Их объёмы относятся как k³.`,
       steps: [
-        `Высота всего конуса в ${k} раз больше высоты отсечённого (k = ${k}).`,
-        `V_полн = V_мал · k³ = ${vSmall} · ${k}³ = ${vSmall} · ${k * k * k} = ${vFull}.`
+        `Высота всего конуса в ${k} раз больше высоты отсечённого (<span class="k-math">k = ${k}</span>).`,
+        `<span class="k-math">V_{\\text{полн}} = V_{\\text{мал}} \\cdot k^3 = ${vSmall} \\cdot ${k}^3 = ${vSmall} \\cdot ${k * k * k} = ${vFull}</span>.`
       ]
     });
   }
@@ -323,8 +331,10 @@
         rawDistractors: findCyl ? [vCone * 2, vCone * 4, vCone * 9] : [Math.round(vCyl / 2), vCyl * 3, Math.round(vCyl / 4)],
         hint: 'При одинаковых R и h: V_цил = 3 · V_кон.',
         steps: [
-          'V_цил = πR²h, а V_кон = (1/3)πR²h = V_цил / 3.',
-          findCyl ? `V_цил = 3 · ${vCone} = ${vCyl}.` : `V_кон = ${vCyl} / 3 = ${vCone}.`
+          `<span class="k-math">V_{\\text{цил}} = \\pi R^2 h</span>, а <span class="k-math">V_{\\text{кон}} = \\tfrac{1}{3}\\pi R^2 h = \\dfrac{V_{\\text{цил}}}{3}</span>.`,
+          findCyl
+            ? `<span class="k-math">V_{\\text{цил}} = 3 \\cdot ${vCone} = ${vCyl}</span>.`
+            : `<span class="k-math">V_{\\text{кон}} = \\dfrac{${vCyl}}{3} = ${vCone}</span>.`
         ]
       });
     }
@@ -344,9 +354,11 @@
         rawDistractors: findCyl ? [vSphere * 2, Math.round(vSphere * 4 / 3), vSphere + base * 2] : [Math.round(vCyl / 2), Math.round(vCyl / 3), vCyl - 2],
         hint: 'Если шар вписан в цилиндр, то h = 2R, и отношение объёмов V_шар : V_цил = 2 : 3.',
         steps: [
-          'V_цил = πR²·(2R) = 2πR³, V_шар = (4/3)πR³.',
-          'Значит, V_шар = (2/3) · V_цил.',
-          findCyl ? `V_цил = (3/2) · ${vSphere} = ${vCyl}.` : `V_шар = (2/3) · ${vCyl} = ${vSphere}.`
+          `<span class="k-math">V_{\\text{цил}} = \\pi R^2 \\cdot 2R = 2\\pi R^3</span>, <span class="k-math">V_{\\text{шар}} = \\tfrac{4}{3}\\pi R^3</span>.`,
+          `Значит, <span class="k-math">V_{\\text{шар}} = \\tfrac{2}{3} V_{\\text{цил}}</span>.`,
+          findCyl
+            ? `<span class="k-math">V_{\\text{цил}} = \\tfrac{3}{2} \\cdot ${vSphere} = ${vCyl}</span>.`
+            : `<span class="k-math">V_{\\text{шар}} = \\tfrac{2}{3} \\cdot ${vCyl} = ${vSphere}</span>.`
         ]
       });
     }
@@ -366,8 +378,10 @@
         rawDistractors: [isVol ? r * r * r : 6 * r * r, isVol ? 4 * r * r * r : 4 * a * a, isVol ? 6 * a * a : a * a * a],
         hint: 'Диаметр вписанного шара равен ребру куба: a = 2R.',
         steps: [
-          `Ребро куба равно диаметру шара: a = 2 · ${r} = ${a}.`,
-          isVol ? `V = a³ = ${a}³ = ${ans}.` : `S = 6a² = 6 · ${a}² = ${ans}.`
+          `Ребро куба равно диаметру шара: <span class="k-math">a = 2 \\cdot ${r} = ${a}</span>.`,
+          isVol
+            ? `<span class="k-math">V = a^3 = ${a}^3 = ${ans}</span>.`
+            : `<span class="k-math">S = 6a^2 = 6 \\cdot ${a}^2 = ${ans}</span>.`
         ]
       });
     }
@@ -385,8 +399,8 @@
       rawDistractors: [r * r * h, 4 * a * h, 2 * a * a * h],
       hint: 'В основании правильной 4-угольной призмы — квадрат со стороной a = 2R.',
       steps: [
-        `Сторона квадрата в основании равна диаметру цилиндра: a = 2 · ${r} = ${a}.`,
-        `V_призмы = a² · h = ${a}² · ${h} = ${a * a} · ${h} = ${v}.`
+        `Сторона квадрата в основании равна диаметру цилиндра: <span class="k-math">a = 2 \\cdot ${r} = ${a}</span>.`,
+        `<span class="k-math">V_{\\text{призмы}} = a^2 \\cdot h = ${a}^2 \\cdot ${h} = ${a * a} \\cdot ${h} = ${v}</span>.`
       ]
     });
   }
@@ -414,8 +428,8 @@
         rawDistractors: [a + b + c, d * d, Math.max(a, b, c) + 1],
         hint: 'Пространственная теорема Пифагора: d² = a² + b² + c².',
         steps: [
-          `d² = ${a}² + ${b}² + ${c}² = ${a * a} + ${b * b} + ${c * c} = ${d * d}.`,
-          `d = √${d * d} = ${d}.`
+          `<span class="k-math">d^2 = ${a}^2 + ${b}^2 + ${c}^2 = ${a * a} + ${b * b} + ${c * c} = ${d * d}</span>.`,
+          `<span class="k-math">d = \\sqrt{${d * d}} = ${d}</span>.`
         ]
       });
     }
@@ -430,8 +444,8 @@
         rawDistractors: [d - a, d - b, a + b],
         hint: 'Выразите c² из формулы d² = a² + b² + c².',
         steps: [
-          `c² = d² − a² − b² = ${d * d} − ${a * a} − ${b * b} = ${c * c}.`,
-          `c = √${c * c} = ${c}.`
+          `<span class="k-math">c^2 = d^2 - a^2 - b^2 = ${d * d} - ${a * a} - ${b * b} = ${c * c}</span>.`,
+          `<span class="k-math">c = \\sqrt{${c * c}} = ${c}</span>.`
         ]
       });
     }
@@ -480,8 +494,8 @@
       rawDistractors: [a * h, b * h, (a + b) * h],
       hint: 'Диагональное сечение — прямоугольник со сторонами d_осн = √(a² + b²) и h.',
       steps: [
-        `Диагональ основания: d_осн = √(${a}² + ${b}²) = ${diagBase}.`,
-        `Площадь диагонального сечения: S = d_осн · h = ${diagBase} · ${h} = ${sSec}.`
+        `Диагональ основания: <span class="k-math">d_{\\text{осн}} = \\sqrt{${a}^2 + ${b}^2} = ${diagBase}</span>.`,
+        `Площадь диагонального сечения: <span class="k-math">S = d_{\\text{осн}} \\cdot h = ${diagBase} \\cdot ${h} = ${sSec}</span>.`
       ]
     });
   }
@@ -511,8 +525,8 @@
         rawDistractors: [dist * dist, dx + dy + dz, Math.max(dx, dy, dz) + 1],
         hint: 'AB = √((x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)²).',
         steps: [
-          `Вектор AB = (${x2 - x1}; ${y2 - y1}; ${z2 - z1}).`,
-          `AB = √((${x2 - x1})² + (${y2 - y1})² + (${z2 - z1})²) = √(${dx * dx} + ${dy * dy} + ${dz * dz}) = √${dist * dist} = ${dist}.`
+          `Вектор <span class="k-math">\\overrightarrow{AB} = (${x2 - x1};\\, ${y2 - y1};\\, ${z2 - z1})</span>.`,
+          `<span class="k-math">AB = \\sqrt{(${x2 - x1})^2 + (${y2 - y1})^2 + (${z2 - z1})^2} = \\sqrt{${dx * dx} + ${dy * dy} + ${dz * dz}} = \\sqrt{${dist * dist}} = ${dist}</span>.`
         ]
       });
     }
@@ -528,7 +542,7 @@
         rawDistractors: [len * len, Math.abs(ax) + Math.abs(ay) + Math.abs(az), len + 2],
         hint: '|a| = √(x² + y² + z²). Знаки минус при возведении в квадрат исчезают.',
         steps: [
-          `|a| = √((${ax})² + (${ay})² + (${az})²) = √(${dx * dx} + ${dy * dy} + ${dz * dz}) = √${len * len} = ${len}.`
+          `<span class="k-math">|\\vec{a}| = \\sqrt{(${ax})^2 + (${ay})^2 + (${az})^2} = \\sqrt{${dx * dx} + ${dy * dy} + ${dz * dz}} = \\sqrt{${len * len}} = ${len}</span>.`
         ]
       });
     }
@@ -546,7 +560,7 @@
         rawDistractors: [prod + 4, -prod, a[0] * b[0] + a[1] * b[1]],
         hint: 'a · b = x₁x₂ + y₁y₂ + z₁z₂.',
         steps: [
-          `a · b = (${a[0]})·(${b[0]}) + (${a[1]})·(${b[1]}) + (${a[2]})·(${b[2]}) = ${a[0] * b[0]} + (${a[1] * b[1]}) + (${a[2] * b[2]}) = ${prod}.`
+          `<span class="k-math">\\vec{a} \\cdot \\vec{b} = (${a[0]})\\cdot(${b[0]}) + (${a[1]})\\cdot(${b[1]}) + (${a[2]})\\cdot(${b[2]}) = ${a[0] * b[0]} + (${a[1] * b[1]}) + (${a[2] * b[2]}) = ${prod}</span>.`
         ]
       });
     }
@@ -573,9 +587,9 @@
       rawDistractors: ['1/2', '1/3', '3/5', '4/5'].filter(x => x !== item.ans),
       hint: 'cos φ = (a · b) / (|a| · |b|).',
       steps: [
-        `a · b = ${item.a[0]}·(${item.b[0]}) + ${item.a[1]}·(${item.b[1]}) + ${item.a[2]}·(${item.b[2]}) = ${item.dot}.`,
-        `|a| = ${item.la}, |b| = ${item.lb}.`,
-        `cos φ = ${item.dot} / (${item.la} · ${item.lb}) = ${item.dot}/${item.la * item.lb}${item.ans !== `${item.dot}/${item.la * item.lb}` ? ` = ${item.ans}` : ''}.`
+        `<span class="k-math">\\vec{a} \\cdot \\vec{b} = ${item.a[0]}\\cdot(${item.b[0]}) + ${item.a[1]}\\cdot(${item.b[1]}) + ${item.a[2]}\\cdot(${item.b[2]}) = ${item.dot}</span>.`,
+        `<span class="k-math">|\\vec{a}| = ${item.la},\\quad |\\vec{b}| = ${item.lb}</span>.`,
+        `<span class="k-math">\\cos\\varphi = \\dfrac{${item.dot}}{${item.la} \\cdot ${item.lb}} = \\dfrac{${item.dot}}{${item.la * item.lb}}${item.ans !== `${item.dot}/${item.la * item.lb}` ? ` = ${item.ans.replace(',', '{,}')}` : ''}</span>.`
       ]
     });
   }
