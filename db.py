@@ -3605,9 +3605,10 @@ def set_homework_archived(homework_id: int, archived: bool = True, teacher_id: O
 def get_teacher_homeworks(
     teacher_id: int,
     include_archived: bool = False,
-    only_archived: bool = False
+    only_archived: bool = False,
+    include_tasks: bool = False
 ) -> List[Dict[str, Any]]:
-    """Список созданных учителем домашних заданий со статистикой сдачи (по умолчанию без архива)."""
+    """Список созданных учителем домашних заданий со статистикой сдачи (по умолчанию без архива и без тяжёлого массива tasks)."""
     conn = get_db_connection()
     try:
         archive_clause = ""
@@ -3642,7 +3643,7 @@ def get_teacher_homeworks(
             r_cheatsheets = _normalize_cheatsheets(r['cheatsheets_json'] if 'cheatsheets_json' in r.keys() else '[]')
             r_is_archived = bool(r['is_archived']) if 'is_archived' in r.keys() and r['is_archived'] else False
             r_archived_at = r['archived_at'] if 'archived_at' in r.keys() else None
-            res.append({
+            item = {
                 'id': r['id'],
                 'classId': r['class_id'],
                 'className': r['class_name'],
@@ -3667,14 +3668,16 @@ def get_teacher_homeworks(
                 'is_archived': 1 if r_is_archived else 0,
                 'archivedAt': r_archived_at,
                 'archived_at': r_archived_at,
-                'tasks': tasks,
                 'tasksCount': len(tasks),
                 'mandatoryCount': mandatory_count,
                 'bonusCount': bonus_count,
                 'totalStudents': r['total_students'],
                 'submittedCount': r['submitted_count'],
                 'checkedCount': r['checked_count']
-            })
+            }
+            if include_tasks:
+                item['tasks'] = tasks
+            res.append(item)
         return res
     finally:
         conn.close()
