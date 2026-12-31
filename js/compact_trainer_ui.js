@@ -10,10 +10,11 @@
   window.mountCompactTrainer = function (cfg) {
     const TRAINER_ID = cfg.trainerId;
     const engine = cfg.engine;
-    const inputModeAllowed = cfg.allowManual !== false;
+    const manualOnly = cfg.manualOnly === true;
+    const inputModeAllowed = manualOnly || cfg.allowManual !== false;
     let currentCategory = 'mixed_all';
     let currentTask = null;
-    let mode = inputModeAllowed ? 'choice' : 'choice';
+    let mode = manualOnly ? 'manual' : 'choice';
     let answered = false;
 
     const cats = Array.isArray(engine.categories) ? engine.categories : [{ id: 'mixed_all', title: 'Все темы' }];
@@ -31,7 +32,7 @@
         ${cats.map((c, i) => `<button type="button" class="cat-btn ${i === 0 ? 'active' : ''}" data-cat="${c.id}">${c.title}</button>`).join('')}
       </div>
       <div class="ct-tools">
-        ${inputModeAllowed ? `
+        ${inputModeAllowed && !manualOnly ? `
           <button type="button" class="ct-tool active" id="ct-mode-choice">Выбор ответа (1–4)</button>
           <button type="button" class="ct-tool" id="ct-mode-manual">Ручной ввод</button>
         ` : ''}
@@ -60,7 +61,7 @@
         <div class="ct-hint" id="ct-hint"></div>
         <div class="ct-sol" id="ct-sol"><strong>Пошаговое решение:</strong><ol id="ct-steps"></ol></div>
       </section>
-      <p class="ct-hotkeys">Горячие клавиши: <code>1–4</code> выбор ответа · <code>Enter</code> проверить / дальше · <code>Space</code> новая задача</p>
+      <p class="ct-hotkeys">Горячие клавиши: ${manualOnly ? '' : '<code>1–4</code> выбор ответа · '}<code>Enter</code> проверить / дальше · <code>Space</code> новая задача</p>
     `;
 
     const elSolved = document.getElementById('ct-solved');
@@ -213,8 +214,10 @@
     });
 
     if (inputModeAllowed) {
-      document.getElementById('ct-mode-choice').addEventListener('click', () => { mode = 'choice'; applyMode(); });
-      document.getElementById('ct-mode-manual').addEventListener('click', () => { mode = 'manual'; applyMode(); });
+      const bc = document.getElementById('ct-mode-choice');
+      const bm = document.getElementById('ct-mode-manual');
+      if (bc) bc.addEventListener('click', () => { mode = 'choice'; applyMode(); });
+      if (bm) bm.addEventListener('click', () => { mode = 'manual'; applyMode(); });
       document.getElementById('ct-check').addEventListener('click', checkManual);
     }
     const cheatBtn = document.getElementById('ct-cheat-btn');

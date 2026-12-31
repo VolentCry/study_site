@@ -75,7 +75,7 @@
     return `<div style="display:inline-block;padding:12px 22px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:12px;color:#1e293b;font-size:1.25rem;font-weight:700;margin:6px 0;">${html}</div>`;
   }
 
-  function buildTask({ category, categoryName, prompt, htmlExtra, answer, distractors, hint, steps }) {
+  function buildTask({ category, categoryName, prompt, htmlExtra, answer, distractors, hint, steps, solutionSteps }) {
     const ansStr = String(answer);
     const seen = new Set([ansStr]);
     const dist = [];
@@ -102,7 +102,7 @@
       options: opts,
       correctOptionIndex: opts.indexOf(ansStr),
       hint,
-      solutionSteps: steps
+      solutionSteps: Array.isArray(solutionSteps) && solutionSteps.length ? solutionSteps : (Array.isArray(steps) ? steps : [])
     };
   }
 
