@@ -360,9 +360,12 @@
           { d: 7, ok: ok7, why: `${headWithoutLast} − 2×${lastDigit} = ${diff7} (${ok7 ? 'делится' : 'не делится'} на 7)` }
         ];
 
+        const iconOk = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>';
+        const iconNo = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
+
         resEl.innerHTML = checks.map(c => `
           <div class="div-pill ${c.ok ? 'yes' : 'no'}">
-            <strong>${c.ok ? '✅' : '❌'} На ${c.d}: ${c.ok ? 'делится' : 'не делится'}</strong>
+            <strong style="display:inline-flex;align-items:center;gap:6px;">${c.ok ? iconOk : iconNo}<span>На ${c.d}: ${c.ok ? 'делится' : 'не делится'}</span></strong>
             <span style="font-size:12px; color:var(--muted);">${c.why}</span>
           </div>
         `).join('');
