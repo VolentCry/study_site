@@ -1,6 +1,13 @@
 /**
  * stereometry_10_11_trainer.js
- * Тренажёр · 10–11 класс: Стереометрия (призма, пирамида, цилиндр, конус, шар)
+ * Расширенный тренажёр · 10–11 класс и ЕГЭ: Стереометрия
+ * Категории:
+ * - prism_cube: куб и призма
+ * - pyramid_cone: пирамида и конус
+ * - similarity: коэффициент подобия (k² и k³), задачи формата ЕГЭ №3
+ * - solids_combo: тела вращения и комбинации тел (шар в кубе/цилиндре, конус и цилиндр, цилиндр в призме)
+ * - diagonals_sections: диагональ параллелепипеда (пифагоровы четвёрки), диагональное сечение, апофема и S_бок
+ * - coords_3d: расстояния, длины, скалярное произведение и угол между векторами в 3D
  */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) define([], factory);
@@ -9,89 +16,565 @@
   } else root.Stereometry1011Trainer = factory();
 }(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this), function () {
   'use strict';
+
   const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const shuffle = arr => {
     const c = [...arr];
-    for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+    for (let i = c.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [c[i], c[j]] = [c[j], c[i]];
+    }
     return c;
   };
+  const fmtNum = n => String(Number.isInteger(n) ? n : Number(n.toFixed(4))).replace('.', ',');
 
-  function buildTask({ category, categoryName, prompt, svg, answerNum, rawDistractors, hint, steps }) {
-    const canonical = String(answerNum);
+  function buildTask({ category, categoryName, prompt, svg, answer, answerNum, rawDistractors, acceptedAnswers, hint, steps }) {
+    const canonical = answer !== undefined ? String(answer) : String(answerNum);
     const seen = new Set([canonical]);
     const dist = [];
-    for (const d of rawDistractors) { if (d <= 0) continue; const s = String(d); if (!seen.has(s)) { seen.add(s); dist.push(s); } if (dist.length >= 3) break; }
-    for (const delta of [1, 2, 4, 6, 10, -1, -2]) { if (dist.length >= 3) break; const v = answerNum + delta; if (v <= 0) continue; const s = String(v); if (!seen.has(s)) { seen.add(s); dist.push(s); } }
+    for (const d of (rawDistractors || [])) {
+      const s = String(d);
+      if (!s || (typeof d === 'number' && d < 0 && !canonical.startsWith('-') && !canonical.startsWith('−'))) continue;
+      if (!seen.has(s)) { seen.add(s); dist.push(s); }
+      if (dist.length >= 3) break;
+    }
+    const baseNum = typeof answerNum === 'number' ? answerNum : Number(String(canonical).replace(',', '.').replace('−', '-'));
+    if (Number.isFinite(baseNum)) {
+      for (const delta of [1, 2, 4, 6, 10, -1, -2, 3]) {
+        if (dist.length >= 3) break;
+        const v = baseNum + delta;
+        if (baseNum >= 0 && v <= 0) continue;
+        const s = fmtNum(v);
+        if (!seen.has(s)) { seen.add(s); dist.push(s); }
+      }
+    }
+    const fallbackStrings = ['0', '1', '2', '3', '1/2', '1/3', '2/3'];
+    for (const f of fallbackStrings) {
+      if (dist.length >= 3) break;
+      if (!seen.has(f)) { seen.add(f); dist.push(f); }
+    }
     const opts = shuffle([canonical, ...dist.slice(0, 3)]);
+    const acc = Array.from(new Set([
+      canonical,
+      canonical.replace('−', '-'),
+      canonical.replace(',', '.'),
+      ...(Array.isArray(acceptedAnswers) ? acceptedAnswers.map(String) : [])
+    ]));
     return {
       id: `stereo_${category}_${Date.now()}_${randInt(100, 999)}`,
-      category, categoryName, prompt,
+      category,
+      categoryName,
+      prompt,
       questionHtml: `<div style="margin-bottom:6px;">${prompt}</div>${svg || ''}`,
-      answer: canonical, displayAnswer: canonical,
-      acceptedAnswers: [canonical],
-      options: opts, correctOptionIndex: opts.indexOf(canonical),
-      hint, solutionSteps: steps
+      answer: canonical,
+      displayAnswer: canonical,
+      acceptedAnswers: acc,
+      options: opts,
+      correctOptionIndex: opts.indexOf(canonical),
+      hint,
+      solutionSteps: steps
     };
   }
 
+  // --- SVG Helpers (explicit high-contrast colors per AGENTS.md) ---
+  function svgCube(label) {
+    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+      <line x1="52" y1="126" x2="88" y2="96" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <line x1="88" y1="24" x2="88" y2="96" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <line x1="88" y1="96" x2="160" y2="96" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <polygon points="52,54 124,54 124,126 52,126" fill="rgba(38,63,97,0.08)" stroke="#263f61" stroke-width="2"/>
+      <polygon points="52,54 88,24 160,24 124,54" fill="rgba(38,63,97,0.12)" stroke="#263f61" stroke-width="2"/>
+      <polygon points="124,54 160,24 160,96 124,126" fill="rgba(38,63,97,0.16)" stroke="#263f61" stroke-width="2"/>
+      <text x="88" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">${label}</text>
+    </svg>`;
+  }
+
+  function svgBoxDiag(a, b, c, d, showDiagSection = false) {
+    const diagOverlay = showDiagSection
+      ? `<polygon points="48,124 168,94 168,26 48,56" fill="rgba(183,70,78,0.20)" stroke="#b7464e" stroke-width="2"/>`
+      : `<line x1="48" y1="124" x2="168" y2="26" stroke="#b7464e" stroke-width="2.3" stroke-dasharray="5,3"/>`;
+    return `<svg viewBox="0 0 220 148" width="210" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+      <line x1="48" y1="124" x2="84" y2="94" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <line x1="84" y1="26" x2="84" y2="94" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <line x1="84" y1="94" x2="168" y2="94" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <polygon points="48,56 132,56 132,124 48,124" fill="rgba(38,63,97,0.06)" stroke="#263f61" stroke-width="1.9"/>
+      <polygon points="48,56 84,26 168,26 132,56" fill="rgba(38,63,97,0.10)" stroke="#263f61" stroke-width="1.9"/>
+      <polygon points="132,56 168,26 168,94 132,124" fill="rgba(38,63,97,0.12)" stroke="#263f61" stroke-width="1.9"/>
+      ${diagOverlay}
+      <text x="90" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">${a}</text>
+      <text x="155" y="116" font-size="11" font-weight="700" fill="#1e293b">${b}</text>
+      <text x="174" y="64" font-size="11" font-weight="700" fill="#1e293b">${c}</text>
+      ${d ? `<text x="96" y="70" font-size="11" font-weight="800" fill="#b7464e">${d}</text>` : ''}
+    </svg>`;
+  }
+
+  function svgPyramid(aLabel, hLabel, apothemLabel) {
+    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+      <polygon points="42,118 134,126 170,96 78,88" fill="rgba(38,63,97,0.07)" stroke="#263f61" stroke-width="1.8"/>
+      <line x1="106" y1="20" x2="42" y2="118" stroke="#263f61" stroke-width="2"/>
+      <line x1="106" y1="20" x2="134" y2="126" stroke="#263f61" stroke-width="2"/>
+      <line x1="106" y1="20" x2="170" y2="96" stroke="#263f61" stroke-width="2"/>
+      <line x1="106" y1="20" x2="78" y2="88" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="106" y1="20" x2="106" y2="107" stroke="#b7464e" stroke-width="2" stroke-dasharray="4,3"/>
+      ${apothemLabel ? `<line x1="106" y1="20" x2="152" y2="111" stroke="#2563eb" stroke-width="2.1"/>` : ''}
+      <text x="86" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">${aLabel}</text>
+      <text x="98" y="68" text-anchor="end" font-size="11" font-weight="700" fill="#b7464e">${hLabel}</text>
+      ${apothemLabel ? `<text x="142" y="66" font-size="11" font-weight="700" fill="#2563eb">${apothemLabel}</text>` : ''}
+    </svg>`;
+  }
+
+  function svgConeInCylinder(label) {
+    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+      <ellipse cx="105" cy="30" rx="52" ry="13" fill="rgba(38,63,97,0.08)" stroke="#263f61" stroke-width="1.9"/>
+      <path d="M53,30 L53,116 A52,13 0 0,0 157,116 L157,30" fill="rgba(38,63,97,0.04)" stroke="#263f61" stroke-width="1.9"/>
+      <path d="M53,116 A52,13 0 0,1 157,116" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <polygon points="105,30 53,116 157,116" fill="rgba(183,70,78,0.16)" stroke="#b7464e" stroke-width="2"/>
+      <line x1="105" y1="30" x2="105" y2="116" stroke="#b7464e" stroke-width="1.6" stroke-dasharray="4,3"/>
+      <text x="105" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">${label}</text>
+    </svg>`;
+  }
+
+  function svgSphereInCylinder(label) {
+    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+      <ellipse cx="105" cy="24" rx="46" ry="11" fill="rgba(38,63,97,0.08)" stroke="#263f61" stroke-width="1.9"/>
+      <path d="M59,24 L59,116 A46,11 0 0,0 151,116 L151,24" fill="rgba(38,63,97,0.03)" stroke="#263f61" stroke-width="1.9"/>
+      <path d="M59,116 A46,11 0 0,1 151,116" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <circle cx="105" cy="70" r="46" fill="rgba(183,70,78,0.16)" stroke="#b7464e" stroke-width="2.1"/>
+      <path d="M59,70 A46,11 0 0,0 151,70" fill="none" stroke="#b7464e" stroke-width="1.5"/>
+      <line x1="105" y1="70" x2="151" y2="70" stroke="#2563eb" stroke-width="1.8"/>
+      <text x="128" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">R</text>
+      <text x="105" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">${label}</text>
+    </svg>`;
+  }
+
+  function svgSphereInCube(label) {
+    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+      <polygon points="56,42 132,42 132,118 56,118" fill="rgba(38,63,97,0.05)" stroke="#263f61" stroke-width="1.9"/>
+      <polygon points="56,42 86,20 162,20 132,42" fill="rgba(38,63,97,0.09)" stroke="#263f61" stroke-width="1.9"/>
+      <polygon points="132,42 162,20 162,96 132,118" fill="rgba(38,63,97,0.11)" stroke="#263f61" stroke-width="1.9"/>
+      <circle cx="109" cy="69" r="36" fill="rgba(183,70,78,0.18)" stroke="#b7464e" stroke-width="2.1"/>
+      <line x1="109" y1="69" x2="145" y2="69" stroke="#2563eb" stroke-width="1.9"/>
+      <text x="127" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">R</text>
+      <text x="109" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">${label}</text>
+    </svg>`;
+  }
+
+  function svgAxes3D(label) {
+    return `<svg viewBox="0 0 210 140" width="200" height="132" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+      <line x1="64" y1="96" x2="192" y2="96" stroke="#334155" stroke-width="1.6"/>
+      <line x1="64" y1="96" x2="64" y2="14" stroke="#334155" stroke-width="1.6"/>
+      <line x1="64" y1="96" x2="20" y2="128" stroke="#334155" stroke-width="1.6"/>
+      <line x1="64" y1="96" x2="154" y2="38" stroke="#b7464e" stroke-width="2.3"/>
+      <line x1="154" y1="38" x2="154" y2="96" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,3"/>
+      <line x1="154" y1="96" x2="124" y2="118" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,3"/>
+      <line x1="64" y1="96" x2="124" y2="118" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3,3"/>
+      <circle cx="154" cy="38" r="3.6" fill="#b7464e"/>
+      <text x="190" y="89" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">y</text>
+      <text x="70" y="22" font-size="11" font-weight="700" fill="#1e293b">z</text>
+      <text x="18" y="118" font-size="11" font-weight="700" fill="#1e293b">x</text>
+      <text x="115" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${label}</text>
+    </svg>`;
+  }
+
+  // --- 1. Куб и призма ---
   function genPrismCube() {
-    const a = randInt(2, 6);
+    const a = randInt(2, 7);
     const isSurface = Math.random() < 0.5;
     const ans = isSurface ? 6 * a * a : a * a * a;
-    const svg = `<svg viewBox="0 0 200 150" width="190" height="145" style="background:#fff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
-      <polygon points="50,55 125,55 125,130 50,130" fill="rgba(38,63,97,0.08)" stroke="#263f61" stroke-width="2"/>
-      <polygon points="50,55 85,25 160,25 125,55" fill="rgba(38,63,97,0.14)" stroke="#263f61" stroke-width="2"/>
-      <polygon points="125,55 160,25 160,100 125,130" fill="rgba(38,63,97,0.18)" stroke="#263f61" stroke-width="2"/>
-      <text x="87" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">${a}</text>
-    </svg>`;
     return buildTask({
-      category: 'prism_cube', categoryName: 'Куб и призма',
+      category: 'prism_cube',
+      categoryName: 'Куб и призма',
       prompt: isSurface
         ? `Ребро куба равно <strong>${a}</strong>. Найдите площадь его полной поверхности:`
         : `Ребро куба равно <strong>${a}</strong>. Найдите его объём:`,
-      svg, answerNum: ans,
+      svg: svgCube(`a = ${a}`),
+      answerNum: ans,
       rawDistractors: [isSurface ? a * a * a : 6 * a * a, 4 * a * a, a * a],
       hint: isSurface ? 'У куба 6 одинаковых квадратных граней: S = 6a².' : 'Объём куба: V = a³.',
-      steps: [isSurface ? `S = 6 · ${a}² = ${ans}.` : `V = ${a}³ = ${ans}.`]
+      steps: [
+        isSurface ? `Площадь одной грани: S₁ = ${a}² = ${a * a}.` : `Объём куба вычисляется по формуле V = a³.`,
+        isSurface ? `Полная поверхность: S = 6 · ${a * a} = ${ans}.` : `V = ${a}³ = ${ans}.`
+      ]
     });
   }
 
+  // --- 2. Пирамида и конус ---
   function genPyramidCone() {
-    const sBase = pick([9, 12, 15, 18, 24, 30]);
+    const sBase = pick([9, 12, 15, 18, 24, 30, 36]);
     const h = randInt(4, 12);
     const v = (sBase * h) / 3;
-    const svg = `<svg viewBox="0 0 200 150" width="190" height="145" style="background:#fff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
-      <polygon points="40,120 130,130 165,100 75,90" fill="rgba(38,63,97,0.08)" stroke="#263f61" stroke-width="1.8"/>
-      <line x1="100" y1="22" x2="40" y2="120" stroke="#263f61" stroke-width="2"/>
-      <line x1="100" y1="22" x2="130" y2="130" stroke="#263f61" stroke-width="2"/>
-      <line x1="100" y1="22" x2="165" y2="100" stroke="#263f61" stroke-width="2"/>
-      <line x1="100" y1="22" x2="102" y2="110" stroke="#b7464e" stroke-width="1.8" stroke-dasharray="4,3"/>
-      <text x="108" y="72" font-size="11" font-weight="700" fill="#b7464e">h=${h}</text>
-    </svg>`;
     return buildTask({
-      category: 'pyramid_cone', categoryName: 'Пирамида и конус',
+      category: 'pyramid_cone',
+      categoryName: 'Пирамида и конус',
       prompt: `Площадь основания пирамиды равна <strong>${sBase}</strong>, а её высота равна <strong>${h}</strong>. Найдите объём пирамиды:`,
-      svg, answerNum: v,
+      svg: svgPyramid(`S = ${sBase}`, `h = ${h}`),
+      answerNum: v,
       rawDistractors: [sBase * h, Math.round((sBase * h) / 2), v + h],
       hint: 'Объём любой пирамиды (и конуса): V = ⅓ · S_осн · h.',
-      steps: [`V = (1/3) · ${sBase} · ${h} = ${v}.`]
+      steps: [
+        'Используем формулу объёма пирамиды: V = (1/3) · S_осн · h.',
+        `V = (1/3) · ${sBase} · ${h} = ${v}.`
+      ]
     });
   }
 
-  function genCylinderSphere() {
-    const k = pick([2, 3, 4]);
-    const isVol = Math.random() < 0.5;
-    const ans = isVol ? k * k * k : k * k;
+  // --- 3. Коэффициент подобия (k² и k³, формат ЕГЭ №3) ---
+  function genSimilarity() {
+    const variant = pick(['cube_scale', 'sphere_scale', 'cylinder_rm', 'cone_cut']);
+    if (variant === 'cube_scale') {
+      const k = pick([2, 3, 4, 5]);
+      const isVol = Math.random() < 0.5;
+      const ans = isVol ? k * k * k : k * k;
+      return buildTask({
+        category: 'similarity',
+        categoryName: 'Подобие (k² и k³)',
+        prompt: isVol
+          ? `Все рёбра куба увеличили в <strong>${k} раза</strong>. Во сколько раз увеличился его <strong>объём</strong>?`
+          : `Все рёбра куба увеличили в <strong>${k} раза</strong>. Во сколько раз увеличилась <strong>площадь поверхности</strong>?`,
+        svg: svgCube(`k = ${k}`),
+        answerNum: ans,
+        rawDistractors: [k, isVol ? k * k : k * k * k, 2 * k],
+        hint: isVol ? 'Объёмы подобных тел относятся как k³.' : 'Площади подобных тел относятся как k².',
+        steps: [
+          `Коэффициент подобия k = ${k}.`,
+          isVol ? `V₂ / V₁ = k³ = ${k}³ = ${ans}.` : `S₂ / S₁ = k² = ${k}² = ${ans}.`
+        ]
+      });
+    }
+    if (variant === 'sphere_scale') {
+      const k = pick([2, 3, 4]);
+      const isVol = Math.random() < 0.5;
+      const ans = isVol ? k * k * k : k * k;
+      return buildTask({
+        category: 'similarity',
+        categoryName: 'Подобие (k² и k³)',
+        prompt: isVol
+          ? `Радиус шара увеличили в <strong>${k} раза</strong>. Во сколько раз увеличился его <strong>объём</strong>?`
+          : `Радиус шара увеличили в <strong>${k} раза</strong>. Во сколько раз увеличилась <strong>площадь поверхности</strong> шара?`,
+        svg: svgSphereInCube(`R → ${k}R`),
+        answerNum: ans,
+        rawDistractors: [k, isVol ? k * k : k * k * k, 4 * k],
+        hint: isVol ? 'V ~ R³, поэтому отношение объёмов равно k³.' : 'S ~ R², поэтому отношение площадей равно k².',
+        steps: [
+          isVol ? `V = (4/3)πR³ → при росте R в ${k} раз объём вырастет в ${k}³ = ${ans} раз.` : `S = 4πR² → при росте R в ${k} раз площадь вырастет в ${k}² = ${ans} раз.`
+        ]
+      });
+    }
+    if (variant === 'cylinder_rm') {
+      const pairs = [
+        { k: 2, m: 2, ans: 2 },
+        { k: 3, m: 3, ans: 3 },
+        { k: 4, m: 2, ans: 8 },
+        { k: 4, m: 4, ans: 4 },
+        { k: 6, m: 4, ans: 9 },
+        { k: 6, m: 3, ans: 12 }
+      ];
+      const { k, m, ans } = pick(pairs);
+      return buildTask({
+        category: 'similarity',
+        categoryName: 'Подобие (k² и k³)',
+        prompt: `Радиус основания цилиндра увеличили в <strong>${k} раз(а)</strong>, а высоту уменьшили в <strong>${m} раз(а)</strong>. Во сколько раз увеличился <strong>объём</strong> цилиндра?`,
+        svg: svgConeInCylinder(`R · ${k}, h / ${m}`),
+        answerNum: ans,
+        rawDistractors: [k * m, k, k * k],
+        hint: 'Подставьте новые размеры в формулу V = πR²h: радиус возводится в квадрат!',
+        steps: [
+          `V₁ = πR²h.`,
+          `V₂ = π(${k}R)² · (h/${m}) = (${k * k}/${m}) · πR²h = ${ans} · V₁.`,
+          `Ответ: в ${ans} раз.`
+        ]
+      });
+    }
+    // cone_cut
+    const k = pick([2, 3]);
+    const vSmall = pick([4, 5, 6, 8, 10]);
+    const vFull = vSmall * k * k * k;
     return buildTask({
-      category: 'cylinder_sphere', categoryName: 'Шар и подобие',
-      prompt: isVol
-        ? `Радиус шара увеличили в <strong>${k} раза</strong>. Во сколько раз увеличился его <strong>объём</strong>?`
-        : `Радиус шара увеличили в <strong>${k} раза</strong>. Во сколько раз увеличилась <strong>площадь поверхности</strong> шара?`,
-      answerNum: ans,
-      rawDistractors: [k, isVol ? k * k : k * k * k, 2 * k],
-      hint: isVol ? 'Объёмы подобных тел относятся как куб коэффициента подобия (k³).' : 'Площади подобных тел относятся как квадрат коэффициента подобия (k²).',
-      steps: [isVol ? `V ~ R³, значит объём вырастет в ${k}³ = ${ans} раз.` : `S ~ R², значит площадь вырастет в ${k}² = ${ans} раз.`]
+      category: 'similarity',
+      categoryName: 'Подобие (k² и k³)',
+      prompt: `Конус пересекли плоскостью, параллельной основанию, делящей высоту в отношении <strong>1 : ${k - 1}</strong> (от вершины). Объём отсечённого конуса равен <strong>${vSmall}</strong>. Найдите объём <strong>всего конуса</strong>:`,
+      svg: svgConeInCylinder(`1 : ${k - 1}, V_мал = ${vSmall}`),
+      answerNum: vFull,
+      rawDistractors: [vSmall * k, vSmall * k * k, vSmall * (k * k + 1)],
+      hint: `Весь конус и отсечённый подобны с коэффициентом k = ${k}. Их объёмы относятся как k³.`,
+      steps: [
+        `Высота всего конуса в ${k} раз больше высоты отсечённого (k = ${k}).`,
+        `V_полн = V_мал · k³ = ${vSmall} · ${k}³ = ${vSmall} · ${k * k * k} = ${vFull}.`
+      ]
+    });
+  }
+
+  // --- 4. Тела вращения и комбинации тел ---
+  function genSolidsCombo() {
+    const variant = pick(['cone_cyl', 'sphere_cyl', 'sphere_cube', 'cyl_prism']);
+    if (variant === 'cone_cyl') {
+      const vCone = pick([12, 18, 24, 30, 35, 42]);
+      const vCyl = vCone * 3;
+      const findCyl = Math.random() < 0.5;
+      return buildTask({
+        category: 'solids_combo',
+        categoryName: 'Комбинации тел',
+        prompt: findCyl
+          ? `Цилиндр и конус имеют общее основание и общую высоту. Объём конуса равен <strong>${vCone}</strong>. Найдите <strong>объём цилиндра</strong>:`
+          : `Цилиндр и конус имеют общее основание и общую высоту. Объём цилиндра равен <strong>${vCyl}</strong>. Найдите <strong>объём конуса</strong>:`,
+        svg: svgConeInCylinder('Общее основание и h'),
+        answerNum: findCyl ? vCyl : vCone,
+        rawDistractors: findCyl ? [vCone * 2, vCone * 4, vCone * 9] : [Math.round(vCyl / 2), vCyl * 3, Math.round(vCyl / 4)],
+        hint: 'При одинаковых R и h: V_цил = 3 · V_кон.',
+        steps: [
+          'V_цил = πR²h, а V_кон = (1/3)πR²h = V_цил / 3.',
+          findCyl ? `V_цил = 3 · ${vCone} = ${vCyl}.` : `V_кон = ${vCyl} / 3 = ${vCone}.`
+        ]
+      });
+    }
+    if (variant === 'sphere_cyl') {
+      const base = pick([6, 8, 10, 12, 14, 16, 20]);
+      const vSphere = 2 * base;
+      const vCyl = 3 * base;
+      const findCyl = Math.random() < 0.5;
+      return buildTask({
+        category: 'solids_combo',
+        categoryName: 'Комбинации тел',
+        prompt: findCyl
+          ? `Шар вписан в цилиндр. Объём шара равен <strong>${vSphere}</strong>. Найдите <strong>объём цилиндра</strong>:`
+          : `Шар вписан в цилиндр. Объём цилиндра равен <strong>${vCyl}</strong>. Найдите <strong>объём шара</strong>:`,
+        svg: svgSphereInCylinder('h = 2R'),
+        answerNum: findCyl ? vCyl : vSphere,
+        rawDistractors: findCyl ? [vSphere * 2, Math.round(vSphere * 4 / 3), vSphere + base * 2] : [Math.round(vCyl / 2), Math.round(vCyl / 3), vCyl - 2],
+        hint: 'Если шар вписан в цилиндр, то h = 2R, и отношение объёмов V_шар : V_цил = 2 : 3.',
+        steps: [
+          'V_цил = πR²·(2R) = 2πR³, V_шар = (4/3)πR³.',
+          'Значит, V_шар = (2/3) · V_цил.',
+          findCyl ? `V_цил = (3/2) · ${vSphere} = ${vCyl}.` : `V_шар = (2/3) · ${vCyl} = ${vSphere}.`
+        ]
+      });
+    }
+    if (variant === 'sphere_cube') {
+      const r = randInt(2, 6);
+      const a = 2 * r;
+      const isVol = Math.random() < 0.5;
+      const ans = isVol ? a * a * a : 6 * a * a;
+      return buildTask({
+        category: 'solids_combo',
+        categoryName: 'Комбинации тел',
+        prompt: isVol
+          ? `Шар радиуса <strong>${r}</strong> вписан в куб. Найдите <strong>объём куба</strong>:`
+          : `Шар радиуса <strong>${r}</strong> вписан в куб. Найдите <strong>площадь полной поверхности куба</strong>:`,
+        svg: svgSphereInCube(`R = ${r}`),
+        answerNum: ans,
+        rawDistractors: [isVol ? r * r * r : 6 * r * r, isVol ? 4 * r * r * r : 4 * a * a, isVol ? 6 * a * a : a * a * a],
+        hint: 'Диаметр вписанного шара равен ребру куба: a = 2R.',
+        steps: [
+          `Ребро куба равно диаметру шара: a = 2 · ${r} = ${a}.`,
+          isVol ? `V = a³ = ${a}³ = ${ans}.` : `S = 6a² = 6 · ${a}² = ${ans}.`
+        ]
+      });
+    }
+    // cyl_prism: цилиндр вписан в правильную четырёхугольную призму (a = 2R)
+    const r = randInt(2, 5);
+    const h = randInt(3, 8);
+    const a = 2 * r;
+    const v = a * a * h;
+    return buildTask({
+      category: 'solids_combo',
+      categoryName: 'Комбинации тел',
+      prompt: `Цилиндр с радиусом основания <strong>${r}</strong> и высотой <strong>${h}</strong> вписан в правильную четырёхугольную призму. Найдите <strong>объём призмы</strong>:`,
+      svg: svgCube(`R = ${r}, h = ${h}`),
+      answerNum: v,
+      rawDistractors: [r * r * h, 4 * a * h, 2 * a * a * h],
+      hint: 'В основании правильной 4-угольной призмы — квадрат со стороной a = 2R.',
+      steps: [
+        `Сторона квадрата в основании равна диаметру цилиндра: a = 2 · ${r} = ${a}.`,
+        `V_призмы = a² · h = ${a}² · ${h} = ${a * a} · ${h} = ${v}.`
+      ]
+    });
+  }
+
+  // --- 5. Диагонали и сечения ---
+  function genDiagonalsSections() {
+    const variant = pick(['box_diag', 'box_find_edge', 'pyramid_apothem', 'diag_section']);
+    const PYTH_QUADS = [
+      [1, 2, 2, 3],
+      [2, 3, 6, 7],
+      [2, 4, 4, 6],
+      [3, 4, 12, 13],
+      [4, 4, 7, 9],
+      [1, 4, 8, 9],
+      [2, 6, 9, 11]
+    ];
+    if (variant === 'box_diag') {
+      const [a, b, c, d] = pick(PYTH_QUADS);
+      return buildTask({
+        category: 'diagonals_sections',
+        categoryName: 'Диагонали и сечения',
+        prompt: `Измерения прямоугольного параллелепипеда равны <strong>${a}</strong>, <strong>${b}</strong> и <strong>${c}</strong>. Найдите длину его <strong>диагонали</strong>:`,
+        svg: svgBoxDiag(`a=${a}`, `b=${b}`, `c=${c}`, 'd=?'),
+        answerNum: d,
+        rawDistractors: [a + b + c, d * d, Math.max(a, b, c) + 1],
+        hint: 'Пространственная теорема Пифагора: d² = a² + b² + c².',
+        steps: [
+          `d² = ${a}² + ${b}² + ${c}² = ${a * a} + ${b * b} + ${c * c} = ${d * d}.`,
+          `d = √${d * d} = ${d}.`
+        ]
+      });
+    }
+    if (variant === 'box_find_edge') {
+      const [a, b, c, d] = pick(PYTH_QUADS);
+      return buildTask({
+        category: 'diagonals_sections',
+        categoryName: 'Диагонали и сечения',
+        prompt: `Два измерения прямоугольного параллелепипеда равны <strong>${a}</strong> и <strong>${b}</strong>, а его диагональ равна <strong>${d}</strong>. Найдите <strong>третье измерение</strong>:`,
+        svg: svgBoxDiag(`a=${a}`, `b=${b}`, 'c=?', `d=${d}`),
+        answerNum: c,
+        rawDistractors: [d - a, d - b, a + b],
+        hint: 'Выразите c² из формулы d² = a² + b² + c².',
+        steps: [
+          `c² = d² − a² − b² = ${d * d} − ${a * a} − ${b * b} = ${c * c}.`,
+          `c = √${c * c} = ${c}.`
+        ]
+      });
+    }
+    if (variant === 'pyramid_apothem') {
+      // (a/2, h, apothem) — пифагорова тройка
+      const triples = [
+        [3, 4, 5],
+        [6, 8, 10],
+        [5, 12, 13],
+        [8, 15, 17]
+      ];
+      const [halfA, h, ap] = pick(triples);
+      const a = 2 * halfA;
+      const askLat = Math.random() < 0.5;
+      const sLat = 2 * a * ap; // (1/2) * (4a) * ap
+      return buildTask({
+        category: 'diagonals_sections',
+        categoryName: 'Диагонали и сечения',
+        prompt: askLat
+          ? `В правильной четырёхугольной пирамиде сторона основания равна <strong>${a}</strong>, а высота равна <strong>${h}</strong>. Найдите <strong>площадь боковой поверхности</strong>:`
+          : `В правильной четырёхугольной пирамиде сторона основания равна <strong>${a}</strong>, а высота равна <strong>${h}</strong>. Найдите <strong>апофему</strong> (высоту боковой грани):`,
+        svg: svgPyramid(`a = ${a}`, `h = ${h}`, 'ℓ = ?'),
+        answerNum: askLat ? sLat : ap,
+        rawDistractors: askLat ? [a * ap, 4 * a * ap, a * a + 2 * a * h] : [h + 1, Math.round(Math.hypot(a, h)), a],
+        hint: 'Апофема ℓ, высота h и половина стороны основания a/2 образуют прямоугольный треугольник: ℓ² = (a/2)² + h².',
+        steps: [
+          `Половина стороны основания: a/2 = ${halfA}.`,
+          `По теореме Пифагора: ℓ = √(${halfA}² + ${h}²) = √(${halfA * halfA + h * h}) = ${ap}.`,
+          ...(askLat ? [`S_бок = (1/2) · P_осн · ℓ = (1/2) · ${4 * a} · ${ap} = ${sLat}.`] : [`Ответ: ℓ = ${ap}.`])
+        ]
+      });
+    }
+    // diag_section: диагональное сечение прямоугольного параллелепипеда
+    const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]];
+    const [a, b, diagBase] = pick(triples);
+    const h = randInt(3, 10);
+    const sSec = diagBase * h;
+    return buildTask({
+      category: 'diagonals_sections',
+      categoryName: 'Диагонали и сечения',
+      prompt: `Стороны основания прямоугольного параллелепипеда равны <strong>${a}</strong> и <strong>${b}</strong>, а высота равна <strong>${h}</strong>. Найдите площадь его <strong>диагонального сечения</strong>:`,
+      svg: svgBoxDiag(`a=${a}`, `b=${b}`, `h=${h}`, '', true),
+      answerNum: sSec,
+      rawDistractors: [a * h, b * h, (a + b) * h],
+      hint: 'Диагональное сечение — прямоугольник со сторонами d_осн = √(a² + b²) и h.',
+      steps: [
+        `Диагональ основания: d_осн = √(${a}² + ${b}²) = ${diagBase}.`,
+        `Площадь диагонального сечения: S = d_осн · h = ${diagBase} · ${h} = ${sSec}.`
+      ]
+    });
+  }
+
+  // --- 6. Углы и расстояния по координатам 3D ---
+  function genCoords3D() {
+    const variant = pick(['dist_points', 'vec_len', 'dot_prod', 'cos_angle']);
+    const PYTH_QUADS = [
+      [1, 2, 2, 3],
+      [2, 3, 6, 7],
+      [2, 4, 4, 6],
+      [3, 4, 12, 13],
+      [4, 4, 7, 9],
+      [1, 4, 8, 9]
+    ];
+    if (variant === 'dist_points') {
+      const [dx, dy, dz, dist] = pick(PYTH_QUADS);
+      const x1 = randInt(-3, 3), y1 = randInt(-3, 3), z1 = randInt(-3, 3);
+      const sx = pick([-1, 1]), sy = pick([-1, 1]), sz = pick([-1, 1]);
+      const x2 = x1 + sx * dx, y2 = y1 + sy * dy, z2 = z1 + sz * dz;
+      return buildTask({
+        category: 'coords_3d',
+        categoryName: 'Координаты и векторы 3D',
+        prompt: `Найдите расстояние между точками <strong>A(${x1}; ${y1}; ${z1})</strong> и <strong>B(${x2}; ${y2}; ${z2})</strong>:`,
+        svg: svgAxes3D(`A → B`),
+        answerNum: dist,
+        rawDistractors: [dist * dist, dx + dy + dz, Math.max(dx, dy, dz) + 1],
+        hint: 'AB = √((x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)²).',
+        steps: [
+          `Вектор AB = (${x2 - x1}; ${y2 - y1}; ${z2 - z1}).`,
+          `AB = √((${x2 - x1})² + (${y2 - y1})² + (${z2 - z1})²) = √(${dx * dx} + ${dy * dy} + ${dz * dz}) = √${dist * dist} = ${dist}.`
+        ]
+      });
+    }
+    if (variant === 'vec_len') {
+      const [dx, dy, dz, len] = pick(PYTH_QUADS);
+      const ax = pick([-1, 1]) * dx, ay = pick([-1, 1]) * dy, az = pick([-1, 1]) * dz;
+      return buildTask({
+        category: 'coords_3d',
+        categoryName: 'Координаты и векторы 3D',
+        prompt: `Найдите длину вектора <strong>a(${ax}; ${ay}; ${az})</strong>:`,
+        svg: svgAxes3D(`a(${ax}; ${ay}; ${az})`),
+        answerNum: len,
+        rawDistractors: [len * len, Math.abs(ax) + Math.abs(ay) + Math.abs(az), len + 2],
+        hint: '|a| = √(x² + y² + z²). Знаки минус при возведении в квадрат исчезают.',
+        steps: [
+          `|a| = √((${ax})² + (${ay})² + (${az})²) = √(${dx * dx} + ${dy * dy} + ${dz * dz}) = √${len * len} = ${len}.`
+        ]
+      });
+    }
+    if (variant === 'dot_prod') {
+      const a = [randInt(-4, 5), randInt(-4, 5), randInt(-4, 5)];
+      const b = [randInt(-4, 5), randInt(-4, 5), randInt(-4, 5)];
+      const prod = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      return buildTask({
+        category: 'coords_3d',
+        categoryName: 'Координаты и векторы 3D',
+        prompt: `Найдите скалярное произведение векторов <strong>a(${a.join('; ')})</strong> и <strong>b(${b.join('; ')})</strong>:`,
+        svg: svgAxes3D('a · b'),
+        answer: String(prod).replace('-', '−'),
+        answerNum: prod,
+        rawDistractors: [prod + 4, -prod, a[0] * b[0] + a[1] * b[1]],
+        hint: 'a · b = x₁x₂ + y₁y₂ + z₁z₂.',
+        steps: [
+          `a · b = (${a[0]})·(${b[0]}) + (${a[1]})·(${b[1]}) + (${a[2]})·(${b[2]}) = ${a[0] * b[0]} + (${a[1] * b[1]}) + (${a[2] * b[2]}) = ${prod}.`
+        ]
+      });
+    }
+    // cos_angle: пары с точным красивым косинусом
+    const cosBank = [
+      { a: [1, 2, 2], b: [2, 1, 2], dot: 8, la: 3, lb: 3, ans: '8/9', acc: ['8/9'] },
+      { a: [1, 2, 2], b: [2, 2, 1], dot: 8, la: 3, lb: 3, ans: '8/9', acc: ['8/9'] },
+      { a: [1, 2, 2], b: [-2, 1, 0], dot: 0, la: 3, lb: Math.sqrt(5), ans: '0', acc: ['0'], skip: true },
+      { a: [3, 4, 0], b: [0, 3, 4], dot: 12, la: 5, lb: 5, ans: '0,48', acc: ['0,48', '0.48', '12/25'] },
+      { a: [1, 2, 2], b: [0, 3, 4], dot: 14, la: 3, lb: 5, ans: '14/15', acc: ['14/15'] },
+      { a: [2, 3, 6], b: [6, 2, 3], dot: 36, la: 7, lb: 7, ans: '36/49', acc: ['36/49'] },
+      { a: [3, 0, 4], b: [4, 0, 3], dot: 24, la: 5, lb: 5, ans: '0,96', acc: ['0,96', '0.96', '24/25'] },
+      { a: [1, 2, 2], b: [0, 0, 3], dot: 6, la: 3, lb: 3, ans: '2/3', acc: ['2/3'] },
+      { a: [1, 2, 2], b: [1, -2, 2], dot: 1, la: 3, lb: 3, ans: '1/9', acc: ['1/9'] }
+    ].filter(x => !x.skip);
+    const item = pick(cosBank);
+    return buildTask({
+      category: 'coords_3d',
+      categoryName: 'Координаты и векторы 3D',
+      prompt: `Найдите <strong>косинус угла</strong> между векторами <strong>a(${item.a.join('; ')})</strong> и <strong>b(${item.b.join('; ')})</strong>:`,
+      svg: svgAxes3D('cos φ = (a·b)/(|a|·|b|)'),
+      answer: item.ans,
+      acceptedAnswers: item.acc,
+      rawDistractors: ['1/2', '1/3', '3/5', '4/5'].filter(x => x !== item.ans),
+      hint: 'cos φ = (a · b) / (|a| · |b|).',
+      steps: [
+        `a · b = ${item.a[0]}·(${item.b[0]}) + ${item.a[1]}·(${item.b[1]}) + ${item.a[2]}·(${item.b[2]}) = ${item.dot}.`,
+        `|a| = ${item.la}, |b| = ${item.lb}.`,
+        `cos φ = ${item.dot} / (${item.la} · ${item.lb}) = ${item.dot}/${item.la * item.lb}${item.ans !== `${item.dot}/${item.la * item.lb}` ? ` = ${item.ans}` : ''}.`
+      ]
     });
   }
 
@@ -99,24 +582,51 @@
     switch (String(category || 'mixed_all').trim()) {
       case 'prism_cube': return genPrismCube();
       case 'pyramid_cone': return genPyramidCone();
-      case 'cylinder_sphere': return genCylinderSphere();
-      default: return pick([genPrismCube, genPyramidCone, genCylinderSphere])();
+      case 'similarity':
+      case 'cylinder_sphere': return genSimilarity();
+      case 'solids_combo': return genSolidsCombo();
+      case 'diagonals_sections': return genDiagonalsSections();
+      case 'coords_3d': return genCoords3D();
+      default: return pick([genPrismCube, genPyramidCone, genSimilarity, genSolidsCombo, genDiagonalsSections, genCoords3D])();
     }
+  }
+
+  function normFrac(s) {
+    return String(s ?? '').trim().toLowerCase().replace(/−/g, '-').replace(/,/g, '.').replace(/\s+/g, '');
+  }
+
+  function parseVal(s) {
+    const clean = normFrac(s);
+    if (!clean) return NaN;
+    if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(clean)) {
+      const [num, den] = clean.split('/').map(Number);
+      return den === 0 ? NaN : num / den;
+    }
+    return Number(clean);
   }
 
   function checkAnswer(task, ans) {
     if (!task) return false;
-    const u = String(ans ?? '').trim().replace(/,/g, '.');
-    return u !== '' && Number.isFinite(Number(u)) && Math.abs(Number(u) - Number(task.answer)) < 1e-6;
+    const raw = normFrac(ans);
+    if (!raw) return false;
+    if (raw === normFrac(task.answer)) return true;
+    if (Array.isArray(task.acceptedAnswers) && task.acceptedAnswers.map(normFrac).includes(raw)) return true;
+    const uVal = parseVal(raw);
+    const tVal = parseVal(task.answer);
+    return Number.isFinite(uVal) && Number.isFinite(tVal) && Math.abs(uVal - tVal) < 1e-4;
   }
 
   return {
-    generateTask, checkAnswer,
+    generateTask,
+    checkAnswer,
     categories: [
-      { id: 'mixed_all', title: 'Все тела' },
+      { id: 'mixed_all', title: 'Вся стереометрия' },
       { id: 'prism_cube', title: 'Куб и призма' },
       { id: 'pyramid_cone', title: 'Пирамида и конус' },
-      { id: 'cylinder_sphere', title: 'Шар и подобие' }
+      { id: 'similarity', title: 'Подобие (k² и k³)' },
+      { id: 'solids_combo', title: 'Комбинации тел' },
+      { id: 'diagonals_sections', title: 'Диагонали и сечения' },
+      { id: 'coords_3d', title: 'Координаты 3D' }
     ]
   };
 }));
