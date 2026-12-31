@@ -70,8 +70,154 @@
       </ol>
     </section>
 
+    <section class="ct-card" style="line-height:1.75;">
+      <h2 style="font-size:1.15rem;margin-bottom:10px;">2. Как правильно строить сечение: два случая</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;">
+        <!-- СЛУЧАЙ 1: ЕСТЬ ТОЧКИ НА ОДНОЙ ГРАНИ -->
+        <div class="ct-stat" style="text-align:left;padding:14px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="ct-badge" style="margin:0;">Случай 1</span>
+            <strong>Есть точки на одной грани</strong>
+          </div>
+          <svg viewBox="0 0 320 225" style="width:100%;height:auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;display:block;margin-bottom:10px;" aria-label="Построение сечения, когда точки лежат на одной грани">
+            <!-- hidden cube edges -->
+            <line x1="65" y1="202" x2="123" y2="158" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+            <line x1="123" y1="46" x2="123" y2="158" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+            <line x1="123" y1="158" x2="241" y2="158" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+            <!-- visible cube edges -->
+            <line x1="65" y1="90" x2="183" y2="90" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="183" y1="90" x2="183" y2="202" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="65" y1="202" x2="183" y2="202" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="65" y1="90" x2="65" y2="202" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="65" y1="90" x2="123" y2="46" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="183" y1="90" x2="241" y2="46" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="183" y1="202" x2="241" y2="158" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="123" y1="46" x2="241" y2="46" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="241" y1="46" x2="241" y2="158" stroke="#263f61" stroke-width="1.8"/>
+            <!-- section MNKP fill -->
+            <polygon points="65,155 183,110.2 241,99.8 123,144.6" fill="rgba(183,70,78,0.20)" stroke="none"/>
+            <!-- hidden section edges -->
+            <line x1="241" y1="99.8" x2="123" y2="144.6" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3"/>
+            <line x1="123" y1="144.6" x2="65" y2="155" stroke="#2563eb" stroke-width="2.0" stroke-dasharray="5,3"/>
+            <!-- direct visible section edges -->
+            <line x1="65" y1="155" x2="183" y2="110.2" stroke="#b7464e" stroke-width="2.6"/>
+            <line x1="183" y1="110.2" x2="241" y2="99.8" stroke="#b7464e" stroke-width="2.6"/>
+            <!-- parallel ticks on MN and KP -->
+            <line x1="122" y1="128" x2="126" y2="137" stroke="#b7464e" stroke-width="1.8"/>
+            <line x1="180" y1="118" x2="184" y2="127" stroke="#2563eb" stroke-width="1.8"/>
+            <!-- vertices -->
+            <circle cx="65" cy="155" r="4" fill="#b7464e" stroke="#fff" stroke-width="1.3"/>
+            <circle cx="183" cy="110.2" r="4" fill="#b7464e" stroke="#fff" stroke-width="1.3"/>
+            <circle cx="241" cy="99.8" r="4" fill="#b7464e" stroke="#fff" stroke-width="1.3"/>
+            <circle cx="123" cy="144.6" r="4" fill="#2563eb" stroke="#fff" stroke-width="1.3"/>
+            <!-- labels -->
+            <text x="50" y="210" font-size="10.5" font-weight="700" fill="#475569">A</text>
+            <text x="186" y="212" font-size="10.5" font-weight="700" fill="#475569">B</text>
+            <text x="246" y="164" font-size="10.5" font-weight="700" fill="#475569">C</text>
+            <text x="128" y="170" font-size="10.5" font-weight="700" fill="#475569">D</text>
+            <text x="48" y="88" font-size="10.5" font-weight="700" fill="#475569">A₁</text>
+            <text x="186" y="88" font-size="10.5" font-weight="700" fill="#475569">B₁</text>
+            <text x="245" y="46" font-size="10.5" font-weight="700" fill="#475569">C₁</text>
+            <text x="115" y="40" font-size="10.5" font-weight="700" fill="#475569">D₁</text>
+            <text x="48" y="159" font-size="11.5" font-weight="800" fill="#b7464e">M</text>
+            <text x="167" y="106" font-size="11.5" font-weight="800" fill="#b7464e">N</text>
+            <text x="247" y="104" font-size="11.5" font-weight="800" fill="#b7464e">K</text>
+            <text x="108" y="142" font-size="11.5" font-weight="800" fill="#2563eb">P</text>
+            <!-- legend -->
+            <line x1="16" y1="214" x2="34" y2="214" stroke="#b7464e" stroke-width="2.5"/>
+            <text x="38" y="218" font-size="9.5" fill="#1e293b">сразу соединяем</text>
+            <line x1="145" y1="214" x2="163" y2="214" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="4,2"/>
+            <text x="167" y="218" font-size="9.5" fill="#1e293b">KP ∥ MN, затем PM</text>
+          </svg>
+          <p style="margin:0 0 4px;font-size:0.88rem;"><strong>Дано:</strong> <span class="k-math">M \in AA_1</span>, <span class="k-math">N \in BB_1</span>, <span class="k-math">K \in CC_1</span>.</p>
+          <ol style="margin:0;padding-left:18px;font-size:0.86rem;line-height:1.55;">
+            <li><span class="k-math">M, N</span> лежат на передней грани — соединяем <span class="k-math">MN</span>.</li>
+            <li><span class="k-math">N, K</span> лежат на правой грани — соединяем <span class="k-math">NK</span>.</li>
+            <li>Задняя грань параллельна передней → проводим <span class="k-math">KP \parallel MN</span> до <span class="k-math">DD_1</span>.</li>
+            <li>Соединяем <span class="k-math">P</span> и <span class="k-math">M</span> (обе на левой грани).</li>
+          </ol>
+        </div>
+
+        <!-- СЛУЧАЙ 2: НЕТ ТОЧЕК НА ОДНОЙ ГРАНИ (МЕТОД СЛЕДОВ) -->
+        <div class="ct-stat" style="text-align:left;padding:14px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="ct-badge" style="margin:0;background:#fee2e2;color:#991b1b;">Случай 2</span>
+            <strong>Нет точек на одной грани (метод следов)</strong>
+          </div>
+          <svg viewBox="0 0 320 225" style="width:100%;height:auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;display:block;margin-bottom:10px;" aria-label="Построение сечения методом следов, когда никакие две точки не лежат на одной грани">
+            <!-- hidden cube edges -->
+            <line x1="65" y1="202" x2="123" y2="158" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+            <line x1="123" y1="46" x2="123" y2="158" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+            <line x1="123" y1="158" x2="241" y2="158" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+            <!-- visible cube edges -->
+            <line x1="65" y1="90" x2="183" y2="90" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="183" y1="90" x2="183" y2="202" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="65" y1="202" x2="183" y2="202" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="65" y1="90" x2="65" y2="202" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="65" y1="90" x2="123" y2="46" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="183" y1="90" x2="241" y2="46" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="183" y1="202" x2="241" y2="158" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="123" y1="46" x2="241" y2="46" stroke="#263f61" stroke-width="1.8"/>
+            <line x1="241" y1="46" x2="241" y2="158" stroke="#263f61" stroke-width="1.8"/>
+            <!-- final section pentagon M-P-Q-N-R -->
+            <polygon points="65,118 183,154.9 225.9,169.5 187.9,158 123,137.7" fill="rgba(183,70,78,0.18)" stroke="none"/>
+            <!-- vertical projection K -> K0 and ray A-K0-T -->
+            <line x1="200.4" y1="160.8" x2="200.4" y2="188.8" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="3,3"/>
+            <line x1="65" y1="202" x2="274" y2="181.6" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4,3"/>
+            <!-- extended line M -> K -> T -->
+            <line x1="65" y1="118" x2="274" y2="184.1" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5,3"/>
+            <!-- trace line T -> Q -> N in base plane -->
+            <line x1="268.1" y1="182.2" x2="187.9" y2="158" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="4,2"/>
+            <!-- final section edges -->
+            <line x1="65" y1="118" x2="183" y2="154.9" stroke="#b7464e" stroke-width="2.5"/>
+            <line x1="183" y1="154.9" x2="225.9" y2="169.5" stroke="#b7464e" stroke-width="2.5"/>
+            <line x1="225.9" y1="169.5" x2="187.9" y2="158" stroke="#b7464e" stroke-width="2.3" stroke-dasharray="4,3"/>
+            <line x1="187.9" y1="158" x2="123" y2="137.7" stroke="#b7464e" stroke-width="2.2" stroke-dasharray="4,3"/>
+            <line x1="123" y1="137.7" x2="65" y2="118" stroke="#b7464e" stroke-width="2.2" stroke-dasharray="4,3"/>
+            <!-- given points M, K, N -->
+            <circle cx="65" cy="118" r="4" fill="#b7464e" stroke="#fff" stroke-width="1.3"/>
+            <circle cx="200.4" cy="160.8" r="4" fill="#b7464e" stroke="#fff" stroke-width="1.3"/>
+            <circle cx="187.9" cy="158" r="4" fill="#b7464e" stroke="#fff" stroke-width="1.3"/>
+            <!-- constructed points K0, T, P, Q, R -->
+            <circle cx="200.4" cy="188.8" r="3" fill="#2563eb"/>
+            <circle cx="268.1" cy="182.2" r="4.2" fill="#0f766e" stroke="#fff" stroke-width="1.2"/>
+            <circle cx="183" cy="154.9" r="3.2" fill="#b7464e"/>
+            <circle cx="225.9" cy="169.5" r="3.2" fill="#0f766e"/>
+            <circle cx="123" cy="137.7" r="3.2" fill="#b7464e"/>
+            <!-- labels -->
+            <text x="50" y="210" font-size="10.5" font-weight="700" fill="#475569">A</text>
+            <text x="180" y="214" font-size="10.5" font-weight="700" fill="#475569">B</text>
+            <text x="245" y="156" font-size="10.5" font-weight="700" fill="#475569">C</text>
+            <text x="115" y="170" font-size="10.5" font-weight="700" fill="#475569">D</text>
+            <text x="48" y="122" font-size="11.5" font-weight="800" fill="#b7464e">M</text>
+            <text x="206" y="156" font-size="11" font-weight="800" fill="#b7464e">K</text>
+            <text x="204" y="198" font-size="9.5" font-weight="700" fill="#2563eb">K₀</text>
+            <text x="275" y="186" font-size="11.5" font-weight="800" fill="#0f766e">T</text>
+            <text x="186" y="148" font-size="10.5" font-weight="700" fill="#b7464e">N</text>
+            <text x="171" y="153" font-size="10" font-weight="700" fill="#b7464e">P</text>
+            <text x="230" y="177" font-size="10" font-weight="700" fill="#0f766e">Q</text>
+            <text x="110" y="135" font-size="10" font-weight="700" fill="#b7464e">R</text>
+            <!-- legend -->
+            <line x1="12" y1="214" x2="29" y2="214" stroke="#2563eb" stroke-width="2" stroke-dasharray="3,2"/>
+            <text x="33" y="218" font-size="9.5" fill="#1e293b">MK ∩ AK₀ = T</text>
+            <line x1="125" y1="214" x2="142" y2="214" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="3,2"/>
+            <text x="146" y="218" font-size="9.5" fill="#1e293b">след TN</text>
+            <line x1="210" y1="214" x2="227" y2="214" stroke="#b7464e" stroke-width="2.5"/>
+            <text x="231" y="218" font-size="9.5" fill="#1e293b">сечение</text>
+          </svg>
+          <p style="margin:0 0 4px;font-size:0.88rem;"><strong>Дано:</strong> <span class="k-math">M \in AA_1</span>, <span class="k-math">K \in (BB_1C_1)</span>, <span class="k-math">N \in CD</span> (ни одной общей грани!).</p>
+          <ol style="margin:0;padding-left:18px;font-size:0.86rem;line-height:1.55;">
+            <li>Опускаем проекцию <span class="k-math">K \to K_0</span> на основание (<span class="k-math">M \to A</span>).</li>
+            <li>Продлеваем прямые <span class="k-math">MK</span> и <span class="k-math">AK_0</span> до точки следа <span class="k-math">T</span> в плоскости основания.</li>
+            <li><span class="k-math">T</span> и <span class="k-math">N</span> обе в основании → проводим след <span class="k-math">TN</span>, он пересекает <span class="k-math">BC</span> в точке <span class="k-math">Q</span>.</li>
+            <li>Через <span class="k-math">Q</span> и <span class="k-math">K</span> (правая грань) проводим прямую → <span class="k-math">P \in BB_1</span>; далее <span class="k-math">MP</span> и <span class="k-math">NR \parallel MP</span>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
     <section class="ct-card" style="line-height:1.7;">
-      <h2 style="font-size:1.15rem;margin-bottom:10px;">2. Типичные сечения куба со стороной <span class="k-math">a</span></h2>
+      <h2 style="font-size:1.15rem;margin-bottom:10px;">3. Типичные сечения куба со стороной <span class="k-math">a</span></h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
         <div class="ct-stat" style="text-align:left;">
           <svg viewBox="0 0 220 150" style="width:100%;height:auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;display:block;margin-bottom:8px;">
@@ -150,7 +296,7 @@
     </section>
 
     <section class="ct-card" style="line-height:1.8;">
-      <h2 style="font-size:1.15rem;margin-bottom:8px;">3. Площадь сечения через ортогональную проекцию</h2>
+      <h2 style="font-size:1.15rem;margin-bottom:8px;">4. Площадь сечения через ортогональную проекцию</h2>
       <p>Очень удобная теорема для быстрых расчётов:</p>
       <p style="font-size:1.05rem;margin:6px 0;"><span class="k-math">S_{\text{сеч}} = \dfrac{S_{\text{пр}}}{\cos\varphi}</span></p>
       <p>где <span class="k-math">S_{\text{пр}}</span> — площадь проекции сечения на основание (или другую грань), а <span class="k-math">\varphi</span> — угол между плоскостью сечения и плоскостью проекции.</p>
