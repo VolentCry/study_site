@@ -62,9 +62,10 @@
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:0.9rem;">
-          <label style="font-weight:700;display:inline-flex;align-items:center;gap:8px;">
-            Угол α: <span id="${uid}_deg" style="min-width:42px;color:#b7464e;">${deg}°</span>
-            <input type="range" id="${uid}_slider" min="0" max="360" step="1" value="${deg}" style="width:190px;accent-color:#b7464e;cursor:pointer;" />
+          <label style="font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+            Угол α:
+            <input type="number" id="${uid}_deg" min="-720" max="720" step="1" value="${deg}" aria-label="Угол в градусах" style="width:68px;padding:4px 8px;border-radius:8px;border:1.5px solid #cbd5e1;background:#ffffff;color:#b7464e;font-weight:800;font-size:0.95rem;text-align:center;" /><span>°</span>
+            <input type="range" id="${uid}_slider" min="0" max="360" step="1" value="${deg}" style="width:170px;accent-color:#b7464e;cursor:pointer;margin-left:4px;" />
           </label>
           <span class="ct-badge" id="${uid}_quad" style="margin:0;">—</span>
         </div>
@@ -249,7 +250,9 @@
       });
 
       // Update readout
-      elDeg.textContent = `${deg}°`;
+      if (document.activeElement !== elDeg) {
+        elDeg.value = String(deg);
+      }
       const key = findKeyAngle(deg);
       const qLabel = norm % 90 === 0 ? 'на оси' : (norm < 90 ? 'I ч.' : norm < 180 ? 'II ч.' : norm < 270 ? 'III ч.' : 'IV ч.');
       const radStr = key ? key.rad : `${(deg / 180).toFixed(2).replace('.', ',')}π`;
@@ -306,7 +309,15 @@
     svg.addEventListener('pointerup', endDrag);
     svg.addEventListener('pointercancel', endDrag);
 
-    slider.addEventListener('input', () => { deg = Number(slider.value); draw(); });
+    slider.addEventListener('input', () => { deg = Number(slider.value); elDeg.value = String(deg); draw(); });
+    elDeg.addEventListener('input', () => {
+      const val = parseFloat(elDeg.value);
+      if (!Number.isFinite(val)) return;
+      deg = Math.max(-720, Math.min(720, Math.round(val)));
+      slider.value = String(((deg % 360) + 360) % 360);
+      draw();
+    });
+    elDeg.addEventListener('blur', () => { elDeg.value = String(deg); });
     cbTg.addEventListener('change', () => { showTg = cbTg.checked; draw(); });
     cbCtg.addEventListener('change', () => { showCtg = cbCtg.checked; draw(); });
     cbSnap.addEventListener('change', () => { snapKey = cbSnap.checked; });
