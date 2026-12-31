@@ -191,7 +191,8 @@
       const largeArc = norm > 180 ? 1 : 0;
       const arcPath = norm === 0
         ? ''
-        : `<path d="M ${CX + arcR} ${CY} A ${arcR} ${arcR} 0 ${largeArc} 0 ${arcEndX.toFixed(1)} ${arcEndY.toFixed(1)}" fill="rgba(183,70,78,0.12)" stroke="#b7464e" stroke-width="1.8"/>`;
+        : `<path d="M ${CX} ${CY} L ${CX + arcR} ${CY} A ${arcR} ${arcR} 0 ${largeArc} 0 ${arcEndX.toFixed(1)} ${arcEndY.toFixed(1)} Z" fill="rgba(183,70,78,0.14)" stroke="none"/>
+           <path d="M ${CX + arcR} ${CY} A ${arcR} ${arcR} 0 ${largeArc} 0 ${arcEndX.toFixed(1)} ${arcEndY.toFixed(1)}" fill="none" stroke="#b7464e" stroke-width="1.9"/>`;
 
       svg.innerHTML = `
         <!-- Quadrant subtle sectors -->
