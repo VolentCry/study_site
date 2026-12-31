@@ -84,6 +84,8 @@
     const elSol = document.getElementById('ct-sol');
     const elSolBtn = document.getElementById('ct-sol-btn');
     const elSteps = document.getElementById('ct-steps');
+    const elHotkeys = root.querySelector('.ct-hotkeys');
+    let sessionSolvedCount = 0;
 
     function setSolLocked(locked) {
       if (!elSolBtn) return;
@@ -130,6 +132,12 @@
     function finish(ok) {
       answered = true;
       setSolLocked(false);
+      if (ok) {
+        sessionSolvedCount += 1;
+        if (sessionSolvedCount >= 2 && elHotkeys) {
+          elHotkeys.classList.add('is-faded');
+        }
+      }
       if (window.TrainerTracker) { window.TrainerTracker.recordAttempt(TRAINER_ID, ok); syncStats(); }
       elFb.className = ok ? 'ct-fb ok' : 'ct-fb err';
       if (ok) {
