@@ -652,31 +652,134 @@ html[data-theme="dark"] .mini-table th {
 .mode-btn,
 .ex-btn,
 .st-btn,
-.ct-ghost {
+.ct-ghost,
+.tab-btn,
+.ctrl-btn,
+.seg-btn,
+.action-pill,
+.num-pill,
+.lab-tab,
+.preset-btn {
   border-radius: var(--r-pill);
   border: 1px solid var(--line);
   background: var(--paper-card);
   color: var(--ink);
   font-weight: 700;
-  transition: border-color 0.18s, background 0.18s, color 0.18s, transform 0.15s;
+  transition: border-color 0.18s, background 0.18s, color 0.18s, transform 0.15s, box-shadow 0.18s;
+}
+
+html[data-theme="dark"] .btn-outline-sm,
+html[data-theme="dark"] .mode-btn,
+html[data-theme="dark"] .ex-btn,
+html[data-theme="dark"] .st-btn,
+html[data-theme="dark"] .ct-ghost,
+html[data-theme="dark"] .tab-btn,
+html[data-theme="dark"] .ctrl-btn,
+html[data-theme="dark"] .seg-btn,
+html[data-theme="dark"] .action-pill,
+html[data-theme="dark"] .num-pill,
+html[data-theme="dark"] .lab-tab,
+html[data-theme="dark"] .preset-btn {
+  background: var(--paper-light);
+  border-color: var(--line);
+  color: var(--ink);
 }
 
 .btn-outline-sm:hover,
 .mode-btn:not(.active):hover,
 .ex-btn:not(.active):hover,
 .st-btn:hover,
-.ct-ghost:hover {
+.ct-ghost:hover,
+.tab-btn:not(.active):hover,
+.ctrl-btn:not(.active):not(.active-h):not(.active-m):not(.active-l):hover,
+.seg-btn:not(.active):hover,
+.action-pill:not(.active):hover,
+.num-pill:not(.active):hover,
+.lab-tab:not(.active):hover,
+.preset-btn:hover {
   border-color: var(--indigo);
   background: var(--indigo-soft);
   color: var(--indigo);
 }
 
+html[data-theme="dark"] .btn-outline-sm:hover,
+html[data-theme="dark"] .mode-btn:not(.active):hover,
+html[data-theme="dark"] .ex-btn:not(.active):hover,
+html[data-theme="dark"] .st-btn:hover,
+html[data-theme="dark"] .ct-ghost:hover,
+html[data-theme="dark"] .tab-btn:not(.active):hover,
+html[data-theme="dark"] .ctrl-btn:not(.active):not(.active-h):not(.active-m):not(.active-l):hover,
+html[data-theme="dark"] .seg-btn:not(.active):hover,
+html[data-theme="dark"] .action-pill:not(.active):hover,
+html[data-theme="dark"] .num-pill:not(.active):hover,
+html[data-theme="dark"] .lab-tab:not(.active):hover,
+html[data-theme="dark"] .preset-btn:hover {
+  background: #171f30;
+  border-color: rgba(244, 237, 218, 0.45);
+  color: #f4edda;
+}
+
 .mode-btn.active,
-.ex-btn.active {
+.ex-btn.active,
+.tab-btn.active,
+.ctrl-btn.active,
+.seg-btn.active,
+.action-pill.active,
+.num-pill.active,
+.lab-tab.active,
+html[data-theme="dark"] .mode-btn.active,
+html[data-theme="dark"] .ex-btn.active,
+html[data-theme="dark"] .tab-btn.active,
+html[data-theme="dark"] .ctrl-btn.active,
+html[data-theme="dark"] .seg-btn.active,
+html[data-theme="dark"] .action-pill.active,
+html[data-theme="dark"] .num-pill.active,
+html[data-theme="dark"] .lab-tab.active,
+html[data-theme="dark"] .mode-btn.active:hover,
+html[data-theme="dark"] .ex-btn.active:hover,
+html[data-theme="dark"] .tab-btn.active:hover,
+html[data-theme="dark"] .ctrl-btn.active:hover,
+html[data-theme="dark"] .seg-btn.active:hover,
+html[data-theme="dark"] .action-pill.active:hover,
+html[data-theme="dark"] .num-pill.active:hover,
+html[data-theme="dark"] .lab-tab.active:hover {
   background: var(--math-grad-btn);
   border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(122, 72, 84, 0.3);
+  box-shadow: 0 6px 18px rgba(122, 72, 84, 0.34);
+}
+
+/* Семантические активные состояния (ловушка, высота, медиана, биссектриса) */
+.tab-btn.trap-tab.active,
+.ctrl-btn.active-h,
+html[data-theme="dark"] .tab-btn.trap-tab.active,
+html[data-theme="dark"] .ctrl-btn.active-h,
+html[data-theme="dark"] .tab-btn.trap-tab.active:hover,
+html[data-theme="dark"] .ctrl-btn.active-h:hover {
+  background: linear-gradient(135deg, #b7464e 0%, #d0656d 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(183, 70, 78, 0.32);
+}
+
+.ctrl-btn.active-m,
+.num-chip.active-ok,
+html[data-theme="dark"] .ctrl-btn.active-m,
+html[data-theme="dark"] .num-chip.active-ok,
+html[data-theme="dark"] .ctrl-btn.active-m:hover {
+  background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+}
+
+.ctrl-btn.active-l,
+html[data-theme="dark"] .ctrl-btn.active-l,
+html[data-theme="dark"] .ctrl-btn.active-l:hover {
+  background: linear-gradient(135deg, #9a6236 0%, #c8956c 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(200, 149, 108, 0.28);
 }
 
 .quiz-opt {
