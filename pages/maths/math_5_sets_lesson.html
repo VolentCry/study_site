@@ -1101,13 +1101,16 @@
         const inside = arrB.filter((x) => baseA.includes(x));
         const onlyA = baseA.filter((x) => !subB.has(x));
         const isSubset = outside.length === 0;
+        const isDisjoint = !isSubset && inside.length === 0;
 
         subVerdictEl.className = `verdict-banner ${isSubset ? 'yes' : 'no'}`;
-        subFormulaEl.textContent = isSubset ? 'B ⊂ A' : 'B ⊄ A';
+        subFormulaEl.textContent = isSubset ? 'B ⊂ A' : (isDisjoint ? 'B ⊄ A · A ∩ B = ∅' : 'B ⊄ A');
         if (arrB.length === 0) {
           subExplainEl.textContent = 'B = ∅. Пустое множество является подмножеством любого множества (∅ ⊂ A).';
         } else if (isSubset) {
           subExplainEl.textContent = `B = ${formatSet(arrB)} — каждый элемент множества B входит в A, поэтому B ⊂ A.`;
+        } else if (isDisjoint) {
+          subExplainEl.textContent = `B = ${formatSet(arrB)}. У множеств A и B нет ни одного общего элемента (A ∩ B = ∅) — круги не пересекаются, и B ⊄ A.`;
         } else {
           subExplainEl.textContent = `B = ${formatSet(arrB)}. Элемент${outside.length > 1 ? 'ы' : ''} ${outside.join(', ')} ∈ B, но ${outside.join(', ')} ∉ A — круг B «вылезает» за границы A!`;
         }
@@ -1152,6 +1155,38 @@
               fill: cMuted, 'font-size': 13.5, 'font-weight': 700
             }, '∅ (пусто)'));
           }
+        } else if (isDisjoint) {
+          // Completely separated (disjoint) ellipses: A ∩ B = ∅
+          const aCx = 178, aCy = 158, aRx = 132, aRy = 92;
+          const bCx = 492, bCy = 158, bRx = 104, bRy = 82;
+
+          subSvgEl.appendChild(svgEl('ellipse', {
+            cx: aCx, cy: aCy, rx: aRx, ry: aRy,
+            fill: cAFill, stroke: cA, 'stroke-width': 2.3
+          }));
+          subSvgEl.appendChild(svgEl('ellipse', {
+            cx: bCx, cy: bCy, rx: bRx, ry: bRy,
+            fill: cBadFill, stroke: cBad, 'stroke-width': 2.3,
+            'stroke-dasharray': '6 4'
+          }));
+
+          drawLabelPill(subSvgEl, aCx, 30, 'A = {1..6}', cA);
+          drawLabelPill(subSvgEl, bCx, 30, bLabel, cBad);
+
+          subSvgEl.appendChild(svgEl('text', {
+            x: 349, y: 158, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+            fill: cMuted, 'font-size': 18, 'font-weight': 800
+          }, '∅'));
+          subSvgEl.appendChild(svgEl('text', {
+            x: 349, y: 268, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+            fill: cMuted, 'font-size': 12.5, 'font-weight': 700
+          }, 'A ∩ B = ∅ (не пересекаются)'));
+
+          const posA = getGridPositions(aCx, 158, onlyA.length, 3, 44, 42);
+          onlyA.forEach((val, idx) => drawTokenChip(subSvgEl, posA[idx][0], posA[idx][1], val, cA, 14, false));
+
+          const posOut = getGridPositions(bCx, 152, outside.length, 2, 42, 40);
+          outside.forEach((val, idx) => drawTokenChip(subSvgEl, posOut[idx][0], posOut[idx][1], val, cBad, 14, false, '∉ A'));
         } else {
           // Overlapping A and B where B extends outside A on the right
           const aCx = 232, aCy = 158, aRx = 186, aRy = 96;
