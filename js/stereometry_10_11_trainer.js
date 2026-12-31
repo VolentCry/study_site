@@ -191,7 +191,9 @@
       svg: svgCube(`a = ${a}`),
       answerNum: ans,
       rawDistractors: [isSurface ? a * a * a : 6 * a * a, 4 * a * a, a * a],
-      hint: isSurface ? 'У куба 6 одинаковых квадратных граней: S = 6a².' : 'Объём куба: V = a³.',
+      hint: isSurface
+        ? 'У куба 6 одинаковых квадратных граней: <span class="k-math">S = 6a^2</span>.'
+        : 'Объём куба: <span class="k-math">V = a^3</span>.',
       steps: [
         isSurface
           ? `Площадь одной грани: <span class="k-math">S_1 = ${a}^2 = ${a * a}</span>.`
@@ -215,7 +217,7 @@
       svg: svgPyramid(`S = ${sBase}`, `h = ${h}`),
       answerNum: v,
       rawDistractors: [sBase * h, Math.round((sBase * h) / 2), v + h],
-      hint: 'Объём любой пирамиды (и конуса): V = ⅓ · S_осн · h.',
+      hint: 'Объём любой пирамиды (и конуса): <span class="k-math">V = \\tfrac{1}{3} S_{\\text{осн}} \\cdot h</span>.',
       steps: [
         'Используем формулу объёма пирамиды: <span class="k-math">V = \\tfrac{1}{3} S_{\\text{осн}} \\cdot h</span>.',
         `<span class="k-math">V = \\tfrac{1}{3} \\cdot ${sBase} \\cdot ${h} = ${v}</span>.`
@@ -239,7 +241,9 @@
         svg: svgCube(`k = ${k}`),
         answerNum: ans,
         rawDistractors: [k, isVol ? k * k : k * k * k, 2 * k],
-        hint: isVol ? 'Объёмы подобных тел относятся как k³.' : 'Площади подобных тел относятся как k².',
+        hint: isVol
+          ? 'Объёмы подобных тел относятся как <span class="k-math">k^3</span>.'
+          : 'Площади подобных тел относятся как <span class="k-math">k^2</span>.',
         steps: [
           `Коэффициент подобия <span class="k-math">k = ${k}</span>.`,
           isVol
@@ -261,7 +265,9 @@
         svg: svgSphereInCube(`R → ${k}R`),
         answerNum: ans,
         rawDistractors: [k, isVol ? k * k : k * k * k, 4 * k],
-        hint: isVol ? 'V ~ R³, поэтому отношение объёмов равно k³.' : 'S ~ R², поэтому отношение площадей равно k².',
+        hint: isVol
+          ? '<span class="k-math">V \\sim R^3</span>, поэтому отношение объёмов равно <span class="k-math">k^3</span>.'
+          : '<span class="k-math">S \\sim R^2</span>, поэтому отношение площадей равно <span class="k-math">k^2</span>.',
         steps: [
           isVol
             ? `<span class="k-math">V = \\tfrac{4}{3}\\pi R^3</span> → при росте <span class="k-math">R</span> в ${k} раз объём вырастет в <span class="k-math">${k}^3 = ${ans}</span> раз.`
@@ -286,7 +292,7 @@
         svg: svgConeInCylinder(`R · ${k}, h / ${m}`),
         answerNum: ans,
         rawDistractors: [k * m, k, k * k],
-        hint: 'Подставьте новые размеры в формулу V = πR²h: радиус возводится в квадрат!',
+        hint: 'Подставьте новые размеры в формулу <span class="k-math">V = \\pi R^2 h</span>: радиус возводится в квадрат!',
         steps: [
           `<span class="k-math">V_1 = \\pi R^2 h</span>.`,
           `<span class="k-math">V_2 = \\pi (${k}R)^2 \\cdot \\dfrac{h}{${m}} = \\dfrac{${k * k}}{${m}} \\pi R^2 h = ${ans} V_1</span>.`,
@@ -305,7 +311,7 @@
       svg: svgConeInCylinder(`1 : ${k - 1}, V_мал = ${vSmall}`),
       answerNum: vFull,
       rawDistractors: [vSmall * k, vSmall * k * k, vSmall * (k * k + 1)],
-      hint: `Весь конус и отсечённый подобны с коэффициентом k = ${k}. Их объёмы относятся как k³.`,
+      hint: `Весь конус и отсечённый подобны с коэффициентом <span class="k-math">k = ${k}</span>. Их объёмы относятся как <span class="k-math">k^3</span>.`,
       steps: [
         `Высота всего конуса в ${k} раз больше высоты отсечённого (<span class="k-math">k = ${k}</span>).`,
         `<span class="k-math">V_{\\text{полн}} = V_{\\text{мал}} \\cdot k^3 = ${vSmall} \\cdot ${k}^3 = ${vSmall} \\cdot ${k * k * k} = ${vFull}</span>.`
@@ -329,7 +335,7 @@
         svg: svgConeInCylinder('Общее основание и h'),
         answerNum: findCyl ? vCyl : vCone,
         rawDistractors: findCyl ? [vCone * 2, vCone * 4, vCone * 9] : [Math.round(vCyl / 2), vCyl * 3, Math.round(vCyl / 4)],
-        hint: 'При одинаковых R и h: V_цил = 3 · V_кон.',
+        hint: 'При одинаковых <span class="k-math">R</span> и <span class="k-math">h</span>: <span class="k-math">V_{\\text{цил}} = 3 V_{\\text{кон}}</span>.',
         steps: [
           `<span class="k-math">V_{\\text{цил}} = \\pi R^2 h</span>, а <span class="k-math">V_{\\text{кон}} = \\tfrac{1}{3}\\pi R^2 h = \\dfrac{V_{\\text{цил}}}{3}</span>.`,
           findCyl
@@ -352,7 +358,7 @@
         svg: svgSphereInCylinder('h = 2R'),
         answerNum: findCyl ? vCyl : vSphere,
         rawDistractors: findCyl ? [vSphere * 2, Math.round(vSphere * 4 / 3), vSphere + base * 2] : [Math.round(vCyl / 2), Math.round(vCyl / 3), vCyl - 2],
-        hint: 'Если шар вписан в цилиндр, то h = 2R, и отношение объёмов V_шар : V_цил = 2 : 3.',
+        hint: 'Если шар вписан в цилиндр, то <span class="k-math">h = 2R</span>, и отношение объёмов <span class="k-math">V_{\\text{шар}} : V_{\\text{цил}} = 2 : 3</span>.',
         steps: [
           `<span class="k-math">V_{\\text{цил}} = \\pi R^2 \\cdot 2R = 2\\pi R^3</span>, <span class="k-math">V_{\\text{шар}} = \\tfrac{4}{3}\\pi R^3</span>.`,
           `Значит, <span class="k-math">V_{\\text{шар}} = \\tfrac{2}{3} V_{\\text{цил}}</span>.`,
@@ -376,7 +382,7 @@
         svg: svgSphereInCube(`R = ${r}`),
         answerNum: ans,
         rawDistractors: [isVol ? r * r * r : 6 * r * r, isVol ? 4 * r * r * r : 4 * a * a, isVol ? 6 * a * a : a * a * a],
-        hint: 'Диаметр вписанного шара равен ребру куба: a = 2R.',
+        hint: 'Диаметр вписанного шара равен ребру куба: <span class="k-math">a = 2R</span>.',
         steps: [
           `Ребро куба равно диаметру шара: <span class="k-math">a = 2 \\cdot ${r} = ${a}</span>.`,
           isVol
@@ -397,7 +403,7 @@
       svg: svgCube(`R = ${r}, h = ${h}`),
       answerNum: v,
       rawDistractors: [r * r * h, 4 * a * h, 2 * a * a * h],
-      hint: 'В основании правильной 4-угольной призмы — квадрат со стороной a = 2R.',
+      hint: 'В основании правильной 4-угольной призмы — квадрат со стороной <span class="k-math">a = 2R</span>.',
       steps: [
         `Сторона квадрата в основании равна диаметру цилиндра: <span class="k-math">a = 2 \\cdot ${r} = ${a}</span>.`,
         `<span class="k-math">V_{\\text{призмы}} = a^2 \\cdot h = ${a}^2 \\cdot ${h} = ${a * a} \\cdot ${h} = ${v}</span>.`
@@ -426,7 +432,7 @@
         svg: svgBoxDiag(`a=${a}`, `b=${b}`, `c=${c}`, 'd=?'),
         answerNum: d,
         rawDistractors: [a + b + c, d * d, Math.max(a, b, c) + 1],
-        hint: 'Пространственная теорема Пифагора: d² = a² + b² + c².',
+        hint: 'Пространственная теорема Пифагора: <span class="k-math">d^2 = a^2 + b^2 + c^2</span>.',
         steps: [
           `<span class="k-math">d^2 = ${a}^2 + ${b}^2 + ${c}^2 = ${a * a} + ${b * b} + ${c * c} = ${d * d}</span>.`,
           `<span class="k-math">d = \\sqrt{${d * d}} = ${d}</span>.`
@@ -442,7 +448,7 @@
         svg: svgBoxDiag(`a=${a}`, `b=${b}`, 'c=?', `d=${d}`),
         answerNum: c,
         rawDistractors: [d - a, d - b, a + b],
-        hint: 'Выразите c² из формулы d² = a² + b² + c².',
+        hint: 'Выразите <span class="k-math">c^2</span> из формулы <span class="k-math">d^2 = a^2 + b^2 + c^2</span>.',
         steps: [
           `<span class="k-math">c^2 = d^2 - a^2 - b^2 = ${d * d} - ${a * a} - ${b * b} = ${c * c}</span>.`,
           `<span class="k-math">c = \\sqrt{${c * c}} = ${c}</span>.`
@@ -470,7 +476,7 @@
         svg: svgPyramid(`a = ${a}`, `h = ${h}`, 'ℓ = ?'),
         answerNum: askLat ? sLat : ap,
         rawDistractors: askLat ? [a * ap, 4 * a * ap, a * a + 2 * a * h] : [h + 1, Math.round(Math.hypot(a, h)), a],
-        hint: 'Апофема ℓ, высота h и половина стороны основания a/2 образуют прямоугольный треугольник: ℓ² = (a/2)² + h².',
+        hint: 'Апофема <span class="k-math">\\ell</span>, высота <span class="k-math">h</span> и половина стороны основания <span class="k-math">\\tfrac{a}{2}</span> образуют прямоугольный треугольник: <span class="k-math">\\ell^2 = \\left(\\tfrac{a}{2}\\right)^2 + h^2</span>.',
         steps: [
           `Половина стороны основания: <span class="k-math">\\tfrac{a}{2} = ${halfA}</span>.`,
           `По теореме Пифагора: <span class="k-math">\\ell = \\sqrt{${halfA}^2 + ${h}^2} = \\sqrt{${halfA * halfA + h * h}} = ${ap}</span>.`,
@@ -492,7 +498,7 @@
       svg: svgBoxDiag(`a=${a}`, `b=${b}`, `h=${h}`, '', true),
       answerNum: sSec,
       rawDistractors: [a * h, b * h, (a + b) * h],
-      hint: 'Диагональное сечение — прямоугольник со сторонами d_осн = √(a² + b²) и h.',
+      hint: 'Диагональное сечение — прямоугольник со сторонами <span class="k-math">d_{\\text{осн}} = \\sqrt{a^2 + b^2}</span> и <span class="k-math">h</span>.',
       steps: [
         `Диагональ основания: <span class="k-math">d_{\\text{осн}} = \\sqrt{${a}^2 + ${b}^2} = ${diagBase}</span>.`,
         `Площадь диагонального сечения: <span class="k-math">S = d_{\\text{осн}} \\cdot h = ${diagBase} \\cdot ${h} = ${sSec}</span>.`
@@ -523,7 +529,7 @@
         svg: svgAxes3D(`A → B`),
         answerNum: dist,
         rawDistractors: [dist * dist, dx + dy + dz, Math.max(dx, dy, dz) + 1],
-        hint: 'AB = √((x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)²).',
+        hint: '<span class="k-math">AB = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2}</span>.',
         steps: [
           `Вектор <span class="k-math">\\overrightarrow{AB} = (${x2 - x1};\\, ${y2 - y1};\\, ${z2 - z1})</span>.`,
           `<span class="k-math">AB = \\sqrt{(${x2 - x1})^2 + (${y2 - y1})^2 + (${z2 - z1})^2} = \\sqrt{${dx * dx} + ${dy * dy} + ${dz * dz}} = \\sqrt{${dist * dist}} = ${dist}</span>.`
@@ -540,7 +546,7 @@
         svg: svgAxes3D(`a(${ax}; ${ay}; ${az})`),
         answerNum: len,
         rawDistractors: [len * len, Math.abs(ax) + Math.abs(ay) + Math.abs(az), len + 2],
-        hint: '|a| = √(x² + y² + z²). Знаки минус при возведении в квадрат исчезают.',
+        hint: '<span class="k-math">|\\vec{a}| = \\sqrt{x^2 + y^2 + z^2}</span>. Знаки минус при возведении в квадрат исчезают.',
         steps: [
           `<span class="k-math">|\\vec{a}| = \\sqrt{(${ax})^2 + (${ay})^2 + (${az})^2} = \\sqrt{${dx * dx} + ${dy * dy} + ${dz * dz}} = \\sqrt{${len * len}} = ${len}</span>.`
         ]
@@ -558,7 +564,7 @@
         answer: String(prod).replace('-', '−'),
         answerNum: prod,
         rawDistractors: [prod + 4, -prod, a[0] * b[0] + a[1] * b[1]],
-        hint: 'a · b = x₁x₂ + y₁y₂ + z₁z₂.',
+        hint: '<span class="k-math">\\vec{a} \\cdot \\vec{b} = x_1 x_2 + y_1 y_2 + z_1 z_2</span>.',
         steps: [
           `<span class="k-math">\\vec{a} \\cdot \\vec{b} = (${a[0]})\\cdot(${b[0]}) + (${a[1]})\\cdot(${b[1]}) + (${a[2]})\\cdot(${b[2]}) = ${a[0] * b[0]} + (${a[1] * b[1]}) + (${a[2] * b[2]}) = ${prod}</span>.`
         ]
@@ -585,7 +591,7 @@
       answer: item.ans,
       acceptedAnswers: item.acc,
       rawDistractors: ['1/2', '1/3', '3/5', '4/5'].filter(x => x !== item.ans),
-      hint: 'cos φ = (a · b) / (|a| · |b|).',
+      hint: '<span class="k-math">\\cos\\varphi = \\dfrac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}| \\cdot |\\vec{b}|}</span>.',
       steps: [
         `<span class="k-math">\\vec{a} \\cdot \\vec{b} = ${item.a[0]}\\cdot(${item.b[0]}) + ${item.a[1]}\\cdot(${item.b[1]}) + ${item.a[2]}\\cdot(${item.b[2]}) = ${item.dot}</span>.`,
         `<span class="k-math">|\\vec{a}| = ${item.la},\\quad |\\vec{b}| = ${item.lb}</span>.`,
