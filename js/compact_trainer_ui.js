@@ -11,6 +11,7 @@
     const TRAINER_ID = cfg.trainerId;
     const engine = cfg.engine;
     const manualOnly = cfg.manualOnly === true;
+    const lockSolutionUntilAttempt = cfg.lockSolutionUntilAttempt === true;
     const inputModeAllowed = manualOnly || cfg.allowManual !== false;
     let currentCategory = 'mixed_all';
     let currentTask = null;
@@ -81,7 +82,16 @@
     const elFb = document.getElementById('ct-fb');
     const elHint = document.getElementById('ct-hint');
     const elSol = document.getElementById('ct-sol');
+    const elSolBtn = document.getElementById('ct-sol-btn');
     const elSteps = document.getElementById('ct-steps');
+
+    function setSolLocked(locked) {
+      if (!elSolBtn) return;
+      elSolBtn.disabled = locked;
+      elSolBtn.style.opacity = locked ? '0.52' : '';
+      elSolBtn.style.cursor = locked ? 'not-allowed' : '';
+      elSolBtn.title = locked ? 'Сначала введите хотя бы один ответ' : '';
+    }
 
     function syncStats() {
       if (!window.TrainerTracker) return;
@@ -119,6 +129,7 @@
 
     function finish(ok) {
       answered = true;
+      setSolLocked(false);
       if (window.TrainerTracker) { window.TrainerTracker.recordAttempt(TRAINER_ID, ok); syncStats(); }
       elFb.className = ok ? 'ct-fb ok' : 'ct-fb err';
       if (ok) {
@@ -177,6 +188,7 @@
       const ok = engine.checkAnswer(currentTask, val);
       if (!ok && wrongAttempts === 0) {
         wrongAttempts++;
+        setSolLocked(false);
         const diag = diagnoseManualError(val);
         if (currentTask.hint) elHint.classList.add('open');
         elFb.className = 'ct-fb err';
@@ -199,6 +211,7 @@
       elFb.className = 'ct-fb'; elFb.textContent = '';
       elHint.className = 'ct-hint'; elHint.innerHTML = `<strong>Подсказка:</strong> ${currentTask.hint || ''}`;
       elSol.className = 'ct-sol'; elSteps.innerHTML = (currentTask.solutionSteps || []).map(s => `<li>${s}</li>`).join('');
+      setSolLocked(lockSolutionUntilAttempt);
       if (elInp) elInp.value = '';
       elOpts.innerHTML = '';
       (currentTask.options || []).forEach((opt, idx) => {

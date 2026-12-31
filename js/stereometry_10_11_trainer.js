@@ -79,7 +79,7 @@
 
   // --- SVG Helpers (explicit high-contrast colors per AGENTS.md) ---
   function svgCube(label) {
-    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+    return `<svg viewBox="0 0 210 148" width="300" height="211" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:10px auto;max-width:100%;height:auto;">
       <line x1="52" y1="126" x2="88" y2="96" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
       <line x1="88" y1="24" x2="88" y2="96" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
       <line x1="88" y1="96" x2="160" y2="96" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
@@ -94,7 +94,7 @@
     const diagOverlay = showDiagSection
       ? `<polygon points="48,124 168,94 168,26 48,56" fill="rgba(183,70,78,0.20)" stroke="#b7464e" stroke-width="2"/>`
       : `<line x1="48" y1="124" x2="168" y2="26" stroke="#b7464e" stroke-width="2.3" stroke-dasharray="5,3"/>`;
-    return `<svg viewBox="0 0 220 148" width="210" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+    return `<svg viewBox="0 0 220 148" width="310" height="209" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:10px auto;max-width:100%;height:auto;">
       <line x1="48" y1="124" x2="84" y2="94" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
       <line x1="84" y1="26" x2="84" y2="94" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
       <line x1="84" y1="94" x2="168" y2="94" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
@@ -110,7 +110,7 @@
   }
 
   function svgPyramid(aLabel, hLabel, apothemLabel) {
-    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+    return `<svg viewBox="0 0 210 148" width="300" height="211" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:10px auto;max-width:100%;height:auto;">
       <polygon points="42,118 134,126 170,96 78,88" fill="rgba(38,63,97,0.07)" stroke="#263f61" stroke-width="1.8"/>
       <line x1="106" y1="20" x2="42" y2="118" stroke="#263f61" stroke-width="2"/>
       <line x1="106" y1="20" x2="134" y2="126" stroke="#263f61" stroke-width="2"/>
@@ -125,7 +125,7 @@
   }
 
   function svgConeInCylinder(label) {
-    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+    return `<svg viewBox="0 0 210 148" width="300" height="211" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:10px auto;max-width:100%;height:auto;">
       <ellipse cx="105" cy="30" rx="52" ry="13" fill="rgba(38,63,97,0.08)" stroke="#263f61" stroke-width="1.9"/>
       <path d="M53,30 L53,116 A52,13 0 0,0 157,116 L157,30" fill="rgba(38,63,97,0.04)" stroke="#263f61" stroke-width="1.9"/>
       <path d="M53,116 A52,13 0 0,1 157,116" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
@@ -136,7 +136,7 @@
   }
 
   function svgSphereInCylinder(label) {
-    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+    return `<svg viewBox="0 0 210 148" width="300" height="211" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:10px auto;max-width:100%;height:auto;">
       <ellipse cx="105" cy="24" rx="46" ry="11" fill="rgba(38,63,97,0.08)" stroke="#263f61" stroke-width="1.9"/>
       <path d="M59,24 L59,116 A46,11 0 0,0 151,116 L151,24" fill="rgba(38,63,97,0.03)" stroke="#263f61" stroke-width="1.9"/>
       <path d="M59,116 A46,11 0 0,1 151,116" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
@@ -149,7 +149,7 @@
   }
 
   function svgSphereInCube(label) {
-    return `<svg viewBox="0 0 210 148" width="200" height="140" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+    return `<svg viewBox="0 0 210 148" width="300" height="211" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:10px auto;max-width:100%;height:auto;">
       <polygon points="56,42 132,42 132,118 56,118" fill="rgba(38,63,97,0.05)" stroke="#263f61" stroke-width="1.9"/>
       <polygon points="56,42 86,20 162,20 132,42" fill="rgba(38,63,97,0.09)" stroke="#263f61" stroke-width="1.9"/>
       <polygon points="132,42 162,20 162,96 132,118" fill="rgba(38,63,97,0.11)" stroke="#263f61" stroke-width="1.9"/>
@@ -161,7 +161,7 @@
   }
 
   function svgAxes3D(label) {
-    return `<svg viewBox="0 0 210 140" width="200" height="132" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:8px auto;">
+    return `<svg viewBox="0 0 210 140" width="300" height="200" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;display:block;margin:10px auto;max-width:100%;height:auto;">
       <line x1="64" y1="96" x2="192" y2="96" stroke="#334155" stroke-width="1.6"/>
       <line x1="64" y1="96" x2="64" y2="14" stroke="#334155" stroke-width="1.6"/>
       <line x1="64" y1="96" x2="20" y2="128" stroke="#334155" stroke-width="1.6"/>
