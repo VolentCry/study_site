@@ -51,6 +51,11 @@
             <input type="text" class="ct-inp" id="ct-inp" placeholder="${cfg.placeholder || 'Введите ответ'}" autocomplete="off" />
             <button type="button" class="ct-accent" id="ct-check">Проверить</button>
           </div>
+          ${Array.isArray(cfg.symbolButtons) && cfg.symbolButtons.length ? `
+            <div class="ct-sym-bar" id="ct-sym-bar" style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px;">
+              ${cfg.symbolButtons.map(sym => `<button type="button" class="ct-ghost ct-sym-btn" data-sym="${sym}" style="min-height:32px;padding:0 12px;font-weight:700;">${sym}</button>`).join('')}
+            </div>
+          ` : ''}
         ` : ''}
         <div class="ct-actions">
           <button type="button" class="ct-primary" id="ct-next">Следующая задача →</button>
@@ -219,6 +224,17 @@
       if (bc) bc.addEventListener('click', () => { mode = 'choice'; applyMode(); });
       if (bm) bm.addEventListener('click', () => { mode = 'manual'; applyMode(); });
       document.getElementById('ct-check').addEventListener('click', checkManual);
+      root.querySelectorAll('.ct-sym-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!elInp || answered) return;
+          const sym = btn.dataset.sym || '';
+          const start = elInp.selectionStart ?? elInp.value.length;
+          const end = elInp.selectionEnd ?? elInp.value.length;
+          elInp.value = elInp.value.slice(0, start) + sym + elInp.value.slice(end);
+          elInp.focus();
+          try { elInp.setSelectionRange(start + sym.length, start + sym.length); } catch (_) {}
+        });
+      });
     }
     const cheatBtn = document.getElementById('ct-cheat-btn');
     if (cheatBtn) cheatBtn.addEventListener('click', () => document.getElementById('ct-cheat').classList.toggle('open'));

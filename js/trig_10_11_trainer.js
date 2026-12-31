@@ -285,7 +285,13 @@
   }
 
   function norm(s) {
-    return String(s ?? '').trim().toLowerCase().replace(/−/g, '-').replace(/,/g, '.').replace(/\s+/g, '');
+    return String(s ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/−/g, '-')
+      .replace(/,/g, '.')
+      .replace(/\s+/g, '')
+      .replace(/pi|пи/g, 'π');
   }
 
   function checkAnswer(task, ans) {
